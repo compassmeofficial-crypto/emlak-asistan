@@ -1,5 +1,5 @@
 # TCMB EVDS'den Konut Fiyat Endeksi (KFE) serilerini indirir, assets/data/kfe.json yazar.
-# Anahtar EVDS_API_KEY ortam degiskeninden okunur ve basliktan gonderilir; koda yazilmaz.
+# Anahtar KEY ortam degiskeninden okunur (workflow EVDS_API_KEY gizli degiskeninden verir) ve basliktan gonderilir; koda yazilmaz.
 import json, os, urllib.request, datetime
 B = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
 H = {"key": os.environ["KEY"]}
