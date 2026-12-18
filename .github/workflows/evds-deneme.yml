@@ -32,30 +32,36 @@ jobs:
             echo "var=1" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: KFE seri listesi (bie_kfe grubu)
+      - name: Yeni taban adres (igmevdsms-dis), anahtar basliginda
         if: steps.anahtar.outputs.var == '1'
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
         run: |
           set +e
-          for base in https://evds2.tcmb.gov.tr/service/evds https://evds3.tcmb.gov.tr/service/evds; do
-            echo "=== $base ==="
-            curl -s -m 40 -H "key: $KEY" -w '\nHTTP %{http_code}\n' \
-              "$base/serieList/type=json&code=bie_kfe" | head -c 3000
+          B=https://evds3.tcmb.gov.tr/igmevdsms-dis
+          bas=$(date -d '13 months ago' +%d-%m-%Y)
+          bit=$(date +%d-%m-%Y)
+          for yol in \
+            "serieList/type=json&code=bie_kfe" \
+            "categories/type=json" \
+            "series=TP.DK.USD.A.YTL&startDate=$bas&endDate=$bit&type=json&frequency=5"; do
+            echo "=== $yol ==="
+            curl -s -m 40 -H "key: $KEY" -H "Accept: application/json" -w '\nHTTP %{http_code} %{content_type}\n' \
+              "$B/$yol" | head -c 1500
             echo
           done
 
-      - name: Ornek seri verisi (son 13 ay, USD kuru)
+      - name: Ayni yollar, anahtar sorgu parametresinde
         if: steps.anahtar.outputs.var == '1'
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
         run: |
           set +e
+          B=https://evds3.tcmb.gov.tr/igmevdsms-dis
           bas=$(date -d '13 months ago' +%d-%m-%Y)
           bit=$(date +%d-%m-%Y)
-          for base in https://evds2.tcmb.gov.tr/service/evds https://evds3.tcmb.gov.tr/service/evds; do
-            echo "=== $base ==="
-            curl -s -m 40 -H "key: $KEY" -w '\nHTTP %{http_code}\n' \
-              "$base/series=TP.DK.USD.A.YTL&startDate=$bas&endDate=$bit&type=json&frequency=5" | head -c 1500
-            echo
-          done
+          curl -s -m 40 -w '\nHTTP %{http_code} %{content_type}\n' \
+            "$B/series=TP.DK.USD.A.YTL&startDate=$bas&endDate=$bit&type=json&frequency=5&key=$KEY" | head -c 1500
+          echo
+          echo "=== evds2 yonlendirme hedefi ==="
+          curl -s -m 30 -o /dev/null -D - "https://evds2.tcmb.gov.tr/service/evds/serieList/type=json&code=bie_kfe" | grep -i -E '^(HTTP|location)'
