@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show Color, Colors, IconData, Icons;
 bool _b(Object? v) => v == 1 || v == true;
 int _i(bool v) => v ? 1 : 0;
 DateTime? _d(Object? v) => v == null ? null : DateTime.tryParse(v as String);
@@ -339,4 +340,103 @@ class DegerlemeKaydi {
         guven: (m['guven'] as int?) ?? 0,
         aciklama: (m['aciklama'] as String?) ?? '',
       );
+}
+
+
+/// Ajanda randevu türü: kod veritabanına yazılır, görünüm kodda tutulur.
+class RandevuTuru {
+  const RandevuTuru(this.kod, this.ad, this.simge, this.renk);
+  final String kod;
+  final String ad;
+  final IconData simge;
+  final Color renk;
+
+  static const gosterim = RandevuTuru('gosterim', 'Gösterim', Icons.home_work_outlined, Color(0xFF1D3B6E));
+  static const tapu = RandevuTuru('tapu', 'Tapu işlemi', Icons.assignment_turned_in_outlined, Color(0xFFC8102E));
+  static const gorusme = RandevuTuru('gorusme', 'Görüşme', Icons.handshake_outlined, Color(0xFF3B6FB6));
+  static const cekim = RandevuTuru('cekim', 'Fotoğraf çekimi', Icons.photo_camera_outlined, Color(0xFFB8892E));
+  static const arama = RandevuTuru('arama', 'Telefon', Icons.call_outlined, Color(0xFF5B6B82));
+  static const diger = RandevuTuru('diger', 'Diğer', Icons.event_note_outlined, Color(0xFF8A97AB));
+
+  static const liste = [gosterim, tapu, gorusme, cekim, arama, diger];
+
+  static RandevuTuru bul(String kod) =>
+      liste.firstWhere((t) => t.kod == kod, orElse: () => diger);
+}
+
+/// Ajandadaki tek kayıt. Hatırlatıcıdan farkı: başlangıç + süre ve tür vardır.
+class Randevu {
+  Randevu({
+    this.id,
+    this.tur = 'gosterim',
+    this.baslik = '',
+    required this.baslangic,
+    this.sureDk = 60,
+    this.musteriId,
+    this.mulkId,
+    this.yer = '',
+    this.notlar = '',
+    this.yapildi = false,
+  });
+
+  int? id;
+  String tur;
+  String baslik;
+  DateTime baslangic;
+  int sureDk;
+  int? musteriId, mulkId;
+  String yer, notlar;
+  bool yapildi;
+
+  DateTime get bitis => baslangic.add(Duration(minutes: sureDk));
+  RandevuTuru get turBilgi => RandevuTuru.bul(tur);
+
+  /// Başlık boşsa türün adı gösterilir.
+  String get gorunenBaslik => baslik.trim().isEmpty ? turBilgi.ad : baslik.trim();
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'tur': tur,
+        'baslik': baslik,
+        'baslangic': baslangic.toIso8601String(),
+        'sure_dk': sureDk,
+        'musteri_id': musteriId,
+        'mulk_id': mulkId,
+        'yer': yer,
+        'notlar': notlar,
+        'yapildi': _i(yapildi),
+      };
+
+  factory Randevu.fromMap(Map<String, Object?> m) => Randevu(
+        id: m['id'] as int?,
+        tur: (m['tur'] as String?) ?? 'diger',
+        baslik: (m['baslik'] as String?) ?? '',
+        baslangic: _d(m['baslangic']) ?? DateTime.now(),
+        sureDk: (m['sure_dk'] as int?) ?? 60,
+        musteriId: m['musteri_id'] as int?,
+        mulkId: m['mulk_id'] as int?,
+        yer: (m['yer'] as String?) ?? '',
+        notlar: (m['notlar'] as String?) ?? '',
+        yapildi: _b(m['yapildi']),
+      );
+
+  static bool ayniGun(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// Verilen günün randevuları, saate göre sıralı.
+  static List<Randevu> gunIcin(Iterable<Randevu> hepsi, DateTime gun) {
+    final l = hepsi.where((r) => ayniGun(r.baslangic, gun)).toList()
+      ..sort((a, b) => a.baslangic.compareTo(b.baslangic));
+    return l;
+  }
+
+  /// Şu andan sonra biten ilk tamamlanmamış randevu (sürmekte olan dahil).
+  static Randevu? siradaki(Iterable<Randevu> hepsi, DateTime simdi) {
+    Randevu? en;
+    for (final r in hepsi) {
+      if (r.yapildi || !r.bitis.isAfter(simdi)) continue;
+      if (en == null || r.baslangic.isBefore(en.baslangic)) en = r;
+    }
+    return en;
+  }
 }

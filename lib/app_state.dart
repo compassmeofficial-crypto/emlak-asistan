@@ -26,6 +26,7 @@ class AppState extends ChangeNotifier {
   List<Musteri> musteriler = [];
   List<Talep> talepler = [];
   List<Hatirlatici> hatirlaticilar = [];
+  List<Randevu> randevular = [];
   Map<String, String> ayar = {};
 
   bool get isPro => ayar['pro'] == '1';
@@ -40,6 +41,8 @@ class AppState extends ChangeNotifier {
     talepler = (await db.all('talep')).map(Talep.fromMap).toList();
     hatirlaticilar =
         (await db.all('hatirlatici', orderBy: 'zaman')).map(Hatirlatici.fromMap).toList();
+    randevular =
+        (await db.all('randevu', orderBy: 'baslangic')).map(Randevu.fromMap).toList();
     ayar = await db.readSettings();
     notifyListeners();
   }
@@ -86,6 +89,7 @@ class AppState extends ChangeNotifier {
     await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.delete('hatirlatici', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.delete('aktivite', where: 'mulk_id = ?', whereArgs: [id]);
+    await db.db.update('randevu', {'mulk_id': null}, where: 'mulk_id = ?', whereArgs: [id]);
     await load();
   }
 
@@ -112,6 +116,8 @@ class AppState extends ChangeNotifier {
     }
     await db.db.update('mulk', {'sahip_musteri_id': null},
         where: 'sahip_musteri_id = ?', whereArgs: [id]);
+    await db.db.update('randevu', {'musteri_id': null},
+        where: 'musteri_id = ?', whereArgs: [id]);
     await load();
   }
 
@@ -169,6 +175,28 @@ class AppState extends ChangeNotifier {
 
   Future<void> deleteHatirlatici(int id) async {
     await db.delete('hatirlatici', id);
+    await load();
+  }
+
+  // ---- Ajanda (randevu) ----
+
+  Future<void> saveRandevu(Randevu r) async {
+    if (r.id == null) {
+      r.id = await db.insert('randevu', r.toMap());
+    } else {
+      await db.update('randevu', r.id!, r.toMap());
+    }
+    await load();
+  }
+
+  Future<void> toggleRandevu(Randevu r) async {
+    r.yapildi = !r.yapildi;
+    await db.update('randevu', r.id!, r.toMap());
+    await load();
+  }
+
+  Future<void> deleteRandevu(int id) async {
+    await db.delete('randevu', id);
     await load();
   }
 

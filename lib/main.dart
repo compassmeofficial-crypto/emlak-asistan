@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
@@ -7,7 +8,7 @@ import 'db.dart';
 import 'screens/acilis_ekrani.dart';
 import 'screens/customers_screen.dart';
 import 'screens/portfolio_screen.dart';
-import 'screens/profile_screen.dart';
+import 'screens/plan_screen.dart';
 import 'screens/today_screen.dart';
 import 'screens/tools_screen.dart';
 import 'services/billing.dart';
@@ -43,6 +44,13 @@ class EmlakApp extends StatelessWidget {
       title: 'Emlak Asistan',
       debugShowCheckedModeBanner: false,
       theme: tasarimTemasi(),
+      locale: const Locale('tr', 'TR'),
+      supportedLocales: const [Locale('tr', 'TR')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: const AcilisKapisi(child: HomeShell()),
     );
   }
@@ -60,10 +68,10 @@ class _HomeShellState extends State<HomeShell> {
 
   static const _pages = <Widget>[
     TodayScreen(),
+    PlanScreen(),
     PortfolioScreen(),
     CustomersScreen(),
     ToolsScreen(),
-    ProfileScreen(),
   ];
 
   @override
@@ -75,10 +83,10 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.today_outlined), label: 'Bugün'),
+          NavigationDestination(icon: Icon(Icons.event_note_outlined), label: 'Plan'),
           NavigationDestination(icon: Icon(Icons.home_work_outlined), label: 'Portföy'),
           NavigationDestination(icon: Icon(Icons.people_outline), label: 'Müşteriler'),
           NavigationDestination(icon: Icon(Icons.calculate_outlined), label: 'Araçlar'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
         ],
       ),
     );
