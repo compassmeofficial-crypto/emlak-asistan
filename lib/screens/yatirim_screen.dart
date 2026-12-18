@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../app_state.dart';
+import '../models.dart';
+import '../services/yatirim_pdf.dart';
+import '../theme.dart';
+import '../ui.dart';
+import '../widgets.dart';
+import '../yatirim.dart';
+
+/// Müşteriye gönderilecek yatırım sunumunun varsayımlarını toplar,
+/// sonucu gösterir ve PDF üretir.
+class YatirimScreen extends StatefulWidget {
+  const YatirimScreen({super.key, required this.mulk});
+  final Mulk mulk;
+
+  @override
+  State<YatirimScreen> createState() => _YatirimScreenState();
+}
+
+class _SenaryoAlan {
+  _SenaryoAlan(this.ad);
+  final String ad;
+  final deger = TextEditingController();
+  final kira = TextEditingController();
+  void dispose() {
+    deger.dispose();
+    kira.dispose();
+  }
+}
+
+class _YatirimScreenState extends State<YatirimScreen> {
+  final _form = GlobalKey<FormState>();
+  late final TextEditingController _fiyat;
+  final _kira = TextEditingController();
+  final _gider = TextEditingController(text: '0');
+  final _masraf = TextEditingController(text: '0');
+  final _yil = TextEditingController(text: '5');
+  final _alanlar = [
+    _SenaryoAlan('Temkinli'),
+    _SenaryoAlan('Beklenen'),
+    _SenaryoAlan('İyimser'),
+  ];
+  bool _isleniyor = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fiyat = TextEditingController(
+        text: widget.mulk.fiyat > 0 ? widget.mulk.fiyat.toStringAsFixed(0) : '');
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_fiyat, _kira, _gider, _masraf, _yil]) {
+      c.dispose();
+    }
+    for (final a in _alanlar) {
+      a.dispose();
+    }
+    super.dispose();
+  }
+
+  YatirimGirdi _girdi() => YatirimGirdi(
+        alisFiyati: parseNum(_fiyat.text) ?? 0,
+        aylikKira: parseNum(_kira.text) ?? 0,
+        aylikGider: parseNum(_gider.text) ?? 0,
+        alisMasrafiYuzde: parseNum(_masraf.text) ?? 0,
+        yil: (parseNum(_yil.text) ?? 0).round(),
+      );
+
+  List<Senaryo> _senaryolar() => [
+        for (final a in _alanlar)
+          Senaryo(a.ad,
+              degerArtisYuzde: parseNum(a.deger.text) ?? 0,
+              kiraArtisYuzde: parseNum(a.kira.text) ?? 0),
+      ];
+
+  Future<void> _pdf() async {
+    if (!_form.currentState!.validate()) return;
+    final s = context.read<AppState>();
+    setState(() => _isleniyor = true);
+    try {
+      final b = await YatirimPdf.bytes(
+        mulk: widget.mulk,
+        girdi: _girdi(),
+        senaryolar: _senaryolar(),
+        konum: FiyatKonumu.hesapla(widget.mulk, s.mulkler),
+        danisman: s.adSoyad,
+        ofis: s.ofis,
+        telefon: s.telefon,
+        tarih: DateTime.now(),
+        imza: !s.isPro,
+      );
+      final f = await YatirimPdf.dosya(b, widget.mulk.id);
+      await Share.shareXFiles([XFile(f.path)], text: widget.mulk.baslik);
+    } catch (e) {
+      if (mounted) snack(context, 'Sunum oluşturulamadı: $e');
+    } finally {
+      if (mounted) setState(() => _isleniyor = false);
+    }
+  }
+
+  String? _zorunlu(String? v) {
+    if (v == null || v.trim().isEmpty) return 'Zorunlu';
+    if (parseNum(v) == null) return 'Sayı girin';
+    return null;
+  }
+
+  Widget _alan(TextEditingController c, String etiket,
+          {String? ek, bool zorunlu = true}) =>
+      TextFormField(
+        controller: c,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+        decoration: InputDecoration(labelText: etiket, suffixText: ek),
+        validator: zorunlu ? _zorunlu : null,
+        onChanged: (_) => setState(() {}),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final g = _girdi();
+    final senaryolar = _senaryolar();
+    final dolu = _alanlar.every(
+        (a) => parseNum(a.deger.text) != null && parseNum(a.kira.text) != null);
+    final sonuclar = dolu && g.alisFiyati > 0 && g.yil >= 1
+        ? [for (final sn in senaryolar) Yatirim.hesapla(g, sn)]
+        : <YatirimSonuc>[];
+    final konum = FiyatKonumu.hesapla(widget.mulk, s.mulkler);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Yatırım sunumu')),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          children: [
+            Text(widget.mulk.baslik,
+                style: const TextStyle(color: Renk.soluk, fontSize: 14)),
+            const SectionTitle('Mülk ve kira'),
+            _alan(_fiyat, 'Alış fiyatı', ek: '₺'),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: _alan(_kira, 'Aylık kira', ek: '₺')),
+              const SizedBox(width: 12),
+              Expanded(child: _alan(_gider, 'Aylık gider', ek: '₺')),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: _alan(_masraf, 'Alım masrafı', ek: '%')),
+              const SizedBox(width: 12),
+              Expanded(child: _alan(_yil, 'Süre', ek: 'yıl')),
+            ]),
+            const SectionTitle('Senaryo varsayımları (yıllık)'),
+            const Text(
+                'Rakamları siz belirleyin; uygulama tahmin üretmez. Sunumda "varsayım" olarak yazılır.',
+                style: TextStyle(color: Renk.soluk, fontSize: 13)),
+            const SizedBox(height: 12),
+            for (final a in _alanlar) ...[
+              Text(a.ad, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(child: _alan(a.deger, 'Değer artışı', ek: '%')),
+                const SizedBox(width: 12),
+                Expanded(child: _alan(a.kira, 'Kira artışı', ek: '%')),
+              ]),
+              const SizedBox(height: 14),
+            ],
+            const SectionTitle('Fiyat konumu'),
+            Kart(child: Text(konum.metin)),
+            if (sonuclar.isNotEmpty) ...[
+              const SectionTitle('Sonuç'),
+              for (var i = 0; i < sonuclar.length; i++)
+                if (sonuclar[i].ok)
+                  Kart(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Expanded(
+                              child: Text(senaryolar[i].ad,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700, fontSize: 15))),
+                          Hap(
+                              sonuclar[i].toplamKazanc >= 0
+                                  ? '+${sonuclar[i].toplamGetiriYuzde.toStringAsFixed(1)}%'
+                                  : '${sonuclar[i].toplamGetiriYuzde.toStringAsFixed(1)}%',
+                              ton: sonuclar[i].toplamKazanc >= 0
+                                  ? HapTonu.lacivert
+                                  : HapTonu.kirmizi),
+                        ]),
+                        const SizedBox(height: 8),
+                        KeyValue('Son değer', tl(sonuclar[i].sonDeger)),
+                        KeyValue('Toplam net kira', tl(sonuclar[i].toplamNetKira)),
+                        KeyValue('Toplam kazanç', tl(sonuclar[i].toplamKazanc)),
+                      ],
+                    ),
+                  ),
+            ],
+            const SizedBox(height: 8),
+            Text(Yatirim.yasalUyari,
+                style: const TextStyle(color: Renk.soluk, fontSize: 11.5, height: 1.4)),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _isleniyor ? null : _pdf,
+              icon: _isleniyor
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.picture_as_pdf_outlined),
+              label: const Text('Sunumu oluştur ve paylaş'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

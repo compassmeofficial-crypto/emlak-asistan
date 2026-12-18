@@ -14,6 +14,7 @@ import '../emsal_bank.dart';
 import '../ilan_metni.dart';
 import '../matching.dart';
 import 'valuation_screen.dart';
+import 'yatirim_screen.dart';
 
 const _turlar = {'daire': 'Daire', 'arsa': 'Arsa', 'isyeri': 'İşyeri'};
 const _islemler = {'satilik': 'Satılık', 'kiralik': 'Kiralık'};
@@ -284,6 +285,14 @@ class MulkDetailScreen extends StatelessWidget {
                         builder: (_) => ValuationScreen(mulk: m))),
                 icon: const Icon(Icons.analytics_outlined),
                 label: const Text('Değerle'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => YatirimScreen(mulk: m))),
+                icon: const Icon(Icons.trending_up),
+                label: const Text('Yatırım sunumu'),
               ),
               OutlinedButton.icon(
                 onPressed: () => _pdf(context, s, m),
