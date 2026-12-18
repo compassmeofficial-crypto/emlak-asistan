@@ -1,13 +1,25 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models.dart';
 import '../theme.dart';
+import 'gokyuzu.dart';
 
 const _altinAcik = Color(0xFFFBE9B0);
 const _altin = Color(0xFFD8AE55);
+
+/// Web demosunda `?saat=13` ile gündüz/gece görünümü denenebilir; telefonda hep gerçek saat.
+DateTime _varsayilanSimdi() {
+  final n = DateTime.now();
+  if (kIsWeb) {
+    final h = int.tryParse(Uri.base.queryParameters['saat'] ?? '');
+    if (h != null && h >= 0 && h < 24) return DateTime(n.year, n.month, n.day, h, n.minute, n.second);
+  }
+  return n;
+}
 
 /// Bugün ekranının üstündeki karşılama kartı: selam, canlı saat (saniyeli),
 /// tarih ve sıradaki randevu. Saat yalnızca ekran açıkken, her saniye yenilenir.
@@ -20,7 +32,7 @@ class AnaKart extends StatefulWidget {
     this.siradakiMusteri,
     this.onProfil,
     this.onSiradaki,
-    this.simdi = DateTime.now,
+    this.simdi = _varsayilanSimdi,
   });
 
   final String ad;
@@ -37,8 +49,10 @@ class AnaKart extends StatefulWidget {
   State<AnaKart> createState() => _AnaKartState();
 }
 
-class _AnaKartState extends State<AnaKart> {
+class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
   Timer? _t;
+  late final AnimationController _zaman =
+      AnimationController(vsync: this, duration: const Duration(seconds: 120));
   late DateTime _now = widget.simdi();
 
   @override
@@ -50,7 +64,19 @@ class _AnaKartState extends State<AnaKart> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Sistem "animasyonları azalt" açıksa gökyüzü sabit kalır.
+    if (MediaQuery.of(context).disableAnimations) {
+      _zaman.stop();
+    } else if (!_zaman.isAnimating) {
+      _zaman.repeat();
+    }
+  }
+
+  @override
   void dispose() {
+    _zaman.dispose();
     _t?.cancel();
     super.dispose();
   }
@@ -73,19 +99,32 @@ class _AnaKartState extends State<AnaKart> {
     final tarih = DateFormat('EEEE, d MMMM y', 'tr_TR').format(_now);
     final ad = widget.ad.isEmpty ? 'Hoş geldiniz' : widget.ad;
     final r = widget.siradaki;
+    final faz = GunesZamani.faz(_now);
+    final ikinci = Color.lerp(const Color(0xFFB9C6DD), Colors.white, faz)!;
+    const golge = [Shadow(color: Color(0x55000000), blurRadius: 6)];
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 14, 16),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1B3358), Color(0xFF0B1F3A), Color(0xFF07142A)],
-        ),
         border: Border.all(color: _altin.withValues(alpha: 0.35)),
         boxShadow: const [BoxShadow(color: Color(0x330B1F3A), blurRadius: 18, offset: Offset(0, 8))],
       ),
-      child: Column(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: GokyuzuPainter(
+                  faz: faz,
+                  zaman: _zaman,
+                  hareketli: !MediaQuery.of(context).disableAnimations,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 14, 16),
+            child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -96,7 +135,7 @@ class _AnaKartState extends State<AnaKart> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(widget.selam,
-                        style: const TextStyle(color: Color(0xFFB9C6DD), fontSize: 14)),
+                        style: TextStyle(color: ikinci, fontSize: 14, shadows: golge)),
                     const SizedBox(height: 2),
                     Text(ad,
                         maxLines: 1,
@@ -153,7 +192,7 @@ class _AnaKartState extends State<AnaKart> {
               Expanded(
                 child: Text(
                   tarih.isEmpty ? tarih : tarih[0].toUpperCase() + tarih.substring(1),
-                  style: const TextStyle(color: Color(0xFFB9C6DD), fontSize: 14, letterSpacing: 0.3),
+                  style: TextStyle(color: ikinci, fontSize: 14, letterSpacing: 0.3, shadows: golge),
                 ),
               ),
             ],
@@ -181,10 +220,13 @@ class _AnaKartState extends State<AnaKart> {
                       style: const TextStyle(color: Colors.white, fontSize: 14),
                     ),
                   ),
-                  const Icon(Icons.chevron_right, color: Color(0xFFB9C6DD)),
+                  Icon(Icons.chevron_right, color: ikinci),
                 ],
               ),
             ),
+          ),
+        ],
+      ),
           ),
         ],
       ),
