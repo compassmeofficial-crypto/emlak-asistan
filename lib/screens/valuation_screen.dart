@@ -44,7 +44,24 @@ class _ValuationScreenState extends State<ValuationScreen> {
       _toplamKat.text = m.toplamKat == null ? '' : '${m.toplamKat}';
       _asansor = m.asansor ? '1' : '0';
       _otopark = m.otopark ? '1' : '0';
+      // Kayıtlı mülk için uygun emsaller bankadan kendiliğinden gelir.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _emsalleriOtomatikGetir();
+      });
     }
+  }
+
+  void _emsalleriOtomatikGetir() {
+    final m = widget.mulk;
+    if (m == null) return;
+    final found = context.read<AppState>().bankaEmsalleri(m);
+    if (found.isEmpty) return;
+    setState(() {
+      for (final b in found) {
+        _comps.add(b.comp);
+        _kaynak[b.comp] = b;
+      }
+    });
   }
 
   @override
