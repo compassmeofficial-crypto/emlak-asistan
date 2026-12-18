@@ -92,7 +92,7 @@ FiyatKonum hesapla(Mulk m, List<Mulk> havuz, KfeVeri v, {DateTime? simdi}) {
         medyanBirim: medyan,
         emsalSayisi: sayi,
         endeksliDuzeltme: duzeltme,
-        bolgeAdi: seri.gorunenAd,
+        bolgeAdi: seri.gorunenAd.replaceAll(', ', '–'),
         bolgeBulundu: bolge != null,
         bolgeYillik: bolgeYillik,
         turkiyeYillik: turkiyeYillik,
@@ -131,12 +131,21 @@ FiyatKonum hesapla(Mulk m, List<Mulk> havuz, KfeVeri v, {DateTime? simdi}) {
     adaylar.add((mulk: e, birim: birim));
   }
 
-  // Aynı ilçeden en az 3 emsal varsa onlar, yoksa aynı ilin emsalleri.
+  // En az 3 emsal bulunan en dar kapsam: mahalle, yoksa ilçe, yoksa il.
+  final mahalle = adaylar
+      .where((a) =>
+          m.ilce.trim().isNotEmpty &&
+          m.mahalle.trim().isNotEmpty &&
+          trNorm(a.mulk.ilce) == trNorm(m.ilce) &&
+          trNorm(a.mulk.mahalle) == trNorm(m.mahalle))
+      .toList();
   final ilce = adaylar
       .where((a) =>
           m.ilce.trim().isNotEmpty && trNorm(a.mulk.ilce) == trNorm(m.ilce))
       .toList();
-  final secilen = ilce.length >= _asgariEmsal ? ilce : adaylar;
+  final secilen = mahalle.length >= _asgariEmsal
+      ? mahalle
+      : (ilce.length >= _asgariEmsal ? ilce : adaylar);
 
   if (secilen.length < _asgariEmsal) {
     return sonuc(

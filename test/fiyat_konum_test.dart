@@ -84,6 +84,21 @@ void main() {
       expect(hesapla(ilan(1.30), emsaller(), v, simdi: _simdi).seviye, KonumSeviye.yuksek);
     });
 
+    test('aynı mahallede 3 emsal varsa yalnızca onlar kullanılır', () {
+      Mulk mah(int id, String mahalle, double kapanis) => Mulk(
+          id: id, il: 'İstanbul', ilce: 'Kadıköy', mahalle: mahalle, m2: 100,
+          fiyat: kapanis, durum: 'satildi', kapanisFiyat: kapanis,
+          kapanisTarih: DateTime(2025, 12, 5));
+      final havuz = [
+        for (var i = 0; i < 3; i++) mah(60 + i, 'Moda', 5000000),
+        for (var i = 0; i < 5; i++) mah(70 + i, 'Göztepe', 9000000),
+      ];
+      final m = Mulk(id: 1, il: 'İstanbul', ilce: 'Kadıköy', mahalle: 'Moda', m2: 100, fiyat: 5000000 * carpan);
+      final k = hesapla(m, havuz, v, simdi: _simdi);
+      expect(k.emsalSayisi, 3);
+      expect(k.medyanBirim!, closeTo(50000 * carpan, 1));
+    });
+
     test('3\'ten az emsalde seviye yok, neden yazılır', () {
       final m = Mulk(id: 1, il: 'İstanbul', m2: 100, fiyat: 5000000);
       final k = hesapla(m, emsaller().take(2).toList(), v, simdi: _simdi);

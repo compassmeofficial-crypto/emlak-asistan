@@ -60,9 +60,9 @@ Future<void> _ornekVeri(AppState s) async {
   await s.saveTalep(Talep(musteriId: can.id!, butceMin: 8000000, butceMax: 14000000, ilce: 'Bodrum', m2Min: 500));
 
   Mulk daire(String baslik, String mah, double fiyat, double m2, int oda, int kat, int yas, double lat, double lon,
-          {String durum = 'aktif', double? kapanis, int? kapanisOnce, int? sahip}) =>
+          {String durum = 'aktif', String islem = 'satilik', double? kapanis, int? kapanisOnce, int? sahip}) =>
       Mulk(
-        baslik: baslik, tur: 'daire', il: 'İstanbul', ilce: 'Kadıköy', mahalle: mah,
+        baslik: baslik, tur: 'daire', islem: islem, il: 'İstanbul', ilce: 'Kadıköy', mahalle: mah,
         fiyat: fiyat, m2: m2, oda: oda, kat: kat, toplamKat: 8, binaYasi: yas,
         asansor: true, otopark: yas < 10, enlem: lat, boylam: lon, durum: durum,
         kapanisFiyat: kapanis, kapanisTarih: kapanisOnce == null ? null : gun(kapanisOnce),
@@ -78,9 +78,9 @@ Future<void> _ornekVeri(AppState s) async {
 
   final liste = <Mulk>[
     daire('Moda deniz manzaralı 3+1', 'Caferağa', 5250000, 120, 3, 4, 5, 40.9877, 29.0260, sahip: veli.id),
-    daire('Fenerbahçe bahçe katı 2+1', 'Fenerbahçe', 4100000, 95, 2, 0, 12, 40.9700, 29.0400),
-    daire('Göztepe yeni bina 4+1', 'Göztepe', 7800000, 160, 4, 6, 1, 40.9780, 29.0580),
-    daire('Kozyatağı kiralık 2+1', 'Kozyatağı', 35000, 90, 2, 3, 8, 40.9760, 29.0950),
+    daire('Fenerbahçe bahçe katı 2+1', 'Fenerbahçe', 5300000, 95, 2, 0, 12, 40.9700, 29.0400),
+    daire('Göztepe yeni bina 4+1', 'Göztepe', 11800000, 160, 4, 6, 1, 40.9780, 29.0580),
+    daire('Kozyatağı kiralık 2+1', 'Kozyatağı', 35000, 90, 2, 3, 8, 40.9760, 29.0950, islem: 'kiralik'),
     daire('Caferağa 3+1', 'Caferağa', 4950000, 115, 3, 3, 8, 40.9880, 29.0270,
         durum: 'satildi', kapanis: 4800000, kapanisOnce: 40),
     daire('Moda 3+1 satıldı', 'Caferağa', 5400000, 125, 3, 5, 4, 40.9870, 29.0250,
@@ -104,10 +104,10 @@ Future<void> _ornekVeri(AppState s) async {
         fiyat: 42000000, m2: 900, enlem: 36.2020, boylam: 29.6370,
         yetkiBitis: bugun.add(const Duration(days: 90)), notlar: 'Oda sayısı 14; gelir yöntemi için varsayım girilmeli (örnek kayıt)'),
     Mulk(baslik: 'Bodrum ada/parsel kayıtlı arsa', tur: 'arsa', il: 'Muğla', ilce: 'Bodrum', mahalle: 'Bitez',
-        ada: '1827', parsel: '12', fiyat: 10800000, m2: 820, enlem: 37.0350, boylam: 27.3770,
+        ada: '1827', parsel: '12', fiyat: 8600000, m2: 820, enlem: 37.0350, boylam: 27.3770,
         yetkiBitis: bugun.add(const Duration(days: 20)), notlar: 'Ada/parsel örnektir, gerçek parsel değildir'),
     Mulk(baslik: 'Çankaya 3+1 satılık', tur: 'daire', il: 'Ankara', ilce: 'Çankaya', mahalle: 'Kavaklıdere',
-        fiyat: 6300000, m2: 135, oda: 3, kat: 5, toplamKat: 9, binaYasi: 6, asansor: true, otopark: true,
+        fiyat: 7100000, m2: 135, oda: 3, kat: 5, toplamKat: 9, binaYasi: 6, asansor: true, otopark: true,
         enlem: 39.9030, boylam: 32.8600),
     Mulk(baslik: 'Alsancak 2+1 kiralık', tur: 'daire', il: 'İzmir', ilce: 'Konak', mahalle: 'Alsancak', islem: 'kiralik',
         fiyat: 28000, m2: 85, oda: 2, kat: 2, toplamKat: 5, binaYasi: 15, enlem: 38.4380, boylam: 27.1420),
@@ -145,7 +145,11 @@ Future<void> _ornekVeri(AppState s) async {
   emsaller('arsa', 'satilik', 'Muğla', 'Bodrum', 'Yalıkavak', 37.102, 27.290, 17000, [560, 650, 750, 850, 950]);
   emsaller('arsa', 'satilik', 'Muğla', 'Bodrum', 'Gündoğan', 37.106, 27.328, 14500, [550, 620]);
 
-  for (final m in liste) {
+  // Emsal (kapanmış) kayıtlar önce kaydedilir; portföy listesinde aktif ilanlar üstte kalır.
+  for (final m in liste.where((m) => m.kapandi)) {
+    await s.saveMulk(m);
+  }
+  for (final m in liste.where((m) => !m.kapandi)) {
     await s.saveMulk(m);
   }
 }

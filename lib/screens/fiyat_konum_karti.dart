@@ -115,6 +115,11 @@ class FiyatKonumKarti extends StatelessWidget {
                   'İlan: ${tl(k.ilanBirim!)} / m² · Emsal medyanı: ${tl(k.medyanBirim!)} / m² '
                   '(${k.emsalSayisi} kapanmış emsal)',
                   style: const TextStyle(fontSize: 13, height: 1.4)),
+              if (k.sapma!.abs() > 0.5) ...[
+                const SizedBox(height: 4),
+                const Text('Fark çok büyük: ilanın fiyatını, m² değerini ve işlem türünü (satılık/kiralık) kontrol edin.',
+                    style: TextStyle(color: Renk.kirmizi, fontSize: 12, height: 1.4)),
+              ],
               const SizedBox(height: 4),
               Text(
                   k.endeksliDuzeltme
