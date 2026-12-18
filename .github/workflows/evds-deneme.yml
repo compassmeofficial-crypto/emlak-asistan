@@ -10,25 +10,28 @@ jobs:
   ara:
     runs-on: ubuntu-latest
     steps:
-      - name: Veri gruplarinda "birim fiyat" / "konut" ara
+      - name: Birim fiyat gruplarinin serileri ve son degerleri
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request
+          import json, os, urllib.request, datetime
           B = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
           H = {"key": os.environ["KEY"]}
           def get(p):
               r = urllib.request.Request(B + "/" + p, headers=H)
-              return urllib.request.urlopen(r, timeout=60).read().decode()
-          t = get("datagroups/mode=0&type=json")
-          print("ilk 300 karakter:", t[:300])
-          try:
-              g = json.loads(t)
-          except Exception as e:
-              print("json degil", e); raise SystemExit
-          for x in g:
-              ad = (x.get("DATAGROUP_NAME","")+" "+x.get("DATAGROUP_NAME_ENG","")).lower()
-              if any(k in ad for k in ("birim fiyat","konut","unit price","housing","residential")):
-                  print(x.get("DATAGROUP_CODE"), "|", x.get("DATAGROUP_NAME"), "|", x.get("FREQUENCY_STR"))
+              return json.loads(urllib.request.urlopen(r, timeout=60).read().decode())
+          bit = datetime.date.today().strftime("%d-%m-%Y")
+          for grup in ("bie_birimfiyat", "bie_bk", "bie_dbfy", "bie_obfy"):
+              print("=====", grup)
+              for s in get(f"serieList/type=json&code={grup}"):
+                  kod = s["SERIE_CODE"]
+                  try:
+                      v = get(f"series={kod}&startDate=01-01-2022&endDate={bit}&type=json")
+                      alan = kod.replace(".", "_")
+                      nok = [(i["Tarih"], i.get(alan)) for i in v["items"] if i.get(alan) not in (None, "")]
+                      son = nok[-2:] if nok else None
+                  except Exception as e:
+                      son = "hata " + str(e)[:60]
+                  print(kod, "|", s["SERIE_NAME"], "|", s["FREQUENCY_STR"], "|", son)
           PY
