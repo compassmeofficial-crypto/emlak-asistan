@@ -28,7 +28,8 @@ jobs:
       - name: SQLite web dosyası (sqlite3.wasm)
         run: |
           set -eo pipefail
-          VER=$(grep -A4 '^  sqlite3:$' pubspec.lock | grep 'version:' | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          grep -n -A9 '^  sqlite3:$' pubspec.lock || true
+          VER=$(awk '/^  sqlite3:$/{f=1} f&&/^    version:/{gsub(/[" ]/,"",$2); print $2; exit}' pubspec.lock)
           echo "sqlite3 paket sürümü: $VER"
           if ! curl -fsSL "https://api.github.com/repos/simolus3/sqlite3.dart/releases/tags/sqlite3-$VER" -o /tmp/rel.json; then
             echo "Etiket bulunamadı, yakın sürümler:"
@@ -42,6 +43,7 @@ jobs:
           ls -la web/sqlite3.wasm
       - name: Derle
         run: |
+          set -eo pipefail
           flutter build web -t lib/main_web.dart --release --no-web-resources-cdn --no-wasm-dry-run 2>&1 | tail -25
           # Alt dizinde de çalışsın diye göreli taban adresi
           sed -i 's#<base href="/">#<base href="./">#' build/web/index.html
