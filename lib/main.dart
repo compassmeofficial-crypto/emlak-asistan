@@ -88,7 +88,7 @@ class _BaslatState extends State<_Baslat> {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: tasarimTemasi(),
-          home: const AcilisKapisi(
+          home: AcilisKapisi(
             sure: _animasyonSuresi,
             child: Scaffold(
               body: Center(
