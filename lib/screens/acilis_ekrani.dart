@@ -16,8 +16,7 @@ const _altin = Color(0xFFD8AE55);
 const _altinKoyu = Color(0xFFA97B28);
 
 /// Açılışta ~2,4 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
-/// Ekrana dokunmak animasyonu atlar. Sistem "animasyonları azalt" açıksa
-/// animasyon hiç oynatılmaz.
+/// Ekrana dokunmak animasyonu atlar.
 class AcilisKapisi extends StatefulWidget {
   const AcilisKapisi({super.key, required this.child, this.sure = const Duration(milliseconds: 2400)});
   final Widget child;
@@ -28,7 +27,10 @@ class AcilisKapisi extends StatefulWidget {
 }
 
 class _AcilisKapisiState extends State<AcilisKapisi> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: widget.sure);
+  // preserve: sistemde "animasyonları kaldır" (ya da animasyon ölçeği 0) olsa bile
+  // açılış animasyonu normal hızda oynar; marka ekranı kısa ve atlanabilir olduğu için.
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: widget.sure, animationBehavior: AnimationBehavior.preserve);
   bool _bitti = false;
   bool _basladi = false;
 
@@ -45,11 +47,7 @@ class _AcilisKapisiState extends State<AcilisKapisi> with SingleTickerProviderSt
     super.didChangeDependencies();
     if (_basladi) return;
     _basladi = true;
-    if (MediaQuery.of(context).disableAnimations) {
-      _bitti = true;
-    } else {
-      _c.forward();
-    }
+    _c.forward();
   }
 
   void _bitir() {

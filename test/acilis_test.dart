@@ -31,11 +31,15 @@ void main() {
     expect(find.text('ANA EKRAN'), findsOneWidget);
   });
 
-  testWidgets('animasyonları azalt açıksa doğrudan uygulama açılır', (tester) async {
+  testWidgets('animasyonları azalt açık olsa da açılış ekranı gösterilir', (tester) async {
     await tester.pumpWidget(const MediaQuery(
       data: MediaQueryData(disableAnimations: true),
       child: MaterialApp(home: AcilisKapisi(child: Scaffold(body: Text('ANA EKRAN')))),
     ));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(kUygulamaAdi), findsOneWidget);
+    expect(find.text('ANA EKRAN'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
     expect(find.text('ANA EKRAN'), findsOneWidget);
   });
