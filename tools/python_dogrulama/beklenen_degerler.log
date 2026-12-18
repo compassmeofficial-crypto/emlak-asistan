@@ -1,0 +1,45 @@
+CALC1 tek taraf %2 KDV20: r=(100000.0, 20000.0, 120000.0)
+CALC2 KDV 0: r=(75000.0, 0.0, 75000.0)
+CALC3 giderisiz: r=(6.0, 6.0, 16.666666666666668)
+CALC4 fiyat 0: r=(0, 0, None)
+CALC5 gider>kira: r=(0.48, -0.24, None)
+CALC6 kapora>fiyat: r=(0, 1200000.0)
+CALC7 ceza %150: r=(4750000, 0)
+CALC8 ceza 0: r=(4750000, 250000.0)
+MATCH1 sınırda %10 (4.620.000): r=(80, False)
+MATCH2 sınır üstü (4.620.001): r=None
+MATCH3 min altı: r=None
+MATCH4 min üstü ve içinde: r=(100, True)
+MATCH5 ilçe farklı: r=None
+MATCH6 oda yetersiz: r=None
+MATCH7 m2 yetersiz: r=None
+MATCH8 yalnız bütçe, içinde: r=(100, True)
+MATCH9 yalnız bütçe, yakın: r=(50, False)
+MATCH10 bütçe+ilçe yakın: r=(69, False)
+MATCH11 bütçe+ilçe+oda yakın: r=(76, False)
+MATCH12 kiralık: r=(100, True)
+MATCH13 ilçe+oda (bütçesiz): r=(100, True)
+VAL1 mesafe ağırlıklı: low=5000000.0, mid=5000000.0, high=5000000.0, conf=40, cv=0.1633
+VAL2 eşit ağırlık: low=4000000.0, mid=5000000.0, high=6000000.0, conf=55, cv=0.1633, cv_pct=16
+VAL3 tazelik ağırlıklı: low=4000000.0, mid=5000000.0, high=5000000.0, conf=55
+VAL4 3 geçerli: mid=5000000.0, conf=75
+VAL5 emsal daha yeni: mid=4850000.0
+VAL6 özne üst kat: mid=4900000.0
+VAL7 3. kat asansörsüz: mid=5000000.0
+VAL8 özne asansörlü emsal asansörsüz: mid=5208333.333333334
+VAL9 notlar: n3_has_n_lt_5=True, cv_prices_4_5_6=0.1633
+VAL10 alan 150: mid=7500000.0
+VAL11 birleşik: mid=5304500.0, expect=5304500.0
+VAL12 mükemmel: conf=100
+VAL13 3 özdeş: conf=75
+VAL14 dağınık: conf=15, cv=0.5376
+WQ1 eşit ağırlık q.5: r=2
+WQ2 ağır son: r=3
+WQ3 sırasız giriş: r=2
+WQ4 q=1: r=3
+WQ5 q=0: r=1
+HAV1 İstanbul-Ankara: km=349.356
+HAV2 simetri: a=139.688635, b=139.688635
+HAV3 1 derece boylam ekvatorda: km=111.1949
+AREA sınır 135/100: diff=0.35, gt=False, d136=True
+AGE 365 gün önce: d=365, d366=366

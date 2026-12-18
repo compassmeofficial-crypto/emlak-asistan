@@ -1,0 +1,260 @@
+import 'package:flutter/foundation.dart';
+
+import 'db.dart';
+import 'emsal_bank.dart';
+import 'matching.dart';
+import 'models.dart';
+import 'valuation.dart';
+
+/// Uygulamanın tek durum nesnesi: yerel veritabanı + bellek önbelleği.
+class AppState extends ChangeNotifier {
+  AppState(this.db);
+
+  final Db db;
+
+  // Ücretsiz plan sınırları.
+  static const int freeMulkLimit = 10;
+  static const int freeMusteriLimit = 20;
+  static const int freeDegerlemeAylik = 3;
+
+  /// Ücretsiz sınırda yalnızca kapanmamış (aktif/pasif) mülkler sayılır;
+  /// kapanmış işler emsal bankasını besler ve kotayı tüketmemelidir.
+  static bool mulkLimitiDoldu(Iterable<Mulk> liste) =>
+      liste.where((m) => !m.kapandi).length >= freeMulkLimit;
+
+  List<Mulk> mulkler = [];
+  List<Musteri> musteriler = [];
+  List<Talep> talepler = [];
+  List<Hatirlatici> hatirlaticilar = [];
+  Map<String, String> ayar = {};
+
+  bool get isPro => ayar['pro'] == '1';
+  String get adSoyad => ayar['ad'] ?? '';
+  String get ofis => ayar['ofis'] ?? '';
+  String get telefon => ayar['telefon'] ?? '';
+
+  Future<void> load() async {
+    mulkler = (await db.all('mulk', orderBy: 'id DESC')).map(Mulk.fromMap).toList();
+    musteriler =
+        (await db.all('musteri', orderBy: 'ad COLLATE NOCASE')).map(Musteri.fromMap).toList();
+    talepler = (await db.all('talep')).map(Talep.fromMap).toList();
+    hatirlaticilar =
+        (await db.all('hatirlatici', orderBy: 'zaman')).map(Hatirlatici.fromMap).toList();
+    ayar = await db.readSettings();
+    notifyListeners();
+  }
+
+  Mulk? mulkById(int? id) {
+    if (id == null) return null;
+    for (final m in mulkler) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+
+  Musteri? musteriById(int? id) {
+    if (id == null) return null;
+    for (final m in musteriler) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+
+  List<Talep> taleplerOf(int musteriId) =>
+      talepler.where((t) => t.musteriId == musteriId).toList();
+
+  // ---- Mülk ----
+
+  /// Hata varsa kullanıcıya gösterilecek mesajı döner, başarıda null.
+  Future<String?> saveMulk(Mulk m) async {
+    if (m.id == null) {
+      if (!isPro && mulkLimitiDoldu(mulkler)) {
+        return 'Ücretsiz planda en çok $freeMulkLimit mülk eklenebilir. '
+            'Sınırsız kayıt için Pro\'ya geçin.';
+      }
+      m.id = await db.insert('mulk', m.toMap());
+    } else {
+      await db.update('mulk', m.id!, m.toMap());
+    }
+    await load();
+    return null;
+  }
+
+  Future<void> deleteMulk(int id) async {
+    await db.delete('mulk', id);
+    await db.db.delete('degerleme', where: 'mulk_id = ?', whereArgs: [id]);
+    await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [id]);
+    await db.db.delete('hatirlatici', where: 'mulk_id = ?', whereArgs: [id]);
+    await db.db.delete('aktivite', where: 'mulk_id = ?', whereArgs: [id]);
+    await load();
+  }
+
+  // ---- Müşteri ----
+
+  Future<String?> saveMusteri(Musteri m) async {
+    if (m.id == null) {
+      if (!isPro && musteriler.length >= freeMusteriLimit) {
+        return 'Ücretsiz planda en çok $freeMusteriLimit müşteri eklenebilir. '
+            'Sınırsız kayıt için Pro\'ya geçin.';
+      }
+      m.id = await db.insert('musteri', m.toMap());
+    } else {
+      await db.update('musteri', m.id!, m.toMap());
+    }
+    await load();
+    return null;
+  }
+
+  Future<void> deleteMusteri(int id) async {
+    await db.delete('musteri', id);
+    for (final t in ['talep', 'aktivite', 'hatirlatici']) {
+      await db.db.delete(t, where: 'musteri_id = ?', whereArgs: [id]);
+    }
+    await db.db.update('mulk', {'sahip_musteri_id': null},
+        where: 'sahip_musteri_id = ?', whereArgs: [id]);
+    await load();
+  }
+
+  Future<void> setAsama(Musteri m, String asama) async {
+    m.asama = asama;
+    await db.update('musteri', m.id!, m.toMap());
+    await load();
+  }
+
+  // ---- Talep ----
+
+  Future<void> saveTalep(Talep t) async {
+    if (t.id == null) {
+      t.id = await db.insert('talep', t.toMap());
+    } else {
+      await db.update('talep', t.id!, t.toMap());
+    }
+    await load();
+  }
+
+  Future<void> deleteTalep(int id) async {
+    await db.delete('talep', id);
+    await load();
+  }
+
+  // ---- Aktivite ----
+
+  Future<List<Aktivite>> aktiviteOf(int musteriId) async {
+    final rows = await db.all('aktivite',
+        where: 'musteri_id = ?', args: [musteriId], orderBy: 'tarih DESC');
+    return rows.map(Aktivite.fromMap).toList();
+  }
+
+  Future<void> addAktivite(Aktivite a) async {
+    await db.insert('aktivite', a.toMap());
+    notifyListeners();
+  }
+
+  // ---- Hatırlatıcı ----
+
+  Future<void> saveHatirlatici(Hatirlatici h) async {
+    if (h.id == null) {
+      h.id = await db.insert('hatirlatici', h.toMap());
+    } else {
+      await db.update('hatirlatici', h.id!, h.toMap());
+    }
+    await load();
+  }
+
+  Future<void> toggleHatirlatici(Hatirlatici h) async {
+    h.yapildi = !h.yapildi;
+    await db.update('hatirlatici', h.id!, h.toMap());
+    await load();
+  }
+
+  Future<void> deleteHatirlatici(int id) async {
+    await db.delete('hatirlatici', id);
+    await load();
+  }
+
+  // ---- Eşleştirme ----
+
+  List<MatchResult> eslesmelerMulk(Mulk m) {
+    final out = <MatchResult>[];
+    for (final t in talepler) {
+      final r = Matcher.match(m, t);
+      if (r != null) out.add(r);
+    }
+    out.sort((a, b) => b.score.compareTo(a.score));
+    return out;
+  }
+
+  List<MatchResult> eslesmelerMusteri(int musteriId) {
+    final out = <MatchResult>[];
+    final ts = taleplerOf(musteriId);
+    for (final m in mulkler) {
+      for (final t in ts) {
+        final r = Matcher.match(m, t);
+        if (r != null) out.add(r);
+      }
+    }
+    out.sort((a, b) => b.score.compareTo(a.score));
+    return out;
+  }
+
+  // ---- Emsal bankası ----
+
+  /// Kapanmış işlerden bu mülke uygun emsalleri seçer.
+  List<BankComp> bankaEmsalleri(Mulk m) => EmsalBank.select(m, mulkler);
+
+  // ---- Değerleme ----
+
+  /// Ücretsiz planda aylık hak dolduysa mesaj döner.
+  Future<String?> degerlemeHakkiMesaji() async {
+    if (isPro) return null;
+    final now = DateTime.now();
+    final used =
+        await db.countSince('degerleme', 'tarih', DateTime(now.year, now.month));
+    if (used >= freeDegerlemeAylik) {
+      return 'Ücretsiz planda ayda $freeDegerlemeAylik değerleme yapılabilir. '
+          'Sınırsız değerleme için Pro\'ya geçin.';
+    }
+    return null;
+  }
+
+  Future<void> kaydetDegerleme(DegerlemeKaydi k, {List<EmsalVeri>? emsaller}) async {
+    await db.insert('degerleme', k.toMap());
+    if (k.mulkId != null && emsaller != null) {
+      await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [k.mulkId]);
+      final now = DateTime.now();
+      for (final e in emsaller) {
+        await db.insert('emsal', {
+          'mulk_id': k.mulkId,
+          'mesafe_km': e.distanceKm,
+          'm2': e.areaM2,
+          'fiyat': e.price,
+          'bina_yasi': e.buildingAge,
+          'kat': e.floor,
+          'toplam_kat': e.totalFloors,
+          'asansor': e.hasElevator == null ? null : (e.hasElevator! ? 1 : 0),
+          'otopark': e.hasParking == null ? null : (e.hasParking! ? 1 : 0),
+          'gun_once': e.ageDays,
+          'tarih': now.toIso8601String(),
+          'kaynak': 'danisman',
+        });
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<List<DegerlemeKaydi>> degerlemelerOf(int mulkId) async {
+    final rows = await db.all('degerleme',
+        where: 'mulk_id = ?', args: [mulkId], orderBy: 'tarih DESC');
+    return rows.map(DegerlemeKaydi.fromMap).toList();
+  }
+
+  // ---- Ayarlar ----
+
+  Future<void> setAyar(String key, String value) async {
+    await db.writeSetting(key, value);
+    ayar = {...ayar, key: value};
+    notifyListeners();
+  }
+
+  Future<void> setPro(bool value) => setAyar('pro', value ? '1' : '0');
+}

@@ -1,0 +1,493 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../app_state.dart';
+import '../models.dart';
+import '../services/pdf_service.dart';
+import '../widgets.dart';
+import 'customers_screen.dart';
+import 'paywall.dart';
+import '../emsal_bank.dart';
+import '../matching.dart';
+import 'valuation_screen.dart';
+
+const _turlar = {'daire': 'Daire', 'arsa': 'Arsa', 'isyeri': 'İşyeri'};
+const _islemler = {'satilik': 'Satılık', 'kiralik': 'Kiralık'};
+const _durumlar = {
+  'aktif': 'Aktif',
+  'satildi': 'Satıldı',
+  'kiralandi': 'Kiralandı',
+  'pasif': 'Pasif',
+};
+
+String _numText(double v) =>
+    v == 0 ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
+
+class PortfolioScreen extends StatefulWidget {
+  const PortfolioScreen({super.key});
+
+  @override
+  State<PortfolioScreen> createState() => _PortfolioScreenState();
+}
+
+class _PortfolioScreenState extends State<PortfolioScreen> {
+  String _query = '';
+  String _islem = 'hepsi';
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final now = DateTime.now();
+    final q = _query.trim();
+    final list = s.mulkler.where((m) {
+      if (_islem != 'hepsi' && m.islem != _islem) return false;
+      if (q.isEmpty) return true;
+      return trContains('${m.baslik} ${m.konum}', q);
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Portföy')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const MulkFormScreen())),
+        icon: const Icon(Icons.add),
+        label: const Text('Mülk ekle'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Başlık veya konum ara',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (v) => setState(() => _query = v),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Row(
+              children: [
+                for (final e in {'hepsi': 'Hepsi', ..._islemler}.entries)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(e.value),
+                      selected: _islem == e.key,
+                      onSelected: (_) => setState(() => _islem = e.key),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: list.isEmpty
+                ? const Center(child: Text('Henüz mülk yok.'))
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                    itemCount: list.length,
+                    itemBuilder: (context, i) {
+                      final m = list[i];
+                      final expiring = m.yetkiBitis != null &&
+                          m.yetkiBitis!.difference(now).inDays <= 30;
+                      return Card(
+                        child: ListTile(
+                          title: Text(m.baslik),
+                          subtitle: Text(
+                              '${m.konum.isEmpty ? '' : '${m.konum} · '}'
+                              '${m.m2.toStringAsFixed(0)} m² · ${m.oda} oda'
+                              '${m.durum != 'aktif' ? ' · ${_durumlar[m.durum]}' : ''}'),
+                          trailing: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(tl(m.fiyat),
+                                  style: const TextStyle(fontWeight: FontWeight.w600)),
+                              if (expiring)
+                                Text('Yetki bitiyor',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: Theme.of(context).colorScheme.error)),
+                            ],
+                          ),
+                          onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => MulkDetailScreen(id: m.id!))),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class MulkDetailScreen extends StatelessWidget {
+  const MulkDetailScreen({super.key, required this.id});
+  final int id;
+
+  Future<void> _pdf(BuildContext context, AppState s, Mulk m) async {
+    try {
+      final f = await PdfService.propertyPdf(
+        mulk: m,
+        danisman: s.adSoyad,
+        ofis: s.ofis,
+        telefon: s.telefon,
+        imza: !s.isPro,
+      );
+      await PdfService.share(f, text: m.baslik);
+    } catch (e) {
+      if (context.mounted) snack(context, 'PDF oluşturulamadı: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final m = s.mulkById(id);
+    if (m == null) {
+      return Scaffold(
+          appBar: AppBar(), body: const Center(child: Text('Kayıt bulunamadı.')));
+    }
+    final matches = s.eslesmelerMulk(m);
+    final owner = s.musteriById(m.sahipMusteriId);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(m.baslik, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => MulkFormScreen(mulk: m))),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () async {
+              if (await confirm(context, 'Bu mülk silinsin mi?')) {
+                await s.deleteMulk(id);
+                if (context.mounted) Navigator.pop(context);
+              }
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(tl(m.fiyat), style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          KeyValue('Tür / işlem', '${_turlar[m.tur]} · ${_islemler[m.islem]}'),
+          KeyValue('Durum', _durumlar[m.durum] ?? m.durum),
+          if (m.kapandi && m.kapanisFiyat != null) KeyValue('Kapanış fiyatı', tl(m.kapanisFiyat!)),
+          if (m.konum.isNotEmpty) KeyValue('Konum', m.konum),
+          if (m.ada.isNotEmpty || m.parsel.isNotEmpty)
+            KeyValue('Ada / parsel', '${m.ada} / ${m.parsel}'),
+          KeyValue('Alan', '${m.m2.toStringAsFixed(0)} m²'),
+          KeyValue('Oda', '${m.oda}'),
+          KeyValue('Kat',
+              m.toplamKat == null ? '${m.kat}' : '${m.kat} / ${m.toplamKat}'),
+          KeyValue('Bina yaşı', '${m.binaYasi}'),
+          KeyValue('Asansör / otopark',
+              '${m.asansor ? 'Var' : 'Yok'} / ${m.otopark ? 'Var' : 'Yok'}'),
+          if (m.yetkiBitis != null) KeyValue('Yetki bitişi', fmtDate(m.yetkiBitis!)),
+          if (owner != null)
+            KeyValue('Mülk sahibi', '${owner.ad} ${owner.telefon}'),
+          if (m.notlar.trim().isNotEmpty) KeyValue('Notlar', m.notlar),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => ValuationScreen(mulk: m))),
+                icon: const Icon(Icons.analytics_outlined),
+                label: const Text('Değerle'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _pdf(context, s, m),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('Sunum PDF\'i'),
+              ),
+            ],
+          ),
+          SectionTitle('Eşleşen müşteriler (${matches.length})'),
+          if (matches.isEmpty)
+            const Text('Bu mülke uyan müşteri talebi yok.')
+          else
+            for (final r in matches)
+              Card(
+                child: ListTile(
+                  title: Text(s.musteriById(r.talep.musteriId)?.ad ?? '-'),
+                  subtitle: Text(
+                      '${r.exact ? '' : 'Yakın eşleşme · '}${r.reasons.join(', ')}'),
+                  trailing: Text('%${r.score}',
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) =>
+                              MusteriDetailScreen(id: r.talep.musteriId))),
+                ),
+              ),
+          const SectionTitle('Son değerlemeler'),
+          FutureBuilder<List<DegerlemeKaydi>>(
+            future: s.degerlemelerOf(id),
+            builder: (context, snap) {
+              final list = snap.data ?? const <DegerlemeKaydi>[];
+              if (list.isEmpty) return const Text('Henüz değerleme yapılmadı.');
+              return Column(
+                children: [
+                  for (final d in list.take(3))
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('${tlRound(d.alt)} - ${tlRound(d.ust)}'),
+                      subtitle: Text(
+                          '${fmtDate(d.tarih)} · güven ${d.guven}/100'),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class MulkFormScreen extends StatefulWidget {
+  const MulkFormScreen({super.key, this.mulk});
+  final Mulk? mulk;
+
+  @override
+  State<MulkFormScreen> createState() => _MulkFormScreenState();
+}
+
+class _MulkFormScreenState extends State<MulkFormScreen> {
+  final _form = GlobalKey<FormState>();
+  late final Mulk _m;
+  final _baslik = TextEditingController();
+  final _il = TextEditingController();
+  final _ilce = TextEditingController();
+  final _mahalle = TextEditingController();
+  final _ada = TextEditingController();
+  final _parsel = TextEditingController();
+  final _m2 = TextEditingController();
+  final _oda = TextEditingController();
+  final _kat = TextEditingController();
+  final _toplamKat = TextEditingController();
+  final _yas = TextEditingController();
+  final _fiyat = TextEditingController();
+  final _kapanis = TextEditingController();
+  final _koord = TextEditingController();
+  final _notlar = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Kopya üzerinde çalışılır; kaydedilmeden çıkılırsa listedeki kayıt değişmez.
+    _m = widget.mulk == null ? Mulk() : Mulk.fromMap(widget.mulk!.toMap());
+    _baslik.text = _m.baslik;
+    _il.text = _m.il;
+    _ilce.text = _m.ilce;
+    _mahalle.text = _m.mahalle;
+    _ada.text = _m.ada;
+    _parsel.text = _m.parsel;
+    _m2.text = _numText(_m.m2);
+    _oda.text = _m.oda == 0 ? '' : '${_m.oda}';
+    _kat.text = '${_m.kat}';
+    _toplamKat.text = _m.toplamKat == null ? '' : '${_m.toplamKat}';
+    _yas.text = '${_m.binaYasi}';
+    _fiyat.text = _numText(_m.fiyat);
+    _kapanis.text = _m.kapanisFiyat == null ? '' : _numText(_m.kapanisFiyat!);
+    _koord.text =
+        (_m.enlem == null || _m.boylam == null) ? '' : '${_m.enlem}, ${_m.boylam}';
+    _notlar.text = _m.notlar;
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _baslik, _il, _ilce, _mahalle, _ada, _parsel, _m2, _oda, _kat,
+      _toplamKat, _yas, _fiyat, _kapanis, _koord, _notlar,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _m.yetkiBitis ?? now.add(const Duration(days: 90)),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (d != null && mounted) setState(() => _m.yetkiBitis = d);
+  }
+
+  Future<void> _pickOwner() async {
+    final s = context.read<AppState>();
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Mülk sahibi'),
+        children: [
+          SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, -1),
+              child: const Text('Seçilmedi')),
+          for (final c in s.musteriler)
+            SimpleDialogOption(
+                onPressed: () => Navigator.pop(ctx, c.id),
+                child: Text(c.ad)),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _m.sahipMusteriId = picked == -1 ? null : picked);
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate()) return;
+    final koordMetin = _koord.text.trim();
+    final koord = koordMetin.isEmpty ? null : parseLatLng(koordMetin);
+    if (koordMetin.isNotEmpty && koord == null) {
+      snack(context, 'Koordinat biçimi: 41.0082, 28.9784 (Türkiye sınırları içinde)');
+      return;
+    }
+    _m
+      ..baslik = _baslik.text.trim()
+      ..il = _il.text.trim()
+      ..ilce = _ilce.text.trim()
+      ..mahalle = _mahalle.text.trim()
+      ..ada = _ada.text.trim()
+      ..parsel = _parsel.text.trim()
+      ..m2 = parseNum(_m2.text) ?? 0
+      ..oda = int.tryParse(_oda.text.trim()) ?? 0
+      ..kat = int.tryParse(_kat.text.trim()) ?? 0
+      ..toplamKat = int.tryParse(_toplamKat.text.trim())
+      ..binaYasi = int.tryParse(_yas.text.trim()) ?? 0
+      ..fiyat = parseNum(_fiyat.text) ?? 0
+      ..enlem = koord?.lat
+      ..boylam = koord?.lon
+      ..notlar = _notlar.text.trim();
+    if (_m.kapandi) {
+      _m.kapanisFiyat = parseNum(_kapanis.text);
+      _m.kapanisTarih ??= DateTime.now();
+    } else {
+      _m.kapanisFiyat = null;
+      _m.kapanisTarih = null;
+    }
+    final s = context.read<AppState>();
+    final err = await s.saveMulk(_m);
+    if (!mounted) return;
+    if (err != null) {
+      await showPaywall(context, reason: err);
+      return;
+    }
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final owner = s.musteriById(_m.sahipMusteriId);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.mulk == null ? 'Yeni mülk' : 'Mülkü düzenle'),
+        actions: [TextButton(onPressed: _save, child: const Text('Kaydet'))],
+      ),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            textField(_baslik, 'Başlık', required: true),
+            ChipSelect(
+                label: 'Tür',
+                options: _turlar,
+                value: _m.tur,
+                onChanged: (v) => setState(() => _m.tur = v)),
+            ChipSelect(
+                label: 'İşlem',
+                options: _islemler,
+                value: _m.islem,
+                onChanged: (v) => setState(() => _m.islem = v)),
+            ChipSelect(
+                label: 'Durum',
+                options: _durumlar,
+                value: _m.durum,
+                onChanged: (v) => setState(() => _m.durum = v)),
+            textField(_fiyat, 'Fiyat', suffix: '₺', number: true, required: true),
+            if (_m.kapandi)
+              textField(_kapanis, 'Gerçekleşen kapanış fiyatı', suffix: '₺', number: true),
+            textField(_m2, 'Brüt alan', suffix: 'm²', number: true, required: true),
+            Row(children: [
+              Expanded(child: textField(_oda, 'Oda', keyboard: TextInputType.number)),
+              const SizedBox(width: 12),
+              Expanded(child: textField(_yas, 'Bina yaşı', keyboard: TextInputType.number)),
+            ]),
+            Row(children: [
+              Expanded(
+                  child: textField(_kat, 'Bulunduğu kat',
+                      keyboard: const TextInputType.numberWithOptions(signed: true))),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: textField(_toplamKat, 'Toplam kat',
+                      keyboard: TextInputType.number)),
+            ]),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Asansör var'),
+              value: _m.asansor,
+              onChanged: (v) => setState(() => _m.asansor = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Otopark var'),
+              value: _m.otopark,
+              onChanged: (v) => setState(() => _m.otopark = v),
+            ),
+            const SizedBox(height: 8),
+            textField(_il, 'İl'),
+            textField(_ilce, 'İlçe'),
+            textField(_mahalle, 'Mahalle'),
+            Row(children: [
+              Expanded(child: textField(_ada, 'Ada')),
+              const SizedBox(width: 12),
+              Expanded(child: textField(_parsel, 'Parsel')),
+            ]),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Yetki sözleşmesi bitişi'),
+              subtitle: Text(_m.yetkiBitis == null
+                  ? 'Seçilmedi'
+                  : fmtDate(_m.yetkiBitis!)),
+              trailing: const Icon(Icons.event),
+              onTap: _pickDate,
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Mülk sahibi'),
+              subtitle: Text(owner?.ad ?? 'Seçilmedi'),
+              trailing: const Icon(Icons.person_search_outlined),
+              onTap: _pickOwner,
+            ),
+            const SizedBox(height: 8),
+            textField(_koord, 'Koordinat (Haritalar\'dan kopyala: 41.0082, 28.9784)'),
+            textField(_notlar, 'Notlar', lines: 3),
+          ],
+        ),
+      ),
+    );
+  }
+}

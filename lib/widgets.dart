@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+final NumberFormat _tl =
+    NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0);
+
+String tl(num v) => _tl.format(v);
+
+/// Değerleme çıktılarını yuvarlayarak gösterir (varsayılan 10.000 ₺).
+String tlRound(num v, {int step = 10000}) => tl((v / step).round() * step);
+
+String fmtDate(DateTime d) => DateFormat('d MMM y', 'tr_TR').format(d);
+String fmtDateTime(DateTime d) => DateFormat('d MMM y HH:mm', 'tr_TR').format(d);
+
+/// "1.500.000", "1500000", "85,5" ve "85.5" biçimlerini okur.
+double? parseNum(String input) {
+  var s = input.trim().replaceAll(' ', '');
+  if (s.isEmpty) return null;
+  if (s.contains(',')) {
+    s = s.replaceAll('.', '').replaceAll(',', '.');
+  } else if (RegExp(r'^\d{1,3}(\.\d{3})+$').hasMatch(s)) {
+    s = s.replaceAll('.', '');
+  }
+  return double.tryParse(s);
+}
+
+/// WhatsApp için ülke kodlu numara (Türkiye varsayılır).
+String waNumber(String phone) {
+  var d = phone.replaceAll(RegExp(r'\D'), '');
+  if (d.startsWith('00')) d = d.substring(2);
+  if (d.startsWith('0')) {
+    d = '90${d.substring(1)}';
+  } else if (d.length == 10) {
+    d = '90$d';
+  }
+  return d;
+}
+
+void snack(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+Future<void> openUri(BuildContext context, Uri uri) async {
+  try {
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) snack(context, 'Açılamadı.');
+  } catch (_) {
+    if (context.mounted) snack(context, 'Açılamadı.');
+  }
+}
+
+Future<bool> confirm(BuildContext context, String message,
+    {String okLabel = 'Sil'}) async {
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      content: Text(message),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Vazgeç')),
+        FilledButton(
+            onPressed: () => Navigator.pop(ctx, true), child: Text(okLabel)),
+      ],
+    ),
+  );
+  return r ?? false;
+}
+
+/// Metin alanı; liste içinde alt boşluk bırakır.
+Widget textField(
+  TextEditingController c,
+  String label, {
+  String? suffix,
+  bool number = false,
+  bool required = false,
+  int lines = 1,
+  TextInputType? keyboard,
+}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: c,
+      maxLines: lines,
+      keyboardType: keyboard ??
+          (number
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.text),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixText: suffix,
+        border: const OutlineInputBorder(),
+      ),
+      validator: required
+          ? (v) {
+              if (v == null || v.trim().isEmpty) return 'Zorunlu alan';
+              if (number && parseNum(v) == null) return 'Sayı girin';
+              return null;
+            }
+          : null,
+    ),
+  );
+}
+
+/// Küçük seçenek kümeleri için seçim çipleri.
+class ChipSelect extends StatelessWidget {
+  const ChipSelect({
+    super.key,
+    required this.label,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final Map<String, String> options;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: options.entries
+                .map((e) => ChoiceChip(
+                      label: Text(e.value),
+                      selected: value == e.key,
+                      onSelected: (_) => onChanged(e.key),
+                    ))
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Bilinmiyor / Var / Yok" üçlü seçimi (null = bilinmiyor).
+const triOptions = {'?': 'Bilinmiyor', '1': 'Var', '0': 'Yok'};
+
+String triOf(bool? v) => v == null ? '?' : (v ? '1' : '0');
+bool? triToBool(String v) => v == '?' ? null : v == '1';
+
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.trailing});
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 20, 0, 8),
+      child: Row(
+        children: [
+          Expanded(
+              child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+  }
+}
+
+class KeyValue extends StatelessWidget {
+  const KeyValue(this.k, this.v, {super.key});
+  final String k;
+  final String v;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+              width: 120,
+              child: Text(k, style: Theme.of(context).textTheme.bodyMedium)),
+          Expanded(
+              child: Text(v,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600))),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,332 @@
+bool _b(Object? v) => v == 1 || v == true;
+int _i(bool v) => v ? 1 : 0;
+DateTime? _d(Object? v) => v == null ? null : DateTime.tryParse(v as String);
+double _n(Object? v) => (v as num?)?.toDouble() ?? 0;
+
+class Mulk {
+  Mulk({
+    this.id,
+    this.baslik = '',
+    this.tur = 'daire',
+    this.islem = 'satilik',
+    this.il = '',
+    this.ilce = '',
+    this.mahalle = '',
+    this.ada = '',
+    this.parsel = '',
+    this.enlem,
+    this.boylam,
+    this.m2 = 0,
+    this.oda = 0,
+    this.kat = 1,
+    this.toplamKat,
+    this.binaYasi = 0,
+    this.asansor = false,
+    this.otopark = false,
+    this.fiyat = 0,
+    this.durum = 'aktif',
+    this.yetkiBitis,
+    this.sahipMusteriId,
+    this.notlar = '',
+    this.kapanisFiyat,
+    this.kapanisTarih,
+    DateTime? olusturma,
+  }) : olusturma = olusturma ?? DateTime.now();
+
+  int? id;
+  String baslik;
+  String tur; // daire, arsa, isyeri
+  String islem; // satilik, kiralik
+  String il, ilce, mahalle, ada, parsel;
+  double? enlem, boylam;
+  double m2;
+  int oda;
+  int kat;
+  int? toplamKat;
+  int binaYasi;
+  bool asansor, otopark;
+  double fiyat;
+  String durum; // aktif, satildi, kiralandi, pasif
+  DateTime? yetkiBitis;
+  int? sahipMusteriId;
+  String notlar;
+
+  /// Gerçekleşen satış/kira bedeli. Emsal bankasının ana verisi.
+  double? kapanisFiyat;
+  DateTime? kapanisTarih;
+  DateTime olusturma;
+
+  bool get kapandi => durum == 'satildi' || durum == 'kiralandi';
+
+  String get konum => [mahalle, ilce, il].where((e) => e.isNotEmpty).join(', ');
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'baslik': baslik,
+        'tur': tur,
+        'islem': islem,
+        'il': il,
+        'ilce': ilce,
+        'mahalle': mahalle,
+        'ada': ada,
+        'parsel': parsel,
+        'enlem': enlem,
+        'boylam': boylam,
+        'm2': m2,
+        'oda': oda,
+        'kat': kat,
+        'toplam_kat': toplamKat,
+        'bina_yasi': binaYasi,
+        'asansor': _i(asansor),
+        'otopark': _i(otopark),
+        'fiyat': fiyat,
+        'durum': durum,
+        'yetki_bitis': yetkiBitis?.toIso8601String(),
+        'sahip_musteri_id': sahipMusteriId,
+        'notlar': notlar,
+        'kapanis_fiyat': kapanisFiyat,
+        'kapanis_tarih': kapanisTarih?.toIso8601String(),
+        'olusturma': olusturma.toIso8601String(),
+      };
+
+  factory Mulk.fromMap(Map<String, Object?> m) => Mulk(
+        id: m['id'] as int?,
+        baslik: (m['baslik'] as String?) ?? '',
+        tur: (m['tur'] as String?) ?? 'daire',
+        islem: (m['islem'] as String?) ?? 'satilik',
+        il: (m['il'] as String?) ?? '',
+        ilce: (m['ilce'] as String?) ?? '',
+        mahalle: (m['mahalle'] as String?) ?? '',
+        ada: (m['ada'] as String?) ?? '',
+        parsel: (m['parsel'] as String?) ?? '',
+        enlem: (m['enlem'] as num?)?.toDouble(),
+        boylam: (m['boylam'] as num?)?.toDouble(),
+        m2: _n(m['m2']),
+        oda: (m['oda'] as int?) ?? 0,
+        kat: (m['kat'] as int?) ?? 0,
+        toplamKat: m['toplam_kat'] as int?,
+        binaYasi: (m['bina_yasi'] as int?) ?? 0,
+        asansor: _b(m['asansor']),
+        otopark: _b(m['otopark']),
+        fiyat: _n(m['fiyat']),
+        durum: (m['durum'] as String?) ?? 'aktif',
+        yetkiBitis: _d(m['yetki_bitis']),
+        sahipMusteriId: m['sahip_musteri_id'] as int?,
+        notlar: (m['notlar'] as String?) ?? '',
+        kapanisFiyat: (m['kapanis_fiyat'] as num?)?.toDouble(),
+        kapanisTarih: _d(m['kapanis_tarih']),
+        olusturma: _d(m['olusturma']),
+      );
+}
+
+const musteriTurleri = {
+  'alici': 'Alıcı',
+  'kiraci': 'Kiracı',
+  'satici': 'Satıcı',
+};
+
+const asamalar = {
+  'aday': 'Aday',
+  'gosterim': 'Gösterim',
+  'pazarlik': 'Pazarlık',
+  'kapanis': 'Kapanış',
+  'kayip': 'Kayıp',
+};
+
+class Musteri {
+  Musteri({
+    this.id,
+    this.ad = '',
+    this.telefon = '',
+    this.tur = 'alici',
+    this.asama = 'aday',
+    this.kaynak = '',
+    this.notlar = '',
+    DateTime? olusturma,
+  }) : olusturma = olusturma ?? DateTime.now();
+
+  int? id;
+  String ad, telefon, tur, asama, kaynak, notlar;
+  DateTime olusturma;
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'ad': ad,
+        'telefon': telefon,
+        'tur': tur,
+        'asama': asama,
+        'kaynak': kaynak,
+        'notlar': notlar,
+        'olusturma': olusturma.toIso8601String(),
+      };
+
+  factory Musteri.fromMap(Map<String, Object?> m) => Musteri(
+        id: m['id'] as int?,
+        ad: (m['ad'] as String?) ?? '',
+        telefon: (m['telefon'] as String?) ?? '',
+        tur: (m['tur'] as String?) ?? 'alici',
+        asama: (m['asama'] as String?) ?? 'aday',
+        kaynak: (m['kaynak'] as String?) ?? '',
+        notlar: (m['notlar'] as String?) ?? '',
+        olusturma: _d(m['olusturma']),
+      );
+}
+
+class Talep {
+  Talep({
+    this.id,
+    required this.musteriId,
+    this.islem = 'satilik',
+    this.butceMin,
+    this.butceMax,
+    this.ilce = '',
+    this.odaMin = 0,
+    this.m2Min = 0,
+    this.notlar = '',
+  });
+
+  int? id;
+  int musteriId;
+  String islem;
+  double? butceMin, butceMax;
+  String ilce;
+  int odaMin;
+  double m2Min;
+  String notlar;
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'musteri_id': musteriId,
+        'islem': islem,
+        'butce_min': butceMin,
+        'butce_max': butceMax,
+        'ilce': ilce,
+        'oda_min': odaMin,
+        'm2_min': m2Min,
+        'notlar': notlar,
+      };
+
+  factory Talep.fromMap(Map<String, Object?> m) => Talep(
+        id: m['id'] as int?,
+        musteriId: m['musteri_id'] as int,
+        islem: (m['islem'] as String?) ?? 'satilik',
+        butceMin: (m['butce_min'] as num?)?.toDouble(),
+        butceMax: (m['butce_max'] as num?)?.toDouble(),
+        ilce: (m['ilce'] as String?) ?? '',
+        odaMin: (m['oda_min'] as int?) ?? 0,
+        m2Min: _n(m['m2_min']),
+        notlar: (m['notlar'] as String?) ?? '',
+      );
+}
+
+class Aktivite {
+  Aktivite({
+    this.id,
+    this.musteriId,
+    this.mulkId,
+    this.tur = 'not',
+    DateTime? tarih,
+    this.not = '',
+  }) : tarih = tarih ?? DateTime.now();
+
+  int? id;
+  int? musteriId, mulkId;
+  String tur; // arama, gosterim, teklif, not
+  DateTime tarih;
+  String not;
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'musteri_id': musteriId,
+        'mulk_id': mulkId,
+        'tur': tur,
+        'tarih': tarih.toIso8601String(),
+        'aciklama': not,
+      };
+
+  factory Aktivite.fromMap(Map<String, Object?> m) => Aktivite(
+        id: m['id'] as int?,
+        musteriId: m['musteri_id'] as int?,
+        mulkId: m['mulk_id'] as int?,
+        tur: (m['tur'] as String?) ?? 'not',
+        tarih: _d(m['tarih']),
+        not: (m['aciklama'] as String?) ?? '',
+      );
+}
+
+class Hatirlatici {
+  Hatirlatici({
+    this.id,
+    this.musteriId,
+    this.mulkId,
+    required this.zaman,
+    this.metin = '',
+    this.yapildi = false,
+  });
+
+  int? id;
+  int? musteriId, mulkId;
+  DateTime zaman;
+  String metin;
+  bool yapildi;
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'musteri_id': musteriId,
+        'mulk_id': mulkId,
+        'zaman': zaman.toIso8601String(),
+        'metin': metin,
+        'yapildi': _i(yapildi),
+      };
+
+  factory Hatirlatici.fromMap(Map<String, Object?> m) => Hatirlatici(
+        id: m['id'] as int?,
+        musteriId: m['musteri_id'] as int?,
+        mulkId: m['mulk_id'] as int?,
+        zaman: _d(m['zaman']) ?? DateTime.now(),
+        metin: (m['metin'] as String?) ?? '',
+        yapildi: _b(m['yapildi']),
+      );
+}
+
+class DegerlemeKaydi {
+  DegerlemeKaydi({
+    this.id,
+    this.mulkId,
+    DateTime? tarih,
+    required this.alt,
+    required this.orta,
+    required this.ust,
+    required this.guven,
+    this.aciklama = '',
+  }) : tarih = tarih ?? DateTime.now();
+
+  int? id;
+  int? mulkId;
+  DateTime tarih;
+  double alt, orta, ust;
+  int guven;
+  String aciklama;
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'mulk_id': mulkId,
+        'tarih': tarih.toIso8601String(),
+        'alt': alt,
+        'orta': orta,
+        'ust': ust,
+        'guven': guven,
+        'aciklama': aciklama,
+      };
+
+  factory DegerlemeKaydi.fromMap(Map<String, Object?> m) => DegerlemeKaydi(
+        id: m['id'] as int?,
+        mulkId: m['mulk_id'] as int?,
+        tarih: _d(m['tarih']),
+        alt: _n(m['alt']),
+        orta: _n(m['orta']),
+        ust: _n(m['ust']),
+        guven: (m['guven'] as int?) ?? 0,
+        aciklama: (m['aciklama'] as String?) ?? '',
+      );
+}

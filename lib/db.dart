@@ -1,0 +1,111 @@
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+/// Yerel SQLite katmanı. Tüm veri kullanıcının cihazında tutulur.
+class Db {
+  Db._(this.db, this.path);
+
+  final Database db;
+  final String path;
+
+  static Future<Db> open({String? path}) async {
+    final dbPath = path ?? p.join(await getDatabasesPath(), 'emlak.db');
+    final d = await openDatabase(
+      dbPath,
+      version: 2,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_fiyat REAL');
+          await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_tarih TEXT');
+        }
+      },
+      onCreate: (db, version) async {
+        await db.execute('''
+CREATE TABLE mulk(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  baslik TEXT NOT NULL,
+  tur TEXT, islem TEXT, il TEXT, ilce TEXT, mahalle TEXT, ada TEXT, parsel TEXT,
+  enlem REAL, boylam REAL, m2 REAL, oda INTEGER, kat INTEGER, toplam_kat INTEGER,
+  bina_yasi INTEGER, asansor INTEGER, otopark INTEGER, fiyat REAL, durum TEXT,
+  yetki_bitis TEXT, sahip_musteri_id INTEGER, notlar TEXT, olusturma TEXT,
+  kapanis_fiyat REAL, kapanis_tarih TEXT
+)''');
+        await db.execute('''
+CREATE TABLE musteri(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ad TEXT NOT NULL, telefon TEXT, tur TEXT, asama TEXT, kaynak TEXT,
+  notlar TEXT, olusturma TEXT
+)''');
+        await db.execute('''
+CREATE TABLE talep(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  musteri_id INTEGER NOT NULL, islem TEXT, butce_min REAL, butce_max REAL,
+  ilce TEXT, oda_min INTEGER, m2_min REAL, notlar TEXT
+)''');
+        await db.execute('''
+CREATE TABLE aktivite(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  musteri_id INTEGER, mulk_id INTEGER, tur TEXT, tarih TEXT, aciklama TEXT
+)''');
+        await db.execute('''
+CREATE TABLE hatirlatici(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  musteri_id INTEGER, mulk_id INTEGER, zaman TEXT, metin TEXT, yapildi INTEGER
+)''');
+        await db.execute('''
+CREATE TABLE emsal(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mulk_id INTEGER, mesafe_km REAL, m2 REAL, fiyat REAL, bina_yasi INTEGER,
+  kat INTEGER, toplam_kat INTEGER, asansor INTEGER, otopark INTEGER,
+  gun_once INTEGER, tarih TEXT, kaynak TEXT
+)''');
+        await db.execute('''
+CREATE TABLE degerleme(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mulk_id INTEGER, tarih TEXT, alt REAL, orta REAL, ust REAL, guven INTEGER,
+  aciklama TEXT
+)''');
+        await db.execute('CREATE TABLE ayar(anahtar TEXT PRIMARY KEY, deger TEXT)');
+      },
+    );
+    return Db._(d, dbPath);
+  }
+
+  Future<int> insert(String table, Map<String, Object?> values) {
+    final v = Map<String, Object?>.from(values)..remove('id');
+    return db.insert(table, v);
+  }
+
+  Future<void> update(String table, int id, Map<String, Object?> values) async {
+    final v = Map<String, Object?>.from(values)..remove('id');
+    await db.update(table, v, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> delete(String table, int id) async {
+    await db.delete(table, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<Map<String, Object?>>> all(String table,
+      {String? where, List<Object?>? args, String? orderBy}) {
+    return db.query(table, where: where, whereArgs: args, orderBy: orderBy);
+  }
+
+  Future<Map<String, String>> readSettings() async {
+    final rows = await db.query('ayar');
+    return {
+      for (final r in rows) r['anahtar'] as String: (r['deger'] as String?) ?? ''
+    };
+  }
+
+  Future<void> writeSetting(String key, String value) async {
+    await db.insert('ayar', {'anahtar': key, 'deger': value},
+        conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<int> countSince(String table, String dateColumn, DateTime since) async {
+    final r = await db.rawQuery(
+        'SELECT COUNT(*) AS c FROM $table WHERE $dateColumn >= ?',
+        [since.toIso8601String()]);
+    return (r.first['c'] as int?) ?? 0;
+  }
+}

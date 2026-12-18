@@ -1,0 +1,75 @@
+# Emlak Asistan (v1.0 MVP)
+
+Emlak danışmanları için çevrimdışı çalışan CRM, müşteri eşleştirme, hızlı değerleme, sunum PDF'i ve hesaplayıcılar. Flutter (Android öncelikli), yerel SQLite.
+
+Tasarım dokümanı: https://claude.ai/artifact/27FmPmUH2dATe5vnrZrKkX
+
+## Durum (dürüst not)
+
+- Bu kod bir ortamda yazıldı ve **derlenmedi**: orada Dart/Flutter SDK indirilemedi. İlk `flutter analyze` veya `flutter test` birkaç küçük düzeltme isteyebilir (paket sürüm farkları gibi).
+- Değerleme, eşleştirme ve hesaplayıcı mantığı Python'da birebir yazılıp senaryolarla doğrulandı; `test/` altındaki Dart testleri bu sayılara dayanır.
+- Uygulama arayüzü ve Play Billing hiç çalıştırılmadı; gerçek cihazda denenmelidir.
+
+## Kurulum
+
+1. Flutter SDK kurun (stable). `flutter doctor` temiz olsun.
+2. Bu klasörde Android iskeletini üretin (mevcut `lib/`, `test/`, `pubspec.yaml` korunur):
+   ```
+   flutter create --org com.sirketiniz --project-name emlak_asistan --platforms android .
+   ```
+3. Paketleri alın: `flutter pub get`. Sürüm uyuşmazlığı olursa `flutter pub upgrade --major-versions`.
+   `share_plus` ana sürümü değişirse `Share.shareXFiles` çağrıları (`lib/services/pdf_service.dart`, `lib/screens/profile_screen.dart`) yeni API'ye uyarlanmalı.
+4. `android/app/src/main/AndroidManifest.xml` içindeki `<manifest>` altına ekleyin (arama, WhatsApp ve PDF paylaşımı için):
+   ```xml
+   <queries>
+     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="tel"/></intent>
+     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
+   </queries>
+   ```
+5. Testler: `flutter test`. Çalıştırma: `flutter run`.
+
+## Google Play
+
+- Play Console'da iki abonelik oluşturun: ürün kimlikleri `pro_monthly` ve `pro_yearly` (`lib/services/billing.dart`).
+- Abonelik testi için uygulamayı kapalı test kanalına yükleyip lisans test hesabı kullanın.
+- Yayından önce: gizlilik politikası, Veri güvenliği formu, KVKK aydınlatma metni. Kişisel veriler yalnızca cihazda tutulur.
+- Satın alma sunucuda doğrulanmıyor ve iptal/süre bitimi izlenmiyor; üretimden önce sunucu doğrulaması ekleyin.
+
+## Yapı
+
+```
+lib/
+  valuation.dart    değerleme motoru (emsal düzeltme + ağırlıklı medyan + güven puanı)
+  matching.dart     talep-mülk eşleştirme
+  emsal_bank.dart   kapanış bankası: otomatik emsal seçimi, koordinat çözümü, Excel/CSV içe aktarma
+  calculators.dart  komisyon, kira getirisi, kapora
+  models.dart, db.dart, app_state.dart
+  services/         pdf_service.dart, billing.dart
+  screens/          bugün, portföy, müşteriler, araçlar, profil, paywall
+test/               123 birim test: değerleme, eşleştirme, hesaplayıcı, emsal bankası, CSV, koordinat
+tools/python_dogrulama/  beklenen değerlerin bağımsız Python hesabı ve günlükleri
+assets/fonts/       PDF'te Türkçe karakter için DejaVu Sans
+```
+
+## Doğrulama
+
+Dart testlerindeki beklenen değerler `tools/python_dogrulama/` altındaki betiklerle bağımsız olarak hesaplandı (`sh tools/python_dogrulama/calistir.sh`; günlükler `*.log`). Betikler Dart kodunun Python taşımasıdır, kodun kendisini çalıştırmaz. Gerçek doğrulama `flutter test` ile yapılır; bu ortamda Dart SDK'sı indirilemediği için testler henüz çalıştırılmadı.
+
+## Emsal bankası
+
+Mülk "Satıldı" veya "Kiralandı" yapılıp kapanış fiyatı girilince banka dolar. Değerleme ekranında "Bankadan getir" aynı işlem ve türdeki, alanı en çok %35 farklı, son 365 gün içindeki, 3 km içindeki işleri seçer (en çok 10). Koordinat yoksa aynı mahalle 0,5 km, aynı ilçe 2 km sayılır ve emsal "tahmini mesafe" etiketi taşır. Kapanış fiyatı girilmemişse ilan fiyatı kullanılır ve "ilan fiyatı" etiketi görünür. Koordinat, Google Haritalar'dan kopyalanan "41.0082, 28.9784" biçiminde mülk formuna girilir. Excel/CSV yapıştırma, noktalı virgül, sekme veya virgül ayraçlarını tanır; virgül ayraçlıysa ondalık için nokta kullanın.
+
+Veritabanı sürümü 2'ye çıktı (`kapanis_fiyat`, `kapanis_tarih`); mevcut kurulumlar `onUpgrade` ile güncellenir.
+
+## Bilinen eksikler (sonraki iterasyon)
+
+- PDF'te logo yok; yalnızca ofis adı, danışman ve telefon başlığı var.
+- Tapu harcı hesabı yok (oranlar mevzuattan doğrulanınca eklenecek).
+- Bulut senkron, ekip modu, yapay zeka asistanı, yatırımcı modülü yok.
+- Değerleme katsayıları başlangıç varsayımıdır (`ValuationEngine` sabitleri); gerçek kapanış verisiyle kalibre edin.
+- Hatırlatıcılar uygulama içindedir; bildirim gönderilmez.
+- Pro durumu yalnızca satın alınca açılır; abonelik iptal edilince veya süresi bitince kapanmaz (`BillingService`). Gerçek cihazda test ve sunucu doğrulaması gerekir.
+- Yedek alınabilir (Profil), geri yükleme ekranı yok.
+- Uygulama içinde gizlilik politikası / KVKK aydınlatma ekranı yok; Play yayını için ayrıca hazırlanmalı.
+- Portföy listesinde duruma göre (aktif / kapanmış) filtre yok.
+- Android proje dosyaları (`flutter create` üretir), uygulama kimliği, imzalama ve simge henüz yok.
