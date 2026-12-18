@@ -16,7 +16,9 @@ Tasarım dokümanı: https://claude.ai/artifact/27FmPmUH2dATe5vnrZrKkX
 2. Bu klasörde Android iskeletini üretin (mevcut `lib/`, `test/`, `pubspec.yaml` korunur):
    ```
    flutter create --org com.sirketiniz --project-name emlak_asistan --platforms android .
+   rm -f test/widget_test.dart
    ```
+   Flutter varsayılan `test/widget_test.dart` dosyasını ekler; o dosya bu uygulamayı tanımaz ve `flutter test`i bozar, silin.
 3. Paketleri alın: `flutter pub get`. Sürüm uyuşmazlığı olursa `flutter pub upgrade --major-versions`.
    `share_plus` ana sürümü değişirse `Share.shareXFiles` çağrıları (`lib/services/pdf_service.dart`, `lib/screens/profile_screen.dart`) yeni API'ye uyarlanmalı.
 4. `android/app/src/main/AndroidManifest.xml` içindeki `<manifest>` altına ekleyin (arama, WhatsApp ve PDF paylaşımı için):
@@ -27,6 +29,8 @@ Tasarım dokümanı: https://claude.ai/artifact/27FmPmUH2dATe5vnrZrKkX
    </queries>
    ```
 5. Testler: `flutter test`. Çalıştırma: `flutter run`.
+
+GitHub'a yüklenince `.github/workflows/test.yml` her gönderimde bu adımları (iskelet üretimi, `pub get`, analiz, test) sunucuda çalıştırır; sonuç deponun Actions sekmesinde görünür.
 
 ## Google Play
 

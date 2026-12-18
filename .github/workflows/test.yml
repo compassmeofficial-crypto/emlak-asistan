@@ -1,0 +1,30 @@
+name: Testler
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Depoda android/ klasörü yok; Flutter üretir.
+      - name: Android proje dosyalarını üret
+        run: |
+          flutter create --platforms android --project-name emlak_asistan .
+          rm -f test/widget_test.dart
+
+      - run: flutter pub get
+
+      - name: Statik analiz (bilgi amaçlı, hata saymaz)
+        run: flutter analyze || true
+
+      - name: Birim testler
+        run: flutter test --reporter expanded
