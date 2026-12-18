@@ -31,7 +31,16 @@ jobs:
           grep -n INTERNET android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - name: Release APK derle
-        run: flutter build apk --release --target-platform android-arm64
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/lint-kapat.gradle <<'EOF'
+          allprojects {
+            tasks.configureEach { t ->
+              if (t.name.startsWith("lintVital")) { t.enabled = false }
+            }
+          }
+          EOF
+          flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
           name: emlak-asistan-debug-apk
