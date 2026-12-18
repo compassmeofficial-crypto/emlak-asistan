@@ -7,10 +7,14 @@ on:
   push:
     branches: [evds-deneme]
 
+permissions:
+  contents: write
+
 jobs:
   kfe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: KFE serilerini indir
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
@@ -39,7 +43,12 @@ jobs:
               print(kod, len(nok), nok[-1] if nok else None)
           json.dump(out, open("kfe.json", "w"), ensure_ascii=False, separators=(",", ":"))
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kfe-json
-          path: kfe.json
+      - name: JSON dosyasini dala kaydet
+        run: |
+          mkdir -p assets/data
+          mv kfe.json assets/data/kfe.json
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/data/kfe.json
+          git commit -m "KFE verisi (TCMB EVDS) guncellendi" || echo "degisiklik yok"
+          git push
