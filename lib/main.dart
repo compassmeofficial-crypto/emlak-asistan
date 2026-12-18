@@ -33,13 +33,21 @@ class _Baslat extends StatefulWidget {
 class _BaslatState extends State<_Baslat> {
   static const _animasyonSuresi = Duration(milliseconds: 2400);
   late final Future<(AppState, BillingService)> _hazir = _yukle();
+  final _adim = ValueNotifier<String>('Başlıyor');
+
+  Future<T> _sureli<T>(String ad, Future<T> is_) {
+    _adim.value = ad;
+    return is_.timeout(const Duration(seconds: 20),
+        onTimeout: () => throw StateError('"$ad" adımı 20 sn içinde bitmedi'));
+  }
 
   Future<(AppState, BillingService)> _yukle() async {
     final veri = () async {
-      await initializeDateFormatting('tr_TR');
-      final db = await Db.open();
+      await _sureli('Tarih biçimleri', initializeDateFormatting('tr_TR'));
+      final db = await _sureli('Veritabanı açılıyor', Db.open());
       final state = AppState(db);
-      await state.load();
+      await _sureli('Veriler okunuyor', state.load());
+      _adim.value = 'Satın alma servisi';
       final billing = BillingService(onProChanged: state.setPro);
       billing.init(); // Ürünler arka planda yüklenir.
       return (state, billing);
@@ -71,7 +79,7 @@ class _BaslatState extends State<_Baslat> {
               body: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text('Uygulama açılamadı:\n${snap.error}'),
+                  child: SelectableText('Uygulama açılamadı (derleme $kSurum):\n${snap.error}'),
                 ),
               ),
             ),
@@ -82,7 +90,19 @@ class _BaslatState extends State<_Baslat> {
           theme: tasarimTemasi(),
           home: const AcilisKapisi(
             sure: _animasyonSuresi,
-            child: Scaffold(body: Center(child: CircularProgressIndicator())),
+            child: Scaffold(
+              body: Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  ValueListenableBuilder<String>(
+                    valueListenable: _adim,
+                    builder: (_, v, __) => Text('$v…  (derleme $kSurum)',
+                        style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                  ),
+                ]),
+              ),
+            ),
           ),
         );
       },
