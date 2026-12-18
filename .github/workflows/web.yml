@@ -29,7 +29,7 @@ jobs:
         run: dart run sqflite_common_ffi_web:setup 2>&1 | tail -5
       - name: Derle
         run: |
-          flutter build web -t lib/main_web.dart --release --no-web-resources-cdn 2>&1 | tail -15
+          flutter build web -t lib/main_web.dart --release --no-web-resources-cdn --no-wasm-dry-run 2>&1 | tail -25
           # Alt dizinde de çalışsın diye göreli taban adresi
           sed -i 's#<base href="/">#<base href="./">#' build/web/index.html
           ls -la build/web | head -30
