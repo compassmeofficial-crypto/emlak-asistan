@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../calculators_ek.dart';
+import '../faiz.dart';
+import '../kfe_yukle.dart';
 import '../widgets.dart';
 
 class _Sonuc extends StatelessWidget {
@@ -30,7 +32,7 @@ class KrediTab extends StatefulWidget {
 
 class _KrediTabState extends State<KrediTab> {
   final _tutar = TextEditingController();
-  final _faiz = TextEditingController(text: '3');
+  final _faiz = TextEditingController();
   final _vade = TextEditingController(text: '120');
   KrediSonuc? _r;
 
@@ -57,6 +59,39 @@ class _KrediTabState extends State<KrediTab> {
   Widget build(BuildContext context) {
     final r = _r;
     return ListView(padding: const EdgeInsets.all(16), children: [
+      FutureBuilder<FaizVeri?>(
+        future: faizYukle(),
+        builder: (context, snap) {
+          final son = snap.data?.son;
+          if (son == null) return const SizedBox.shrink();
+          final aylik = son.aylikYaklasik;
+          return Card(
+            color: const Color(0xFFEAF1FB),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                    'TCMB referansı (${fmtDate(son.tarih)} haftası): yeni açılan konut '
+                    'kredilerinin ortalama faizi yıllık %${son.yillikYuzde.toStringAsFixed(2).replaceAll('.', ',')}',
+                    style: const TextStyle(fontSize: 13.5, height: 1.4)),
+                const SizedBox(height: 6),
+                Row(children: [
+                  Expanded(
+                    child: Text(
+                        'Yaklaşık aylık %${aylik.toStringAsFixed(2).replaceAll('.', ',')} (yıllık ÷ 12). '
+                        'Bankanın teklifi farklıdır; kendi oranını girmek daha doğrudur.',
+                        style: const TextStyle(fontSize: 12, color: Colors.black54, height: 1.35)),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => _faiz.text = aylik.toStringAsFixed(2).replaceAll('.', ',')),
+                    child: const Text('Kullan'),
+                  ),
+                ]),
+              ]),
+            ),
+          );
+        },
+      ),
       textField(_tutar, 'Kredi tutarı', suffix: '₺', number: true),
       textField(_faiz, 'Aylık faiz oranı', suffix: '%', number: true),
       textField(_vade, 'Vade', suffix: 'ay', number: true),
@@ -68,7 +103,7 @@ class _KrediTabState extends State<KrediTab> {
           MapEntry('Toplam faiz', tl(r.toplamFaiz)),
         ]),
       _not('Eşit taksitli (anüite) hesaptır. Dosya masrafı, sigorta ve ekspertiz ücreti dahil değildir. '
-          'Faiz oranını bankadan öğrenin; bu bir teklif değildir.'),
+          'Faiz oranını bankadan öğrenin; bu bir teklif değildir. Referans oran TCMB (EVDS) haftalık istatistiğidir.'),
     ]);
   }
 }
