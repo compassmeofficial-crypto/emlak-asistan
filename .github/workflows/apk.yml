@@ -26,6 +26,9 @@ jobs:
         run: |
           flutter create --org com.emlakasistan --platforms android --project-name emlak_asistan .
           rm -f test/widget_test.dart
+          # Release surumde INTERNET izni otomatik gelmez (harita ve veri icin sart).
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+          grep -n INTERNET android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - name: Release APK derle
         run: flutter build apk --release --target-platform android-arm64
