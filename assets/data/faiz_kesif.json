@@ -1,0 +1,3201 @@
+{
+ "ilgili_gruplar": [
+  {
+   "DATAGROUP_CODE": "bie_oderoll",
+   "CATEGORY_ID": 4001.0,
+   "DATAGROUP_NAME": "Dış Borç Çevirme Oranları",
+   "DATAGROUP_NAME_ENG": " Roll-Over Ratio",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/0ab87526-c290-4bdd-94d4-b8e99e70eba9/BOPMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-0ab87526-c290-4bdd-94d4-b8e99e70eba9-m6j7ePl",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/586dbab2-cfc2-421e-998e-b6efc921f433/BOPMetadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-586dbab2-cfc2-421e-998e-b6efc921f433-m6j7eL7",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/6f18f19b-17c7-43cb-8c80-55b5fb4c67f4/RevizyonPolitikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f18f19b-17c7-43cb-8c80-55b5fb4c67f4-m5h8na2",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/397fb799-ec6f-40e2-8f01-ba107c7a6dff/RevisionPolicy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-397fb799-ec6f-40e2-8f01-ba107c7a6dff-m5h8n9-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Odemeler+Dengesi+Istatistikleri/Uygulama+Test/",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Balance+of+Payments+Statisticss/Methodological+Changes/",
+   "START_DATE": "01-06-2006",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Kredi ve tahvil cinsinden borçlanma ve geri ödemeleri kapsamaktadır.",
+   "NOTE_ENG": "It covers borrowing and repayments in the form of loans and bonds. ",
+   "BIRIMI": "Oran",
+   "BIRIMI_EN": "Ratio",
+   "LAST_UPDATED": "02-04-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_bisttlref",
+   "CATEGORY_ID": 3002.0,
+   "DATAGROUP_NAME": "Türk Lirası Gecelik Referans Faiz Oranı (BIST-TLREF)",
+   "DATAGROUP_NAME_ENG": "Turkish Lira Overnight Reference Rate (BIST-TLREF)",
+   "FREQUENCY": 2.0,
+   "FREQUENCY_STR": "İŞ GÜNÜ",
+   "DATASOURCE": "Borsa İstanbul",
+   "DATASOURCE_ENG": "Borsa İstanbul",
+   "METADATA_LINK": "https://www.borsaistanbul.com/",
+   "METADATA_LINK_ENG": "https://www.borsaistanbul.com/",
+   "REV_POL_LINK": "https://www.borsaistanbul.com/",
+   "REV_POL_LINK_ENG": "https://www.borsaistanbul.com/",
+   "START_DATE": "28-12-2018",
+   "END_DATE": "17-12-2026",
+   "NOTE": "TLREF Türk Lirası Gecelik Referans Faiz Oranı, finansal türev ürünlerde, borçlanma araçlarında ve çeşitli finansal sözleşmelerde değişken faiz göstergesi, dayanak varlık veya karşılaştırma ölçütü olarak kullanılabilecek, Türk Lirası kısa vadeli referans faiz oranı ihtiyacını karşılamaya yönelik olarak oluşturulmuştur.",
+   "NOTE_ENG": "TLREF Turkish Lira Overnight Reference Interest Rate was created to meet the need for a short-term reference interest rate for the Turkish Lira, which can be used as a variable interest indicator, underlying asset or benchmark in financial derivative products, debt instruments and various financial contracts.",
+   "BIRIMI": "",
+   "BIRIMI_EN": "",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_mt210as",
+   "CATEGORY_ID": 450503.0,
+   "DATAGROUP_NAME": "Bankalarca Mevduatlara Fiilen Uygulanan Azami Faiz Oranları",
+   "DATAGROUP_NAME_ENG": "Effective Maximum Interest Rates on Deposits of Banks",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Mevduat Bankaları",
+   "DATASOURCE_ENG": "Deposit Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Banka+Mevduat+Azami+Faiz/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Effective+Maximum+Interest+Rates+on+Deposits+of+Banks+Monthly/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Banka+Mevduat+Azami+Faiz/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Effective+Maximum+Interest+Rates+on+Deposits+of+Banks+Monthly/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Banka+Mevduat+Azami+Faiz/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Effective+Maximum+Interest+Rates+on+Deposits+of+Banks+Monthly/",
+   "START_DATE": "01-12-2011",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Tüm bankalar arasından, toplam mevduatlarına  fiilen uygulanan azami faiz oranları sütunundaki en yüksek basit faiz oranına sahip bankanın faiz oranıdır.",
+   "NOTE_ENG": "It is the interest rate of the bank with the highest simple interest rate applied to total deposits, as indicated in the maximum interest rates applied to total deposits column, among all banks.",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_mt210ak",
+   "CATEGORY_ID": 450503.0,
+   "DATAGROUP_NAME": "Kamu Bankalarınca Mevduatlara Fiilen Uygulanan Azami Faiz Oranları",
+   "DATAGROUP_NAME_ENG": "Effective Maximum Interest Rates on Deposits of State Banks",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Mevduat Bankaları",
+   "DATASOURCE_ENG": "Deposit Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Kamu+Banka+Mevduat+Azami+Faiz/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Effective+Maximum+Interest+Rates+on+Deposits+of+State+Banks+Monthly/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Kamu+Banka+Mevduat+Azami+Faiz/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Effective+Maximum+Interest+Rates+on+Deposits+of+State+Banks+Monthly/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Kamu+Banka+Mevduat+Azami+Faiz/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Effective+Maximum+Interest+Rates+on+Deposits+of+State+Banks+Monthly/",
+   "START_DATE": "01-12-2000",
+   "END_DATE": "01-10-2026",
+   "NOTE": "İlgili vade dilimlerinde ve para kodunda, 3 kamu bankası arasından toplam mevduatlarına fiilen uygulanan azami faiz oranları sütunundaki en yüksek faiz oranına sahip bankanın faiz oranıdır.",
+   "NOTE_ENG": "The maximum interest rate is defined as the interest rate of the bank with the highest rate in the maximum interest rates actually applied to total deposits column, among the 3 public banks, for the relevant maturity periods and currency code.\n",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_tevdsuv",
+   "CATEGORY_ID": 4001.0,
+   "DATAGROUP_NAME": "Uzun Vadeli Kredi Kullanımları-Borçluya Göre",
+   "DATAGROUP_NAME_ENG": "Long Term Credit Disbursements by Borrower",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/0ab87526-c290-4bdd-94d4-b8e99e70eba9/BOPMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-0ab87526-c290-4bdd-94d4-b8e99e70eba9-p7B225o",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/586dbab2-cfc2-421e-998e-b6efc921f433/BOPMetadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-586dbab2-cfc2-421e-998e-b6efc921f433-p7B228D",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/6f18f19b-17c7-43cb-8c80-55b5fb4c67f4/RevizyonPolitikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f18f19b-17c7-43cb-8c80-55b5fb4c67f4-nrMfFOV",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/397fb799-ec6f-40e2-8f01-ba107c7a6dff/RevisionPolicy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-397fb799-ec6f-40e2-8f01-ba107c7a6dff-nrMfFQy",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Odemeler+Dengesi+Istatistikleri/Uygulama+Test/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Balance+of+Payments+Statisticss/Methodological+Changes/",
+   "START_DATE": "01-12-1984",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Uzun Vadeli Kredi Kullanımlarının Borçluya Göre Dağılımı",
+   "NOTE_ENG": "Long Term Credit Disbursements by Borrower",
+   "BIRIMI": "milyon ABD doları",
+   "BIRIMI_EN": "million USD",
+   "LAST_UPDATED": "05-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_oskvbg",
+   "CATEGORY_ID": 9997008.0,
+   "DATAGROUP_NAME": "Sektörlere Göre Kısa Vadeli Krediler (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Short Term Loans-By Sector (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Ozel+Sektorun+Yurt+disindan+Sagladigi+Kredi+Borcu/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Outstanding+Loans+Received+from+Abroad+by+Private+Sector-/",
+   "START_DATE": "01-01-2010",
+   "END_DATE": "01-12-2025",
+   "NOTE": "Borçlu bazında yurt dışından sağlanan kısa vadeli krediler",
+   "NOTE_ENG": " Short-term loans obtained from abroad by borrower",
+   "BIRIMI": "ABD doları",
+   "BIRIMI_EN": "USD",
+   "LAST_UPDATED": "12-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbiltpn",
+   "CATEGORY_ID": 500604.0,
+   "DATAGROUP_NAME": "Sektör Riski - Nakdi (TL).",
+   "DATAGROUP_NAME_ENG": "Credits To The Sector - Credits in Cash (TRL).",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-01-2023",
+   "NOTE": "Firmaların kredi bakiyesi bilgileri Türkiye Bankalar Birliği Risk Merkezi adına Kredi Kayıt Bürosundan sağlanmaktadır. veriler enflasyon düzeltmesi uygulanmamış bilançolardan derlenmiştir.",
+   "NOTE_ENG": "Credit Bureau provides the information on credit balance of companies on behalf of the Banks Association of Türkiye Risk Center.  Datas are compiled from balance sheets that are not inflation-adjusted",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kmmbkre",
+   "CATEGORY_ID": 450105.0,
+   "DATAGROUP_NAME": "Krediler - Mevduat Bankaları",
+   "DATAGROUP_NAME_ENG": "Loans - Deposit Money Banks",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/f3ad1a37-6d59-4a0b-b0d7-09b51cd7a73f/MetaveriAPB%C4%B02018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f3ad1a37-6d59-4a0b-b0d7-09b51cd7a73f-ml2zpGJ",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/f41b8ecb-2161-4db0-ac56-df35fb7554cf/MetadataAPB%C4%B02018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f41b8ecb-2161-4db0-ac56-df35fb7554cf-ml2zpGJ",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/ad56ebf3-a934-4aeb-860f-f657b01728d1/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-ad56ebf3-a934-4aeb-860f-f657b01728d1-m5hiF.-",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/61cbc9ac-f600-4cc9-b167-4322b54d1dd5/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-61cbc9ac-f600-4cc9-b167-4322b54d1dd5-m5hiF.Y",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Parasal+ve+Finansal+Istatistikler/Aylik+Para+ve+Banka+Istatistikleri/Uygulama+Degisiklikleri/",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Monetary+and+Financial+Statistics/Monthly+Money+and+Banking+Statistics/Announcements+on+Methodological+Changes/",
+   "START_DATE": "01-01-1986",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Kredi: Belirli bir vade sonunda faiziyle birlikte geri alınmak şartıyla alacaklı tarafından borçluya fon ödünç verilmesi işlemi sonucunda ortaya çıkan finansal araçlardır. Bu kategoride nakdi ve gayri nakdi krediler, konut finansmanı kredileri, tasfiye olunacak alacaklar, ters repo işlemlerinden alacaklar, tüketici ve işletme kredileri ile finansal kiralama ve benzeri araçlar bulunmaktadır.",
+   "NOTE_ENG": "Loans: Loans are financial assets created when creditors lend funds to debtors, to be repaid on the maturity date along with the interest they incur. This category includes cash and noncash loans, mortgage loans, past due loans, reverse repurchase agreements (repos), consumer loans and trade credits, financial leasing agreements etc. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_oskvag",
+   "CATEGORY_ID": 9997008.0,
+   "DATAGROUP_NAME": "Kısa Vadeli Krediler - Alacaklıya Göre (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Short Term Loans-By Creditor (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Ozel+Sektorun+Yurt+disindan+Sagladigi+Kredi+Borcu/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Outstanding+Loans+Received+from+Abroad+by+Private+Sector-/",
+   "START_DATE": "01-01-2010",
+   "END_DATE": "01-12-2025",
+   "NOTE": "Alacaklı bazında yurt dışından sağlanan kısa vadeli krediler",
+   "NOTE_ENG": "Short-term loans obtained from abroad by lender",
+   "BIRIMI": "ABD doları",
+   "BIRIMI_EN": "USD",
+   "LAST_UPDATED": "12-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_reesavans",
+   "CATEGORY_ID": 450504.0,
+   "DATAGROUP_NAME": "Reeskont ve Avans Faiz Oranları",
+   "DATAGROUP_NAME_ENG": "Rediscount and Advance Interest Rates",
+   "FREQUENCY": 1.0,
+   "FREQUENCY_STR": "GÜNLÜK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Core+Functions/Monetary+Policy/Rediscount+and+Advance+Interest+Rates",
+   "START_DATE": "01-01-1990",
+   "END_DATE": "18-12-2026",
+   "NOTE": "Reeskont ve avans işlemleri Merkez Bankası Kanun’una göre düzenlenirken, faiz oranları TCMB tarafından belirlenmektedir.",
+   "NOTE_ENG": "General framework of advances and rediscount credits are governed according to the CBRT Law, and the rates are decided by the CBRT. ",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "03-02-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbild02f",
+   "CATEGORY_ID": 500603.0,
+   "DATAGROUP_NAME": "Karlılık Oranları - Faiz Giderleri / Net Satışlar Oranı.",
+   "DATAGROUP_NAME_ENG": "Profitability Ratios - Interest Expenses / Net Sales.",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-01-2023",
+   "NOTE": "Firmaların bilanço ve gelir tablosu verileri kullanılarak hesaplanmaktadır. veriler enflasyon düzeltmesi uygulanmamış bilançolardan derlenmiştir.",
+   "NOTE_ENG": "Ratios are calculated using the balance sheet and income statement data of companies.  Datas are compiled from balance sheets that are not inflation-adjusted",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_mt200h",
+   "CATEGORY_ID": 450501.0,
+   "DATAGROUP_NAME": "Katılma  Hesabı  Kâr Oranları  (Akım)",
+   "DATAGROUP_NAME_ENG": "Profit  Rates on  Participation  Accounts (Flow Data)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Katılım Bankaları",
+   "DATASOURCE_ENG": "Participation Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Katilma+Hesabi+Kar+Oranlari/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Profit+Rates+on+Participation+Accounts+Weekly+Flow/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Katilma+Hesabi+Kar+Oranlari/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Profit+Rates+on+Participation+Accounts+Weekly+Flow/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Katilma+Hesabi+Kar+Oranlari/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Profit+Rates+on+Participation+Accounts+Weekly+Flow/",
+   "START_DATE": "05-01-2018",
+   "END_DATE": "11-12-2026",
+   "NOTE": "İlgili vade dilimlerinde ve para kodunda ilgili  hafta içinde vadesinin dolması nedeniyle kâr dağıtımı yapılmış  banka bazında açılan katılma hesabı tutarlara uygulanan ağırlıklı ortalama kâr oranıdır.",
+   "NOTE_ENG": "Weighted average profit rates of the banking sector are calculated by weighting each bank's weighted and compounded average profit rates relating to its weekly amounts.\n",
+   "BIRIMI": "Ağırlıklı ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks126",
+   "CATEGORY_ID": 450701.0,
+   "DATAGROUP_NAME": "S.126 Finansal Yardımcılar (Konsolide Olmayan, Stok)",
+   "DATAGROUP_NAME_ENG": "S.126 Financial Auxiliaries (Non-Consolidated, Stock)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BDDK,SPK,BIST,MKK",
+   "DATASOURCE_ENG": "BRSA, CMB, BIST, CRA",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal Yardımcılar: Finansal aracılık hizmetleri ile yakından ilişkili olan hizmetler veren ancak kendileri finansal aracı gibi faaliyet göstermeyip müşteri adına işlem yapan kuruluşlardır. Bu kuruluşlar temel işlev olarak kendi nam ve hesaplarına fon yaratamaz veya kredi veremezler. Bankacılık Düzenleme ve Denetleme Kurulu (BDDK), Borsa İstanbul (BIST), Sermaye Piyasası Kurulu (SPK) ve Merkezi Kayıt Kuruluşu (MKK) bu çerçevede sınıflandırılmaktadır",
+   "NOTE_ENG": "Financial auxiliaries’ services are closely associated with brokerage but they do not serve as financial intermediaries. They do not create funds and extend credit for their own account. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks122",
+   "CATEGORY_ID": 450701.0,
+   "DATAGROUP_NAME": "S.122 Mevduat Kabul Eden Kuruluşlar (Konsolide Olmayan, Stok)",
+   "DATAGROUP_NAME_ENG": "S.122 Deposit Taking Corporations (Non-Consolidated, Stock)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Mevduat kabul eden kuruluşlar: Ana faaliyet konusu sadece parasal ve finansal kuruluşlardan değil tüm kurumsal birimlerden mevduat ve/veya mevduat benzeri kabul etmek ve kendi nam ve hesabına kredi vermek ve/veya menkul kıymetlere yatırım yapmak veya menkul kıymet ihracı yoluyla fon toplamak olan kuruluşlardır.",
+   "NOTE_ENG": "Institutions which receive deposit and quasi deposit extend credit and/or invest in securities or collect funds by issuing securities on its own behalf. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_fs101a",
+   "CATEGORY_ID": 450502.0,
+   "DATAGROUP_NAME": "Finansman Şirketleri Kredi Faiz Oranları (Stok)",
+   "DATAGROUP_NAME_ENG": "Financing Companies Interest  Rates on Loans (Stock Data)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Finansman Şirketleri",
+   "DATASOURCE_ENG": "Finance Companies",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Finansman+Sirketleri+Kredi+Faiz+Oranlari/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Finance+Companies+Interest+Rates+on+Loans+Monthly+Stock/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Finansman+Sirketleri+Kredi+Faiz+Oranlari/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Finance+Companies+Interest+Rates+on+Loans+Monthly+Stock/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Finansman+Sirketleri+Kredi+Faiz+Oranlari/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Finance+Companies+Interest+Rates+on+Loans+Monthly+Stock/",
+   "START_DATE": "01-12-2013",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Finansman Şirketleri’nin kredi türleri itibarıyla ilgili ay sonunda bakiye veren(stok) her bir kredi türü ve vade dilimi için hesaplanan ağırlıklı ortalama faiz oranlarını gösterenveri topluluğudur. Bankaların geriye dönük düzeltmeleri nedeniyle zaman serilerinde güncelleme yapılabilmektedir.",
+   "NOTE_ENG": "A dataset that shows the weighted average interest rates from financing companies calculated for each type and maturity bracket of loans that are outstanding at the end of the relevant month (stock) Time series might be revised due to banks' backward corrections.",
+   "BIRIMI": "Ağırlıklı ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_rkdrk",
+   "CATEGORY_ID": 4003.0,
+   "DATAGROUP_NAME": "Reeskont Kredilerinin Döviz Rezervlerine Katkısı",
+   "DATAGROUP_NAME_ENG": "Rediscount Credits' Contribution To FX Reserves (CBRT)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-11-2026",
+   "NOTE": "Yabancı para cinsi ihracat ve döviz kazandırıcı hizmetler reeskont kredilerinin geri ödemesi kaynaklı TCMB resmi rezervlerine sağladığı katkıyı gösteren aylık veridir.",
+   "NOTE_ENG": "This is the monthly data showing the contribution to the CBRT’s FX reserves from the repayment of foreign currency-denominated rediscount credits extended under Exports and Foreign Exchange Earning Services Rediscount Credit Program. ",
+   "BIRIMI": "milyon ABD doları",
+   "BIRIMI_EN": "million USD",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kbkmkre",
+   "CATEGORY_ID": 450105.0,
+   "DATAGROUP_NAME": "Krediler - Katılım Bankaları",
+   "DATAGROUP_NAME_ENG": "Loans - Participation Banks",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/f3ad1a37-6d59-4a0b-b0d7-09b51cd7a73f/MetaveriAPB%C4%B02018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f3ad1a37-6d59-4a0b-b0d7-09b51cd7a73f-ml2zpGJ",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/f41b8ecb-2161-4db0-ac56-df35fb7554cf/MetadataAPB%C4%B02018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f41b8ecb-2161-4db0-ac56-df35fb7554cf-ml2zpGJ",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/ad56ebf3-a934-4aeb-860f-f657b01728d1/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-ad56ebf3-a934-4aeb-860f-f657b01728d1-m5hiF.-",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/61cbc9ac-f600-4cc9-b167-4322b54d1dd5/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-61cbc9ac-f600-4cc9-b167-4322b54d1dd5-m5hiF.Y",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Parasal+ve+Finansal+Istatistikler/Aylik+Para+ve+Banka+Istatistikleri/Uygulama+Degisiklikleri/",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Monetary+and+Financial+Statistics/Monthly+Money+and+Banking+Statistics/Announcements+on+Methodological+Changes/",
+   "START_DATE": "01-12-2005",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Kredi: Belirli bir vade sonunda faiziyle birlikte geri alınmak şartıyla alacaklı tarafından borçluya fon ödünç verilmesi işlemi sonucunda ortaya çıkan finansal araçlardır. Bu kategoride nakdi ve gayri nakdi krediler, konut finansmanı kredileri, tasfiye olunacak alacaklar, ters repo işlemlerinden alacaklar, tüketici ve işletme kredileri ile finansal kiralama ve benzeri araçlar bulunmaktadır.",
+   "NOTE_ENG": "Loans: Loans are financial assets created when creditors lend funds to debtors, to be repaid on the maturity date along with the interest they incur. This category includes cash and noncash loans, mortgage loans, past due loans, reverse repurchase agreements (repos), consumer loans and trade credits, financial leasing agreements etc. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kt200h",
+   "CATEGORY_ID": 450501.0,
+   "DATAGROUP_NAME": "Kredi Kâr Oranları (Akım)",
+   "DATAGROUP_NAME_ENG": "Profit Rates on Loans (Flow  Data)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Katılım Bankaları",
+   "DATASOURCE_ENG": "Participation Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Kredi+Kar++Oranlari/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Profit+Rates+on+Loans+Weekly+Flow/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Kredi+Kar++Oranlari/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Profit+Rates+on+Loans+Weekly+Flow/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Kredi+Kar++Oranlari/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Profit+Rates+on+Loans+Weekly+Flow/",
+   "START_DATE": "05-01-2018",
+   "END_DATE": "11-12-2026",
+   "NOTE": "İlgili hafta içinde yeni kullandırılan ve yenilenen kredilerin, ilgili haftanın son iş günü itibarıyla bakiye veren her bir kredi türü için hesaplanan kâr oranıdır.",
+   "NOTE_ENG": "The weighted average profit rate is the profit rate calculated for each loan type with an outstanding balance on the last business day of the relevant week, for loans that were newly granted or renewed during that week.\n",
+   "BIRIMI": "Ağırlıklı ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_fdvy",
+   "CATEGORY_ID": 5005.0,
+   "DATAGROUP_NAME": "Finansal Kesim Dışındaki Firmaların Döviz Varlık ve Yükümlülükleri",
+   "DATAGROUP_NAME_ENG": "Foreign Exchange Assets and Liabilities of Non-Financial Companies",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Para ve Banka İstatistikleri, UYP, Özel Sektörün Yurtdışından Sağladığı Krediler",
+   "DATASOURCE_ENG": "Money and Banking Statistics, UYP, Private Sector Loans from Abroad",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/c6142295-1f81-4927-90d1-df0eee01f3f5/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-c6142295-1f81-4927-90d1-df0eee01f3f5-m5mhY.c",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/d3f30b3f-5c60-46e0-9f1c-25a8a6ff13fd/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-d3f30b3f-5c60-46e0-9f1c-25a8a6ff13fd-m5mz7a2",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/5b038bd1-2870-43a7-9b8a-c1af3d887c29/FKDFDVY+%C4%B0%C3%A7in+Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5b038bd1-2870-43a7-9b8a-c1af3d887c29-m5mhYVZ",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4d314635-529f-4169-8d05-790f3db8c7b2/FEALNFC_Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4d314635-529f-4169-8d05-790f3db8c7b2-m5mhZ1s",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/2d62880a-5508-49be-b8a2-221d3a52f851/Uygulama+De%C4%9Fi%C5%9Fiklikleri-ocak2018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-2d62880a-5508-49be-b8a2-221d3a52f851-m5mhZ3e",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/f77533e5-b9ee-426a-ab05-4e52d31f8233/Announcements+on+Methodological+Changes-Ocak2018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f77533e5-b9ee-426a-ab05-4e52d31f8233-m5mhZ6c",
+   "START_DATE": "01-12-2002",
+   "END_DATE": "01-09-2026",
+   "NOTE": "Türkiye’de finansal kesim dışında faaliyet gösteren firmaların yurt içi finansal kesim ve yurt dışında yerleşiklerle olan işlemlerinden doğan döviz varlık ve yükümlülüklerine, dolayısıyla taşıdıkları kur riskine ilişkin göstergeler sağlamaktır.",
+   "NOTE_ENG": "Measuring foreign exchange (FX) assets and liabilities of non-financial companies in Türkiye arising from their transactions with resident financial institutions and nonresidents to provide indicators for the FX risk they bear. ",
+   "BIRIMI": "milyon ABD doları",
+   "BIRIMI_EN": "million USD",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kkhartut",
+   "CATEGORY_ID": 4508.0,
+   "DATAGROUP_NAME": "Banka Kartı ve Kredi Kartı Harcama Tutarı (Akım)",
+   "DATAGROUP_NAME_ENG": "Debit Card and Credit Card Total Expenditure Amount (Flow)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Bankalar",
+   "DATASOURCE_ENG": "Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/93b6354a-1da9-46a6-a4fc-1b133d91d28a/Metaveri_Banka+Kart%C4%B1+ve+Kredi+Kartlar%C4%B1+Harcama+Tutar%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93b6354a-1da9-46a6-a4fc-1b133d91d28a-oHmEc0o ",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/2a828040-dc48-45d5-9df6-10fe289aeeae/Metadata_Debit+Card+and+Credit+Card+Number+of+Transactions+.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-2a828040-dc48-45d5-9df6-10fe289aeeae-oHmE43O",
+   "START_DATE": "07-03-2014",
+   "END_DATE": "11-12-2026",
+   "NOTE": "Yurtiçinde faaliyet gösteren bankaların pos cihazlarından yerli ve yabancı kredi kartı ve banka kartlarıyla yapılan harcama tutarlarının sektörel dağılımını gösteren haftalık akım verilerdir.",
+   "NOTE_ENG": "Weekly flow data, taken from pos devices of domestic banks operating in Türkiye, consists of the expenditures made by using foreign and/or domestic credit cards and debit cards. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks11",
+   "CATEGORY_ID": 450701.0,
+   "DATAGROUP_NAME": "S.11 Finansal Olmayan Kuruluşlar (Konsolide Olmayan, Stok)",
+   "DATAGROUP_NAME_ENG": "S.11 Non-financial Corporations (Non-Consolidated, Stock)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "TÜİK, Karşı SektörVerileri",
+   "DATASOURCE_ENG": "TURKSTAT, Counter Sector Data",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal Olmayan Kuruluşlar: Temel olarak, mal ve hizmet üretimi ile uğraşan şirketler ve ortaklıklardan oluşmakta olup kamuya ait olanlar Kamu İktisadi Teşekkülleri, belediyelerin ticari işletmeleri ve genel yönetim kapsamında olup ticari faaliyet gösteren diğer kamu kurumlarından oluşmaktadır. Özel sektöre ait olanlar ise ticari şirketler, bireysel işletmeler, kooperatifler, Tarım Satış ve Tarım Kredi Kooperatifleri olarak sınıflandırılmaktadır.",
+   "NOTE_ENG": "Non-financial Corporations: They are basically composed of corporations producing goods and services including public non-financial corporations, commercial corporations of local governments and units engaged in trade activities in general government. Private non-financial corporations are classified as business firms, individual corporations, cooperatives and agricultural sales and credit cooperatives. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kmkykre",
+   "CATEGORY_ID": 450105.0,
+   "DATAGROUP_NAME": "Krediler - Kalkınma ve Yatırım Bankaları",
+   "DATAGROUP_NAME_ENG": "Loans - Investment and Development Banks",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/f3ad1a37-6d59-4a0b-b0d7-09b51cd7a73f/MetaveriAPB%C4%B02018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f3ad1a37-6d59-4a0b-b0d7-09b51cd7a73f-ml2zpGJ",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/f41b8ecb-2161-4db0-ac56-df35fb7554cf/MetadataAPB%C4%B02018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f41b8ecb-2161-4db0-ac56-df35fb7554cf-ml2zpGJ",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/ad56ebf3-a934-4aeb-860f-f657b01728d1/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-ad56ebf3-a934-4aeb-860f-f657b01728d1-m5hiF.-",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/61cbc9ac-f600-4cc9-b167-4322b54d1dd5/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-61cbc9ac-f600-4cc9-b167-4322b54d1dd5-m5hiF.Y",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Parasal+ve+Finansal+Istatistikler/Aylik+Para+ve+Banka+Istatistikleri/Uygulama+Degisiklikleri/",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Monetary+and+Financial+Statistics/Monthly+Money+and+Banking+Statistics/Announcements+on+Methodological+Changes/",
+   "START_DATE": "01-01-1986",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Kredi: Belirli bir vade sonunda faiziyle birlikte geri alınmak şartıyla alacaklı tarafından borçluya fon ödünç verilmesi işlemi sonucunda ortaya çıkan finansal araçlardır. Bu kategoride nakdi ve gayri nakdi krediler, konut finansmanı kredileri, tasfiye olunacak alacaklar, ters repo işlemlerinden alacaklar, tüketici ve işletme kredileri ile finansal kiralama ve benzeri araçlar bulunmaktadır.",
+   "NOTE_ENG": "Loans: Loans are financial assets created when creditors lend funds to debtors, to be repaid on the maturity date along with the interest they incur. This category includes cash and noncash loans, mortgage loans, past due loans, reverse repurchase agreements (repos), consumer loans and trade credits, financial leasing agreements etc. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks12t",
+   "CATEGORY_ID": 450701.0,
+   "DATAGROUP_NAME": "S.121 + S.122 + S.123 Parasal ve Finansal Kuruluşlar (Konsolide Olmayan, Stok)",
+   "DATAGROUP_NAME_ENG": "S.121 + S.122 + S.123 Monetary Financial Institutions (Non-Consolidated, Stock)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKALAR,TCMB,MKK,TAKASBANK",
+   "DATASOURCE_ENG": "BANKS, CBRT, CRA, Settlement and Custody Bank",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Parasal ve Finansal Kuruluşlar: Mevduat kabul eden kuruluşlar (bankalar) ve para piyasası fonlarından oluşmaktadır. Mevduat kabul eden kuruluşlar şu şekilde tanımlanmaktadır: “Ana faaliyet konusu sadece parasal ve finansal kuruluşlardan değil tüm kurumsal birimlerden mevduat ve/veya mevduat benzeri kabul etmek ve kendi nam ve hesabına kredi vermek ve/veya menkul kıymetlere yatırım yapmak veya menkul kıymet ihracı yoluyla fon toplamak olan kuruluşlardır. ” Para piyasası fonları ise yatırım fonu ihraç eden veya kurumsal birimlerden mevduat benzeri fon toplayan ve kendi adına para piyasası fonları, kısa vadeli borçlanma senetleri ve mevduatlara yatırım yapan kuruluşlardır.",
+   "NOTE_ENG": "Monetary Financial Institutions sector is defined in ESA 2010 as: “Institutions which receive deposit and quasi deposit extend credit and/or invest in securities or collect funds by issuing securities on its own behalf. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_mt100h",
+   "CATEGORY_ID": 450501.0,
+   "DATAGROUP_NAME": "Mevduat Faiz Oranları (Akım)",
+   "DATAGROUP_NAME_ENG": "Interest Rates on Deposits (Flow Data)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Mevduat Bankaları",
+   "DATASOURCE_ENG": "Deposit Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Mevduat+Faiz+Oranlari/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Interest+Rates+on+Deposits+Weekly+Flow/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Mevduat+Faiz+Oranlari/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Interest+Rates+on+Deposits+Weekly+Flow/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Mevduat+Faiz+Oranlari/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Interest+Rates+on+Deposits+Weekly+Flow/",
+   "START_DATE": "04-01-2002",
+   "END_DATE": "11-12-2026",
+   "NOTE": "İlgili hafta içinde banka bazında açılan mevduat tutarlarının, mevduat türlerine göre uygulanan faiz oranları ile ilişkilendirilip yıllık hale getirilerek hesaplanan faiz oranıdır.",
+   "NOTE_ENG": "The weighted average interest rate is the interest rate calculated by associating the deposit amounts opened by the bank during the relevant week with the interest rates applied based on deposit types, and then annualizing the result.",
+   "BIRIMI": "Ağırlıklı ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finsveri4",
+   "CATEGORY_ID": 4504.0,
+   "DATAGROUP_NAME": "Finansal Yardımcılar Sektörel Bilançosu",
+   "DATAGROUP_NAME_ENG": "Financial Auxiliaries Sectoral Balance Sheet",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKA DIŞIFİNANSAL KURULUŞLAR",
+   "DATASOURCE_ENG": "NONBANK FINANCIALS CORPORATIONS",
+   "START_DATE": "01-01-2018",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal aracılık hizmetleri ile yakından ilişkili olan hizmetler veren ancak kendileri finansal aracı gibi faaliyet göstermeyip müşteri adına işlem yapan kuruluşlardır. Bu kuruluşlar temel işlev olarak kendi nam ve hesaplarına fon yaratamaz veya kredi veremezler.",
+   "NOTE_ENG": "Financial auxiliaries’ services are closely associated with brokerage but they do not serve as financial intermediaries. They do not create funds and extend credit for their own account.",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbilypgn",
+   "CATEGORY_ID": 500604.0,
+   "DATAGROUP_NAME": "Sektör Riski - Gayri Nakdi (YP).",
+   "DATAGROUP_NAME_ENG": "Credits To The Sector - Credits in Non-Cash (Fx).",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-01-2023",
+   "NOTE": "Firmaların kredi bakiyesi bilgileri Türkiye Bankalar Birliği Risk Merkezi adına Kredi Kayıt Bürosundan sağlanmaktadır. veriler enflasyon düzeltmesi uygulanmamış bilançolardan derlenmiştir.",
+   "NOTE_ENG": "Credit Bureau provides the information on credit balance of companies on behalf of the Banks Association of Türkiye Risk Center.  Datas are compiled from balance sheets that are not inflation-adjusted",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_biskredigsyih",
+   "CATEGORY_ID": 550201.0,
+   "DATAGROUP_NAME": "Finans Dışı Özel Sektörün Toplam Kredi Kullanımı (Kredi/GSYH Oranı)",
+   "DATAGROUP_NAME_ENG": "Total Credit Utilization of the Non-Financial Private Sector (Credit/GDP Ratio)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "Uluslararası  Ödemeler  Bankası  (BIS)",
+   "DATASOURCE_ENG": "Bank  for  International  Settlements  (BIS)",
+   "METADATA_LINK": "https://data.bis.org/topics/CREDIT_GAPS",
+   "METADATA_LINK_ENG": "https://data.bis.org/topics/CREDIT_GAPS",
+   "REV_POL_LINK": "https://data.bis.org/topics/CREDIT_GAPS",
+   "REV_POL_LINK_ENG": "https://data.bis.org/topics/CREDIT_GAPS",
+   "APP_CHA_LINK": "https://data.bis.org/topics/CREDIT_GAPS",
+   "APP_CHA_LINK_ENG": "https://data.bis.org/topics/CREDIT_GAPS",
+   "START_DATE": "01-10-1947",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Kredi/GSYİH açığı veri seti, \"aşırı kredi\" kavramını basit bir şekilde nicelendirmeyi amaçlamaktadır. Potansiyel bankacılık krizleri veya ciddi sıkıntılar için erken uyarı göstergesi görevi görmektedir. Ülkeler arası karşılaştırılabilirliği kolaylaştırmak için, özel finans dışı sektöre verilen toplam krediye ilişkin BIS veri tabanında yayınlanan kredi-GSYİH oranı girdi verisi olarak kullanılmaktadır.",
+   "NOTE_ENG": "The credit-to-GDP gap data set aims at quantifying the notion of “excessive credit” in a simple way. It serves as an early warning indicator for potential banking crises or severe distress. To facilitate comparability across countries, the credit-to-GDP ratio, as published in the BIS database of total credit to the private non-financial sector, is used as input data. ",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "16-12-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbilatga",
+   "CATEGORY_ID": 500404.0,
+   "DATAGROUP_NAME": "Sektör Riski - Tasfiye Olunacak Kredi",
+   "DATAGROUP_NAME_ENG": "Credits To The Sector - Bad Debts",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2023",
+   "END_DATE": "01-01-2025",
+   "NOTE": "Türkiye’de faaliyet gösteren reel sektör firmalarının Vergi Usul Kanunu uyarınca tekdüzen hesap planına uygun olarak hazırlayıp GİB’e sundukları solo bilançoları ve gelir tabloları kullanılmaktadır.",
+   "NOTE_ENG": "Balance sheets and income statements of enterprises on a solo basis prepared in line with the uniform chart of accounts and submitted to the Revenue Administration pursuant to the Tax Procedure Law of Türkiye.  ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "16-09-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbilab13a",
+   "CATEGORY_ID": 500403.0,
+   "DATAGROUP_NAME": "Finansal Yapı Oranları - Kısa Vad. Banka Kredileri /Kısa Vad. Yabancı Kaynakl.Oranı",
+   "DATAGROUP_NAME_ENG": "Ratios of Financial Position - Short - Term Bank Loans / Short - Term Liabilities",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2023",
+   "END_DATE": "01-01-2025",
+   "NOTE": "Türkiye’de faaliyet gösteren reel sektör firmalarının Vergi Usul Kanunu uyarınca tekdüzen hesap planına uygun olarak hazırlayıp GİB’e sundukları solo bilançoları ve gelir tabloları kullanılmaktadır.",
+   "NOTE_ENG": "Balance sheets and income statements of enterprises on a solo basis prepared in line with the uniform chart of accounts and submitted to the Revenue Administration pursuant to the Tax Procedure Law of Türkiye.  ",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "16-09-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_bkea",
+   "CATEGORY_ID": 1001.0,
+   "DATAGROUP_NAME": "Banka Kredileri Eğilim Anketi",
+   "DATAGROUP_NAME_ENG": "Bank Loans Tendency Survey",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Egilim+Anketleri/Banka+Kredileri+Egilim+Anketi/Metaveri",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Tendency+Surveys/Bank+Loans+Tendency+Survey/Metadata",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Egilim+Anketleri/Banka+Kredileri+Egilim+Anketi/Uygulama+Degisiklikleri",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/STATISTICS/Tendency+Surveys/Bank+Loans+Tendency+Survey/Methodological+Changes",
+   "START_DATE": "01-10-2005",
+   "END_DATE": "01-07-2026",
+   "NOTE": "Banka kredileriyle ilgili kısa dönemli eğilimlerin beklenti ve gerçekleşmelere dayalı olarak izlenebilmesi amacıyla üretilen göstergelerdir.",
+   "NOTE_ENG": "The statistics consist of indicators produced for monitoring short term tendencies based on expectations and realizations of bank loans. ",
+   "BIRIMI": "Net yüzde değişim",
+   "BIRIMI_EN": "Net percentage change",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_hpbitablo8",
+   "CATEGORY_ID": 4502.0,
+   "DATAGROUP_NAME": "Bankaların Yurt Dışı Şubelerinin Seçilmiş Bilanço Büyüklükleri",
+   "DATAGROUP_NAME_ENG": "Selected Balance Sheet Items of Banks' Branches Abroad With Residents in Türkiye",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Bankalar",
+   "DATASOURCE_ENG": "Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/af2e86c3-6410-45ce-9eb6-1770e459b528/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-af2e86c3-6410-45ce-9eb6-1770e459b528-msdty8M",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/731b1110-6ea6-4837-b635-ac0cd2c9ef58/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-731b1110-6ea6-4837-b635-ac0cd2c9ef58-msdty2F",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/3393f86c-c891-460c-8fe7-cc8c909063c3/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-3393f86c-c891-460c-8fe7-cc8c909063c3-m5g3IJE",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/5fa4b9e7-2221-4a84-a203-7d69616ad8b7/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5fa4b9e7-2221-4a84-a203-7d69616ad8b7-m5h4GqY",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/bfb7a45b-9474-4161-9dee-b96c268dc0ca/Uygulama+De%C4%9Fi%C5%9Fiklikleri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-bfb7a45b-9474-4161-9dee-b96c268dc0ca-m5g3IJO",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/6f233c07-318d-4e58-962a-1428f2f96741/Announcements+on+Methodological+Changes.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f233c07-318d-4e58-962a-1428f2f96741-m5h4vA4",
+   "START_DATE": "28-06-2024",
+   "END_DATE": "11-12-2026",
+   "NOTE": "Türkiye'deki bankaların yurt dışı şubelerinin mevduat, kredi, takipteki alacak ve menkul kıymet verilerinden oluşmaktadır.",
+   "NOTE_ENG": "It consists of deposits, loan, non-performing receivables and securities data of foreign branches of banks in Türkiye. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "26-01-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbilypn",
+   "CATEGORY_ID": 500604.0,
+   "DATAGROUP_NAME": "Sektör Riski - Nakdi (YP).",
+   "DATAGROUP_NAME_ENG": "Credits To The Sector - Credits in Cash (Fx).",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-01-2023",
+   "NOTE": "Firmaların kredi bakiyesi bilgileri Türkiye Bankalar Birliği Risk Merkezi adına Kredi Kayıt Bürosundan sağlanmaktadır. veriler enflasyon düzeltmesi uygulanmamış bilançolardan derlenmiştir.",
+   "NOTE_ENG": "Credit Bureau provides the information on credit balance of companies on behalf of the Banks Association of Türkiye Risk Center.  Datas are compiled from balance sheets that are not inflation-adjusted",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_hpbitablo2",
+   "CATEGORY_ID": 4502.0,
+   "DATAGROUP_NAME": "Bankacılık Sektörü Seçilmiş Bilanço Büyüklükleri (Yurt İçi Şubeler)",
+   "DATAGROUP_NAME_ENG": "Banking Sector Selected Balance Sheet Items (Domestic Branches)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Bankalar, TMSF",
+   "DATASOURCE_ENG": "Banks, SDIF",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/af2e86c3-6410-45ce-9eb6-1770e459b528/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-af2e86c3-6410-45ce-9eb6-1770e459b528-msdty8M",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/731b1110-6ea6-4837-b635-ac0cd2c9ef58/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-731b1110-6ea6-4837-b635-ac0cd2c9ef58-msdty2F",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/3393f86c-c891-460c-8fe7-cc8c909063c3/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-3393f86c-c891-460c-8fe7-cc8c909063c3-m5g3IJE",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/5fa4b9e7-2221-4a84-a203-7d69616ad8b7/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5fa4b9e7-2221-4a84-a203-7d69616ad8b7-m5h4GqY",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/bfb7a45b-9474-4161-9dee-b96c268dc0ca/Uygulama+De%C4%9Fi%C5%9Fiklikleri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-bfb7a45b-9474-4161-9dee-b96c268dc0ca-m5g3IJO",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/6f233c07-318d-4e58-962a-1428f2f96741/Announcements+on+Methodological+Changes.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f233c07-318d-4e58-962a-1428f2f96741-m5h4vA4",
+   "START_DATE": "28-06-2024",
+   "END_DATE": "11-12-2026",
+   "NOTE": "Türkiye'deki bankaların yurt içi şubelerinin mevduat, kredi, takipteki alacak ve menkul kıymet verilerinden oluşmaktadır.",
+   "NOTE_ENG": "It consists of deposits, loan, non-performing receivables and securities data of domestic branches of banks in Türkiye. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "26-01-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_dbafod",
+   "CATEGORY_ID": 4001.0,
+   "DATAGROUP_NAME": "Dış Borç Anapara ve Faiz Ödemeleri ile Diğer Transferler",
+   "DATAGROUP_NAME_ENG": "Debt Service and Other Transfers",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(ÇARŞAMBA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Kisa+Vadeli+Dis+Borc+Istatistiklerii/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Short+Term+External+Debt+Statisticss/",
+   "START_DATE": "26-12-2012",
+   "END_DATE": "09-12-2026",
+   "NOTE": "Dış Borç Anapara ve Faiz Ödemeleri ile Diğer Transferlerini Gösterir",
+   "NOTE_ENG": "It shows External Debt Principal and Interest Payments and Other Transfers",
+   "BIRIMI": "milyon ABD Doları",
+   "BIRIMI_EN": "million USD",
+   "LAST_UPDATED": "05-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_hpbitablo6",
+   "CATEGORY_ID": 4502.0,
+   "DATAGROUP_NAME": "Bankacılık Sektörü Seçilmiş Kredi Büyüklükleri (Yurt İçi Şubeler)",
+   "DATAGROUP_NAME_ENG": "Banking Sector Selected Loans (Domestic Branches)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Bankalar",
+   "DATASOURCE_ENG": "Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/af2e86c3-6410-45ce-9eb6-1770e459b528/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-af2e86c3-6410-45ce-9eb6-1770e459b528-msdty8M",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/731b1110-6ea6-4837-b635-ac0cd2c9ef58/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-731b1110-6ea6-4837-b635-ac0cd2c9ef58-msdty2F",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/3393f86c-c891-460c-8fe7-cc8c909063c3/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-3393f86c-c891-460c-8fe7-cc8c909063c3-m5g3IJE",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/5fa4b9e7-2221-4a84-a203-7d69616ad8b7/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5fa4b9e7-2221-4a84-a203-7d69616ad8b7-m5h4GqY",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/bfb7a45b-9474-4161-9dee-b96c268dc0ca/Uygulama+De%C4%9Fi%C5%9Fiklikleri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-bfb7a45b-9474-4161-9dee-b96c268dc0ca-m5g3IJO",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/6f233c07-318d-4e58-962a-1428f2f96741/Announcements+on+Methodological+Changes.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f233c07-318d-4e58-962a-1428f2f96741-m5h4vA4",
+   "START_DATE": "28-06-2024",
+   "END_DATE": "11-12-2026",
+   "NOTE": "Türkiye'deki bankaların yurt içi şubelerince kullandırılan Türk Lirası ve yabancı para krediler ile takipteki kredi verilerinden oluşmaktadır.",
+   "NOTE_ENG": "It consists of data on Turkish Lira and foreign currency loans and non-performing loans provided by domestic branches of banks in Türkiye. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "26-01-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_hpbitablo7",
+   "CATEGORY_ID": 4502.0,
+   "DATAGROUP_NAME": "Finansman Şirketleri Seçilmiş Kredi Büyüklükleri",
+   "DATAGROUP_NAME_ENG": "Financing Companies' Selected Loans",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Finansman Şirketleri",
+   "DATASOURCE_ENG": "Financing Companies",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/af2e86c3-6410-45ce-9eb6-1770e459b528/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-af2e86c3-6410-45ce-9eb6-1770e459b528-msdty8M",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/731b1110-6ea6-4837-b635-ac0cd2c9ef58/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-731b1110-6ea6-4837-b635-ac0cd2c9ef58-msdty2F",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/3393f86c-c891-460c-8fe7-cc8c909063c3/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-3393f86c-c891-460c-8fe7-cc8c909063c3-m5g3IJE",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/5fa4b9e7-2221-4a84-a203-7d69616ad8b7/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5fa4b9e7-2221-4a84-a203-7d69616ad8b7-m5h4GqY",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/bfb7a45b-9474-4161-9dee-b96c268dc0ca/Uygulama+De%C4%9Fi%C5%9Fiklikleri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-bfb7a45b-9474-4161-9dee-b96c268dc0ca-m5g3IJO",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/6f233c07-318d-4e58-962a-1428f2f96741/Announcements+on+Methodological+Changes.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f233c07-318d-4e58-962a-1428f2f96741-m5h4vA4",
+   "START_DATE": "28-06-2024",
+   "END_DATE": "11-12-2026",
+   "NOTE": "Türkiye'de yerleşik finansman şirketleri tarafından kullandırılan krediler ile bu kuruluşlardaki tasfiye olunacak kredi verilerinden oluşmaktadır.",
+   "NOTE_ENG": "It consists of data on loans and non-performing loans provided by financing companies in Türkiye. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "26-01-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_onrepofbap",
+   "CATEGORY_ID": 3002.0,
+   "DATAGROUP_NAME": "Borsa İstanbul Gecelik Repo Faiz Oranları",
+   "DATAGROUP_NAME_ENG": "Borsa Istanbul Overnight Repo Rates",
+   "FREQUENCY": 2.0,
+   "FREQUENCY_STR": "İŞ GÜNÜ",
+   "DATASOURCE": "Borsa İstanbul",
+   "DATASOURCE_ENG": "Istanbul Stock Exchange",
+   "METADATA_LINK": "https://www.borsaistanbul.com/",
+   "METADATA_LINK_ENG": "https://www.borsaistanbul.com/en",
+   "START_DATE": "27-12-2018",
+   "END_DATE": "18-12-2026",
+   "NOTE": "BIST verisi olduğundan açıklamanın BİST'ten temin edilmesinin uygun olacağı değerlendirilmektedir.",
+   "NOTE_ENG": "Since it is BIST data, it is considered appropriate to obtain the disclosure from BIST.",
+   "BIRIMI": "",
+   "BIRIMI_EN": "",
+   "LAST_UPDATED": "29-01-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbiltga",
+   "CATEGORY_ID": 500604.0,
+   "DATAGROUP_NAME": "Sektör Riski - Tasfiye Olunacak Kredi.",
+   "DATAGROUP_NAME_ENG": "Credits To The Sector - Bad Debts.",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-01-2023",
+   "NOTE": "Firmaların kredi bakiyesi bilgileri Türkiye Bankalar Birliği Risk Merkezi adına Kredi Kayıt Bürosundan sağlanmaktadır. veriler enflasyon düzeltmesi uygulanmamış bilançolardan derlenmiştir.",
+   "NOTE_ENG": "Credit Bureau provides the information on credit balance of companies on behalf of the Banks Association of Türkiye Risk Center.  Datas are compiled from balance sheets that are not inflation-adjusted",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_krehacbs",
+   "CATEGORY_ID": 450105.0,
+   "DATAGROUP_NAME": "Krediler - Bankacılık Sektörü",
+   "DATAGROUP_NAME_ENG": "Loans - Banking Sector",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Bankalar",
+   "DATASOURCE_ENG": "Banks",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/f3ad1a37-6d59-4a0b-b0d7-09b51cd7a73f/MetaveriAPB%C4%B02018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f3ad1a37-6d59-4a0b-b0d7-09b51cd7a73f-ml2zpGJ",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/f41b8ecb-2161-4db0-ac56-df35fb7554cf/MetadataAPB%C4%B02018.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-f41b8ecb-2161-4db0-ac56-df35fb7554cf-ml2zpGJ",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/ad56ebf3-a934-4aeb-860f-f657b01728d1/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-ad56ebf3-a934-4aeb-860f-f657b01728d1-m5hiF.-",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/61cbc9ac-f600-4cc9-b167-4322b54d1dd5/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-61cbc9ac-f600-4cc9-b167-4322b54d1dd5-m5hiF.Y",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Parasal+ve+Finansal+Istatistikler/Aylik+Para+ve+Banka+Istatistikleri/Uygulama+Degisiklikleri/",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Monetary+and+Financial+Statistics/Monthly+Money+and+Banking+Statistics/Announcements+on+Methodological+Changes/",
+   "START_DATE": "01-10-2007",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Kredi: Belirli bir vade sonunda faiziyle birlikte geri alınmak şartıyla alacaklı tarafından borçluya fon ödünç verilmesi işlemi sonucunda ortaya çıkan finansal araçlardır. Bu kategoride nakdi ve gayri nakdi krediler, konut finansmanı kredileri, tasfiye olunacak alacaklar, ters repo işlemlerinden alacaklar, tüketici ve işletme kredileri ile finansal kiralama ve benzeri araçlar bulunmaktadır.",
+   "NOTE_ENG": "Loans: Loans are financial assets created when creditors lend funds to debtors, to be repaid on the maturity date along with the interest they incur. This category includes cash and noncash loans, mortgage loans, past due loans, reverse repurchase agreements (repos), consumer loans and trade credits, financial leasing agreements etc. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kt210aks",
+   "CATEGORY_ID": 450502.0,
+   "DATAGROUP_NAME": "Kredi Kâr Oranları (Stok)",
+   "DATAGROUP_NAME_ENG": "Profit Rates on Loans (Stock Data)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Katılım Bankaları",
+   "DATASOURCE_ENG": "Participation Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Kredi+Kar++Oranlari+Aylik/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Profit+Rates+on+Loans+Monthly+Stock/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Kredi+Kar++Oranlari+Aylik/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Profit+Rates+on+Loans+Monthly+Stock/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Kredi+Kar++Oranlari+Aylik/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Profit+Rates+on+Loans+Monthly+Stock/",
+   "START_DATE": "01-01-2018",
+   "END_DATE": "01-10-2026",
+   "NOTE": "İlgili ay sonu itibarıyla bakiyesi bulunan kredilere ait kâr oranlarının kredi bakiyeleri oranınca ağırlıklandırılarak toplulaştırılması ile ağırlıklı ortalama kâr oranları  hesaplanmaktadır.Bankaların geriye dönük düzeltmeleri nedeniyle zaman serilerinde güncelleme yapılabilmektedir.",
+   "NOTE_ENG": "Weighted average profit rates of the specified loan types within the respective month calculated for each loan type, which have outstanding balances (stock) in credit accounts are subject to statistical presentation.Time series might be revised due to banks' backward corrections.",
+   "BIRIMI": "Ağırlıklı ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_mt210ags",
+   "CATEGORY_ID": 450502.0,
+   "DATAGROUP_NAME": "Mevduat Faiz Oranları (Stok)",
+   "DATAGROUP_NAME_ENG": "Interest Rates on Deposits (Stock Data)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Mevduat Bankaları",
+   "DATASOURCE_ENG": "Deposit Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Mevduat+Faiz+Oranlari+Aylik/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Interest+Rates+on+Deposits+Monthly+Stock/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Mevduat+Faiz+Oranlari+Aylik/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Interest+Rates+on+Deposits+Monthly+Stock/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Mevduat+Faiz+Oranlari+Aylik/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Interest+Rates+on+Deposits+Monthly+Stock/",
+   "START_DATE": "01-06-2000",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Mevduat bankalarının mevduat türleri itibarıyla ilgili ayın son iş gününe kadar veriye ilişkin formlarda belirtilen mevduat türleri itibarıyla açılmış olan (stok) her bir mevduat türü ve vade dilimi için hesaplanan ağırlıklı ortalama faiz oranlarını gösteren bir veri topluluğudur. Bankaların geriye dönük düzeltmeleri nedeniyle zaman serilerinde güncelleme yapılabilmektedir.",
+   "NOTE_ENG": " Weighted average deposit interest rates is a group of data analyzing the weighted average interest rates calculated for each type of deposit (stock) and the maturity slice opened (stock) until the last business day of the relevant month. Time series might be revised due to banks' backward corrections.",
+   "BIRIMI": "Ağırlıklı ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kkislade",
+   "CATEGORY_ID": 4508.0,
+   "DATAGROUP_NAME": "Banka Kartı ve Kredi Kartı İşlem Adedi (Akım)",
+   "DATAGROUP_NAME_ENG": "Weekly, Debit Card and Credit Card Number of Transactions (Flow)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Bankalar",
+   "DATASOURCE_ENG": "Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/7c2e67d5-da93-4ee5-afc7-55c64aebc3c0/Metaveri_Banka+Kart%C4%B1+ve+Kredi+Kart%C4%B1+%C4%B0%C5%9Flem+Adedi.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-7c2e67d5-da93-4ee5-afc7-55c64aebc3c0-oHmEa7o ",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/05d6caf6-6433-4360-9b56-426b872db8a6/Metadata_Debit+Card+and+Credit+Card+Total+Expenditure+Amount.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-05d6caf6-6433-4360-9b56-426b872db8a6-oHmE60O",
+   "START_DATE": "07-03-2014",
+   "END_DATE": "11-12-2026",
+   "NOTE": "Yurtiçinde faaliyet gösteren bankaların pos cihazlarından yerli ve yabancı kredi kartı ve banka kartlarıyla yapılan harcamaların işlem adedinin sektörel dağılımını gösteren haftalık akım verilerdir.",
+   "NOTE_ENG": "Weekly flow data, taken from pos devices of domestic banks operating in Türkiye, consists of the number of transactions made by using foreign and/or domestic credit cards and debit cards. ",
+   "BIRIMI": "İşlem",
+   "BIRIMI_EN": "Transaction",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kt100h",
+   "CATEGORY_ID": 450501.0,
+   "DATAGROUP_NAME": "Kredi Faiz Oranları (Akım)",
+   "DATAGROUP_NAME_ENG": "Interest Rates on Loans (Flow Data)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "Mevduat, Kalkınma ve Yatırım Bankaları",
+   "DATASOURCE_ENG": "Deposit, Development and Investment Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Kredi+Faiz+Oranlari/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Interest+Rates+on+Loans+Weekly+Flow/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Kredi+Faiz+Oranlari/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Interest+Rates+on+Loans+Weekly+Flow/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Haftalik/Kredi+Faiz+Oranlari/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Weekly/Interest+Rates+on+Loans+Weekly+Flow/",
+   "START_DATE": "04-01-2002",
+   "END_DATE": "11-12-2026",
+   "NOTE": "İlgili hafta içinde banka bazında kullandırılan kredi tutarlarının, kredi türlerine göre uygulanan faiz oranları ile ilişkilendirilip yıllık hale getirilerek hesaplanan faiz oranıdır.",
+   "NOTE_ENG": "It is the interest rate calculated by correlating the loan amounts disbursed by the bank during the relevant week with the interest rates applied according to loan types, and subsequently annualizing the value.\n",
+   "BIRIMI": "Ağırlıklı ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kvdbs",
+   "CATEGORY_ID": 400401.0,
+   "DATAGROUP_NAME": "Kısa Vadeli Borç Stoku",
+   "DATAGROUP_NAME_ENG": "Short Term Debt Stock ",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/979ae074-6576-4cd5-ac9c-ea7d2e0594fc/KVDBMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-979ae074-6576-4cd5-ac9c-ea7d2e0594fc-prJNVl-",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/08011c81-c0a2-4c64-a523-91b2bafe10b8/KVDBMetadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-08011c81-c0a2-4c64-a523-91b2bafe10b8-prJNViO",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Kisa+Vadeli+Dis+Borc+Istatistiklerii/Revizyon+Politikasi",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Short+Term+External+Debt+Statisticss/Revision+Policy",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Kisa+Vadeli+Dis+Borc+Istatistiklerii/Uygulama+Degisiklikleri",
+   "APP_CHA_LINK_ENG": "https://wcm.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Short+Term+External+Debt+Statisticss/Methodological+Changes",
+   "START_DATE": "01-12-1989",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Kısa vadeli dış borç stoku, herhangi bir tarih itibarıyla kullanımı gerçekleştirilmiş olan ve bir ekonomide yerleşik kişilerin yerleşik olmayanlara borçlu olduğu, kullanım tarihinden itibaren 1 yıl içinde anapara ve/veya faiz ödemesi/ödemeleri yapılmasını gerektiren cari, şartlı olmayan yükümlülüklerin bakiyesidir.",
+   "NOTE_ENG": "Short-term external debt stock, at any given time, is the outstanding amount of those actual current, and not contingent, liabilities that require payments of principal and/or interest within 1 year after the drawings by the debtor and that are owed to non-residents by residents of an economy.",
+   "BIRIMI": "milyon ABD doları",
+   "BIRIMI_EN": "million USD",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kt210a",
+   "CATEGORY_ID": 450502.0,
+   "DATAGROUP_NAME": "Kredi Faiz Oranları (Stok)",
+   "DATAGROUP_NAME_ENG": "Interest Rates on Loans (Stock Data)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Mevduat, Kalkınma ve Yatırım Bankaları",
+   "DATASOURCE_ENG": "Deposit, Development and Investment Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Kredi+Faiz+Oranlari+Aylik/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Interest+Rates+on+Loans+Monthly+Stock/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Kredi+Faiz+Oranlari+Aylik/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Interest+Rates+on+Loans+Monthly+Stock/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Stok/Kredi+Faiz+Oranlari+Aylik/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Stock/Interest+Rates+on+Loans+Monthly+Stock/",
+   "START_DATE": "01-07-2012",
+   "END_DATE": "01-10-2026",
+   "NOTE": "İlgili ay sonu itibarıyla bakiyesi bulunan kredilere ait faiz oranlarının kredi bakiyeleri oranınca ağırlıklandırılarak toplulaştırılması ile ağırlıklı ortalama faiz oranları hesaplanmaktadır. Bankaların geriye dönük düzeltmeleri nedeniyle zaman serilerinde güncelleme yapılabilmektedir.",
+   "NOTE_ENG": "Weighted average interest rates calculated for each type of loan that are outstanding/stock on the end of the reference month.Time series might be revised due to banks' backward corrections.",
+   "BIRIMI": "Ağırlıklı ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbiltpgn",
+   "CATEGORY_ID": 500604.0,
+   "DATAGROUP_NAME": "Sektör Riski - Gayri Nakdi (TL).",
+   "DATAGROUP_NAME_ENG": "Credits To The Sector - Credits in Non-Cash (TRL).",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-01-2023",
+   "NOTE": "Firmaların kredi bakiyesi bilgileri Türkiye Bankalar Birliği Risk Merkezi adına Kredi Kayıt Bürosundan sağlanmaktadır. veriler enflasyon düzeltmesi uygulanmamış bilançolardan derlenmiştir.",
+   "NOTE_ENG": "Credit Bureau provides the information on credit balance of companies on behalf of the Banks Association of Türkiye Risk Center.  Datas are compiled from balance sheets that are not inflation-adjusted",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_osuvbg",
+   "CATEGORY_ID": 9997008.0,
+   "DATAGROUP_NAME": "Uzun Vadeli Krediler - Sektörlere Göre (Arşiv) ",
+   "DATAGROUP_NAME_ENG": "Long Term Loans-By Sector (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Ozel+Sektorun+Yurt+disindan+Sagladigi+Kredi+Borcu/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Outstanding+Loans+Received+from+Abroad+by+Private+Sector-/",
+   "START_DATE": "01-01-2002",
+   "END_DATE": "01-12-2025",
+   "NOTE": "Borçlu bazında yurt dışından sağlanan uzun vadeli krediler",
+   "NOTE_ENG": " Long-term loans obtained from abroad by borrower",
+   "BIRIMI": "ABD doları",
+   "BIRIMI_EN": "USD",
+   "LAST_UPDATED": "12-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_apifon",
+   "CATEGORY_ID": 3002.0,
+   "DATAGROUP_NAME": "TCMB Net Fonlaması ve TCMB Ağırlıklı Ortalama Fonlama Maliyeti",
+   "DATAGROUP_NAME_ENG": "CBRT Net Funding and Weighted Average Funding Cost",
+   "FREQUENCY": 2.0,
+   "FREQUENCY_STR": "İŞ GÜNÜ",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "START_DATE": "03-01-2011",
+   "END_DATE": "18-12-2026",
+   "NOTE": "TCMB net fonlaması TCMB'nin gerçekleştirdiği açık piyasa işlemlerinin toplamından oluşur. TCMB Ağırlıklı Ortalama Fonlama Faizi, piyasadaki likidite ihtiyacının karşılanması için Merkez Bankası tarafından repo, depo gibi çeşitli araçlarla farklı vadelerde gerçekleştirilen fonlama faizlerinin ağırlıklı ortalamasıdır.",
+   "NOTE_ENG": "CBRT net funding corresponds to the sum of open market operations. CBRT Weighted Average Cost of Funding Rate is the weighted average cost of funding via instruments including deposit and repo, which are conducted at various maturities. ",
+   "BIRIMI": "milyon TL ve yüzde",
+   "BIRIMI_EN": "million TRY and Percent",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_osuvag",
+   "CATEGORY_ID": 9997008.0,
+   "DATAGROUP_NAME": "Uzun Vadeli Krediler - Alacaklıya Göre (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Long Term Loans-By Creditor (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Ozel+Sektorun+Yurt+disindan+Sagladigi+Kredi+Borcu/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Outstanding+Loans+Received+from+Abroad+by+Private+Sector-/",
+   "START_DATE": "01-01-2002",
+   "END_DATE": "01-12-2025",
+   "NOTE": "Alacaklı bazında yurt dışından sağlanan uzun vadeli krediler",
+   "NOTE_ENG": "Long-term loans obtained from abroad by lender",
+   "BIRIMI": "ABD doları",
+   "BIRIMI_EN": "USD",
+   "LAST_UPDATED": "12-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kbicborc",
+   "CATEGORY_ID": 1505.0,
+   "DATAGROUP_NAME": "İç Borç Stoku",
+   "DATAGROUP_NAME_ENG": "Domestic Debt Stock",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "T.C. Hazine ve Maliye Bakanlığı",
+   "DATASOURCE_ENG": "Republic of Türkiye Ministry of Treasury and Finance",
+   "METADATA_LINK": "https://ms.hmb.gov.tr/uploads/2024/08/Merkezi-Yonetim-Borc-Stokunun-Enstruman-Dagilimi.pdf",
+   "METADATA_LINK_ENG": "https://ms.hmb.gov.tr/uploads/sites/2/2024/10/Central-Goverment-Debt-Stock-By-Instrument-Type.pdf",
+   "REV_POL_LINK": "https://www.hmb.gov.tr/kamu-finansmani-istatistikleri",
+   "REV_POL_LINK_ENG": "https://en.hmb.gov.tr/public-finance",
+   "START_DATE": "01-12-1979",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Merkezi Yönetim hazine bonosu, devlet tahvili, uluslararası tahvil, kredi, iç borç ve dış borç stokunun verileridir. Hazine ve Maliye Bakanlığı tarafından ilgili yıl bütçe kanunu ve ilgili mevzuat çerçevesinde ihraç edilmiş olan ve karşılığında herhangi bir nakit girişi sağlamayan “özel tertip” DİBS’lere ilişkin stokun ihraç edilen kurum bazında sınıflandırılmış gösterimidir.",
+   "NOTE_ENG": "Central Government data on treasury bills, government bonds, international bonds, loans, domestic debt, and foreign debt stocks. This is a breakdown of the stock of “special arrangement” DİBS issued by the Ministry of Treasury and Finance within the framework of the relevant year's budget law and related legislation, which do not provide any cash inflow in return, classified by the issuing institution. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "06-11-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kt210aisl",
+   "CATEGORY_ID": 450503.0,
+   "DATAGROUP_NAME": "Bankalarca İşletme Kredilerine Fiilen Uygulanan Azami Faiz Oranları",
+   "DATAGROUP_NAME_ENG": "Banks Effective Maximum Interest Rate on Business Loans",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Mevduat, Kalkınma ve Yatırım Bankaları",
+   "DATASOURCE_ENG": "Deposit, Development and Investment Banks",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Isletme+Kredileri/",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Banks+Effective+Maximum+Interest+Rate+on+Business+Loans+Monthly/",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Isletme+Kredileri/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Banks+Effective+Maximum+Interest+Rate+on+Business+Loans+Monthly/",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Faiz+Istatistikleri/Mevzuat/Isletme+Kredileri/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Interest+Rate+Statistics/Legal/Banks+Effective+Maximum+Interest+Rate+on+Business+Loans+Monthly/",
+   "START_DATE": "01-07-2012",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Tüm bankalar arasından işletme kredilerine fiilen uygulanan azami faiz oranları sütunundaki en yüksek basit faiz oranına sahip bankanın faiz oranıdır.",
+   "NOTE_ENG": "Banks' Effective Maximum Interest Rate on Business Loans is the maximum simple rate applied by the banking sector within relevant month",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbilab14a",
+   "CATEGORY_ID": 500403.0,
+   "DATAGROUP_NAME": "Finansal Yapı Oranları - Banka Kredileri / Yabancı Kaynaklar Toplamı Oranı",
+   "DATAGROUP_NAME_ENG": "Ratios of Financial Position - Bank Loans / Total Loans",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2023",
+   "END_DATE": "01-01-2025",
+   "NOTE": "Türkiye’de faaliyet gösteren reel sektör firmalarının Vergi Usul Kanunu uyarınca tekdüzen hesap planına uygun olarak hazırlayıp GİB’e sundukları solo bilançoları ve gelir tabloları kullanılmaktadır.",
+   "NOTE_ENG": "Balance sheets and income statements of enterprises on a solo basis prepared in line with the uniform chart of accounts and submitted to the Revenue Administration pursuant to the Tax Procedure Law of Türkiye.  ",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "16-09-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbilb14a",
+   "CATEGORY_ID": 500603.0,
+   "DATAGROUP_NAME": "Finansal Yapı Oranları - Banka Kredileri / Yabancı Kaynaklar Toplamı Oranı.",
+   "DATAGROUP_NAME_ENG": "Ratios of Financial Position - Bank Loans / Total Loans.",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-01-2023",
+   "NOTE": "Firmaların bilanço ve gelir tablosu verileri kullanılarak hesaplanmaktadır. veriler enflasyon düzeltmesi uygulanmamış bilançolardan derlenmiştir.",
+   "NOTE_ENG": "Ratios are calculated using the balance sheet and income statement data of companies.  Datas are compiled from balance sheets that are not inflation-adjusted",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_todedfaiz",
+   "CATEGORY_ID": 4001.0,
+   "DATAGROUP_NAME": "Kredi Geri Ödemeleri - Faiz",
+   "DATAGROUP_NAME_ENG": "Loan Repayment - Interest",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/0ab87526-c290-4bdd-94d4-b8e99e70eba9/BOPMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-0ab87526-c290-4bdd-94d4-b8e99e70eba9-p7B225o",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/586dbab2-cfc2-421e-998e-b6efc921f433/BOPMetadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-586dbab2-cfc2-421e-998e-b6efc921f433-p7B228D",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/6f18f19b-17c7-43cb-8c80-55b5fb4c67f4/RevizyonPolitikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f18f19b-17c7-43cb-8c80-55b5fb4c67f4-nrMfFOV",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/397fb799-ec6f-40e2-8f01-ba107c7a6dff/RevisionPolicy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-397fb799-ec6f-40e2-8f01-ba107c7a6dff-nrMfFQy",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Odemeler+Dengesi+Istatistikleri/Uygulama+Test/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Balance+of+Payments+Statisticss/Methodological+Changes/",
+   "START_DATE": "01-12-1998",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Dış Borç Servisi - Faiz",
+   "NOTE_ENG": "External Debt Service - Interest",
+   "BIRIMI": "milyon ABD doları",
+   "BIRIMI_EN": "million USD",
+   "LAST_UPDATED": "05-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_bistopkredi",
+   "CATEGORY_ID": 550201.0,
+   "DATAGROUP_NAME": "Finans Dışı Sektörün Toplam Kredi Kullanımı",
+   "DATAGROUP_NAME_ENG": "Total Credit Utilization in the Non-Financial Sector",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "Uluslararası  Ödemeler  Bankası  (BIS)",
+   "DATASOURCE_ENG": "Bank  for  International  Settlements  (BIS)",
+   "METADATA_LINK": "https://data.bis.org/topics/TOTAL_CREDIT",
+   "METADATA_LINK_ENG": "https://data.bis.org/topics/TOTAL_CREDIT",
+   "REV_POL_LINK": "https://data.bis.org/topics/TOTAL_CREDIT",
+   "REV_POL_LINK_ENG": "https://data.bis.org/topics/TOTAL_CREDIT",
+   "APP_CHA_LINK": "https://data.bis.org/topics/TOTAL_CREDIT",
+   "APP_CHA_LINK_ENG": "https://data.bis.org/topics/TOTAL_CREDIT",
+   "START_DATE": "01-10-1947",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finans dışı sektöre verilen kredilere ilişkin veri setinde, kredi verme tarafında iki kredi veri serisi sunulmaktadır. Bir yandan, toplam kredi, yerli bankalar, diğer yerli finans kuruluşları, finans dışı kuruluşlar ve yerleşik olmayanlar dahil olmak üzere tüm kaynaklardan sağlanan finansmanı kapsamaktadır. Diğer yandan, banka kredisi, yerli bankalar tarafından özel finans dışı sektöre verilen krediyi içermektedir. Borçlanma tarafında, finansal olmayan sektöre sağlanan toplam kredi, kamu sektörü ve özel finansal olmayan sektöre verilen krediler olarak ikiye ayrılır ve ikincisi de finansal olmayan şirketler ve hanehalkları (hanehalklarına hizmet veren kar amacı gütmeyen kuruluşlar dahil) arasında further bölünür. Kapsanan finansal araçlar arasında para ve mevduat (özel finans dışı sektöre verilen kredilerde çoğunlukla sıfırdır), krediler ve borç senetleri yer almaktadır. Bu üç aracın toplamı burada \"çekirdek borç\" olarak tanımlanmaktadır. Kamu sektörü için çekirdek borç genellikle toplam borcun büyük bir bölümünü temsil eder.",
+   "NOTE_ENG": "In the dataset on loans granted to the non-financial sector, On the lending side, two credit data series are provided. On the one hand, total credit comprises financing from all sources, including domestic banks, other domestic financial corporations, non-financial corporations and non-residents. On the other, bank credit includes credit extended by domestic banks to the private non-financial sector. On the borrowing side, total credit to the non-financial sector is broken down into credit to the government sector and the private non-financial sector, and the latter is further split between non-financial corporations and households (including non-profit institutions serving households). The financial instruments covered comprise currency and deposits (which are mostly zero in the case of credit to the private non-financial sector), loans and debt securities. The sum of these three instruments is defined here as “core debt”. For the government sector, core debt generally represents the bulk of total debt.",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "16-12-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_sekbilb13a",
+   "CATEGORY_ID": 500603.0,
+   "DATAGROUP_NAME": "Finansal Yapı Oranları - Kısa Vad. Banka Kredileri /Kısa Vad. Yabancı Kaynakl.Oranı.",
+   "DATAGROUP_NAME_ENG": "Ratios of Financial Position - Short - Term Bank Loans / Short - Term Liabilities.",
+   "FREQUENCY": 21.0,
+   "FREQUENCY_STR": "YILLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_tr.pdf",
+   "METADATA_LINK_ENG": "https://www3.tcmb.gov.tr/sektor/dosyalar/menu/metadata_en.pdf",
+   "START_DATE": "01-01-2009",
+   "END_DATE": "01-01-2023",
+   "NOTE": "Firmaların bilanço ve gelir tablosu verileri kullanılarak hesaplanmaktadır. veriler enflasyon düzeltmesi uygulanmamış bilançolardan derlenmiştir.",
+   "NOTE_ENG": "Ratios are calculated using the balance sheet and income statement data of companies.  Datas are compiled from balance sheets that are not inflation-adjusted",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "12-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_todeapara",
+   "CATEGORY_ID": 4001.0,
+   "DATAGROUP_NAME": "Kredi Geri Ödemeleri - Anapara",
+   "DATAGROUP_NAME_ENG": "Loan Repayment - Principal",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/0ab87526-c290-4bdd-94d4-b8e99e70eba9/BOPMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-0ab87526-c290-4bdd-94d4-b8e99e70eba9-p7B225o",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/586dbab2-cfc2-421e-998e-b6efc921f433/BOPMetadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-586dbab2-cfc2-421e-998e-b6efc921f433-p7B228D",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/6f18f19b-17c7-43cb-8c80-55b5fb4c67f4/RevizyonPolitikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f18f19b-17c7-43cb-8c80-55b5fb4c67f4-nrMfFOV",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/397fb799-ec6f-40e2-8f01-ba107c7a6dff/RevisionPolicy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-397fb799-ec6f-40e2-8f01-ba107c7a6dff-nrMfFQy",
+   "APP_CHA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Odemeler+Dengesi+Istatistikleri/Uygulama+Test/",
+   "APP_CHA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Balance+of+Payments+Statisticss/Methodological+Changes/",
+   "START_DATE": "01-12-1998",
+   "END_DATE": "01-10-2026",
+   "NOTE": "Dış Borç Servisi - Anapara (Uzun Vadeli Krediler)",
+   "NOTE_ENG": "External Debt Service - Principal (Long-Term Loans)",
+   "BIRIMI": "milyon ABD doları",
+   "BIRIMI_EN": "million USD",
+   "LAST_UPDATED": "05-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_yssk",
+   "CATEGORY_ID": 9997008.0,
+   "DATAGROUP_NAME": "Uzun Vadeli Krediler-Finansal Olmayan Kuruluşların Vade Dağılımı (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Long Term Loans-Maturity Composition of Non-Financial Institutions (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/e1f98e1f-bf84-4187-9297-1cb33ee4c88f/OzelSektorMetaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-e1f98e1f-bf84-4187-9297-1cb33ee4c88f-nr.IqWk",
+   "REV_POL_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Ozel+Sektorun+Yurt+disindan+Sagladigi+Kredi+Borcu/",
+   "REV_POL_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Balance+of+Payments+and+Related+Statistics/Outstanding+Loans+Received+from+Abroad+by+Private+Sector-/",
+   "START_DATE": "01-01-2002",
+   "END_DATE": "01-12-2025",
+   "NOTE": "Reel sektörün bir yıl vadeli ödeme planı, vade dağılımı.",
+   "NOTE_ENG": "One-year maturity payment plan of the real sector, maturity distribution.",
+   "BIRIMI": "ABD doları",
+   "BIRIMI_EN": "USD",
+   "LAST_UPDATED": "12-03-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_bftukkre",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Krediler - Bankalar ve Finansman Şirketleri (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Loans - Banks and Finance Companies (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR, FİNANSMAN ŞİRKETLERİ",
+   "DATASOURCE_ENG": "BANKS, FINANCING COMPANIES",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/af2e86c3-6410-45ce-9eb6-1770e459b528/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-af2e86c3-6410-45ce-9eb6-1770e459b528-msdty8M",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/731b1110-6ea6-4837-b635-ac0cd2c9ef58/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-731b1110-6ea6-4837-b635-ac0cd2c9ef58-msdty2F",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/3393f86c-c891-460c-8fe7-cc8c909063c3/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-3393f86c-c891-460c-8fe7-cc8c909063c3-m5g3IJE",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/5fa4b9e7-2221-4a84-a203-7d69616ad8b7/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5fa4b9e7-2221-4a84-a203-7d69616ad8b7-m5h4GqY",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/bfb7a45b-9474-4161-9dee-b96c268dc0ca/Uygulama+De%C4%9Fi%C5%9Fiklikleri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-bfb7a45b-9474-4161-9dee-b96c268dc0ca-m5g3IJO",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/6f233c07-318d-4e58-962a-1428f2f96741/Announcements+on+Methodological+Changes.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f233c07-318d-4e58-962a-1428f2f96741-m5h4vA7",
+   "START_DATE": "30-12-2005",
+   "END_DATE": "31-01-2025",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kmyikrhc",
+   "CATEGORY_ID": 9998004.0,
+   "DATAGROUP_NAME": "Bankacılık Sektörü,Yurt İçi Kredi Hacmi (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Domestic Loans, Banking Sector (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "01-01-1986",
+   "END_DATE": "01-10-2021",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "18-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kybtkov",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Kalkınma ve Yatırım Bankaları Tüketici Kredileri (Orijinal Vadeye Göre) (TL+YP) (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Investment and Development Banks Consumer Loans (By Original Maturity) (TRY+FX) (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "15-01-2010",
+   "END_DATE": "18-01-2013",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "16-02-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_vdkre",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Mevduat Bankaları Tüketici Kredileri (Orijinal Vadeye Göre) (TL+YP) (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Deposit Money Banks Consumer Loans (By Originial Maturity) (TRY+Fx) (In TRY) (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "03-03-2006",
+   "END_DATE": "18-01-2013",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kmkart",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Mevduat Bankaları Tüketici Kredileri, Taksitli Ticari Krediler ve Kredi Kartları (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Deposit Money Banks Consumer Loans, Commercial Installment Loans and Credit Cards (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "02-06-2000",
+   "END_DATE": "18-01-2013",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_fadth",
+   "CATEGORY_ID": 9998002.0,
+   "DATAGROUP_NAME": "Bankalarca Uygulanabilecek Azami Faiz Oranları, Yabancı Para Mevduat (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Weighted Average Of Maximum Interest Rates Applicable To Fx Deposits (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "01-03-1990",
+   "END_DATE": "01-05-2014",
+   "BIRIMI": "Ağırlıklı Ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "20-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kredi",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Krediler - Bankacılık Sektörü (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Loans - Banking Sector (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR, TCMB",
+   "DATASOURCE_ENG": "BANKS, CBRT",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/af2e86c3-6410-45ce-9eb6-1770e459b528/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-af2e86c3-6410-45ce-9eb6-1770e459b528-msdty8M",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/731b1110-6ea6-4837-b635-ac0cd2c9ef58/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-731b1110-6ea6-4837-b635-ac0cd2c9ef58-msdty2F",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/3393f86c-c891-460c-8fe7-cc8c909063c3/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-3393f86c-c891-460c-8fe7-cc8c909063c3-m5g3IJE",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/5fa4b9e7-2221-4a84-a203-7d69616ad8b7/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5fa4b9e7-2221-4a84-a203-7d69616ad8b7-m5h4GqY",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/bfb7a45b-9474-4161-9dee-b96c268dc0ca/Uygulama+De%C4%9Fi%C5%9Fiklikleri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-bfb7a45b-9474-4161-9dee-b96c268dc0ca-m5g3IJO",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/6f233c07-318d-4e58-962a-1428f2f96741/Announcements+on+Methodological+Changes.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f233c07-318d-4e58-962a-1428f2f96741-m5h4vA6",
+   "START_DATE": "30-12-2005",
+   "END_DATE": "31-01-2025",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finkre",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Finansman Şirketleri Kredi Hacmi (Arşiv) ",
+   "DATAGROUP_NAME_ENG": "Finance Companies Credit Volume (Archive) ",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "26-12-2003",
+   "END_DATE": "18-01-2013",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-01-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kmkhac",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Bankacılık Sektörü Kredi Hacmi,Katılım Bankaları Hariç (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Banking Sector Credit Volume_Excluding Participation Banks (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "05-07-1996",
+   "END_DATE": "18-01-2013",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_onrepof",
+   "CATEGORY_ID": 9995002.0,
+   "DATAGROUP_NAME": "Bankalararası Gecelik Repo Faizleri (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Over/Night Interbank Interest Rates (Archive)",
+   "FREQUENCY": 2.0,
+   "FREQUENCY_STR": "İŞ GÜNÜ",
+   "DATASOURCE": "Borsa İstanbul",
+   "DATASOURCE_ENG": "Istanbul Stock Exchange",
+   "START_DATE": "07-01-2011",
+   "END_DATE": "08-02-2019",
+   "BIRIMI": "",
+   "BIRIMI_EN": "",
+   "LAST_UPDATED": "29-01-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_pfvpbi08",
+   "CATEGORY_ID": 9998004.0,
+   "DATAGROUP_NAME": "Bankacılık Sektörü,Yurt Dışı Kredi Hacmi (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Loans Abroad, Banking Sector (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "01-01-2012",
+   "END_DATE": "01-10-2021",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "18-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_fafaiz",
+   "CATEGORY_ID": 9998002.0,
+   "DATAGROUP_NAME": "Bankalarca Uygulanabilecek Azami Faiz Oranları, TL Mevduat  (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Weighted Average Of Maximum Interest Rates Applicable To Turkish Lira Deposits (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TÜİK",
+   "DATASOURCE_ENG": "TURKSTAT",
+   "START_DATE": "01-04-1984",
+   "END_DATE": "01-05-2014",
+   "BIRIMI": "Ağırlıklı Ortalama",
+   "BIRIMI_EN": "Weighted average",
+   "LAST_UPDATED": "20-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kbtukkre",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Katılım Bankaları Tüketici Kredileri (Orijinal Vadeye Göre) (TL+YP) (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Participation Banks' Consumer Loans (By Original Maturity) (TRY+FX) (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "03-03-2006",
+   "END_DATE": "18-01-2013",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-01-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_pfvpbi13",
+   "CATEGORY_ID": 9998004.0,
+   "DATAGROUP_NAME": "Merkez Bankası, Kredi Mektuplu Döviz Tevdiat Hesapları (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Foreign Exchange Deposits By Citizens Abroad (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "START_DATE": "01-01-2012",
+   "END_DATE": "01-10-2021",
+   "BIRIMI": "milyon ABD doları",
+   "BIRIMI_EN": "million US Dollars",
+   "LAST_UPDATED": "18-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_kybtkttk",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Kalkınma ve Yatırım Bankaları Tüketici Kredileri ve Taksitli Ticari Krediler (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Investment and Development Banks Consumer Loans and Commercial Installment Loans (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "START_DATE": "15-01-2010",
+   "END_DATE": "18-01-2013",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_pfvpbi02",
+   "CATEGORY_ID": 9998004.0,
+   "DATAGROUP_NAME": "Merkez Bankası, Krediler (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Loans, Central Bank (Archive)",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "START_DATE": "01-01-2012",
+   "END_DATE": "01-10-2021",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "18-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_tukkre",
+   "CATEGORY_ID": 9998006.0,
+   "DATAGROUP_NAME": "Tüketici Kredileri (Orijinal Vadeye Göre) - Bankacılık Sektörü (Arşiv)",
+   "DATAGROUP_NAME_ENG": "Consumer Loans (By Original Maturity) - Banking Sector (Archive)",
+   "FREQUENCY": 5.0,
+   "FREQUENCY_STR": "HAFTALIK(CUMA)",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/af2e86c3-6410-45ce-9eb6-1770e459b528/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-af2e86c3-6410-45ce-9eb6-1770e459b528-msdty8M",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/731b1110-6ea6-4837-b635-ac0cd2c9ef58/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-731b1110-6ea6-4837-b635-ac0cd2c9ef58-msdty2F",
+   "REV_POL_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/3393f86c-c891-460c-8fe7-cc8c909063c3/Revizyon+Politikas%C4%B1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-3393f86c-c891-460c-8fe7-cc8c909063c3-m5g3IJE",
+   "REV_POL_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/5fa4b9e7-2221-4a84-a203-7d69616ad8b7/Revision+Policy.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-5fa4b9e7-2221-4a84-a203-7d69616ad8b7-m5h4GqY",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/bfb7a45b-9474-4161-9dee-b96c268dc0ca/Uygulama+De%C4%9Fi%C5%9Fiklikleri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-bfb7a45b-9474-4161-9dee-b96c268dc0ca-m5g3IJO",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/6f233c07-318d-4e58-962a-1428f2f96741/Announcements+on+Methodological+Changes.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-6f233c07-318d-4e58-962a-1428f2f96741-m5h4vA8",
+   "START_DATE": "14-12-2012",
+   "END_DATE": "31-01-2025",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "TRY thousand",
+   "LAST_UPDATED": "14-12-2025"
+  },
+  {
+   "DATAGROUP_CODE": "bie_brutdborcozel",
+   "CATEGORY_ID": 400403.0,
+   "DATAGROUP_NAME": "Özel Sektörün Yurt Dışından Sağladığı Kredi ve Borç Senetleri Yükümlülükleri - Borçlu Dağılımı",
+   "DATAGROUP_NAME_ENG": "Outstanding Loans and Debt Securities Received from Abroad by Private Sector - By borrower",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "TCMB",
+   "DATASOURCE_ENG": "CBRT",
+   "METADATA_LINK": "https://www.tcmb.gov.tr/wps/wcm/connect/c623dcc4-db0c-4957-86c1-e4fc4415727f/D%C4%B1%C5%9FBor%C3%A7Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-c623dcc4-db0c-4957-86c1-e4fc4415727f-pPxfgSM",
+   "METADATA_LINK_ENG": "https://www.tcmb.gov.tr/wps/wcm/connect/d24a66ac-6df2-45bd-b425-997c1e631138/ExternalDebtMetadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-d24a66ac-6df2-45bd-b425-997c1e631138-pPxfgSB",
+   "START_DATE": "01-01-2002",
+   "END_DATE": "01-07-2026",
+   "NOTE": "Borçlu bazında yurt dışından sağladığı toplam kredi (borçlanma senetleri dahil) borcunu göstermektedir.",
+   "NOTE_ENG": "Loans (including debt securities) obtained from abroad by borrower.",
+   "BIRIMI": "milyon ABD doları",
+   "BIRIMI_EN": "million USD",
+   "LAST_UPDATED": "19-08-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_bispolfaiz",
+   "CATEGORY_ID": 550202.0,
+   "DATAGROUP_NAME": "Merkez Bankaları Politika Faiz Oranı",
+   "DATAGROUP_NAME_ENG": "Central Banks' Policy Interest Rate",
+   "FREQUENCY": 9.0,
+   "FREQUENCY_STR": "AYLIK",
+   "DATASOURCE": "Uluslararası Ödemeler Bankası (BIS)",
+   "DATASOURCE_ENG": "Bank for International Settelements (BIS)",
+   "METADATA_LINK": "https://www.bis.org/statistics/cbpol/cbpol_doc.pdf",
+   "METADATA_LINK_ENG": "https://www.bis.org/statistics/cbpol/cbpol_doc.pdf",
+   "START_DATE": "01-01-1945",
+   "END_DATE": "01-11-2026",
+   "NOTE": "BIS merkez bankası politika faiz oranları veri seti, dünya genelinde politika faiz oranlarının gelişimini izler. Politika faiz oranı, merkez bankaları tarafından para politikalarını uygulamak için kullanılan önemli bir araçtır. Veri seti, 40'tan fazla gelişmiş ve gelişmekte olan piyasa ekonomisi için günlük ve aylık sıklıkta uzun vadeli seriler içermektedir.",
+   "NOTE_ENG": "The BIS central bank policy rates data set tracks the evolution of policy rates across the world. The policy rate is an important instrument used by central banks to implement their monetary policy. Data set features long time series for more than 40 advanced and emerging market economies, on a daily and monthly frequency.",
+   "BIRIMI": "Yüzde",
+   "BIRIMI_EN": "Percentage",
+   "LAST_UPDATED": "16-12-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks610122",
+   "CATEGORY_ID": 450704.0,
+   "DATAGROUP_NAME": "S.122 Mevduat Kabul Eden Kuruluşlar (Konsolide Akım)",
+   "DATAGROUP_NAME_ENG": "S.122 Deposit Taking Corporations (Consolidated, Flow)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Mevduat kabul eden kuruluşlar: Ana faaliyet konusu sadece parasal ve finansal kuruluşlardan değil tüm kurumsal birimlerden mevduat ve/veya mevduat benzeri kabul etmek ve kendi nam ve hesabına kredi vermek ve/veya menkul kıymetlere yatırım yapmak veya menkul kıymet ihracı yoluyla fon toplamak olan kuruluşlardır.",
+   "NOTE_ENG": "Institutions which receive deposit and quasi deposit extend credit and/or invest in securities or collect funds by issuing securities on its own behalf. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks61011",
+   "CATEGORY_ID": 450704.0,
+   "DATAGROUP_NAME": "S.11 Finansal Olmayan Kuruluşlar (Konsolide Akım)",
+   "DATAGROUP_NAME_ENG": "S.11 Non-financial Corporations (Consolidated, Flow)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "TÜİK, Karşı SektörVerileri",
+   "DATASOURCE_ENG": "TURKSTAT, Counter Sector Data",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal Olmayan Kuruluşlar: Temel olarak, mal ve hizmet üretimi ile uğraşan şirketler ve ortaklıklardan oluşmakta olup kamuya ait olanlar Kamu İktisadi Teşekkülleri, belediyelerin ticari işletmeleri ve genel yönetim kapsamında olup ticari faaliyet gösteren diğer kamu kurumlarından oluşmaktadır. Özel sektöre ait olanlar ise ticari şirketler, bireysel işletmeler, kooperatifler, Tarım Satış ve Tarım Kredi Kooperatifleri olarak sınıflandırılmaktadır.",
+   "NOTE_ENG": "Non-financial Corporations: They are basically composed of corporations producing goods and services including public non-financial corporations, commercial corporations of local governments and units engaged in trade activities in general government. Private non-financial corporations are classified as business firms, individual corporations, cooperatives and agricultural sales and credit cooperatives. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks610126",
+   "CATEGORY_ID": 450704.0,
+   "DATAGROUP_NAME": "S.126 Finansal Yardımcılar (Konsolide Akım)",
+   "DATAGROUP_NAME_ENG": "S.126 Financial Auxiliaries (Consolidated, Flow)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BDDK,SPK,BIST,MKK",
+   "DATASOURCE_ENG": "BRSA, CMB, BIST, CRA",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal Yardımcılar: Finansal aracılık hizmetleri ile yakından ilişkili olan hizmetler veren ancak kendileri finansal aracı gibi faaliyet göstermeyip müşteri adına işlem yapan kuruluşlardır. Bu kuruluşlar temel işlev olarak kendi nam ve hesaplarına fon yaratamaz veya kredi veremezler. Bankacılık Düzenleme ve Denetleme Kurulu (BDDK), Borsa İstanbul (BIST), Sermaye Piyasası Kurulu (SPK) ve Merkezi Kayıt Kuruluşu (MKK) bu çerçevede sınıflandırılmaktadır",
+   "NOTE_ENG": "Financial auxiliaries’ services are closely associated with brokerage but they do not serve as financial intermediaries. They do not create funds and extend credit for their own account. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks61012t",
+   "CATEGORY_ID": 450704.0,
+   "DATAGROUP_NAME": "S.121 + S.122 + S.123 Parasal ve Finansal Kuruluşlar (Konsolide Akım)",
+   "DATAGROUP_NAME_ENG": "S.121 + S.122 + S.123 Monetary Financial Institutions (Consolidated, Flow)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKALAR,TCMB,MKK,TAKASBANK",
+   "DATASOURCE_ENG": "BANKS, CBRT, CRA, Settlement and Custody Bank",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Parasal ve Finansal Kuruluşlar: Mevduat kabul eden kuruluşlar (bankalar) ve para piyasası fonlarından oluşmaktadır. Mevduat kabul eden kuruluşlar şu şekilde tanımlanmaktadır: “Ana faaliyet konusu sadece parasal ve finansal kuruluşlardan değil tüm kurumsal birimlerden mevduat ve/veya mevduat benzeri kabul etmek ve kendi nam ve hesabına kredi vermek ve/veya menkul kıymetlere yatırım yapmak veya menkul kıymet ihracı yoluyla fon toplamak olan kuruluşlardır. ” Para piyasası fonları ise yatırım fonu ihraç eden veya kurumsal birimlerden mevduat benzeri fon toplayan ve kendi adına para piyasası fonları, kısa vadeli borçlanma senetleri ve mevduatlara yatırım yapan kuruluşlardır.",
+   "NOTE_ENG": "Monetary Financial Institutions sector is defined in ESA 2010 as: “Institutions which receive deposit and quasi deposit extend credit and/or invest in securities or collect funds by issuing securities on its own behalf. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks71012t",
+   "CATEGORY_ID": 450703.0,
+   "DATAGROUP_NAME": "S.121 + S.122 + S.123 Parasal ve Finansal Kuruluşlar (Konsolide Stok)",
+   "DATAGROUP_NAME_ENG": "S.121 + S.122 + S.123 Monetary Financial Institutions (Consolidated, Stock)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKALAR,TCMB,MKK,TAKASBANK",
+   "DATASOURCE_ENG": "BANKS, CBRT, CRA, Settlement and Custody Bank",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Parasal ve Finansal Kuruluşlar: Mevduat kabul eden kuruluşlar (bankalar) ve para piyasası fonlarından oluşmaktadır. Mevduat kabul eden kuruluşlar şu şekilde tanımlanmaktadır: “Ana faaliyet konusu sadece parasal ve finansal kuruluşlardan değil tüm kurumsal birimlerden mevduat ve/veya mevduat benzeri kabul etmek ve kendi nam ve hesabına kredi vermek ve/veya menkul kıymetlere yatırım yapmak veya menkul kıymet ihracı yoluyla fon toplamak olan kuruluşlardır. ” Para piyasası fonları ise yatırım fonu ihraç eden veya kurumsal birimlerden mevduat benzeri fon toplayan ve kendi adına para piyasası fonları, kısa vadeli borçlanma senetleri ve mevduatlara yatırım yapan kuruluşlardır.",
+   "NOTE_ENG": "Monetary Financial Institutions sector is defined in ESA 2010 as: “Institutions which receive deposit and quasi deposit extend credit and/or invest in securities or collect funds by issuing securities on its own behalf. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks710122",
+   "CATEGORY_ID": 450703.0,
+   "DATAGROUP_NAME": "S.122 Mevduat Kabul Eden Kuruluşlar (Konsolide Stok)",
+   "DATAGROUP_NAME_ENG": "S.122 Deposit Taking Corporations (Consolidated, Stock)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Mevduat kabul eden kuruluşlar: Ana faaliyet konusu sadece parasal ve finansal kuruluşlardan değil tüm kurumsal birimlerden mevduat ve/veya mevduat benzeri kabul etmek ve kendi nam ve hesabına kredi vermek ve/veya menkul kıymetlere yatırım yapmak veya menkul kıymet ihracı yoluyla fon toplamak olan kuruluşlardır.",
+   "NOTE_ENG": "Institutions which receive deposit and quasi deposit extend credit and/or invest in securities or collect funds by issuing securities on its own behalf. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks71011",
+   "CATEGORY_ID": 450703.0,
+   "DATAGROUP_NAME": "S.11 Finansal Olmayan Kuruluşlar (Konsolide Stok)",
+   "DATAGROUP_NAME_ENG": "S.11 Non-financial Corporations (Consolidated, Stock)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "TÜİK, Karşı SektörVerileri",
+   "DATASOURCE_ENG": "TURKSTAT, Counter Sector Data",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal Olmayan Kuruluşlar: Temel olarak, mal ve hizmet üretimi ile uğraşan şirketler ve ortaklıklardan oluşmakta olup kamuya ait olanlar Kamu İktisadi Teşekkülleri, belediyelerin ticari işletmeleri ve genel yönetim kapsamında olup ticari faaliyet gösteren diğer kamu kurumlarından oluşmaktadır. Özel sektöre ait olanlar ise ticari şirketler, bireysel işletmeler, kooperatifler, Tarım Satış ve Tarım Kredi Kooperatifleri olarak sınıflandırılmaktadır.",
+   "NOTE_ENG": "Non-financial Corporations: They are basically composed of corporations producing goods and services including public non-financial corporations, commercial corporations of local governments and units engaged in trade activities in general government. Private non-financial corporations are classified as business firms, individual corporations, cooperatives and agricultural sales and credit cooperatives. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks710126",
+   "CATEGORY_ID": 450703.0,
+   "DATAGROUP_NAME": "S.126 Finansal Yardımcılar (Konsolide Stok)",
+   "DATAGROUP_NAME_ENG": "S.126 Financial Auxiliaries (Consolidated, Stock)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BDDK,SPK,BIST,MKK",
+   "DATASOURCE_ENG": "BRSA, CMB, BIST, CRA",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal Yardımcılar: Finansal aracılık hizmetleri ile yakından ilişkili olan hizmetler veren ancak kendileri finansal aracı gibi faaliyet göstermeyip müşteri adına işlem yapan kuruluşlardır. Bu kuruluşlar temel işlev olarak kendi nam ve hesaplarına fon yaratamaz veya kredi veremezler. Bankacılık Düzenleme ve Denetleme Kurulu (BDDK), Borsa İstanbul (BIST), Sermaye Piyasası Kurulu (SPK) ve Merkezi Kayıt Kuruluşu (MKK) bu çerçevede sınıflandırılmaktadır",
+   "NOTE_ENG": "Financial auxiliaries’ services are closely associated with brokerage but they do not serve as financial intermediaries. They do not create funds and extend credit for their own account. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks62011",
+   "CATEGORY_ID": 450702.0,
+   "DATAGROUP_NAME": "S.11 Finansal Olmayan Kuruluşlar (Konsolide Olmayan, Akım)",
+   "DATAGROUP_NAME_ENG": "S.11 Non-financial Corporations (Non-Consolidated, Flow)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "TÜİK, Karşı SektörVerileri",
+   "DATASOURCE_ENG": "TURKSTAT, Counter Sector Data",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal Olmayan Kuruluşlar: Temel olarak, mal ve hizmet üretimi ile uğraşan şirketler ve ortaklıklardan oluşmakta olup kamuya ait olanlar Kamu İktisadi Teşekkülleri, belediyelerin ticari işletmeleri ve genel yönetim kapsamında olup ticari faaliyet gösteren diğer kamu kurumlarından oluşmaktadır. Özel sektöre ait olanlar ise ticari şirketler, bireysel işletmeler, kooperatifler, Tarım Satış ve Tarım Kredi Kooperatifleri olarak sınıflandırılmaktadır.",
+   "NOTE_ENG": "Non-financial Corporations: They are basically composed of corporations producing goods and services including public non-financial corporations, commercial corporations of local governments and units engaged in trade activities in general government. Private non-financial corporations are classified as business firms, individual corporations, cooperatives and agricultural sales and credit cooperatives. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks620122",
+   "CATEGORY_ID": 450702.0,
+   "DATAGROUP_NAME": "S.122 Mevduat Kabul Eden Kuruluşlar (Konsolide Olmayan, Akım)",
+   "DATAGROUP_NAME_ENG": "S.122 Deposit Taking Corporations (Non-Consolidated, Flow)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKALAR",
+   "DATASOURCE_ENG": "BANKS",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Mevduat kabul eden kuruluşlar: Ana faaliyet konusu sadece parasal ve finansal kuruluşlardan değil tüm kurumsal birimlerden mevduat ve/veya mevduat benzeri kabul etmek ve kendi nam ve hesabına kredi vermek ve/veya menkul kıymetlere yatırım yapmak veya menkul kıymet ihracı yoluyla fon toplamak olan kuruluşlardır.",
+   "NOTE_ENG": "Institutions which receive deposit and quasi deposit extend credit and/or invest in securities or collect funds by issuing securities on its own behalf. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks620126",
+   "CATEGORY_ID": 450702.0,
+   "DATAGROUP_NAME": "S.126 Finansal Yardımcılar (Konsolide Olmayan, Akım)",
+   "DATAGROUP_NAME_ENG": "S.126 Financial Auxiliaries (Non-Consolidated, Flow)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BDDK,SPK,BIST,MKK",
+   "DATASOURCE_ENG": "BRSA, CMB, BIST, CRA",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Finansal Yardımcılar: Finansal aracılık hizmetleri ile yakından ilişkili olan hizmetler veren ancak kendileri finansal aracı gibi faaliyet göstermeyip müşteri adına işlem yapan kuruluşlardır. Bu kuruluşlar temel işlev olarak kendi nam ve hesaplarına fon yaratamaz veya kredi veremezler. Bankacılık Düzenleme ve Denetleme Kurulu (BDDK), Borsa İstanbul (BIST), Sermaye Piyasası Kurulu (SPK) ve Merkezi Kayıt Kuruluşu (MKK) bu çerçevede sınıflandırılmaktadır",
+   "NOTE_ENG": "Financial auxiliaries’ services are closely associated with brokerage but they do not serve as financial intermediaries. They do not create funds and extend credit for their own account. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  },
+  {
+   "DATAGROUP_CODE": "bie_finhestnks62012t",
+   "CATEGORY_ID": 450702.0,
+   "DATAGROUP_NAME": "S.121 + S.122 + S.123 Parasal ve Finansal Kuruluşlar (Konsolide Olmayan, Akım)",
+   "DATAGROUP_NAME_ENG": "S.121 + S.122 + S.123 Monetary Financial Institutions (Non-Consolidated, Flow)",
+   "FREQUENCY": 13.0,
+   "FREQUENCY_STR": "ÜÇ AYLIK",
+   "DATASOURCE": "BANKALAR,TCMB,MKK,TAKASBANK",
+   "DATASOURCE_ENG": "BANKS, CBRT, CRA, Settlement and Custody Bank",
+   "METADATA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/a11223f2-af13-4cca-b6aa-c2673f900e98/Metaveri.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-a11223f2-af13-4cca-b6aa-c2673f900e98-m5beJPL",
+   "METADATA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/93528289-bc5f-4c29-be9f-6f3f25984cff/Metadata.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-93528289-bc5f-4c29-be9f-6f3f25984cff-m5beJG-",
+   "APP_CHA_LINK": "http://www.tcmb.gov.tr/wps/wcm/connect/cc0ded98-8ffc-440d-854f-98bf99b01476/Uygulama%2BDe%C4%9Fi%C5%9Fiklikleri_2017_Ocak.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-cc0ded98-8ffc-440d-854f-98bf99b01476-m5beJAu",
+   "APP_CHA_LINK_ENG": "http://www.tcmb.gov.tr/wps/wcm/connect/4bf2f450-4cf2-47fc-8e73-423d0f05061a/Methodological%2BChanges_2017_January.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-4bf2f450-4cf2-47fc-8e73-423d0f05061a-m5beJG8",
+   "START_DATE": "01-10-2010",
+   "END_DATE": "01-04-2026",
+   "NOTE": "Parasal ve Finansal Kuruluşlar: Mevduat kabul eden kuruluşlar (bankalar) ve para piyasası fonlarından oluşmaktadır. Mevduat kabul eden kuruluşlar şu şekilde tanımlanmaktadır: “Ana faaliyet konusu sadece parasal ve finansal kuruluşlardan değil tüm kurumsal birimlerden mevduat ve/veya mevduat benzeri kabul etmek ve kendi nam ve hesabına kredi vermek ve/veya menkul kıymetlere yatırım yapmak veya menkul kıymet ihracı yoluyla fon toplamak olan kuruluşlardır. ” Para piyasası fonları ise yatırım fonu ihraç eden veya kurumsal birimlerden mevduat benzeri fon toplayan ve kendi adına para piyasası fonları, kısa vadeli borçlanma senetleri ve mevduatlara yatırım yapan kuruluşlardır.",
+   "NOTE_ENG": "Monetary Financial Institutions sector is defined in ESA 2010 as: “Institutions which receive deposit and quasi deposit extend credit and/or invest in securities or collect funds by issuing securities on its own behalf. ",
+   "BIRIMI": "bin TL",
+   "BIRIMI_EN": "thousand TRY",
+   "LAST_UPDATED": "29-07-2026"
+  }
+ ],
+ "konut_serileri": [
+  {
+   "grup": "bie_kmmbkre",
+   "kod": "TP.KM.B11",
+   "ad": "3.2.1.1. Konut Kredileri",
+   "frekans": "AYLIK",
+   "baslangic": "01-12-2005",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_KM_B11": "741026173.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_KM_B11": "751924560.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_KM_B11": "761243204.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kbkmkre",
+   "kod": "TP.KB.KRE10",
+   "ad": "4.1.1. Konut Kredileri",
+   "frekans": "AYLIK",
+   "baslangic": "01-01-2007",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_KB_KRE10": "84976975.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_KB_KRE10": "87825476.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_KB_KRE10": "90080093.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt200h",
+   "kod": "TP.KBK.TRY.18",
+   "ad": "Konut Kredisi, (TL, Akım, %)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "05-01-2018",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_KBK_TRY_18": "41.09000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_KBK_TRY_18": "40.73000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_KBK_TRY_18": "40.43000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_KBK_TRY_18": "41.28000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt200h",
+   "kod": "TP.KBK.TRY.KBTFTUK",
+   "ad": "Tüketici Kredisi (İhtiyaç+Taşıt+Konut)) (TL, Akım,%)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "05-01-2018",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_KBK_TRY_KBTFTUK": "45.42000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_KBK_TRY_KBTFTUK": "45.31000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_KBK_TRY_KBTFTUK": "45.96000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_KBK_TRY_KBTFTUK": "47.27000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt200h",
+   "kod": "TP.KBK.TRY.KBTFTUK01",
+   "ad": "Tüketici Kredisi (ÖCH Müşterilerine Kullandırımlar Dahil) (İhtiyaç+Taşıt+Konut) (TL, Akım, %)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "05-01-2018",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_KBK_TRY_KBTFTUK01": "44.24000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_KBK_TRY_KBTFTUK01": "44.49000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_KBK_TRY_KBTFTUK01": "44.59000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_KBK_TRY_KBTFTUK01": "46.86000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kmkykre",
+   "kod": "TP.KM.A11",
+   "ad": "3.2.1.1.Konut Kredileri",
+   "frekans": "AYLIK",
+   "baslangic": "01-01-2007",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_KM_A11": "9359.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_KM_A11": "9010.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_KM_A11": "8650.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S056",
+   "ad": "8.1. (Konut Alım Kredileri)_ Geçen üç ayda, bireysel kredi taleplerinin onaylanmasında uygulanan Bankanız kredi standartları ne yönde değişti?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S059",
+   "ad": "9.1. (Fon Maliyetleri ve Bilanço Kısıtlamaları)_ Geçen üç ayda, bu faktör konut kredilerine ilişkin Bankanız kredi standartlarını ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S060",
+   "ad": "9.2. (Diğer Bankaların Rekabeti)_ Geçen üç ayda, bu faktör konut kredilerine ilişkin Bankanız kredi standartlarını ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S061",
+   "ad": "9.3. (Banka Dışı Mali Kesimin Rekabeti)_ Geçen üç ayda, bu faktör konut kredilerine ilişkin Bankanız kredi standartlarını ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S062",
+   "ad": "9.4. (Genel Ekonomik Faaliyetlere İlişkin Beklentiler)_ Geçen üç ayda, bu faktör konut kredilerine ilişkin Bankanız kredi standartlarını ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S063",
+   "ad": "9.5. (Emlak Piyasasına İlişkin Beklentiler)_ Geçen üç ayda, bu faktör konut kredilerine ilişkin Bankanız kredi standartlarını ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S064",
+   "ad": "10.1. (Bankanızın Ortalama Krediler Üzerindeki Kar Marjı)_ Geçen üç ayda, konut alım kredisi taleplerinin onaylanmasında Bankanız koşul ve kuralları ne yönde değişti?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S065",
+   "ad": "10.2. (Bankanızın Daha Riskli Krediler Üzerindeki Kar Marjı)_ Geçen üç ayda, konut alım kredisi taleplerinin onaylanmasında Bankanız koşul ve kuralları ne yönde değişti?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S066",
+   "ad": "10.3. (Teminat İhtiyacı)_ Geçen üç ayda, konut alım kredisi taleplerinin onaylanmasında Bankanız koşul ve kuralları ne yönde değişti?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S067",
+   "ad": "10.4. (Kredi/Teminat Oranı)_ Geçen üç ayda, konut alım kredisi taleplerinin onaylanmasında Bankanız koşul ve kuralları ne yönde değişti?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S068",
+   "ad": "10.5. (Vade)_ Geçen üç ayda, konut alım kredisi taleplerinin onaylanmasında Bankanız koşul ve kuralları ne yönde değişti?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S069",
+   "ad": "10.6. (Faiz Dışında Alınan Ücretler)_ Geçen üç ayda, konut alım kredisi taleplerinin onaylanmasında Bankanız koşul ve kuralları ne yönde değişti?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S092",
+   "ad": "15.1. (Konut Alım Kredileri)_ Geçen üç ayda, Bankanızdan bireysel kredi talebi ne yönde değişti?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S095",
+   "ad": "16.1. (Konut Piyasasına İlişkin Beklentiler)_ Geçen üç ayda, bu faktör konut alım kredisi talebini ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S096",
+   "ad": "16.2. (Tüketici Güveni)_ Geçen üç ayda, bu faktör konut alım kredisi talebini ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S097",
+   "ad": "16.3. (Konut Alımı Dışındaki Tüketim Harcamaları)_ Geçen üç ayda, bu faktör konut alım kredisi talebini ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S098",
+   "ad": "16.4. (Vergi ve Fonlar)_ Geçen üç ayda, bu faktör konut alım kredisi talebini ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S099",
+   "ad": "16.5. (Bireysel Tasarruflar)_ Geçen üç ayda, bu faktör konut alım kredisi talebini ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S100",
+   "ad": "16.6. (Diğer Bankalardan Sağlanan Krediler)_ Geçen üç ayda, bu faktör konut alım kredisi talebini ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S101",
+   "ad": "16.7. (Diğer Finansman Kaynakları)_ Geçen üç ayda, bu faktör konut alım kredisi talebini ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S102",
+   "ad": "16.8. (Krediler Üzerindeki Vergi ve Benzeri Yükler)_ Geçen üç ayda, bu faktör konut alım kredisi talebini ne yönde etkiledi?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S117",
+   "ad": "19.1. (Konut Alım Kredileri)_ Gelecek üç ayda, bireysel kredilerin onaylanmasında uygulanan Bankanız kredi standartlarının ne yönde değişeceğini bekliyorsunuz?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_bkea",
+   "kod": "TP.BKEA.S120",
+   "ad": "20.1. (Konut Alım Kredileri)_ Gelecek üç ayda, Bankanızdan bireysel kredi talebinin ne yönde değişeceğini bekliyorsunuz?",
+   "frekans": "ÜÇ AYLIK",
+   "baslangic": "01-10-2005",
+   "bitis": "01-07-2026",
+   "son": []
+  },
+  {
+   "grup": "bie_hpbitablo6",
+   "kod": "TP.HPBITABLO6.3",
+   "ad": "1.1.1.Konut (TL + YP)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "28-06-2024",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_HPBITABLO6_3": "858614979.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_HPBITABLO6_3": "862332748.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_HPBITABLO6_3": "866399379.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_HPBITABLO6_3": "870690962.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_hpbitablo6",
+   "kod": "TP.HPBITABLO6.51",
+   "ad": "3.1.Konut",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "28-06-2024",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_HPBITABLO6_51": "2007981.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_HPBITABLO6_51": "1806511.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_HPBITABLO6_51": "1805075.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_HPBITABLO6_51": "1839574.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_hpbitablo7",
+   "kod": "TP.HPBITABLO7.2",
+   "ad": "1.1.1.Konut",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "28-06-2024",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_HPBITABLO7_2": "5588.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_HPBITABLO7_2": "5585.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_HPBITABLO7_2": "5505.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_HPBITABLO7_2": "5505.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt210aks",
+   "kod": "TP.KKP.TRY.18",
+   "ad": "Konut Kredisi (TL, Stok, %)",
+   "frekans": "AYLIK",
+   "baslangic": "01-01-2018",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_KKP_TRY_18": "33.82000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_KKP_TRY_18": "34.18000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_KKP_TRY_18": "34.46000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt210aks",
+   "kod": "TP.KKP.TRY.KTFTUK",
+   "ad": "Tüketici Kredisi (İhtiyaç+Taşıt+Konut) (TL, Stok,%)",
+   "frekans": "AYLIK",
+   "baslangic": "01-01-2018",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_KKP_TRY_KTFTUK": "37.74000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_KKP_TRY_KTFTUK": "37.92000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_KKP_TRY_KTFTUK": "38.10000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt210aks",
+   "kod": "TP.KKP.TRY.KTFTUK01",
+   "ad": "Tüketici Kredisi (ÖCH Müşterilerine Kullandırımlar Dahil) (İhtiyaç+Taşıt+Konut) (TL, Stok, %)",
+   "frekans": "AYLIK",
+   "baslangic": "01-01-2018",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_KKP_TRY_KTFTUK01": "37.72000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_KKP_TRY_KTFTUK01": "37.88000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_KKP_TRY_KTFTUK01": "38.04000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt100h",
+   "kod": "TP.KTF12",
+   "ad": "Konut Kredisi (TL, Akım, %)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "04-01-2002",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_KTF12": "41.40000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_KTF12": "41.15000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_KTF12": "41.10000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_KTF12": "41.34000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt100h",
+   "kod": "TP.KTFTUK",
+   "ad": "Tüketici Kredisi (İhtiyaç+Taşıt+Konut) (TL, Akım, %)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "04-01-2002",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_KTFTUK": "57.76000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_KTFTUK": "58.00000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_KTFTUK": "58.89000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_KTFTUK": "59.16000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt100h",
+   "kod": "TP.KTFTUK01",
+   "ad": "Tüketici Kredisi (KMH Dahil) (İhtiyaç+Taşıt+Konut) (TL, Akım, %)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "27-07-2012",
+   "bitis": "11-12-2026",
+   "son": [
+    {
+     "Tarih": "20-11-2026",
+     "YEARWEEK": "2026-47",
+     "TP_KTFTUK01": "61.13000000",
+     "UNIXTIME": {
+      "$numberLong": "1795122000"
+     }
+    },
+    {
+     "Tarih": "27-11-2026",
+     "YEARWEEK": "2026-48",
+     "TP_KTFTUK01": "61.14000000",
+     "UNIXTIME": {
+      "$numberLong": "1795726800"
+     }
+    },
+    {
+     "Tarih": "04-12-2026",
+     "YEARWEEK": "2026-49",
+     "TP_KTFTUK01": "59.90000000",
+     "UNIXTIME": {
+      "$numberLong": "1796331600"
+     }
+    },
+    {
+     "Tarih": "11-12-2026",
+     "YEARWEEK": "2026-50",
+     "TP_KTFTUK01": "60.22000000",
+     "UNIXTIME": {
+      "$numberLong": "1796936400"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt210a",
+   "kod": "TP.BKR.TRY.18",
+   "ad": "Konut Kredisi (TL, Stok, %)",
+   "frekans": "AYLIK",
+   "baslangic": "01-07-2012",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_BKR_TRY_18": "32.80000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_BKR_TRY_18": "33.10000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_BKR_TRY_18": "33.35000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt210a",
+   "kod": "TP.BKR.TRY.KTFTUK",
+   "ad": "Tüketici Kredisi (İhtiyaç+Taşıt+Konut) (TL, Stok,%)",
+   "frekans": "AYLIK",
+   "baslangic": "01-07-2012",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_BKR_TRY_KTFTUK": "53.06000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_BKR_TRY_KTFTUK": "53.17000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_BKR_TRY_KTFTUK": "52.83000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_kt210a",
+   "kod": "TP.BKR.TRY.KTFTUK01",
+   "ad": "Tüketici Kredisi (KMH Dahil) (TL Üzerinden Açılan) (İhtiyaç+Taşıt+Konut) (Stok,%)",
+   "frekans": "AYLIK",
+   "baslangic": "01-07-2012",
+   "bitis": "01-10-2026",
+   "son": [
+    {
+     "Tarih": "2026-8",
+     "TP_BKR_TRY_KTFTUK01": "55.77000000",
+     "UNIXTIME": {
+      "$numberLong": "1785531600"
+     }
+    },
+    {
+     "Tarih": "2026-9",
+     "TP_BKR_TRY_KTFTUK01": "55.85000000",
+     "UNIXTIME": {
+      "$numberLong": "1788210000"
+     }
+    },
+    {
+     "Tarih": "2026-10",
+     "TP_BKR_TRY_KTFTUK01": "55.67000000",
+     "UNIXTIME": {
+      "$numberLong": "1790802000"
+     }
+    }
+   ]
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L005",
+   "ad": "I.C.1.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "30-12-2005",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L006",
+   "ad": "I.C.1.a.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L010",
+   "ad": "I.D.1.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "30-12-2005",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L011",
+   "ad": "I.D.1.a.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L118",
+   "ad": "I.J.1.a.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "30-12-2005",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L119",
+   "ad": "I.J.1.aa.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L123",
+   "ad": "I.J.2.a.KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "30-12-2005",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L194",
+   "ad": "II.A.1.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L195",
+   "ad": "II.A.1.a.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L199",
+   "ad": "II.B.1.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L200",
+   "ad": "II.B.1.a.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L220",
+   "ad": "II.D.1.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L221",
+   "ad": "II.D.1.a.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L235",
+   "ad": "III.A.1.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L236",
+   "ad": "III.A.1.a.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L240",
+   "ad": "III.B.1.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L241",
+   "ad": "III.B.1.a.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_bftukkre",
+   "kod": "TP.BFTUKKRE.L292",
+   "ad": "IV.A.1.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkov",
+   "kod": "TP.TK02",
+   "ad": "IA- KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkov",
+   "kod": "TP.TK10",
+   "ad": "Ia- KONUT FINANSMANI (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkov",
+   "kod": "TP.TK31",
+   "ad": "IIA- KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkov",
+   "kod": "TP.TK39",
+   "ad": "IIa- KONUT FINANSMANI (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_vdkre",
+   "kod": "TP.VK02",
+   "ad": "A) KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "03-03-2006",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_vdkre",
+   "kod": "TP.VK090",
+   "ad": "a-Konut Finansmani (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_vdkre",
+   "kod": "TP.VK23",
+   "ad": "A) KONUT (Dovize Endeksli) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "03-03-2006",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_vdkre",
+   "kod": "TP.VK300",
+   "ad": "a-Konut Finansmanı (Bilgi icin) (Dovize endeksli) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkart",
+   "kod": "TP.KM.J004",
+   "ad": "3A-Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "02-06-2000",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkart",
+   "kod": "TP.KM.J0040",
+   "ad": "3A1-Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkart",
+   "kod": "TP.KM.J008",
+   "ad": "4A-Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "02-06-2000",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkart",
+   "kod": "TP.KM.J0080",
+   "ad": "4A1-Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkart",
+   "kod": "TP.KM.J109",
+   "ad": "20a-Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "02-06-2000",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkart",
+   "kod": "TP.KM.J1090",
+   "ad": "20a1-Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkart",
+   "kod": "TP.KM.J137",
+   "ad": "27A-KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "02-06-2000",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kredi",
+   "kod": "TP.KREDI.L017",
+   "ad": "I.A.2.aa.2.c.Konut Kredileri (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "30-12-2005",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_kredi",
+   "kod": "TP.KREDI.L027",
+   "ad": "I.A.2.ab.c.Konut Kredileri (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "30-12-2005",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_finkre",
+   "kod": "TP.FK04",
+   "ad": "I.b-Konut (Konut Finansmanı) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "24-07-2009",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkhac",
+   "kod": "TP.KM.L15",
+   "ad": "IIAab3-Konut Kredileri (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "05-07-1996",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kmkhac",
+   "kod": "TP.KM.L25",
+   "ad": "IIAbb3-Konut Kredileri (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "05-07-1996",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kbtukkre",
+   "kod": "TP.KB.TKR02",
+   "ad": "2 A-KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "03-03-2006",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kbtukkre",
+   "kod": "TP.KB.TKR090",
+   "ad": "10 a-Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kbtukkre",
+   "kod": "TP.KB.TKR23",
+   "ad": "31 A-KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "03-03-2006",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kbtukkre",
+   "kod": "TP.KB.TKR300",
+   "ad": "39 a-Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "12-10-2007",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkttk",
+   "kod": "TP.TICK02",
+   "ad": "IA.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkttk",
+   "kod": "TP.TICK03",
+   "ad": "IA1.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkttk",
+   "kod": "TP.TICK07",
+   "ad": "IIA.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkttk",
+   "kod": "TP.TICK08",
+   "ad": "IIA1.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkttk",
+   "kod": "TP.TICK25",
+   "ad": "IVA.Konut (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_kybtkttk",
+   "kod": "TP.TICK26",
+   "ad": "IVA1.Konut finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "15-01-2010",
+   "bitis": "18-01-2013",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K003",
+   "ad": "I.A.KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K014",
+   "ad": "I.AA.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K043",
+   "ad": "II.A.KONUT (Dövize Endeksli) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K051",
+   "ad": "II.AA.Konut Finansmanı (Bilgi icin) (Dövize endeksli) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K074",
+   "ad": "III.A.KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K085",
+   "ad": "III.AA.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K114",
+   "ad": "IV.A.KONUT (Dövize Endeksli) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K122",
+   "ad": "IV.AA.Konut Finansmanı (Bilgi icin) (Dövize endeksli) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K145",
+   "ad": "V.A.KONUT (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K156",
+   "ad": "V.AA.Konut Finansmanı (Bilgi için) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K185",
+   "ad": "VI.A.KONUT (Dövize Endeksli) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  },
+  {
+   "grup": "bie_tukkre",
+   "kod": "TP.TUKKRE.K193",
+   "ad": "VI.AA.Konut Finansmanı (Bilgi için) (Dövize endeksli) (Arşiv)",
+   "frekans": "HAFTALIK(CUMA)",
+   "baslangic": "14-12-2012",
+   "bitis": "31-01-2025",
+   "son": []
+  }
+ ]
+}
