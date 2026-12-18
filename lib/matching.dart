@@ -42,7 +42,7 @@ class MatchResult {
   final List<String> reasons;
 }
 
-class Matcher {
+class Eslestirme {
   static const double nearBudgetTolerance = 0.10;
 
   /// Mülk talebi karşılamıyorsa null döner.

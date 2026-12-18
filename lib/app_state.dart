@@ -177,7 +177,7 @@ class AppState extends ChangeNotifier {
   List<MatchResult> eslesmelerMulk(Mulk m) {
     final out = <MatchResult>[];
     for (final t in talepler) {
-      final r = Matcher.match(m, t);
+      final r = Eslestirme.match(m, t);
       if (r != null) out.add(r);
     }
     out.sort((a, b) => b.score.compareTo(a.score));
@@ -189,7 +189,7 @@ class AppState extends ChangeNotifier {
     final ts = taleplerOf(musteriId);
     for (final m in mulkler) {
       for (final t in ts) {
-        final r = Matcher.match(m, t);
+        final r = Eslestirme.match(m, t);
         if (r != null) out.add(r);
       }
     }
