@@ -1,0 +1,133 @@
+00:00 +0: loading /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart
+00:00 +0: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart: komisyon tek taraf, varsayılan %20 KDV
+00:00 +1: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart: komisyon KDV sıfırsa toplam net komisyona eşit
+00:00 +2: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart: kira getirisi giderisiz: brüt ve net aynı, geri dönüş 16,67 yıl
+00:00 +3: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart: kira getirisi fiyat sıfırsa her şey sıfır, geri dönüş yok
+00:00 +4: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart: kira getirisi gider kiradan büyükse net getiri negatif, geri dönüş yok
+00:00 +5: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart: kapora kapora fiyatı aşarsa kalan bedel 0 olur
+00:00 +6: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart: kapora ceza %100 üstündeyse iade 0 olur
+00:00 +7: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_more_test.dart: kapora ceza yoksa kaporanın tamamı iade edilir
+00:00 +8: loading /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart
+00:00 +8: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: mesafe İstanbul-Ankara kuş uçuşu yaklaşık 349,4 km
+00:00 +9: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: mesafe mesafe simetriktir
+00:00 +10: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: mesafe ekvatorda 1 derece boylam yaklaşık 111,19 km
+00:00 +11: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: koordinat metni boşluk, noktalı virgül ve baştaki boşluklar kabul edilir
+00:00 +12: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: koordinat metni Türkiye sınır değerleri dahil, dışı reddedilir
+00:00 +13: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: koordinat metni virgüllü ondalık, boş ve tek sayı reddedilir
+00:00 +14: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları alan sınırı: %35 fark dahil, %36 hariç (iki yönde)
+00:00 +15: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları yaş sınırı: 365 gün dahil, 366 gün hariç
+00:00 +16: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları eşit mesafe ve yaşta kapanış fiyatlı olan ilan fiyatlıdan önce gelir
+00:00 +17: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları kapanış fiyatı 0 ise ilan fiyatı kullanılır
+00:00 +18: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları hedefin m²'si 0 ise alan filtresi uygulanmaz
+00:00 +19: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları farklı tür ve farklı il elenir
+00:00 +20: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları hedefte mahalle yoksa 2 km, ilçe yoksa hiç eşleşme olmaz
+00:00 +21: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları büyük harf ve noktalı I farkı yer adı eşleşmesini bozmaz
+00:00 +22: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları kapanış tarihi yoksa oluşturma tarihi kullanılır
+00:00 +23: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları gelecek tarihli kayıt 0 gün sayılır
+00:00 +24: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları boş havuz boş liste döner
+00:00 +25: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları koordinatla sıralama: yakın önce, 3 km üstü elenir
+00:00 +26: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları mülk özellikleri emsale doğru aktarılır
+00:00 +27: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: seçim kuralları banka emsalleri değerleme motoruna beslenir: orta 5 milyon, güven 69
+00:00 +28: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV boş metin ve yalnızca başlık hata verir
+00:00 +29: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV virgül ayraç ve noktalı ondalık
+00:00 +30: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV takma sütun adları: m², Bedel, Mesafe, Bina yaşı
+00:00 +31: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV evet/hayır/var/yok/1/0/?/boş değerleri doğru çözülür
+00:00 +32: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV CRLF, boş satır, TL ve ₺ simgeleri
+00:00 +33: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV eksik hücreli satır hata vermez, boş alanlar null kalır
+00:00 +34: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV negatif kat (bodrum) korunur
+00:00 +35: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV gün ondalıklıysa yuvarlanır (30,6 -> 31)
+00:00 +36: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV tanınmayan sütunlar yok sayılır
+00:00 +37: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_more_test.dart: CSV fiyatı 0 olan satır hata olarak raporlanır
+00:00 +38: loading /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart
+00:01 +38: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: bütçeyi tam %10 aşan mülk sınırda yakın eşleşme olur (skor 80)
+00:01 +39: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: sınırın 1 TL üstü eşleşmez
+00:01 +40: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: bütçe alt sınırının altındaki mülk eşleşmez
+00:01 +41: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: alt sınır ile üst sınır arasındaki mülk tam eşleşir
+00:01 +42: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: farklı ilçe eşleşmez
+00:01 +43: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: yetersiz oda eşleşmez
+00:01 +44: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: yetersiz metrekare eşleşmez, tam sınır eşleşir
+00:01 +45: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: yalnızca bütçe kriteri: içinde 100, yakın aşımda 50
+00:01 +46: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: bütçe + ilçe, yakın aşım: (20+25)/65 = 69
+00:01 +47: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: bütçe + ilçe + oda, yakın aşım: (20+25+20)/85 = 76
+00:01 +48: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: kiralık talep kiralık mülkle eşleşir
+00:01 +49: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: bütçesiz talepte ilçe ve oda uyarsa skor 100
+00:01 +50: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_more_test.dart: ilçe karşılaştırması büyük/küçük harf ve noktalı I farkını yok sayar
+00:01 +51: loading /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart
+00:01 +51: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: ağırlıklı yüzdelik eşit ağırlıkta medyan
+00:01 +52: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: ağırlıklı yüzdelik ağır ağırlıklı değer sonuca hakim olur
+00:01 +53: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: ağırlıklı yüzdelik girdi sırası sonucu değiştirmez
+00:01 +54: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: ağırlıklı yüzdelik q=1 en büyüğü, q=0 en küçüğü verir
+00:01 +55: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: düzeltme katsayıları yaş bilinmiyorsa düzeltme yok
+00:01 +56: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: düzeltme katsayıları daha yeni emsal değeri aşağı taşır (10 yıl = 0,97)
+00:01 +57: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: düzeltme katsayıları kat etkileri: zemin -5%, üst kat -2%, orta kat 0
+00:01 +58: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: düzeltme katsayıları asansör etkisi yalnızca asansörsüz 4. kat ve üstünde
+00:01 +59: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama yakın emsal baskınsa aralık o değere çöker, güven 40
+00:01 +60: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama eşit ağırlıkta 4-5-6 milyon: aralık 4 / 5 / 6, güven 55
+00:01 +61: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama eski emsalin ağırlığı düşer: yüksek uç 5 milyona iner
+00:01 +62: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama geçersiz emsaller (alan veya fiyat 0) sayılmaz
+00:01 +63: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama geçerli emsal 3'ün altına düşerse hata verir
+00:01 +64: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama daha yeni emsal, 10 yaşındaki mülkü %3 aşağı çeker
+00:01 +65: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama üst kat mülk, orta kat emsale göre %2 düşük
+00:01 +66: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama 3. kat asansörsüz mülk düzeltme almaz
+00:01 +67: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama asansörlü mülk, asansörsüz 6. kat emsale göre 1/0,96 katı
+00:01 +68: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama değer mülkün m²'si ile ölçeklenir (150 m² = 7,5 milyon)
+00:01 +69: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama yaş ve otopark düzeltmeleri çarpılır (1,03 × 1,03)
+00:01 +70: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: hesaplama farklı alanlı emsaller birim fiyat üzerinden karşılaştırılır
+00:01 +71: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: güven puanı 8 özdeş, aynı noktadaki, bugünkü emsal: 100
+00:01 +72: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: güven puanı 3 özdeş emsal: 75
+00:01 +73: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: güven puanı dağınık, uzak ve eski 3 emsal: 15
+00:01 +74: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: güven puanı puan her zaman 0-100 arasındadır
+00:01 +75: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: açıklama notları 5'ten az emsalde uyarı, 8 emsalde yok
+00:01 +76: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: açıklama notları değişim katsayısı %16 olunca dağınıklık notu çıkar
+00:01 +77: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_more_test.dart: açıklama notları özdeş emsalde dağınıklık, uzaklık ve eskilik notu yok
+00:01 +78: loading /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart
+00:01 +78: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: 0,01 derece enlem yaklaşık 1,112 km
+00:01 +79: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: koordinat metni çözülür, Türkiye dışı reddedilir
+00:01 +80: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: koordinatsız seçim: mahalle 0,5 km, ilçe 2 km; uygunsuzlar elenir
+00:01 +81: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: koordinat varsa gerçek mesafe kullanılır, 3 km üstü elenir
+00:01 +82: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: hedef mülkün kendisi emsal olmaz
+00:01 +83: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: en fazla 10 emsal döner, en yakınlar öncelikli
+00:01 +84: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: kapanış alanları veritabanı haritasında korunur
+00:01 +85: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: CSV noktalı virgüllü Türkçe biçim
+00:01 +86: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: CSV sekme ayraçlı Excel yapıştırması
+00:01 +87: /home/runner/work/emlak-asistan/emlak-asistan/test/emsal_bank_test.dart: CSV zorunlu sütun yoksa hata verir
+00:01 +88: loading /home/runner/work/emlak-asistan/emlak-asistan/test/matching_test.dart
+00:02 +88: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_test.dart: tüm kriterler uyunca skor 100 ve tam eşleşme
+00:02 +89: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_test.dart: bütçeyi %10 içinde aşan mülk yakın eşleşme olur
+00:02 +90: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_test.dart: bütçeyi %10 üstünde aşan mülk eşleşmez
+00:02 +91: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_test.dart: işlem türü farklıysa eşleşmez
+00:02 +92: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_test.dart: aktif olmayan mülk eşleşmez
+00:02 +93: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_test.dart: Türkçe I/İ/ı farkı ilçe karşılaştırmasını bozmaz
+00:02 +94: /home/runner/work/emlak-asistan/emlak-asistan/test/matching_test.dart: kriter yoksa nötr skor verir
+00:02 +95: loading /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart
+00:02 +95: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: Mulk toMap/fromMap hiçbir alanı kaybetmez
+00:02 +96: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: Mulk mantıksal alanlar veritabanında 1/0 olarak saklanır
+00:02 +97: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: Mulk boş harita varsayılan değerlerle okunur
+00:02 +98: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: Mulk kapandi: satıldı ve kiralandı true, aktif ve pasif false
+00:02 +99: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: Mulk kopya üzerindeki değişiklik aslı etkilemez (form güvenliği)
+00:02 +100: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: Mulk konum yalnızca dolu parçaları virgülle birleştirir
+00:02 +101: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: diğer modeller Musteri gidiş-dönüş
+00:02 +102: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: diğer modeller Talep gidiş-dönüş, boş bütçe null kalır
+00:02 +103: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: diğer modeller Hatirlatici gidiş-dönüş, yapıldı bayrağı korunur
+00:02 +104: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: diğer modeller DegerlemeKaydi gidiş-dönüş
+00:02 +105: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: diğer modeller Aktivite notu aciklama sütununa yazılır
+00:02 +106: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: arama ve sınırlar Türkçe arama: İ, ı, büyük harf ve noktasız yazım
+00:02 +107: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: arama ve sınırlar ücretsiz mülk sınırı kapanmış işleri saymaz
+00:02 +108: /home/runner/work/emlak-asistan/emlak-asistan/test/models_test.dart: arama ve sınırlar pasif mülkler sınıra dahildir
+00:02 +109: loading /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart
+00:03 +109: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: özdeş emsaller birim fiyatı korur, güven puanı 81
+00:03 +110: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: 3 emsalden azında değer üretmez
+00:03 +111: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: m² girilmezse hata verir
+00:03 +112: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: bina yaşı: 10 yıl eski emsal değeri %3 yukarı taşır
+00:03 +113: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: bina yaşı etkisi en çok %15
+00:03 +114: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: zemin kat mülk, orta kat emsale göre %5 düşük
+00:03 +115: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: asansörsüz 5. kat, asansörlü emsale göre %4 düşük
+00:03 +116: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: otoparklı mülk, otoparksız emsale göre %3 yüksek
+00:03 +117: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: fiyatlar dağılınca aralık açılır; alt <= orta <= üst
+00:03 +118: /home/runner/work/emlak-asistan/emlak-asistan/test/valuation_test.dart: uzak ve eski emsal güveni düşürür ve nedenini açıklar
+00:03 +119: loading /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_test.dart
+00:03 +119: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_test.dart: komisyon: iki taraf, %20 KDV
+00:03 +120: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_test.dart: kira getirisi: brüt, net ve geri dönüş süresi
+00:03 +121: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_test.dart: net gelir sıfırsa geri dönüş süresi yok
+00:03 +122: /home/runner/work/emlak-asistan/emlak-asistan/test/calculators_test.dart: kapora mahsubu ve cayma iadesi
+00:03 +123: All tests passed!

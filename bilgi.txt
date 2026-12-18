@@ -1,0 +1,1 @@
+commit=592573fe8be41a7a0d52f34d0fddcd8f9bfeabc7 dal=evds-deneme
