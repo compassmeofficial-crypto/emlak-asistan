@@ -163,7 +163,7 @@ class PdfService {
           if (imza)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 6),
-              child: pw.Text('Emlak Asistan ile hazırlandı',
+              child: pw.Text('Compass Pro ile hazırlandı',
                   style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600)),
             ),
         ],

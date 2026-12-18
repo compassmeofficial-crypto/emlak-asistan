@@ -419,7 +419,7 @@ class YatirimPdf {
           if (imza)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 8),
-              child: pw.Text('Emlak Asistan ile hazırlandı',
+              child: pw.Text('Compass Pro ile hazırlandı',
                   style: _s(8, color: _soluk)),
             ),
         ],

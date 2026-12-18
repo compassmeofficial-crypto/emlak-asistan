@@ -119,7 +119,7 @@ class EmlakApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Emlak Asistan',
+      title: 'Compass Pro',
       debugShowCheckedModeBanner: false,
       theme: tasarimTemasi(),
       locale: const Locale('tr', 'TR'),

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 
 /// Uygulama adı henüz kesinleşmedi; tek yerden değişsin diye burada.
-const String kUygulamaAdi = 'Emlak Asistan';
+const String kUygulamaAdi = 'Compass Pro';
 const String kSlogan = 'Doğru fiyat. Doğru karar.';
 
 const _zemin1 = Color(0xFF1B2D4A);

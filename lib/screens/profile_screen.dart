@@ -47,7 +47,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) snack(context, 'Veritabanı dosyası bulunamadı.');
       return;
     }
-    await Share.shareXFiles([XFile(f.path)], text: 'Emlak Asistan yedeği');
+    await Share.shareXFiles([XFile(f.path)], text: 'Compass Pro yedeği');
   }
 
   @override

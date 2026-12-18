@@ -29,6 +29,10 @@ jobs:
           # Release surumde INTERNET izni otomatik gelmez (harita ve veri icin sart).
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           grep -n INTERNET android/app/src/main/AndroidManifest.xml
+      - name: Uygulama adini ayarla
+        run: |
+          sed -i 's#android:label="[^"]*"#android:label="Compass Pro"#' android/app/src/main/AndroidManifest.xml
+          grep -n 'android:label' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - name: Release APK derle
         run: |
