@@ -23,7 +23,6 @@ class _MapScreenState extends State<MapScreen> {
   LatLng? _nokta;
   String _tur = 'arsa';
   String _islem = 'satilik';
-  String? _not;
 
   @override
   void dispose() {
@@ -73,41 +72,7 @@ class _MapScreenState extends State<MapScreen> {
               options: MapOptions(
                 initialCenter: _baslangic(s),
                 initialZoom: _varsayilanZoom(s) ? 11 : 6,
-                onTap: (_, p) {
-                  final havuz = context.read<AppState>().mulkler;
-                  setState(() {
-                    _nokta = p;
-                    _not = null;
-                    // Seçili tür/işlemde emsal yoksa, çevrede en çok emsali
-                    // olan türe kendiliğinden geç; kullanıcıdan emsal isteme.
-                    int say(String t, String i) => Cevre.analiz(
-                            lat: p.latitude, lon: p.longitude,
-                            tur: t, islem: i, m2: _alan, pool: havuz)
-                        .emsaller
-                        .length;
-                    if (say(_tur, _islem) == 0) {
-                      var en = 0;
-                      var enT = _tur, enI = _islem;
-                      for (final t in ['daire', 'arsa', 'isyeri']) {
-                        for (final i in ['satilik', 'kiralik']) {
-                          final n = say(t, i);
-                          if (n > en) {
-                            en = n;
-                            enT = t;
-                            enI = i;
-                          }
-                        }
-                      }
-                      if (en > 0) {
-                        _tur = enT;
-                        _islem = enI;
-                        const ad = {'daire': 'daire', 'arsa': 'arsa', 'isyeri': 'işyeri'};
-                        _not = 'Seçtiğin türde bu çevrede emsal yoktu; en çok emsali olan '
-                            '${ad[enT]} / ${enI == 'satilik' ? 'satılık' : 'kiralık'} gösteriliyor.';
-                      }
-                    }
-                  });
-                },
+                onTap: (_, p) => setState(() => _nokta = p),
               ),
               children: [
                 TileLayer(
@@ -166,10 +131,7 @@ class _MapScreenState extends State<MapScreen> {
                         ButtonSegment(value: 'isyeri', label: Text('İşyeri')),
                       ],
                       selected: {_tur},
-                      onSelectionChanged: (v) => setState(() {
-                        _tur = v.first;
-                        _not = null;
-                      }),
+                      onSelectionChanged: (v) => setState(() => _tur = v.first),
                     ),
                   ),
                 ]),
@@ -183,10 +145,7 @@ class _MapScreenState extends State<MapScreen> {
                       ],
                       selected: {_islem},
                       onSelectionChanged: (v) =>
-                          setState(() {
-                            _islem = v.first;
-                            _not = null;
-                          }),
+                          setState(() => _islem = v.first),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -225,13 +184,6 @@ class _MapScreenState extends State<MapScreen> {
     final koord = '${p.latitude.toStringAsFixed(5)}, '
         '${p.longitude.toStringAsFixed(5)}';
     return [
-      if (_not != null)
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(_not!),
-          ),
-        ),
       Row(children: [
         Expanded(child: Text('Seçilen nokta: $koord')),
         IconButton(
@@ -248,7 +200,7 @@ class _MapScreenState extends State<MapScreen> {
           child: Padding(
             padding: EdgeInsets.all(12),
             child: Text(
-                'Bu çevrede hiçbir türde kapanmış, koordinatı girilmiş emsal yok. '
+                'Bu çevrede senin kapattığın, koordinatı girilmiş emsal yok. '
                 'Fiyat tahmini üretemem; emsal ekledikçe burası dolar.'),
           ),
         )
