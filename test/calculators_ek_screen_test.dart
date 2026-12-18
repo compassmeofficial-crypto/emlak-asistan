@@ -8,6 +8,9 @@ void main() {
   setUpAll(() => initializeDateFormatting('tr_TR'));
 
   testWidgets('kredi sekmesi: taksit hesaplanır', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: CalculatorsScreen(baslangic: 3)));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Kredi tutarı'), '1200000');
@@ -20,6 +23,9 @@ void main() {
   });
 
   testWidgets('kredi: oran elle değiştirilebilir, aylık/yıllık geçişi çevirir, ± düğmesi çalışır', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: CalculatorsScreen(baslangic: 3)));
     await tester.pumpAndSettle();
     final yillik = find.widgetWithText(TextFormField, 'Yıllık faiz oranı');

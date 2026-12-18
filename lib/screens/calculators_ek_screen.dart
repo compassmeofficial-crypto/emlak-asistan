@@ -42,6 +42,7 @@ class _KrediTabState extends State<KrediTab> {
   bool _kullaniciDokundu = false;
   KrediSonuc? _r;
   double? _kullanilanAylik;
+  final _kaydir = ScrollController();
 
   @override
   void initState() {
@@ -64,6 +65,7 @@ class _KrediTabState extends State<KrediTab> {
     _tutar.dispose();
     _faiz.dispose();
     _vade.dispose();
+    _kaydir.dispose();
     super.dispose();
   }
 
@@ -120,6 +122,12 @@ class _KrediTabState extends State<KrediTab> {
       _kullanilanAylik = a;
       _r = CalcEk.kredi(t, a, v.round());
     });
+    // Sonuç ekranın altında kalabilir; kullanıcıya göster.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_kaydir.hasClients) return;
+      _kaydir.animateTo(_kaydir.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    });
   }
 
   @override
@@ -129,7 +137,7 @@ class _KrediTabState extends State<KrediTab> {
     final aylik = _aylikOran();
     final tutar = parseNum(_tutar.text);
     final vade = parseNum(_vade.text);
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(controller: _kaydir, padding: const EdgeInsets.all(16), children: [
       if (t != null)
         Card(
           color: const Color(0xFFEAF1FB),
