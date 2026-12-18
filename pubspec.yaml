@@ -42,6 +42,7 @@ flutter:
           weight: 700
   assets:
     - assets/data/kfe.json
+    - assets/data/birimfiyat.json
     - assets/fonts/DejaVuSerif.ttf
     - assets/fonts/DejaVuSerif-Bold.ttf
     - assets/fonts/DejaVuSans.ttf

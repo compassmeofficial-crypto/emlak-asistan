@@ -6,6 +6,9 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../cevre.dart';
+import '../il_merkezleri.dart';
+import '../models.dart';
+import 'devlet_karti.dart';
 import '../emsal_bank.dart';
 import '../widgets.dart';
 
@@ -21,8 +24,9 @@ class _MapScreenState extends State<MapScreen> {
   final _controller = MapController();
   final _m2 = TextEditingController();
   LatLng? _nokta;
-  String _tur = 'arsa';
+  String _tur = 'daire';
   String _islem = 'satilik';
+  String? _ilSecim;
 
   @override
   void dispose() {
@@ -72,7 +76,10 @@ class _MapScreenState extends State<MapScreen> {
               options: MapOptions(
                 initialCenter: _baslangic(s),
                 initialZoom: _varsayilanZoom(s) ? 11 : 6,
-                onTap: (_, p) => setState(() => _nokta = p),
+                onTap: (_, p) => setState(() {
+                  _nokta = p;
+                  _ilSecim = null;
+                }),
               ),
               children: [
                 TileLayer(
@@ -171,6 +178,14 @@ class _MapScreenState extends State<MapScreen> {
                         'kapattığın işleri ve portföyünü burada göstereceğim.'),
                   )
                 else
+                  DevletKarti(
+                    il: _ilSecim ?? _ilBul(nokta, s.mulkler),
+                    otomatikIl: _ilSecim == null,
+                    tur: _tur,
+                    islem: _islem,
+                    m2: _alan,
+                    onIl: (i) => setState(() => _ilSecim = i),
+                  ),
                   ..._ozet(context, nokta, ozet!),
               ],
             ),
@@ -178,6 +193,21 @@ class _MapScreenState extends State<MapScreen> {
         ],
       ),
     );
+  }
+
+  /// Yakında (5 km) kayıtlı bir mülk varsa onun ili, yoksa en yakın il merkezi.
+  String _ilBul(LatLng p, List<Mulk> havuz) {
+    Mulk? en;
+    var enKm = 5.0;
+    for (final m in havuz) {
+      if (m.enlem == null || m.boylam == null || m.il.trim().isEmpty) continue;
+      final km = haversineKm(p.latitude, p.longitude, m.enlem!, m.boylam!);
+      if (km < enKm) {
+        enKm = km;
+        en = m;
+      }
+    }
+    return en?.il ?? enYakinIl(p.latitude, p.longitude);
   }
 
   List<Widget> _ozet(BuildContext context, LatLng p, CevreOzet o) {
@@ -200,8 +230,9 @@ class _MapScreenState extends State<MapScreen> {
           child: Padding(
             padding: EdgeInsets.all(12),
             child: Text(
-                'Bu çevrede senin kapattığın, koordinatı girilmiş emsal yok. '
-                'Fiyat tahmini üretemem; emsal ekledikçe burası dolar.'),
+                'Bu çevrede kapanmış, koordinatı girilmiş emsal yok. Yukarıdaki devlet '
+                'verisi tahmini il ortalamasıdır; kendi kapanışlarını girdikçe '
+                'çevreye özel emsal analizi de dolar.'),
           ),
         )
       else ...[
