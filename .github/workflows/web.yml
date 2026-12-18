@@ -24,7 +24,7 @@ jobs:
           set -o pipefail
           flutter create --platforms web --project-name emlak_asistan . 2>&1 | tail -3
           rm -f test/widget_test.dart
-          flutter pub get 2>&1 | tail -3
+          flutter pub get 2>&1 | tail -15
       - name: SQLite web dosyaları
         run: dart run sqflite_common_ffi_web:setup 2>&1 | tail -5
       - name: Derle
