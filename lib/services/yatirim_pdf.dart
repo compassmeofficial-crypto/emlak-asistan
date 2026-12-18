@@ -97,6 +97,59 @@ class YatirimPdf {
         ),
       );
 
+  /// Her senaryo için tek çubuk: son değer (lacivert) + toplam net kira (kırmızı).
+  static pw.Widget _grafik(List<Senaryo> sn, List<YatirimSonuc> sonuc) {
+    double toplam(YatirimSonuc r) =>
+        r.sonDeger + (r.toplamNetKira > 0 ? r.toplamNetKira : 0);
+    final enBuyuk = sonuc.where((r) => r.ok).fold<double>(0, (m, r) => toplam(r) > m ? toplam(r) : m);
+    if (enBuyuk <= 0) return pw.SizedBox();
+    int pay(double v) => (v / enBuyuk * 1000).round().clamp(0, 1000);
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < sn.length; i++)
+          if (sonuc[i].ok)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 8),
+              child: pw.Row(children: [
+                pw.SizedBox(
+                    width: 62, child: pw.Text(sn[i].ad, style: _s(8.5, color: _soluk))),
+                pw.Expanded(
+                  child: pw.Row(children: [
+                    if (pay(sonuc[i].sonDeger) > 0)
+                      pw.Expanded(
+                          flex: pay(sonuc[i].sonDeger),
+                          child: pw.Container(height: 16, color: _lacivert)),
+                    if (pay(sonuc[i].toplamNetKira) > 0)
+                      pw.Expanded(
+                          flex: pay(sonuc[i].toplamNetKira),
+                          child: pw.Container(height: 16, color: _kirmizi)),
+                    pw.Expanded(
+                        flex: (1000 - pay(sonuc[i].sonDeger) - pay(sonuc[i].toplamNetKira))
+                            .clamp(1, 1000),
+                        child: pw.SizedBox()),
+                  ]),
+                ),
+                pw.SizedBox(width: 6),
+                pw.SizedBox(
+                    width: 74,
+                    child: pw.Text(tl(toplam(sonuc[i])),
+                        textAlign: pw.TextAlign.right, style: _s(8.5, bold: true))),
+              ]),
+            ),
+        pw.Row(children: [
+          pw.Container(width: 8, height: 8, color: _lacivert),
+          pw.SizedBox(width: 4),
+          pw.Text('Mülkün son değeri', style: _s(8, color: _soluk)),
+          pw.SizedBox(width: 12),
+          pw.Container(width: 8, height: 8, color: _kirmizi),
+          pw.SizedBox(width: 4),
+          pw.Text('Toplam net kira', style: _s(8, color: _soluk)),
+        ]),
+      ],
+    );
+  }
+
   static String _senaryoAciklama(Senaryo s) =>
       'Değer ${yuzde(s.degerArtisYuzde)} / yıl\nKira ${yuzde(s.kiraArtisYuzde)} / yıl';
 
@@ -277,6 +330,8 @@ class YatirimPdf {
           pw.Text(
               '"Yıllık", son değer ve net kira toplamının yatırılan tutara göre yaklaşık yıllık bileşik getirisidir.',
               style: _s(8, color: _soluk)),
+          _baslik('Senaryolara göre toplam değer'),
+          _grafik(senaryolar, sonuclar),
           if (sonuclar[orta].ok) ...[
             _baslik('${senaryolar[orta].ad} senaryo: yıl yıl'),
             pw.TableHelper.fromTextArray(
