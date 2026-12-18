@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../calculators_ek.dart';
@@ -23,7 +25,8 @@ Widget _not(String metin) => Padding(
       child: Text(metin, style: const TextStyle(fontSize: 12.5, color: Colors.black54, height: 1.4)),
     );
 
-/// Konut kredisi taksit hesabı.
+/// Konut kredisi taksit hesabı. Faiz oranı her zaman kullanıcı tarafından değiştirilebilir;
+/// TCMB oranı yalnızca başlangıç önerisidir.
 class KrediTab extends StatefulWidget {
   const KrediTab({super.key});
   @override
@@ -34,7 +37,27 @@ class _KrediTabState extends State<KrediTab> {
   final _tutar = TextEditingController();
   final _faiz = TextEditingController();
   final _vade = TextEditingController(text: '120');
+  FaizNokta? _tcmb;
+  bool _yillik = true; // oran kutusu yıllık bileşik mi, aylık mı
+  bool _kullaniciDokundu = false;
   KrediSonuc? _r;
+  double? _kullanilanAylik;
+
+  @override
+  void initState() {
+    super.initState();
+    faizYukle().then((v) {
+      final son = v?.son;
+      if (!mounted || son == null) return;
+      setState(() {
+        _tcmb = son;
+        // Kullanıcı bir şey yazmadıysa referansı başlangıç değeri olarak koy.
+        if (!_kullaniciDokundu && _faiz.text.trim().isEmpty) {
+          _faiz.text = _bicim(son.yillikYuzde);
+        }
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -44,67 +67,188 @@ class _KrediTabState extends State<KrediTab> {
     super.dispose();
   }
 
+  static String _bicim(double v) => v.toStringAsFixed(2).replaceAll('.', ',');
+
+  /// Kutudaki orana göre eşdeğer aylık oran (yüzde).
+  double? _aylikOran() {
+    final f = parseNum(_faiz.text);
+    if (f == null) return null;
+    return _yillik ? CalcEk.yillikdenAylik(f) : f;
+  }
+
+  void _turDegistir(bool yillik) {
+    if (yillik == _yillik) return;
+    final f = parseNum(_faiz.text);
+    setState(() {
+      if (f != null) {
+        _faiz.text = _bicim(yillik ? CalcEk.aylikdanYillik(f) : CalcEk.yillikdenAylik(f));
+      }
+      _yillik = yillik;
+      _r = null;
+    });
+  }
+
+  void _adim(double d) {
+    final f = parseNum(_faiz.text) ?? 0;
+    final y = (f + d).clamp(0, 500).toDouble();
+    setState(() {
+      _kullaniciDokundu = true;
+      _faiz.text = _bicim(y);
+      _r = null;
+    });
+  }
+
+  void _tcmbKullan() {
+    final t = _tcmb;
+    if (t == null) return;
+    setState(() {
+      _kullaniciDokundu = true;
+      _faiz.text = _bicim(_yillik ? t.yillikYuzde : t.aylikYaklasik);
+      _r = null;
+    });
+  }
+
   void _hesapla() {
     final t = parseNum(_tutar.text);
-    final f = parseNum(_faiz.text);
+    final a = _aylikOran();
     final v = parseNum(_vade.text);
-    if (t == null || f == null || v == null || v < 1) {
-      snack(context, 'Kredi tutarı, aylık faiz ve vadeyi girin.');
+    if (t == null || a == null || v == null || v < 1) {
+      snack(context, 'Kredi tutarı, faiz oranı ve vadeyi girin.');
       return;
     }
-    setState(() => _r = CalcEk.kredi(t, f, v.round()));
+    setState(() {
+      _kullanilanAylik = a;
+      _r = CalcEk.kredi(t, a, v.round());
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final r = _r;
+    final t = _tcmb;
+    final aylik = _aylikOran();
+    final tutar = parseNum(_tutar.text);
+    final vade = parseNum(_vade.text);
     return ListView(padding: const EdgeInsets.all(16), children: [
-      FutureBuilder<FaizVeri?>(
-        future: faizYukle(),
-        builder: (context, snap) {
-          final son = snap.data?.son;
-          if (son == null) return const SizedBox.shrink();
-          final aylik = son.aylikYaklasik;
-          return Card(
-            color: const Color(0xFFEAF1FB),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                    'TCMB referansı (${fmtDate(son.tarih)} haftası): yeni açılan konut '
-                    'kredilerinin ortalama faizi yıllık %${son.yillikYuzde.toStringAsFixed(2).replaceAll('.', ',')}',
-                    style: const TextStyle(fontSize: 13.5, height: 1.4)),
-                const SizedBox(height: 6),
-                Row(children: [
-                  Expanded(
-                    child: Text(
-                        'Yaklaşık aylık %${aylik.toStringAsFixed(2).replaceAll('.', ',')} (yıllık bileşik orandan). '
-                        'Bankanın teklifi farklıdır; kendi oranını girmek daha doğrudur.',
-                        style: const TextStyle(fontSize: 12, color: Colors.black54, height: 1.35)),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(() => _faiz.text = aylik.toStringAsFixed(2).replaceAll('.', ',')),
-                    child: const Text('Kullan'),
-                  ),
-                ]),
-              ]),
-            ),
-          );
-        },
-      ),
+      if (t != null)
+        Card(
+          color: const Color(0xFFEAF1FB),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(children: [
+              Expanded(
+                child: Text(
+                    'TCMB referansı (${fmtDate(t.tarih)} haftası): yeni açılan konut kredilerinin '
+                    'ortalama faizi yıllık %${_bicim(t.yillikYuzde)} '
+                    '(aylık yaklaşık %${_bicim(t.aylikYaklasik)}). '
+                    'Bu yalnızca öneridir; aşağıdaki oranı istediğiniz gibi değiştirin.',
+                    style: const TextStyle(fontSize: 12.5, height: 1.4)),
+              ),
+              TextButton(onPressed: _tcmbKullan, child: const Text('TCMB')),
+            ]),
+          ),
+        ),
       textField(_tutar, 'Kredi tutarı', suffix: '₺', number: true),
-      textField(_faiz, 'Aylık faiz oranı', suffix: '%', number: true),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(value: true, label: Text('Yıllık oran')),
+            ButtonSegment(value: false, label: Text('Aylık oran')),
+          ],
+          selected: {_yillik},
+          onSelectionChanged: (s) => _turDegistir(s.first),
+        ),
+      ),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        IconButton.outlined(
+          tooltip: 'Oranı 0,25 puan azalt',
+          onPressed: () => _adim(-0.25),
+          icon: const Icon(Icons.remove),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: textField(_faiz, _yillik ? 'Yıllık faiz oranı' : 'Aylık faiz oranı', suffix: '%', number: true,
+              onChanged: (_) => setState(() {
+                    _kullaniciDokundu = true;
+                    _r = null;
+                  })),
+        ),
+        const SizedBox(width: 8),
+        IconButton.outlined(
+          tooltip: 'Oranı 0,25 puan artır',
+          onPressed: () => _adim(0.25),
+          icon: const Icon(Icons.add),
+        ),
+      ]),
+      if (aylik != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+              _yillik
+                  ? 'Eşdeğer aylık oran: %${aylik.toStringAsFixed(3).replaceAll('.', ',')} (bileşik)'
+                  : 'Eşdeğer yıllık bileşik oran: %${_bicim(CalcEk.aylikdanYillik(aylik))}',
+              style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+        ),
+      Wrap(spacing: 8, children: [
+        for (final ay in const [60, 84, 120, 180, 240])
+          ChoiceChip(
+            label: Text('$ay ay'),
+            selected: vade != null && vade.round() == ay,
+            onSelected: (_) => setState(() {
+              _vade.text = '$ay';
+              _r = null;
+            }),
+          ),
+      ]),
+      const SizedBox(height: 8),
       textField(_vade, 'Vade', suffix: 'ay', number: true),
       FilledButton(onPressed: _hesapla, child: const Text('Hesapla')),
-      if (r != null)
+      if (r != null && _kullanilanAylik != null) ...[
         _Sonuc([
           MapEntry('Aylık taksit', tl(r.taksit)),
           MapEntry('Toplam geri ödeme', tl(r.toplamOdeme)),
           MapEntry('Toplam faiz', tl(r.toplamFaiz)),
         ]),
+        if (tutar != null && vade != null)
+          _Duyarlilik(tutar: tutar, vade: vade.round(), aylik: _kullanilanAylik!, yillik: _yillik),
+      ],
       _not('Eşit taksitli (anüite) hesaptır. Dosya masrafı, sigorta ve ekspertiz ücreti dahil değildir. '
-          'Faiz oranını bankadan öğrenin; bu bir teklif değildir. Referans oran TCMB (EVDS) haftalık istatistiğidir.'),
+          'Yıllık oran bileşik kabul edilir ve aylığa (1+y)^(1/12)−1 ile çevrilir; bankanız farklı '
+          'hesaplıyorsa aylık oranı doğrudan girin. Faiz oranını bankadan öğrenin; bu bir teklif değildir. '
+          'Referans oran TCMB (EVDS) haftalık istatistiğidir.'),
     ]);
+  }
+}
+
+/// Oran 1 puan düşse/yükselse taksit nasıl değişir.
+class _Duyarlilik extends StatelessWidget {
+  const _Duyarlilik({required this.tutar, required this.vade, required this.aylik, required this.yillik});
+  final double tutar;
+  final int vade;
+  final double aylik;
+  final bool yillik;
+
+  @override
+  Widget build(BuildContext context) {
+    // Yıllık kutuda ±1 puan yıllık orana uygulanır; aylık kutuda ±0,1 puan aylığa.
+    final yilOran = CalcEk.aylikdanYillik(aylik);
+    final dusuk = yillik ? CalcEk.yillikdenAylik(math.max(0.0, yilOran - 1)) : math.max(0.0, aylik - 0.1);
+    final yuksek = yillik ? CalcEk.yillikdenAylik(yilOran + 1) : aylik + 0.1;
+    final etiket = yillik ? '1 puan' : '0,1 puan';
+    final t0 = CalcEk.kredi(tutar, dusuk, vade).taksit;
+    final t1 = CalcEk.kredi(tutar, yuksek, vade).taksit;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Oran değişirse', style: TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          KeyValue('Oran $etiket düşerse taksit', tl(t0)),
+          KeyValue('Oran $etiket artarsa taksit', tl(t1)),
+        ]),
+      ),
+    );
   }
 }
 

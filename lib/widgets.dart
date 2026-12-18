@@ -81,11 +81,13 @@ Widget textField(
   bool required = false,
   int lines = 1,
   TextInputType? keyboard,
+  ValueChanged<String>? onChanged,
 }) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: TextFormField(
       controller: c,
+      onChanged: onChanged,
       maxLines: lines,
       keyboardType: keyboard ??
           (number

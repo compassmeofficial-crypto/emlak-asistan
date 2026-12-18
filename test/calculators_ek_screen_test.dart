@@ -11,12 +11,36 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: CalculatorsScreen(baslangic: 3)));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Kredi tutarı'), '1200000');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Aylık faiz oranı'), '0');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Yıllık faiz oranı'), '0');
     await tester.enterText(find.widgetWithText(TextFormField, 'Vade'), '120');
     await tester.tap(find.text('Hesapla'));
     await tester.pumpAndSettle();
     expect(find.text('Aylık taksit'), findsOneWidget);
     expect(find.textContaining('10.000'), findsWidgets);
+  });
+
+  testWidgets('kredi: oran elle değiştirilebilir, aylık/yıllık geçişi çevirir, ± düğmesi çalışır', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: CalculatorsScreen(baslangic: 3)));
+    await tester.pumpAndSettle();
+    final yillik = find.widgetWithText(TextFormField, 'Yıllık faiz oranı');
+    await tester.enterText(yillik, '40');
+    await tester.pump();
+    // + düğmesi 0,25 puan ekler.
+    await tester.tap(find.byTooltip('Oranı 0,25 puan artır'));
+    await tester.pump();
+    expect(find.widgetWithText(TextFormField, '40,25'), findsOneWidget);
+    // Aylığa geçince bileşik çevrilir: (1,4025)^(1/12)-1 ≈ %2,86.
+    await tester.tap(find.text('Aylık oran'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'Aylık faiz oranı'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '2,86'), findsOneWidget);
+    // Elle yeniden yazılabilir ve hesap bu orana göre yapılır.
+    await tester.enterText(find.widgetWithText(TextFormField, 'Aylık faiz oranı'), '0');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Kredi tutarı'), '1200000');
+    await tester.tap(find.text('Hesapla'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('10.000'), findsWidgets);
+    expect(find.text('Oran değişirse'), findsOneWidget);
   });
 
   testWidgets('alan çevirici: 2 dönüm = 2000 m²', (tester) async {

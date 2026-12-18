@@ -43,6 +43,14 @@ enum AlanBirimi {
 }
 
 class CalcEk {
+  /// Yıllık bileşik orandan (yüzde) eşdeğer aylık orana (yüzde): (1+y)^(1/12) − 1.
+  static double yillikdenAylik(double yillikYuzde) =>
+      (math.pow(1 + yillikYuzde / 100, 1 / 12).toDouble() - 1) * 100;
+
+  /// Aylık orandan (yüzde) eşdeğer yıllık bileşik orana (yüzde): (1+a)^12 − 1.
+  static double aylikdanYillik(double aylikYuzde) =>
+      (math.pow(1 + aylikYuzde / 100, 12).toDouble() - 1) * 100;
+
   /// Eşit taksitli kredi: taksit = P·r / (1 − (1+r)^−n). r aylık faiz (yüzde olarak verilir).
   /// Dosya masrafı, sigorta gibi ek giderler dahil değildir.
   static KrediSonuc kredi(double anapara, double aylikFaizYuzde, int vadeAy) {

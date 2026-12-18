@@ -55,4 +55,11 @@ void main() {
     expect(r.fark, closeTo(5000, 1e-9));
     expect(r.yillikFark, closeTo(60000, 1e-9));
   });
+
+  test('oran çevirisi: yıllık %41,34 → aylık ≈ %2,93 ve geri dönüş tutarlı', () {
+    final a = CalcEk.yillikdenAylik(41.34);
+    expect(a, closeTo(2.925, 0.001));
+    expect(CalcEk.aylikdanYillik(a), closeTo(41.34, 1e-9));
+    expect(CalcEk.yillikdenAylik(0), 0);
+  });
 }
