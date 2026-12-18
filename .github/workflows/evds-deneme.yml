@@ -1,36 +1,45 @@
 name: EVDS deneme
 
 # Yalnizca bu dala push edilince calisir. Anahtar EVDS_API_KEY gizli
-# degiskeninden okunur (logda maskelenir). Anahtar BASLIKTA gonderilir.
+# degiskeninden okunur (logda maskelenir) ve BASLIKTA gonderilir.
+# Cikti: tum KFE serileri tek JSON dosyasi (artifact).
 on:
   push:
     branches: [evds-deneme]
 
 jobs:
-  sorgu:
+  kfe:
     runs-on: ubuntu-latest
     steps:
-      - name: KFE seri kodlari
+      - name: KFE serilerini indir
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
         run: |
-          set +e
-          B=https://evds3.tcmb.gov.tr/igmevdsms-dis
-          curl -s -m 40 -H "key: $KEY" "$B/serieList/type=json&code=bie_kfe" \
-            | python3 -c 'import sys,json; [print(x["SERIE_CODE"],"|",x["SERIE_NAME"],"|",x["FREQUENCY_STR"]) for x in json.load(sys.stdin)]'
-      - name: KFE verisi (TP.KFE.TR, son 6 ay)
-        env:
-          KEY: ${{ secrets.EVDS_API_KEY }}
-        run: |
-          set +e
-          B=https://evds3.tcmb.gov.tr/igmevdsms-dis
-          bas=$(date -d '6 months ago' +%d-%m-%Y)
-          bit=$(date +%d-%m-%Y)
-          curl -s -m 40 -H "key: $KEY" -w '\nHTTP %{http_code}\n' \
-            "$B/series=TP.KFE.TR&startDate=$bas&endDate=$bit&type=json" | head -c 2500
-          echo
-          echo "=== hizli sinama: ayni seri, 3 yil, aylik degisim ==="
-          bas=$(date -d '3 years ago' +%d-%m-%Y)
-          curl -s -m 40 -H "key: $KEY" \
-            "$B/series=TP.KFE.TR&startDate=$bas&endDate=$bit&type=json&formulas=3" | head -c 600
-          echo
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime
+          B = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
+          H = {"key": os.environ["KEY"]}
+          def get(p):
+              r = urllib.request.Request(B + "/" + p, headers=H)
+              return json.load(urllib.request.urlopen(r, timeout=60))
+          liste = get("serieList/type=json&code=bie_kfe")
+          bit = datetime.date.today().strftime("%d-%m-%Y")
+          out = {"kaynak": "TCMB EVDS", "cekilme": datetime.date.today().isoformat(), "seriler": []}
+          for s in liste:
+              kod = s["SERIE_CODE"]
+              v = get(f"series={kod}&startDate=01-01-2010&endDate={bit}&type=json")
+              alan = kod.replace(".", "_")
+              nok = []
+              for it in v["items"]:
+                  d = it.get(alan)
+                  if d in (None, ""):
+                      continue
+                  nok.append([it["Tarih"], float(d)])
+              out["seriler"].append({"kod": kod, "ad": s["SERIE_NAME"], "veri": nok})
+              print(kod, len(nok), nok[-1] if nok else None)
+          json.dump(out, open("kfe.json", "w"), ensure_ascii=False, separators=(",", ":"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kfe-json
+          path: kfe.json
