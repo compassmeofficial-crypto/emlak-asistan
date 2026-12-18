@@ -33,6 +33,8 @@ jobs:
         run: |
           sed -i 's#android:label="[^"]*"#android:label="Compass Pro"#' android/app/src/main/AndroidManifest.xml
           grep -n 'android:label' android/app/src/main/AndroidManifest.xml
+          cp -r android_ikon/res/* android/app/src/main/res/
+          ls android/app/src/main/res/mipmap-anydpi-v26
       - run: flutter pub get
       - name: Release APK derle
         run: |

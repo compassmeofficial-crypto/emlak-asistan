@@ -11,9 +11,7 @@ const String kSlogan = 'Doğru fiyat. Doğru karar.';
 
 const _zemin1 = Color(0xFF1B2D4A);
 const _zemin2 = Color(0xFF070F1E);
-const _altinAcik = Color(0xFFFBE9B0);
 const _altin = Color(0xFFD8AE55);
-const _altinKoyu = Color(0xFFA97B28);
 
 /// Açılışta ~3,4 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
 /// Ekrana dokunmak animasyonu atlar.
@@ -156,147 +154,138 @@ class AcilisEkrani extends StatelessWidget {
   }
 }
 
-/// 1024x1024'lük tasarım düzleminde çizilen logo; [t] 0..1 animasyon ilerlemesi.
+/// 512x512'lik tasarım düzleminde çizilen pusula-ev logosu; [t] 0..1 animasyon ilerlemesi.
+/// Sıra: halkalar çizilir, pusula uçları dışarı uzar, ev yerine oturur, son olarak ışık geçer.
 /// t = 1'de tamamlanmış logoyu çizer.
 class AcilisLogoPainter extends CustomPainter {
   AcilisLogoPainter(this.t);
   final double t;
 
+  static const _krem = Color(0xFFF3EEDD);
+  static const _lacivert = Color(0xFF0B1F3A);
+  static const _altin1 = Color(0xFFF6D27A);
+  static const _altin2 = Color(0xFFE3B04B);
+  static const _altin3 = Color(0xFFB98A2E);
+
   static double _a(double t, double a, double b, [Curve e = Curves.easeOutCubic]) =>
       e.transform(((t - a) / (b - a)).clamp(0.0, 1.0));
 
-  static const _altinGrad = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [_altinAcik, _altin, Color(0xFFF1CF86), _altinKoyu],
-    stops: [0, 0.35, 0.6, 1],
-  );
-  static const _camGrad = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF9FC6F7), Color(0xFF4F78B8), Color(0xFF26457F)],
-    stops: [0, 0.5, 1],
-  );
-  static const _maviGrad = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF34528A), Color(0xFF14264A)],
-  );
-
-  void _kule(Canvas canvas, Rect r, double ilerleme) {
-    if (ilerleme <= 0) return;
-    final h = r.height * ilerleme;
-    final kule = Rect.fromLTWH(r.left, r.bottom - h, r.width, h);
-    canvas.drawRect(kule, Paint()..shader = _altinGrad.createShader(r));
-    final cam = kule.deflate(math.min(18, r.width * 0.1));
-    if (cam.height <= 0) return;
+  void _uc(Canvas canvas, double derece, double uzama) {
+    if (uzama <= 0) return;
     canvas.save();
-    canvas.clipRect(cam);
-    canvas.drawRect(cam, Paint()..shader = _camGrad.createShader(Rect.fromLTWH(cam.left, r.top, cam.width, r.height)));
-    final cita = Paint()
-      ..color = const Color(0xE6E3BC68)
-      ..strokeWidth = 2.5;
-    for (var y = r.bottom - 52.0; y > kule.top; y -= 52) {
-      canvas.drawLine(Offset(cam.left, y), Offset(cam.right, y), cita);
-    }
-    for (var x = cam.left + 59; x < cam.right; x += 59) {
-      canvas.drawLine(Offset(x, cam.top), Offset(x, cam.bottom), cita);
-    }
+    canvas.translate(256, 256);
+    canvas.rotate(derece * math.pi / 180);
+    final tepe = Offset(0, -228 * uzama);
+    final acik = Path()
+      ..moveTo(tepe.dx, tepe.dy)
+      ..lineTo(-30, -18)
+      ..lineTo(0, 6)
+      ..close();
+    final koyu = Path()
+      ..moveTo(tepe.dx, tepe.dy)
+      ..lineTo(30, -18)
+      ..lineTo(0, 6)
+      ..close();
+    canvas.drawPath(
+        acik,
+        Paint()
+          ..shader = const LinearGradient(
+                  begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_altin1, _altin2])
+              .createShader(const Rect.fromLTWH(-30, -228, 60, 240)));
+    canvas.drawPath(koyu, Paint()..color = _altin3);
     canvas.restore();
-  }
-
-  Path _kismi(Path p, double oran) {
-    final m = p.computeMetrics().toList();
-    final toplam = m.fold<double>(0, (s, e) => s + e.length);
-    var kalan = toplam * oran;
-    final out = Path();
-    for (final x in m) {
-      if (kalan <= 0) break;
-      out.addPath(x.extractPath(0, math.min(kalan, x.length)), Offset.zero);
-      kalan -= x.length;
-    }
-    return out;
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.scale(size.width / 1024, size.height / 1024);
-    canvas.translate(0, -60);
-    // Çizim alanı: logonun kapladığı kutu (~170..870 x 170..880) ortalansın.
-    canvas.translate(0, 0);
-    canvas.saveLayer(const Rect.fromLTWH(0, 0, 1024, 1024), Paint());
+    canvas.scale(size.width / 512, size.height / 512);
+    canvas.saveLayer(const Rect.fromLTWH(0, 0, 512, 512), Paint());
 
-    // Kuleler: soldan sağa gecikmeli yükselir (orta kule en yüksek).
-    _kule(canvas, const Rect.fromLTWH(268, 318, 150, 330), _a(t, 0.06, 0.38, Curves.easeOutBack));
-    _kule(canvas, const Rect.fromLTWH(606, 318, 150, 330), _a(t, 0.14, 0.46, Curves.easeOutBack));
-    _kule(canvas, const Rect.fromLTWH(410, 172, 204, 476), _a(t, 0.00, 0.40, Curves.easeOutBack));
-
-    // Çatı: soldan zirveye, oradan sağa çizilir.
-    final cati = Path()
-      ..moveTo(180, 742)
-      ..lineTo(512, 508)
-      ..lineTo(844, 742);
-    final catiOran = _a(t, 0.38, 0.62, Curves.easeInOut);
-    if (catiOran > 0) {
-      final kisim = _kismi(cati, catiOran);
-      canvas.drawPath(
-          kisim,
+    // Halkalar: tepeden başlayıp saat yönünde çizilir.
+    final dis = _a(t, 0.00, 0.40, Curves.easeInOut);
+    if (dis > 0) {
+      canvas.drawArc(
+          Rect.fromCircle(center: const Offset(256, 256), radius: 176),
+          -math.pi / 2,
+          2 * math.pi * dis,
+          false,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 86
-            ..strokeJoin = StrokeJoin.miter
-            ..shader = const LinearGradient(colors: [Color(0xFFE9C672), Color(0xFF9A6E22)], begin: Alignment.topCenter, end: Alignment.bottomCenter)
-                .createShader(const Rect.fromLTWH(180, 460, 664, 300)));
-      canvas.drawPath(
-          kisim,
+            ..strokeWidth = 24
+            ..strokeCap = StrokeCap.butt
+            ..color = _krem);
+    }
+    final ic = _a(t, 0.10, 0.46, Curves.easeInOut);
+    if (ic > 0) {
+      canvas.drawArc(
+          Rect.fromCircle(center: const Offset(256, 256), radius: 146),
+          -math.pi / 2,
+          2 * math.pi * ic,
+          false,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 54
-            ..strokeJoin = StrokeJoin.miter
-            ..shader = _maviGrad.createShader(const Rect.fromLTWH(180, 460, 664, 300)));
+            ..strokeWidth = 7
+            ..color = _altin2);
     }
 
-    // Ok: zikzak çizilir, ucunda ok başı belirir.
-    final ok = Path()
-      ..moveTo(236, 846)
-      ..lineTo(416, 706)
-      ..lineTo(508, 782)
-      ..lineTo(806, 464);
-    final okOran = _a(t, 0.52, 0.86, Curves.easeInOutCubic);
-    if (okOran > 0) {
-      canvas.drawPath(
-          _kismi(ok, okOran),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 58
-            ..strokeJoin = StrokeJoin.miter
-            ..shader = _altinGrad.createShader(const Rect.fromLTWH(236, 464, 600, 400)));
+    // Pusula uçları: merkezden dışarı uzar (hafif yaylanma).
+    final uzama = _a(t, 0.26, 0.64, Curves.easeOutBack);
+    for (final d in [0.0, 90.0, 180.0, 270.0]) {
+      _uc(canvas, d, uzama);
     }
-    final bas = _a(t, 0.82, 0.92, Curves.easeOutBack);
-    if (bas > 0) {
+
+    // Ev: yerine oturur.
+    final ev = _a(t, 0.46, 0.76, Curves.easeOutBack);
+    if (ev > 0) {
       canvas.save();
-      canvas.translate(800, 470);
-      canvas.scale(bas);
-      canvas.translate(-800, -470);
-      final basPath = Path()
-        ..moveTo(861, 404)
-        ..lineTo(842, 524)
-        ..lineTo(744, 434)
+      canvas.translate(256, 256);
+      canvas.scale(ev);
+      canvas.translate(-256, -256);
+      final govde = Path()
+        ..moveTo(256, 158)
+        ..lineTo(354, 246)
+        ..lineTo(330, 246)
+        ..lineTo(330, 338)
+        ..lineTo(182, 338)
+        ..lineTo(182, 246)
+        ..lineTo(158, 246)
         ..close();
-      canvas.drawPath(basPath, Paint()..shader = _altinGrad.createShader(const Rect.fromLTWH(744, 404, 117, 120)));
+      final cizgi = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 18
+        ..strokeJoin = StrokeJoin.round
+        ..color = _lacivert;
+      canvas.drawPath(govde, cizgi);
+      const baca = Rect.fromLTWH(298, 170, 24, 46);
+      canvas.drawRect(baca, Paint()..style = PaintingStyle.stroke..strokeWidth = 10..color = _lacivert);
+      canvas.drawPath(govde, Paint()..color = _krem);
+      canvas.drawRect(baca, Paint()..color = _krem);
+      canvas.drawPath(
+          Path()
+            ..moveTo(204, 254)
+            ..lineTo(256, 208)
+            ..lineTo(308, 254),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 10
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round
+            ..color = _altin2);
+      canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(238, 282, 36, 56), const Radius.circular(3)),
+          Paint()..color = _lacivert);
       canvas.restore();
     }
 
     // Parlama: bitişe doğru çapraz bir ışık bandı logonun üstünden geçer.
     final p = _a(t, 0.84, 1.0, Curves.easeInOut);
     if (p > 0 && p < 1) {
-      final x = ui.lerpDouble(-200, 1224, p)!;
+      final x = ui.lerpDouble(-100, 612, p)!;
       final band = Path()
         ..moveTo(x, 0)
-        ..lineTo(x + 120, 0)
-        ..lineTo(x - 80, 1024)
-        ..lineTo(x - 200, 1024)
+        ..lineTo(x + 60, 0)
+        ..lineTo(x - 40, 512)
+        ..lineTo(x - 100, 512)
         ..close();
       canvas.drawPath(
           band,
