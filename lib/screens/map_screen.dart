@@ -103,14 +103,6 @@ class _MapScreenState extends State<MapScreen> {
                   userAgentPackageName: 'com.emlakasistan.emlak_asistan',
                   maxNativeZoom: _uydu ? 18 : 19,
                 ),
-                RichAttributionWidget(
-                  alignment: AttributionAlignment.bottomLeft,
-                  attributions: [
-                    TextSourceAttribution(_uydu
-                        ? 'Görüntü: Esri, Maxar, Earthstar Geographics'
-                        : '© OpenStreetMap katkıda bulunanlar'),
-                  ],
-                ),
                 if (nokta != null)
                   CircleLayer(circles: [
                     CircleMarker(
@@ -143,8 +135,10 @@ class _MapScreenState extends State<MapScreen> {
                           size: 40, color: Colors.red),
                     ),
                 ]),
-                const RichAttributionWidget(attributions: [
-                  TextSourceAttribution('© OpenStreetMap katkıda bulunanlar'),
+                RichAttributionWidget(attributions: [
+                  TextSourceAttribution(_uydu
+                      ? 'Görüntü: Esri, Maxar, Earthstar Geographics'
+                      : '© OpenStreetMap katkıda bulunanlar'),
                 ]),
               ],
             ),
