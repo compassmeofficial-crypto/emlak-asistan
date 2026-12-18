@@ -85,7 +85,7 @@ class GokyuzuPainter extends CustomPainter {
         ).createShader(rect),
     );
 
-    final cx = w * 0.74, cy = h * 0.42;
+    final cx = w * 0.81, cy = h * 0.42;
 
     if (faz < 1) {
       final a = 1 - faz;
@@ -169,8 +169,8 @@ class GokyuzuPainter extends CustomPainter {
 
       // Bulutlar: sağ yarıda süzülür (metnin okunurluğunu bozmasın diye soluk).
       void bulut(double taban, double hiz, double y, double olcek) {
-        final alan = w * 0.62;
-        final x = w * 0.42 + ((taban + t * hiz) % (alan + 110)) - 55;
+        final alan = w * 0.58;
+        final x = w * 0.46 + ((taban + t * hiz) % (alan + 110)) - 55;
         final p = Paint()..color = Colors.white.withValues(alpha: 0.5 * a);
         final gol = Paint()..color = const Color(0xFFB5D6F5).withValues(alpha: 0.35 * a);
         for (final (dx, dy, r) in [(0.0, 0.0, 15.0), (16.0, -9.0, 19.0), (36.0, -2.0, 16.0), (22.0, 6.0, 15.0), (-4.0, 6.0, 11.0)]) {
@@ -181,9 +181,8 @@ class GokyuzuPainter extends CustomPainter {
         }
       }
 
-      bulut(10, 2.2, h * 0.20, 1.0);
-      bulut(90, 1.4, h * 0.70, 0.8);
-      bulut(150, 3.0, h * 0.50, 0.6);
+      bulut(10, 2.2, h * 0.13, 0.9);
+      bulut(120, 1.4, h * 0.84, 0.7);
     }
   }
 

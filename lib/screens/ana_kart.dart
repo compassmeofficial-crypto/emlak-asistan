@@ -181,7 +181,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                       fontWeight: FontWeight.w700,
                       fontSize: 28,
                       height: 1,
-                      color: _altin)),
+                      color: Color.lerp(_altin, const Color(0xFFFFEFB8), faz))),
             ],
           ),
           const SizedBox(height: 8),
