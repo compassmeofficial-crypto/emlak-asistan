@@ -1,0 +1,27 @@
+name: KFE verisini guncelle
+
+# Elle ya da her ayin 20'sinde calisir; yeni veri varsa dosyayi bu dala kaydeder.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 20 * *'
+
+permissions:
+  contents: write
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Indir
+        env:
+          KEY: ${{ secrets.EVDS_API_KEY }}
+        run: python3 tool/kfe_guncelle.py
+      - name: Degisiklik varsa kaydet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/data/kfe.json
+          git commit -m "KFE verisi (TCMB EVDS) guncellendi" || echo "degisiklik yok"
+          git push

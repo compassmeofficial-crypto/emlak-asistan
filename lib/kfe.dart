@@ -1,0 +1,87 @@
+import 'dart:convert';
+
+/// TCMB Konut Fiyat Endeksi (KFE) verisi.
+///
+/// Kaynak: TCMB EVDS. Değerler nominal (TL) endeks değerleridir, enflasyondan
+/// arındırılmış değildir. Veri, `assets/data/kfe.json` dosyasından okunur.
+class KfeNokta {
+  const KfeNokta(this.yil, this.ay, this.deger);
+  final int yil;
+  final int ay;
+  final double deger;
+
+  /// Ardışık aylar arasında farkı 1 olan ay sayacı.
+  int get ayNo => yil * 12 + ay;
+}
+
+class KfeSeri {
+  KfeSeri(this.kod, this.ad, this.noktalar);
+  final String kod;
+  final String ad;
+  final List<KfeNokta> noktalar;
+
+  /// "TR10 (İstanbul)" -> "İstanbul"; ana seri -> "Türkiye geneli".
+  String get gorunenAd {
+    if (kod == 'TP.KFE.TR') return 'Türkiye geneli';
+    final m = RegExp(r'^\S+\s+\((.*)\)$').firstMatch(ad);
+    return m != null ? m.group(1)! : ad;
+  }
+
+  KfeNokta? get son => noktalar.isEmpty ? null : noktalar.last;
+
+  /// Son değerin, [aySayisi] ay öncesine göre yüzde değişimi.
+  /// Tam o ay yoksa (veri boşluğu) null döner; yaklaşık değer uydurmaz.
+  double? degisim(int aySayisi) {
+    final s = son;
+    if (s == null) return null;
+    final hedef = s.ayNo - aySayisi;
+    for (final n in noktalar.reversed) {
+      if (n.ayNo == hedef) return 100 * (s.deger / n.deger - 1);
+      if (n.ayNo < hedef) break;
+    }
+    return null;
+  }
+}
+
+class KfeVeri {
+  KfeVeri(this.kaynak, this.cekilme, this.seriler);
+  final String kaynak;
+  final String cekilme;
+  final List<KfeSeri> seriler;
+
+  static KfeVeri coz(String metin) {
+    final dynamic j = jsonDecode(metin);
+    if (j is! Map || j['seriler'] is! List) {
+      throw const FormatException('KFE verisi beklenen biçimde değil');
+    }
+    final seriler = <KfeSeri>[];
+    for (final s in j['seriler'] as List) {
+      final noktalar = <KfeNokta>[];
+      for (final p in s['veri'] as List) {
+        final t = (p[0] as String).split('-');
+        noktalar.add(KfeNokta(int.parse(t[0]), int.parse(t[1]), (p[1] as num).toDouble()));
+      }
+      seriler.add(KfeSeri(s['kod'] as String, s['ad'] as String, noktalar));
+    }
+    return KfeVeri((j['kaynak'] ?? '') as String, (j['cekilme'] ?? '') as String, seriler);
+  }
+
+  KfeSeri? seri(String kod) {
+    for (final s in seriler) {
+      if (s.kod == kod) return s;
+    }
+    return null;
+  }
+
+  KfeSeri get turkiye => seri('TP.KFE.TR')!;
+
+  /// Türkiye dışındaki bölgeler, [aySayisi] aylık değişime göre büyükten küçüğe.
+  /// Değişimi hesaplanamayan seriler listeye alınmaz.
+  List<KfeSeri> bolgelerDegisimeGore(int aySayisi) {
+    final l = seriler
+        .where((s) => s.kod != 'TP.KFE.TR' && s.degisim(aySayisi) != null)
+        .toList();
+    l.sort((a, b) => b.degisim(aySayisi)!.compareTo(a.degisim(aySayisi)!));
+    return l;
+  }
+}

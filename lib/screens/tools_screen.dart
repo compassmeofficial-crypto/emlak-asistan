@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'calculators_screen.dart';
+import 'kfe_screen.dart';
 import 'map_screen.dart';
 import 'valuation_screen.dart';
 
@@ -49,6 +50,9 @@ class ToolsScreen extends StatelessWidget {
           arac(Icons.map_outlined, 'Harita ve çevre analizi',
               'Noktayı seç, çevredeki emsalleri ve portföyünü gör',
               const MapScreen()),
+          arac(Icons.trending_up, 'Konut fiyat trendi',
+              'TCMB Konut Fiyat Endeksi: Türkiye ve bölgeler',
+              const KfeScreen()),
           arac(Icons.calculate_outlined, 'Hesaplayıcılar',
               'Komisyon, kira getirisi, kapora', const CalculatorsScreen()),
         ],
