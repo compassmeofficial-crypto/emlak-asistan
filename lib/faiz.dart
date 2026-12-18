@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 /// TCMB EVDS: yeni açılan konut kredilerinin ağırlıklı ortalama yıllık faizi (haftalık seri).
 /// Bu bir piyasa ortalamasıdır; bankanın size vereceği teklif farklı olabilir.
@@ -7,9 +8,9 @@ class FaizNokta {
   final DateTime tarih;
   final double yillikYuzde;
 
-  /// Yıllık orandan yaklaşık aylık oran (yıllık ÷ 12, basit). Bankalar aylık oran sunar;
-  /// bileşik hesaba göre bir miktar düşük çıkabilir.
-  double get aylikYaklasik => yillikYuzde / 12;
+  /// Yıllık bileşik orana denk aylık oran: (1 + yıllık)^(1/12) − 1 (yüzde olarak).
+  /// TCMB faiz oranlarını yıllık bileşik verir; kredi taksit formülü de aylık bileşik çalışır.
+  double get aylikYaklasik => (math.pow(1 + yillikYuzde / 100, 1 / 12) - 1) * 100;
 }
 
 class FaizVeri {

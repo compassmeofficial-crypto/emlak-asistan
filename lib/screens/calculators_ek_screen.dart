@@ -78,7 +78,7 @@ class _KrediTabState extends State<KrediTab> {
                 Row(children: [
                   Expanded(
                     child: Text(
-                        'Yaklaşık aylık %${aylik.toStringAsFixed(2).replaceAll('.', ',')} (yıllık ÷ 12). '
+                        'Yaklaşık aylık %${aylik.toStringAsFixed(2).replaceAll('.', ',')} (yıllık bileşik orandan). '
                         'Bankanın teklifi farklıdır; kendi oranını girmek daha doğrudur.',
                         style: const TextStyle(fontSize: 12, color: Colors.black54, height: 1.35)),
                   ),

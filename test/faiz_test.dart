@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:emlak_asistan/faiz.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +10,10 @@ void main() {
     expect(v.noktalar, isNotEmpty);
     final son = v.son!;
     expect(son.yillikYuzde, inInclusiveRange(1, 150));
-    expect(son.aylikYaklasik, closeTo(son.yillikYuzde / 12, 1e-9));
+    // Bileşik dönüşüm: 12 ay üst üste bindirince yıllığa dönmeli.
+    final geri = (math.pow(1 + son.aylikYaklasik / 100, 12) - 1) * 100;
+    expect(geri, closeTo(son.yillikYuzde, 1e-6));
+    expect(son.aylikYaklasik, lessThan(son.yillikYuzde / 12));
   });
 
   test('tarih biçimi ve sıralama', () {
