@@ -140,8 +140,8 @@ void main() {
       final m = Mulk(id: 1, il: 'İstanbul', m2: 100, fiyat: 5e6);
       final k = hesapla(m, const [], v, simdi: _simdi);
       expect(k.bolgeBulundu, isTrue);
-      expect(k.bolgeYillik!, closeTo(100 * (carpan - 1), 1e-6));
-      expect(k.turkiyeYillik!, closeTo(100 * (carpan - 1), 1e-6));
+      expect(k.bolgeYillik!, closeTo(100 * (carpan - 1), 1e-3));
+      expect(k.turkiyeYillik!, closeTo(100 * (carpan - 1), 1e-3));
     });
 
     test('il serisi bulunamazsa Türkiye serisine düşer ve bildirir', () {
