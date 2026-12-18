@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'theme.dart';
+
 final NumberFormat _tl =
     NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0);
 
@@ -160,11 +162,19 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 20, 0, 8),
+      padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
       child: Row(
         children: [
+          Container(width: 4, height: 18, color: Renk.kirmizi),
+          const SizedBox(width: 10),
           Expanded(
-              child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
+            child: Text(text,
+                style: const TextStyle(
+                    fontFamily: Yazi.serif,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
+                    color: Renk.lacivert)),
+          ),
           if (trailing != null) trailing!,
         ],
       ),

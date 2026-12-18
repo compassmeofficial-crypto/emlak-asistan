@@ -116,7 +116,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                               ),
                             ),
                             Hap(asamalar[m.asama] ?? m.asama,
-                                ton: m.asama == 'teklif'
+                                ton: m.asama == 'pazarlik'
                                     ? HapTonu.dolu
                                     : HapTonu.lacivert),
                           ],

@@ -230,7 +230,8 @@ class MulkDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Wrap(spacing: 8, runSpacing: 6, children: [
-                  Hap(_islemler[m.islem] ?? m.islem, ton: HapTonu.dolu),
+                  Hap(_islemler[m.islem] ?? m.islem,
+                      ton: m.kapandi ? HapTonu.notr : HapTonu.dolu),
                   Hap(_durumlar[m.durum] ?? m.durum, ton: HapTonu.lacivert),
                 ]),
                 const SizedBox(height: 14),
@@ -253,12 +254,9 @@ class MulkDetailScreen extends StatelessWidget {
             child: Column(
               children: [
           KeyValue('Tür / işlem', '${_turlar[m.tur]} · ${_islemler[m.islem]}'),
-          KeyValue('Durum', _durumlar[m.durum] ?? m.durum),
           if (m.kapandi && m.kapanisFiyat != null) KeyValue('Kapanış fiyatı', tl(m.kapanisFiyat!)),
-          if (m.konum.isNotEmpty) KeyValue('Konum', m.konum),
           if (m.ada.isNotEmpty || m.parsel.isNotEmpty)
             KeyValue('Ada / parsel', '${m.ada} / ${m.parsel}'),
-          KeyValue('Alan', '${m.m2.toStringAsFixed(0)} m²'),
           if (m.yapili) ...[
             KeyValue('Oda', '${m.oda}'),
             KeyValue('Kat',

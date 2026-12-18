@@ -79,6 +79,7 @@ ThemeData tasarimTemasi() {
       height: 68,
       indicatorColor: Renk.lacivertAcik,
       labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
+            fontFamily: Yazi.sans,
             fontSize: 12,
             fontWeight:
                 s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
@@ -93,7 +94,7 @@ ThemeData tasarimTemasi() {
         foregroundColor: Colors.white,
         minimumSize: const Size(0, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: Yazi.sans, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -102,7 +103,7 @@ ThemeData tasarimTemasi() {
         side: const BorderSide(color: Renk.cizgi),
         minimumSize: const Size(0, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontFamily: Yazi.sans, fontWeight: FontWeight.w600),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -114,9 +115,11 @@ ThemeData tasarimTemasi() {
     chipTheme: ChipThemeData(
       backgroundColor: Renk.yuzey,
       selectedColor: Renk.lacivert,
-      labelStyle: const TextStyle(color: Renk.lacivert, fontWeight: FontWeight.w600),
+      labelStyle: const TextStyle(
+          fontFamily: Yazi.sans, color: Renk.lacivert, fontWeight: FontWeight.w600),
       secondaryLabelStyle:
-          const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          const TextStyle(
+              fontFamily: Yazi.sans, color: Colors.white, fontWeight: FontWeight.w600),
       checkmarkColor: Colors.white,
       side: const BorderSide(color: Renk.cizgi),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

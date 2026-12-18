@@ -44,9 +44,9 @@ Future<void> _ornekVeri(AppState s) async {
   final bugun = DateTime.now();
   DateTime gun(int once) => bugun.subtract(Duration(days: once));
 
-  final ali = Musteri(ad: 'Ali Yılmaz', telefon: '0533 222 11 00', tur: 'alici', asama: 'gorusme', kaynak: 'Tavsiye');
+  final ali = Musteri(ad: 'Ali Yılmaz', telefon: '0533 222 11 00', tur: 'alici', asama: 'gosterim', kaynak: 'Tavsiye');
   final veli = Musteri(ad: 'Veli Demir', telefon: '0544 333 22 11', tur: 'satici', asama: 'aday', kaynak: 'İlan');
-  final zeynep = Musteri(ad: 'Zeynep Arslan', telefon: '0555 444 33 22', tur: 'alici', asama: 'teklif', kaynak: 'Sosyal medya');
+  final zeynep = Musteri(ad: 'Zeynep Arslan', telefon: '0555 444 33 22', tur: 'alici', asama: 'pazarlik', kaynak: 'Sosyal medya');
   for (final m in [ali, veli, zeynep]) {
     await s.saveMusteri(m);
   }
