@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'calculators_screen.dart';
+import 'map_screen.dart';
 import 'valuation_screen.dart';
 
 class ToolsScreen extends StatelessWidget {
@@ -21,6 +22,16 @@ class ToolsScreen extends StatelessWidget {
                   'Emsallerden fiyat aralığı, güven puanı ve açıklama'),
               onTap: () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const ValuationScreen())),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.map_outlined),
+              title: const Text('Harita ve çevre analizi'),
+              subtitle: const Text(
+                  'Noktayı seç, çevredeki emsalleri ve portföyünü gör'),
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const MapScreen())),
             ),
           ),
           Card(
