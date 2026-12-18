@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
+import '../main.dart' show kSurum;
 import '../widgets.dart';
 import 'paywall.dart';
 
@@ -92,6 +93,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () => _backup(s),
             icon: const Icon(Icons.backup_outlined),
             label: const Text('Veritabanını yedekle'),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Text('Derleme: $kSurum',
+                style: const TextStyle(fontSize: 12, color: Colors.black45)),
           ),
         ],
       ),

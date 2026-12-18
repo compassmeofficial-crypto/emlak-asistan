@@ -40,7 +40,7 @@ jobs:
             }
           }
           EOF
-          flutter build apk --release --target-platform android-arm64
+          flutter build apk --release --target-platform android-arm64 --dart-define=SURUM=${GITHUB_SHA::7}
       - uses: actions/upload-artifact@v4
         with:
           name: emlak-asistan-debug-apk

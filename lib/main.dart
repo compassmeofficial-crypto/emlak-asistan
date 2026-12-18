@@ -14,29 +14,87 @@ import 'screens/tools_screen.dart';
 import 'services/billing.dart';
 import 'theme.dart';
 
+/// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
+const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('tr_TR');
-  final db = await Db.open();
-  final state = AppState(db);
-  await state.load();
+  // Açılış animasyonu veritabanı yüklenmeden başlasın: önce ekranı çiz, veriyi arkada yükle.
+  runApp(const _Baslat());
+}
 
-  final billing = BillingService(onProChanged: state.setPro);
-  billing.init(); // Ürünler arka planda yüklenir; açılışı bekletmez.
+class _Baslat extends StatefulWidget {
+  const _Baslat();
 
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider<AppState>.value(value: state),
-        ChangeNotifierProvider<BillingService>.value(value: billing),
-      ],
-      child: const EmlakApp(),
-    ),
-  );
+  @override
+  State<_Baslat> createState() => _BaslatState();
+}
+
+class _BaslatState extends State<_Baslat> {
+  static const _animasyonSuresi = Duration(milliseconds: 2400);
+  late final Future<(AppState, BillingService)> _hazir = _yukle();
+
+  Future<(AppState, BillingService)> _yukle() async {
+    final veri = () async {
+      await initializeDateFormatting('tr_TR');
+      final db = await Db.open();
+      final state = AppState(db);
+      await state.load();
+      final billing = BillingService(onProChanged: state.setPro);
+      billing.init(); // Ürünler arka planda yüklenir.
+      return (state, billing);
+    }();
+    // Animasyon en az süresi kadar sürsün, veri daha geç gelirse onu bekle.
+    final sonuc = await Future.wait([veri, Future<void>.delayed(_animasyonSuresi)]);
+    return sonuc.first as (AppState, BillingService);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<(AppState, BillingService)>(
+      future: _hazir,
+      builder: (context, snap) {
+        if (snap.hasData) {
+          final (state, billing) = snap.data!;
+          return MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AppState>.value(value: state),
+              ChangeNotifierProvider<BillingService>.value(value: billing),
+            ],
+            child: const EmlakApp(acilis: false),
+          );
+        }
+        if (snap.hasError) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text('Uygulama açılamadı:\n${snap.error}'),
+                ),
+              ),
+            ),
+          );
+        }
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: tasarimTemasi(),
+          home: const AcilisKapisi(
+            sure: _animasyonSuresi,
+            child: Scaffold(body: Center(child: CircularProgressIndicator())),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class EmlakApp extends StatelessWidget {
-  const EmlakApp({super.key});
+  const EmlakApp({super.key, this.acilis = true});
+
+  /// Web demosu animasyonu kendi içinde oynatır; telefonda animasyon önceden oynadığı için false.
+  final bool acilis;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +109,7 @@ class EmlakApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const AcilisKapisi(child: HomeShell()),
+      home: acilis ? const AcilisKapisi(child: HomeShell()) : const HomeShell(),
     );
   }
 }
