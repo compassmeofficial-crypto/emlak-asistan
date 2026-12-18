@@ -1,8 +1,7 @@
 name: EVDS deneme
 
-# Yalnizca bu dala push edilince calisir. Amac: GitHub sunucusundan EVDS'ye
-# erisilip erisilmedigini ve yanit bicimini gormek. Anahtar EVDS_API_KEY
-# gizli degiskeninden okunur; GitHub logda maskeler.
+# Yalnizca bu dala push edilince calisir. Anahtar EVDS_API_KEY gizli
+# degiskeninden okunur (logda maskelenir). Anahtar BASLIKTA gonderilir.
 on:
   push:
     branches: [evds-deneme]
@@ -11,57 +10,27 @@ jobs:
   sorgu:
     runs-on: ubuntu-latest
     steps:
-      - name: Adreslere anahtarsiz erisim
-        run: |
-          set +e
-          for u in https://evds2.tcmb.gov.tr/ https://evds3.tcmb.gov.tr/; do
-            code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$u")
-            echo "$u -> HTTP $code"
-          done
-
-      - name: Anahtar tanimli mi
-        id: anahtar
-        env:
-          KEY: ${{ secrets.EVDS_API_KEY }}
-        run: |
-          if [ -z "$KEY" ]; then
-            echo "EVDS_API_KEY tanimli degil; anahtarli sorgular atlanacak."
-            echo "var=0" >> "$GITHUB_OUTPUT"
-          else
-            echo "Anahtar tanimli (uzunluk: ${#KEY})."
-            echo "var=1" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Yeni taban adres (igmevdsms-dis), anahtar basliginda
-        if: steps.anahtar.outputs.var == '1'
+      - name: KFE seri kodlari
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
         run: |
           set +e
           B=https://evds3.tcmb.gov.tr/igmevdsms-dis
-          bas=$(date -d '13 months ago' +%d-%m-%Y)
-          bit=$(date +%d-%m-%Y)
-          for yol in \
-            "serieList/type=json&code=bie_kfe" \
-            "categories/type=json" \
-            "series=TP.DK.USD.A.YTL&startDate=$bas&endDate=$bit&type=json&frequency=5"; do
-            echo "=== $yol ==="
-            curl -s -m 40 -H "key: $KEY" -H "Accept: application/json" -w '\nHTTP %{http_code} %{content_type}\n' \
-              "$B/$yol" | head -c 1500
-            echo
-          done
-
-      - name: Ayni yollar, anahtar sorgu parametresinde
-        if: steps.anahtar.outputs.var == '1'
+          curl -s -m 40 -H "key: $KEY" "$B/serieList/type=json&code=bie_kfe" \
+            | python3 -c 'import sys,json; [print(x["SERIE_CODE"],"|",x["SERIE_NAME"],"|",x["FREQUENCY_STR"]) for x in json.load(sys.stdin)]'
+      - name: KFE verisi (TP.KFE.TR, son 6 ay)
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
         run: |
           set +e
           B=https://evds3.tcmb.gov.tr/igmevdsms-dis
-          bas=$(date -d '13 months ago' +%d-%m-%Y)
+          bas=$(date -d '6 months ago' +%d-%m-%Y)
           bit=$(date +%d-%m-%Y)
-          curl -s -m 40 -w '\nHTTP %{http_code} %{content_type}\n' \
-            "$B/series=TP.DK.USD.A.YTL&startDate=$bas&endDate=$bit&type=json&frequency=5&key=$KEY" | head -c 1500
+          curl -s -m 40 -H "key: $KEY" -w '\nHTTP %{http_code}\n' \
+            "$B/series=TP.KFE.TR&startDate=$bas&endDate=$bit&type=json" | head -c 2500
           echo
-          echo "=== evds2 yonlendirme hedefi ==="
-          curl -s -m 30 -o /dev/null -D - "https://evds2.tcmb.gov.tr/service/evds/serieList/type=json&code=bie_kfe" | grep -i -E '^(HTTP|location)'
+          echo "=== hizli sinama: ayni seri, 3 yil, aylik degisim ==="
+          bas=$(date -d '3 years ago' +%d-%m-%Y)
+          curl -s -m 40 -H "key: $KEY" \
+            "$B/series=TP.KFE.TR&startDate=$bas&endDate=$bit&type=json&formulas=3" | head -c 600
+          echo
