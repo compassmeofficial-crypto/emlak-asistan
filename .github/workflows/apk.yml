@@ -27,16 +27,16 @@ jobs:
           flutter create --org com.emlakasistan --platforms android --project-name emlak_asistan .
           rm -f test/widget_test.dart
       - run: flutter pub get
-      - name: Debug APK derle
-        run: flutter build apk --debug --target-platform android-arm64
+      - name: Release APK derle
+        run: flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
           name: emlak-asistan-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
       - name: APK'yi zip'siz almak icin apk-son dalina yaz
         run: |
-          mkdir -p /tmp/apk && cp build/app/outputs/flutter-apk/app-debug.apk /tmp/apk/emlak-asistan.apk
+          mkdir -p /tmp/apk && cp build/app/outputs/flutter-apk/app-release.apk /tmp/apk/emlak-asistan.apk
           cd /tmp/apk
           git init -q -b apk-son
           git config user.name "apk-bot"; git config user.email "apk-bot@users.noreply.github.com"
