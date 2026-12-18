@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import '../app_state.dart';
 import '../cevre.dart';
 import '../il_merkezleri.dart';
+import '../ilce_bul.dart';
+import '../kfe_yukle.dart';
 import '../models.dart';
 import 'devlet_karti.dart';
 import '../emsal_bank.dart';
@@ -29,6 +31,7 @@ class _MapScreenState extends State<MapScreen> {
   String _tur = 'daire';
   String _islem = 'satilik';
   String? _ilSecim;
+  IlceYeri? _konum; // dokunulan noktanın ilçe/il bilgisi
   bool _uydu = false;
 
   @override
@@ -88,10 +91,17 @@ class _MapScreenState extends State<MapScreen> {
               options: MapOptions(
                 initialCenter: _baslangic(s),
                 initialZoom: _varsayilanZoom(s) ? 11 : 6,
-                onTap: (_, p) => setState(() {
-                  _nokta = p;
-                  _ilSecim = null;
-                }),
+                onTap: (_, p) {
+                  setState(() {
+                    _nokta = p;
+                    _ilSecim = null;
+                    _konum = null;
+                  });
+                  ilceYukle().then((v) {
+                    if (!mounted || _nokta != p) return;
+                    setState(() => _konum = v.bul(p.latitude, p.longitude));
+                  });
+                },
               ),
               children: [
                 TileLayer(
@@ -236,13 +246,22 @@ class _MapScreenState extends State<MapScreen> {
         en = m;
       }
     }
-    return en?.il ?? enYakinIl(p.latitude, p.longitude);
+    return en?.il ?? _konum?.il ?? enYakinIl(p.latitude, p.longitude);
   }
 
   List<Widget> _ozet(BuildContext context, LatLng p, CevreOzet o) {
     final koord = '${p.latitude.toStringAsFixed(5)}, '
         '${p.longitude.toStringAsFixed(5)}';
     return [
+      if (_konum != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(children: [
+            const Icon(Icons.place_outlined, size: 18),
+            const SizedBox(width: 6),
+            Text(_konum!.metin, style: Yazi.baslik.copyWith(fontSize: 18)),
+          ]),
+        ),
       Row(children: [
         Expanded(child: Text('Seçilen nokta: $koord')),
         IconButton(

@@ -45,6 +45,7 @@ flutter:
   assets:
     - assets/data/kfe.json
     - assets/data/birimfiyat.json
+    - assets/data/ilce.json
     - assets/fonts/DejaVuSerif.ttf
     - assets/fonts/DejaVuSerif-Bold.ttf
     - assets/fonts/DejaVuSans.ttf
