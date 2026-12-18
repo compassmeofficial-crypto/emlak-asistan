@@ -176,7 +176,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               const SizedBox(width: 6),
               Text(':$sn',
                   key: const ValueKey('saat-sn'),
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: Yazi.serif,
                       fontWeight: FontWeight.w700,
                       fontSize: 28,
