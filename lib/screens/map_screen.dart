@@ -177,7 +177,7 @@ class _MapScreenState extends State<MapScreen> {
                         'Haritada bir noktaya dokun. Çevresindeki 3 km içinde '
                         'kapattığın işleri ve portföyünü burada göstereceğim.'),
                   )
-                else
+                else ...[
                   DevletKarti(
                     il: _ilSecim ?? _ilBul(nokta, s.mulkler),
                     otomatikIl: _ilSecim == null,
@@ -187,6 +187,7 @@ class _MapScreenState extends State<MapScreen> {
                     onIl: (i) => setState(() => _ilSecim = i),
                   ),
                   ..._ozet(context, nokta, ozet!),
+                ],
               ],
             ),
           ),
