@@ -2,7 +2,11 @@ name: Testler
 
 on:
   push:
+    branches-ignore: [ci-logs]
   pull_request:
+
+permissions:
+  contents: write
 
 jobs:
   test:
@@ -15,16 +19,43 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Sürümler
+        run: |
+          mkdir -p /tmp/ci
+          (flutter --version; dart --version) 2>&1 | tee /tmp/ci/0-surum.log
+
       # Depoda android/ klasörü yok; Flutter üretir.
       - name: Android proje dosyalarını üret
         run: |
-          flutter create --platforms android --project-name emlak_asistan .
+          set -o pipefail
+          flutter create --platforms android --project-name emlak_asistan . 2>&1 | tee /tmp/ci/1-create.log
           rm -f test/widget_test.dart
 
-      - run: flutter pub get
+      - name: Paketleri al
+        run: |
+          set -o pipefail
+          flutter pub get 2>&1 | tee /tmp/ci/2-pub-get.log
 
       - name: Statik analiz (bilgi amaçlı, hata saymaz)
-        run: flutter analyze || true
+        run: |
+          flutter analyze 2>&1 | tee /tmp/ci/3-analyze.log || true
 
       - name: Birim testler
-        run: flutter test --reporter expanded
+        run: |
+          set -o pipefail
+          flutter test --reporter expanded 2>&1 | tee /tmp/ci/4-test.log
+
+      - name: Kayıtları ci-logs dalına gönder
+        if: always()
+        run: |
+          mkdir -p /tmp/pub
+          for f in /tmp/ci/*.log; do tail -n 600 "$f" > "/tmp/pub/$(basename "$f")"; done
+          echo "commit=$GITHUB_SHA dal=$GITHUB_REF_NAME" > /tmp/pub/bilgi.txt
+          cd /tmp/pub
+          git init -q
+          git checkout -q -b ci-logs
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -q -m "CI kayıtları $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-logs
