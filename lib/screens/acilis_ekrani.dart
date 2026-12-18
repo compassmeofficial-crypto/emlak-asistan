@@ -15,10 +15,10 @@ const _altinAcik = Color(0xFFFBE9B0);
 const _altin = Color(0xFFD8AE55);
 const _altinKoyu = Color(0xFFA97B28);
 
-/// Açılışta ~2,4 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
+/// Açılışta ~3,4 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
 /// Ekrana dokunmak animasyonu atlar.
 class AcilisKapisi extends StatefulWidget {
-  const AcilisKapisi({super.key, required this.child, this.sure = const Duration(milliseconds: 2400)});
+  const AcilisKapisi({super.key, required this.child, this.sure = const Duration(milliseconds: 3400)});
   final Widget child;
   final Duration sure;
 

@@ -31,7 +31,7 @@ class _Baslat extends StatefulWidget {
 }
 
 class _BaslatState extends State<_Baslat> {
-  static const _animasyonSuresi = Duration(milliseconds: 2400);
+  static const _animasyonSuresi = Duration(milliseconds: 3400);
   late final Future<(AppState, BillingService)> _hazir = _yukle();
   final _adim = ValueNotifier<String>('Başlıyor');
 

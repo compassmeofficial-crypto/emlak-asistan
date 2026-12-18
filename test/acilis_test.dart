@@ -15,7 +15,7 @@ void main() {
     expect(find.byType(CustomPaint), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.pump(const Duration(milliseconds: 1400));
+    await tester.pump(const Duration(milliseconds: 2400));
     await tester.pumpAndSettle();
     expect(find.text('ANA EKRAN'), findsOneWidget);
     expect(find.text(kUygulamaAdi), findsNothing);
