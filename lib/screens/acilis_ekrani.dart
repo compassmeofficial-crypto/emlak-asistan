@@ -111,8 +111,8 @@ class AcilisEkrani extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      width: 240,
-                      height: 240,
+                      width: 320,
+                      height: 320,
                       child: CustomPaint(painter: AcilisLogoPainter(t)),
                     ),
                     const SizedBox(height: 18),
@@ -224,6 +224,7 @@ class AcilisLogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 1024, size.height / 1024);
+    canvas.translate(0, -60);
     // Çizim alanı: logonun kapladığı kutu (~170..870 x 170..880) ortalansın.
     canvas.translate(0, 0);
     canvas.saveLayer(const Rect.fromLTWH(0, 0, 1024, 1024), Paint());
