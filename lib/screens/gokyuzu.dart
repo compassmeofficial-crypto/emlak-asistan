@@ -85,7 +85,7 @@ class GokyuzuPainter extends CustomPainter {
         ).createShader(rect),
     );
 
-    final cx = w * 0.81, cy = h * 0.42;
+    final cx = w * 0.86, cy = h * 0.40;
 
     if (faz < 1) {
       final a = 1 - faz;
@@ -147,8 +147,8 @@ class GokyuzuPainter extends CustomPainter {
       final don = t * 0.06;
       for (var i = 0; i < 16; i++) {
         final ac = don + i * math.pi / 8;
-        final ic = i.isEven ? 36.0 : 36.0;
-        final dis = i.isEven ? 52.0 : 45.0;
+        const ic = 35.0;
+        final dis = i.isEven ? 49.0 : 43.0;
         canvas.drawLine(Offset(cx + math.cos(ac) * ic, cy + math.sin(ac) * ic),
             Offset(cx + math.cos(ac) * dis, cy + math.sin(ac) * dis), isin);
       }
@@ -182,7 +182,6 @@ class GokyuzuPainter extends CustomPainter {
       }
 
       bulut(10, 2.2, h * 0.13, 0.9);
-      bulut(120, 1.4, h * 0.84, 0.7);
     }
   }
 
