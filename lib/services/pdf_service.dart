@@ -175,7 +175,6 @@ class PdfService {
   static Future<void> shareBytes(Uint8List bytes, String ad, {String? text}) async {
     await Share.shareXFiles(
       [XFile.fromData(bytes, mimeType: 'application/pdf', name: ad)],
-      fileNameOverrides: [ad],
       text: text,
     );
   }
