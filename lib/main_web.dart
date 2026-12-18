@@ -25,7 +25,9 @@ Future<void> main() async {
   await state.setAyar('ad', 'Ayşe Kaya');
   await state.setAyar('ofis', 'Kaya Emlak (demo)');
   await state.setAyar('telefon', '0532 111 22 33');
-  await state.setPro(true); // demoda kayıt sınırı olmasın
+  // Demoda kayıt sınırı olmasın; ?plan=ucretsiz ile ücretsiz plan görülebilir.
+  final ucretsizPlan = Uri.base.queryParameters['plan'] == 'ucretsiz';
+  await state.setPro(!ucretsizPlan);
   await _ornekVeri(state);
 
   runApp(
