@@ -10,6 +10,7 @@ import 'screens/profile_screen.dart';
 import 'screens/today_screen.dart';
 import 'screens/tools_screen.dart';
 import 'services/billing.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,21 +34,14 @@ Future<void> main() async {
 }
 
 class EmlakApp extends StatelessWidget {
-  const EmlakApp({super.key, this.fontFamily});
-
-  /// Web demosunda Türkçe karakterli yerel yazı tipi için kullanılır.
-  final String? fontFamily;
+  const EmlakApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Emlak Asistan',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF0F766E),
-        useMaterial3: true,
-        fontFamily: fontFamily,
-      ),
+      theme: tasarimTemasi(),
       home: const HomeShell(),
     );
   }

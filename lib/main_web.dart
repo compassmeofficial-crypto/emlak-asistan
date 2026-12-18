@@ -35,7 +35,7 @@ Future<void> main() async {
         ChangeNotifierProvider<BillingService>.value(
             value: BillingService(onProChanged: state.setPro)),
       ],
-      child: const EmlakApp(fontFamily: 'DejaVu'),
+      child: const EmlakApp(),
     ),
   );
 }

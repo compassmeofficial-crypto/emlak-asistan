@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
+import '../ui.dart';
 import 'calculators_screen.dart';
 import 'map_screen.dart';
 import 'valuation_screen.dart';
@@ -9,40 +11,46 @@ class ToolsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget arac(IconData icon, String baslik, String aciklama, Widget hedef) =>
+        Kart(
+          onTap: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => hedef)),
+          child: Row(
+            children: [
+              SimgeRozet(icon, boyut: 48),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(baslik,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 16)),
+                    const SizedBox(height: 2),
+                    Text(aciklama,
+                        style:
+                            const TextStyle(color: Renk.soluk, fontSize: 13)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: Renk.soluk),
+            ],
+          ),
+        );
+
     return Scaffold(
       appBar: AppBar(title: const Text('Araçlar')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.analytics_outlined),
-              title: const Text('Hızlı değerleme'),
-              subtitle: const Text(
-                  'Emsallerden fiyat aralığı, güven puanı ve açıklama'),
-              onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const ValuationScreen())),
-            ),
-          ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.map_outlined),
-              title: const Text('Harita ve çevre analizi'),
-              subtitle: const Text(
-                  'Noktayı seç, çevredeki emsalleri ve portföyünü gör'),
-              onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const MapScreen())),
-            ),
-          ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.calculate_outlined),
-              title: const Text('Hesaplayıcılar'),
-              subtitle: const Text('Komisyon, kira getirisi, kapora'),
-              onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const CalculatorsScreen())),
-            ),
-          ),
+          arac(Icons.analytics_outlined, 'Hızlı değerleme',
+              'Emsallerden fiyat aralığı, güven puanı ve açıklama',
+              const ValuationScreen()),
+          arac(Icons.map_outlined, 'Harita ve çevre analizi',
+              'Noktayı seç, çevredeki emsalleri ve portföyünü gör',
+              const MapScreen()),
+          arac(Icons.calculate_outlined, 'Hesaplayıcılar',
+              'Komisyon, kira getirisi, kapora', const CalculatorsScreen()),
         ],
       ),
     );
