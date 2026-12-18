@@ -14,14 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Birim fiyat verilerini indir
+      - name: Doviz ve altin serilerini kesfet
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
-        run: python3 tool/birimfiyat_guncelle.py
+        run: python3 tool/doviz_kesif.py
       - name: JSON dosyasini dala kaydet
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          git add assets/data/birimfiyat.json
-          git commit -m "Birim fiyat verisi (TCMB EVDS)" || echo "degisiklik yok"
+          git add assets/data/doviz_kesif.json
+          git commit -m "Doviz kesif verisi (TCMB EVDS)" || echo "degisiklik yok"
           git push
