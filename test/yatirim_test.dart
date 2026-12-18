@@ -137,7 +137,7 @@ void main() {
 
   group('Yasal uyarı', () {
     test('metin yatırım tavsiyesi ve ekspertiz olmadığını belirtir', () {
-      expect(Yatirim.yasalUyari, contains('yatırım danışmanlığı'));
+      expect(Yatirim.yasalUyari, contains('Yatırım danışmanlığı'));
       expect(Yatirim.yasalUyari, contains('ekspertiz'));
       expect(Yatirim.yasalUyari, contains('garanti'));
     });
