@@ -315,9 +315,9 @@ class _ValuationScreenState extends State<ValuationScreen> {
             il: temp.il, tur: temp.tur, islem: temp.islem, m2: temp.m2);
         if (d.tamam) {
           resmi.add('${d.kaynak}: ${d.ilAdi}${d.turkiyeOrtalamasi ? ' (il verisi yok, Türkiye ortalaması)' : ''}, '
-              '${d.donem}: ₺${d.birim!.round()}/m²');
+              '${d.donem}: ${PdfService.tl(d.birim!)}/m²');
           if (d.toplam != null) {
-            resmi.add('Bu alan için yaklaşık ₺${d.toplamDusuk!.round()} - ₺${d.toplamYuksek!.round()} '
+            resmi.add('Bu alan için yaklaşık ${PdfService.tl(d.toplamDusuk!)} - ${PdfService.tl(d.toplamYuksek!)} '
                 '(il ortalaması ±%${(belirsizlik * 100).round()}, varsayımdır)');
           }
         } else if (d.neden != null) {

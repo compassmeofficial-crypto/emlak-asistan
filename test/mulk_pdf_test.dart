@@ -34,9 +34,9 @@ void main() {
     ]) {
       final d = devletTahmini(bf, il: m.il, tur: m.tur, islem: 'satilik', m2: m.m2);
       final resmi = <String>[
-        if (d.tamam) '${d.kaynak}: ${d.ilAdi}, ${d.donem}: ₺${d.birim!.round()}/m²',
+        if (d.tamam) '${d.kaynak}: ${d.ilAdi}, ${d.donem}: ${PdfService.tl(d.birim!)}/m²',
         if (d.tamam && d.toplam != null)
-          'Yaklaşık ₺${d.toplamDusuk!.round()} - ₺${d.toplamYuksek!.round()}',
+          'Yaklaşık ${PdfService.tl(d.toplamDusuk!)} - ${PdfService.tl(d.toplamYuksek!)}',
         if (!d.tamam && d.neden != null) d.neden!,
       ];
       expect(resmi, isNotEmpty);

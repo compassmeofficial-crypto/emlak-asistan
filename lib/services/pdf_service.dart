@@ -15,6 +15,8 @@ class PdfService {
   static final NumberFormat _tl =
       NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0);
 
+  static String tl(double v) => _tl.format(v);
+
   static String _round(double v) => _tl.format((v / 10000).round() * 10000);
 
   /// Türkçe karakterler için gömülü yazı tipi kullanılır (assets/fonts).
