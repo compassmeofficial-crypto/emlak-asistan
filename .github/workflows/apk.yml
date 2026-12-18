@@ -1,0 +1,33 @@
+name: Test APK
+
+# Telefona kurulabilir DEBUG apk uretir (Play Store surumu degildir, imzasizdir).
+# Indirme: Actions > bu calisma > Artifacts > emlak-asistan-debug-apk
+on:
+  push:
+    branches: [evds-kfe]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Android proje dosyalarini uret
+        run: |
+          flutter create --org com.emlakasistan --platforms android --project-name emlak_asistan .
+          rm -f test/widget_test.dart
+      - run: flutter pub get
+      - name: Debug APK derle
+        run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emlak-asistan-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14

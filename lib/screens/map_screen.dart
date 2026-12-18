@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -10,6 +11,7 @@ import '../il_merkezleri.dart';
 import '../models.dart';
 import 'devlet_karti.dart';
 import '../emsal_bank.dart';
+import '../theme.dart';
 import '../widgets.dart';
 
 /// Haritadan nokta seç, çevresindeki kendi emsal ve portföy verini gör.
@@ -27,6 +29,7 @@ class _MapScreenState extends State<MapScreen> {
   String _tur = 'daire';
   String _islem = 'satilik';
   String? _ilSecim;
+  bool _uydu = false;
 
   @override
   void dispose() {
@@ -66,7 +69,16 @@ class _MapScreenState extends State<MapScreen> {
           );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Harita ve çevre analizi')),
+      appBar: AppBar(
+        title: const Text('Harita ve çevre analizi'),
+        actions: [
+          IconButton(
+            tooltip: _uydu ? 'Harita görünümü' : 'Uydu görünümü',
+            icon: Icon(_uydu ? Icons.map_outlined : Icons.satellite_alt_outlined),
+            onPressed: () => setState(() => _uydu = !_uydu),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(
@@ -83,8 +95,21 @@ class _MapScreenState extends State<MapScreen> {
               ),
               children: [
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.example.emlak_asistan',
+                  // Uydu: Esri World Imagery. Yayına almadan önce Esri kullanım
+                  // koşulları (ticari kullanım/anahtar) kontrol edilmelidir.
+                  urlTemplate: _uydu
+                      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.emlakasistan.emlak_asistan',
+                  maxNativeZoom: _uydu ? 18 : 19,
+                ),
+                RichAttributionWidget(
+                  alignment: AttributionAlignment.bottomLeft,
+                  attributions: [
+                    TextSourceAttribution(_uydu
+                        ? 'Görüntü: Esri, Maxar, Earthstar Geographics'
+                        : '© OpenStreetMap katkıda bulunanlar'),
+                  ],
                 ),
                 if (nokta != null)
                   CircleLayer(circles: [
@@ -124,6 +149,15 @@ class _MapScreenState extends State<MapScreen> {
               ],
             ),
           ),
+          if (kIsWeb)
+            Container(
+              width: double.infinity,
+              color: Renk.lacivertAcik,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: const Text(
+                  'Tarayıcı demosunda harita görselleri yüklenmeyebilir (sayfa dış görsellere izin vermez). Telefon uygulamasında yüklenir.',
+                  style: TextStyle(fontSize: 11, color: Renk.lacivert, height: 1.3)),
+            ),
           Expanded(
             flex: 6,
             child: ListView(
