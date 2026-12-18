@@ -1,0 +1,46 @@
+name: Web demo
+
+# web-demo dalına gönderilince uygulamayı tarayıcı için derler ve
+# sonucu web-build dalına yazar. Telefon uygulamasından bağımsızdır.
+on:
+  push:
+    branches: [web-demo]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Web iskeleti
+        run: |
+          set -o pipefail
+          flutter create --platforms web --project-name emlak_asistan . 2>&1 | tail -3
+          rm -f test/widget_test.dart
+          flutter pub get 2>&1 | tail -3
+      - name: SQLite web dosyaları
+        run: dart run sqflite_common_ffi_web:setup 2>&1 | tail -5
+      - name: Derle
+        run: |
+          flutter build web -t lib/main_web.dart --release --no-web-resources-cdn 2>&1 | tail -15
+          # Alt dizinde de çalışsın diye göreli taban adresi
+          sed -i 's#<base href="/">#<base href="./">#' build/web/index.html
+          ls -la build/web | head -30
+          du -sh build/web
+      - name: web-build dalına yaz
+        run: |
+          cd build/web
+          git init -q
+          git checkout -q -b web-build
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Web demo $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" web-build

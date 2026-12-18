@@ -33,7 +33,10 @@ Future<void> main() async {
 }
 
 class EmlakApp extends StatelessWidget {
-  const EmlakApp({super.key});
+  const EmlakApp({super.key, this.fontFamily});
+
+  /// Web demosunda Türkçe karakterli yerel yazı tipi için kullanılır.
+  final String? fontFamily;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,7 @@ class EmlakApp extends StatelessWidget {
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF0F766E),
         useMaterial3: true,
+        fontFamily: fontFamily,
       ),
       home: const HomeShell(),
     );
