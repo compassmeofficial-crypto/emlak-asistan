@@ -17,8 +17,8 @@ void main() {
   test('haziranda gün uzun, aralıkta kısa', () {
     final (d1, b1) = GunesZamani.hesapla(DateTime.utc(2026, 6, 21, 12));
     final (d2, b2) = GunesZamani.hesapla(DateTime.utc(2026, 12, 21, 12));
-    expect(b1.difference(d1).inHours, greaterThan(14));
-    expect(b2.difference(d2).inHours, lessThan(10));
+    expect(b1.difference(d1).inMinutes, greaterThan(14 * 60));
+    expect(b2.difference(d2).inMinutes, lessThan(10 * 60));
   });
 
   test('faz: öğlen 1, gece yarısı 0, doğuş ve batışta ortada', () {

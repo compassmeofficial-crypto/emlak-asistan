@@ -10,10 +10,7 @@ class GunesZamani {
 
   /// (doğuş, batış) — verilen günün yerel saatinde.
   static (DateTime, DateTime) hesapla(DateTime gun) {
-    final n = DateTime(gun.year, gun.month, gun.day)
-            .difference(DateTime(gun.year, 1, 1))
-            .inDays +
-        1;
+    final n = DateTime(gun.year, gun.month, gun.day).difference(DateTime(gun.year, 1, 1)).inDays + 1;
     final g = 2 * math.pi / 365 * (n - 1);
     final eq = 229.18 *
         (0.000075 +
@@ -28,7 +25,7 @@ class GunesZamani {
         0.000907 * math.sin(2 * g) -
         0.002697 * math.cos(3 * g) +
         0.00148 * math.sin(3 * g);
-    final la = _lat * math.pi / 180;
+    const la = _lat * math.pi / 180;
     final c = math.cos(90.833 * math.pi / 180) / (math.cos(la) * math.cos(dec)) -
         math.tan(la) * math.tan(dec);
     final h = math.acos(c.clamp(-1.0, 1.0)) * 180 / math.pi;
