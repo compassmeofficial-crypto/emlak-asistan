@@ -6,25 +6,22 @@ on:
   push:
     branches: [evds-deneme]
 
+permissions:
+  contents: write
+
 jobs:
-  ara:
+  indir:
     runs-on: ubuntu-latest
     steps:
-      - name: Birim fiyat gruplarinin serileri ve son degerleri
+      - uses: actions/checkout@v4
+      - name: Birim fiyat verilerini indir
         env:
           KEY: ${{ secrets.EVDS_API_KEY }}
+        run: python3 tool/birimfiyat_guncelle.py
+      - name: JSON dosyasini dala kaydet
         run: |
-          python3 - <<'PY'
-          import json, os, urllib.request, datetime
-          B = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
-          H = {"key": os.environ["KEY"]}
-          def get(p):
-              r = urllib.request.Request(B + "/" + p, headers=H)
-              return json.loads(urllib.request.urlopen(r, timeout=60).read().decode())
-          bit = datetime.date.today().strftime("%d-%m-%Y")
-          for grup in ("bie_birimfiyat", "bie_bk", "bie_dbfy", "bie_obfy"):
-              l = get(f"serieList/type=json&code={grup}")
-              print("=====", grup, len(l), "seri")
-              for s in l[:60]:
-                  print(s["SERIE_CODE"], "|", s["SERIE_NAME"], "|", s["FREQUENCY_STR"])
-          PY
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/data/birimfiyat.json
+          git commit -m "Birim fiyat verisi (TCMB EVDS)" || echo "degisiklik yok"
+          git push
