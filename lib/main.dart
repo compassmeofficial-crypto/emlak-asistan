@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'app_state.dart';
 import 'db.dart';
+import 'screens/acilis_ekrani.dart';
 import 'screens/customers_screen.dart';
 import 'screens/portfolio_screen.dart';
 import 'screens/profile_screen.dart';
@@ -42,7 +43,7 @@ class EmlakApp extends StatelessWidget {
       title: 'Emlak Asistan',
       debugShowCheckedModeBanner: false,
       theme: tasarimTemasi(),
-      home: const HomeShell(),
+      home: const AcilisKapisi(child: HomeShell()),
     );
   }
 }
