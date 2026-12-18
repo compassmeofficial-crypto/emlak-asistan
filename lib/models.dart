@@ -58,6 +58,16 @@ class Mulk {
 
   bool get kapandi => durum == 'satildi' || durum == 'kiralandi';
 
+  /// Arsa dışındaki türlerde bina bilgileri (oda, kat, yaş) anlamlıdır.
+  bool get yapili => tur != 'arsa';
+
+  /// Liste satırı için ölçü: "120 m² · 3 oda"; arsada yalnızca m².
+  String get olcuMetni {
+    final parts = <String>['${m2.toStringAsFixed(0)} m²'];
+    if (yapili && oda > 0) parts.add('$oda oda');
+    return parts.join(' · ');
+  }
+
   String get konum => [mahalle, ilce, il].where((e) => e.isNotEmpty).join(', ');
 
   Map<String, Object?> toMap() => {

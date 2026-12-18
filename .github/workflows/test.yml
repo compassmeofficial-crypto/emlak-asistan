@@ -2,11 +2,11 @@ name: Testler
 
 on:
   push:
-    branches-ignore: [ci-logs]
+    branches-ignore: [web-build]
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
@@ -36,26 +36,13 @@ jobs:
           set -o pipefail
           flutter pub get 2>&1 | tee /tmp/ci/2-pub-get.log
 
-      - name: Statik analiz (bilgi amaçlı, hata saymaz)
+      # Uyarılar ve bilgi mesajları testi bozmaz; yalnızca gerçek hatalar bozar.
+      - name: Statik analiz
         run: |
-          flutter analyze 2>&1 | tee /tmp/ci/3-analyze.log || true
+          set -o pipefail
+          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee /tmp/ci/3-analyze.log
 
       - name: Birim testler
         run: |
           set -o pipefail
           flutter test --reporter expanded 2>&1 | tee /tmp/ci/4-test.log
-
-      - name: Kayıtları ci-logs dalına gönder
-        if: always()
-        run: |
-          mkdir -p /tmp/pub
-          for f in /tmp/ci/*.log; do tail -n 600 "$f" > "/tmp/pub/$(basename "$f")"; done
-          echo "commit=$GITHUB_SHA dal=$GITHUB_REF_NAME" > /tmp/pub/bilgi.txt
-          cd /tmp/pub
-          git init -q
-          git checkout -q -b ci-logs
-          git config user.name "ci"
-          git config user.email "ci@users.noreply.github.com"
-          git add -A
-          git commit -q -m "CI kayıtları $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-logs

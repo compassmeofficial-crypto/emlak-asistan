@@ -99,7 +99,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                           title: Text(m.baslik),
                           subtitle: Text(
                               '${m.konum.isEmpty ? '' : '${m.konum} · '}'
-                              '${m.m2.toStringAsFixed(0)} m² · ${m.oda} oda'
+                              '${m.olcuMetni}'
                               '${m.durum != 'aktif' ? ' · ${_durumlar[m.durum]}' : ''}'),
                           trailing: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -206,12 +206,14 @@ class MulkDetailScreen extends StatelessWidget {
           if (m.ada.isNotEmpty || m.parsel.isNotEmpty)
             KeyValue('Ada / parsel', '${m.ada} / ${m.parsel}'),
           KeyValue('Alan', '${m.m2.toStringAsFixed(0)} m²'),
-          KeyValue('Oda', '${m.oda}'),
-          KeyValue('Kat',
-              m.toplamKat == null ? '${m.kat}' : '${m.kat} / ${m.toplamKat}'),
-          KeyValue('Bina yaşı', '${m.binaYasi}'),
-          KeyValue('Asansör / otopark',
-              '${m.asansor ? 'Var' : 'Yok'} / ${m.otopark ? 'Var' : 'Yok'}'),
+          if (m.yapili) ...[
+            KeyValue('Oda', '${m.oda}'),
+            KeyValue('Kat',
+                m.toplamKat == null ? '${m.kat}' : '${m.kat} / ${m.toplamKat}'),
+            KeyValue('Bina yaşı', '${m.binaYasi}'),
+            KeyValue('Asansör / otopark',
+                '${m.asansor ? 'Var' : 'Yok'} / ${m.otopark ? 'Var' : 'Yok'}'),
+          ],
           if (m.yetkiBitis != null) KeyValue('Yetki bitişi', fmtDate(m.yetkiBitis!)),
           if (owner != null)
             KeyValue('Mülk sahibi', '${owner.ad} ${owner.telefon}'),

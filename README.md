@@ -34,6 +34,16 @@ Tasarım dokümanı: https://claude.ai/artifact/27FmPmUH2dATe5vnrZrKkX
 
 GitHub'a yüklenince `.github/workflows/test.yml` her gönderimde bu adımları (iskelet üretimi, `pub get`, analiz, test) sunucuda çalıştırır; sonuç deponun Actions sekmesinde görünür.
 
+## Tarayıcı demosu
+
+Tasarım incelemesi için uygulama tarayıcıda da derlenebilir (`lib/main_web.dart`, örnek veriyle, veri bellekte tutulur). `web-demo` dalına gönderim `.github/workflows/web.yml` ile derler ve sonucu `web-build` dalına yazar. Telefon uygulaması (`lib/main.dart`) bundan etkilenmez.
+
+## Son eklenenler
+
+- Mülk detayında WhatsApp'a hazır ilan metni (`lib/ilan_metni.dart`). Dahili notlar ve ada/parsel metne girmez.
+- `Araçlar → Harita ve çevre analizi` (`lib/cevre.dart`, `lib/screens/map_screen.dart`).
+- Arsada oda, kat, bina yaşı alanları gösterilmez (`Mulk.yapili`, `Mulk.olcuMetni`).
+
 ## Harita
 
 `Araçlar → Harita ve çevre analizi`: noktaya dokun, 3 km içindeki kapanmış emsalleri (yalnızca koordinatı girilenler) ve aktif portföyü gör. Veri yalnızca danışmanın kendi kayıtlarıdır; bölge piyasa fiyatı, ada/parsel veya imar bilgisi otomatik gelmez. Karolar ücretsiz OpenStreetMap sunucusundan gelir; geliştirme ve küçük kullanım içindir. Yayında yoğun kullanımdan önce OSM karo politikasına uyumu veya ücretsiz katmanı olan bir sağlayıcıyı kontrol edin.
