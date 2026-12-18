@@ -157,12 +157,17 @@ Future<void> _ornekVeri(AppState s) async {
   DateTime at(int gunFarki, int saat, int dk) =>
       DateTime(bugun.year, bugun.month, bugun.day + gunFarki, saat, dk);
   final aktifMulk = s.mulkler.where((m) => !m.kapandi).toList();
-  int? mulkId(int i) => aktifMulk.isEmpty ? null : aktifMulk[i % aktifMulk.length].id;
+  int? mulkId(String parca) {
+    for (final m in aktifMulk) {
+      if (m.baslik.contains(parca)) return m.id;
+    }
+    return null;
+  }
   final ornekler = [
-    Randevu(tur: 'gosterim', baslik: 'Kadıköy 3+1 gösterimi', baslangic: at(0, 11, 0), sureDk: 45, musteriId: ali.id, mulkId: mulkId(0), yer: 'Caferağa, Kadıköy'),
+    Randevu(tur: 'gosterim', baslik: 'Kadıköy 3+1 gösterimi', baslangic: at(0, 11, 0), sureDk: 45, musteriId: ali.id, mulkId: mulkId('Moda'), yer: 'Moda, Kadıköy'),
     Randevu(tur: 'arama', baslik: 'Yetki yenileme görüşmesi', baslangic: at(0, 13, 30), sureDk: 15, musteriId: veli.id),
-    Randevu(tur: 'gorusme', baslik: 'Pazarlık toplantısı', baslangic: at(0, 15, 0), sureDk: 60, musteriId: zeynep.id, mulkId: mulkId(1), yer: 'Ofis'),
-    Randevu(tur: 'cekim', baslangic: at(0, 17, 30), sureDk: 90, mulkId: mulkId(2), yer: 'Göztepe'),
+    Randevu(tur: 'gorusme', baslik: 'Pazarlık toplantısı', baslangic: at(0, 15, 0), sureDk: 60, musteriId: zeynep.id, mulkId: mulkId('Bodrum'), yer: 'Ofis'),
+    Randevu(tur: 'cekim', baslangic: at(0, 17, 30), sureDk: 90, mulkId: mulkId('Göztepe'), yer: 'Göztepe'),
     Randevu(tur: 'tapu', baslik: 'Tapu devri', baslangic: at(1, 10, 0), sureDk: 120, musteriId: selin.id, yer: 'Kadıköy Tapu Müdürlüğü'),
     Randevu(tur: 'gosterim', baslik: 'Bodrum arsa gezisi', baslangic: at(2, 9, 30), sureDk: 180, musteriId: can.id, yer: 'Yalıkavak'),
     Randevu(tur: 'gorusme', baslik: 'Yeni müşteri tanışma', baslangic: at(3, 14, 0), sureDk: 45, musteriId: can.id),
