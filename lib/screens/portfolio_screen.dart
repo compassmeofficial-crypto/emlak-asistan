@@ -156,14 +156,14 @@ class MulkDetailScreen extends StatelessWidget {
 
   Future<void> _pdf(BuildContext context, AppState s, Mulk m) async {
     try {
-      final f = await PdfService.propertyPdf(
+      final b = await PdfService.propertyPdfBytes(
         mulk: m,
         danisman: s.adSoyad,
         ofis: s.ofis,
         telefon: s.telefon,
         imza: !s.isPro,
       );
-      await PdfService.share(f, text: m.baslik);
+      await PdfService.shareBytes(b, 'sunum.pdf', text: m.baslik);
     } catch (e) {
       if (context.mounted) snack(context, 'PDF oluşturulamadı: $e');
     }

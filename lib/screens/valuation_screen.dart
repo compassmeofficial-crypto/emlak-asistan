@@ -5,6 +5,8 @@ import '../app_state.dart';
 import '../emsal_bank.dart';
 import '../models.dart';
 import '../services/pdf_service.dart';
+import '../birimfiyat.dart';
+import '../kfe_yukle.dart';
 import '../valuation.dart';
 import '../widgets.dart';
 import 'paywall.dart';
@@ -288,6 +290,8 @@ class _ValuationScreenState extends State<ValuationScreen> {
     final base = widget.mulk;
     final temp = Mulk(
       id: base?.id,
+      ada: base?.ada ?? '',
+      parsel: base?.parsel ?? '',
       baslik: base?.baslik ?? 'Hızlı değerleme',
       tur: base?.tur ?? 'daire',
       islem: base?.islem ?? 'satilik',
@@ -304,15 +308,32 @@ class _ValuationScreenState extends State<ValuationScreen> {
       fiyat: base?.fiyat ?? 0,
     );
     try {
-      final f = await PdfService.propertyPdf(
+      final resmi = <String>[];
+      try {
+        final bf = await birimFiyatYukle();
+        final d = devletTahmini(bf,
+            il: temp.il, tur: temp.tur, islem: temp.islem, m2: temp.m2);
+        if (d.tamam) {
+          resmi.add('${d.kaynak}: ${d.ilAdi}${d.turkiyeOrtalamasi ? ' (il verisi yok, Türkiye ortalaması)' : ''}, '
+              '${d.donem}: ₺${d.birim!.round()}/m²');
+          if (d.toplam != null) {
+            resmi.add('Bu alan için yaklaşık ₺${d.toplamDusuk!.round()} - ₺${d.toplamYuksek!.round()} '
+                '(il ortalaması ±%${(belirsizlik * 100).round()}, varsayımdır)');
+          }
+        } else if (d.neden != null) {
+          resmi.add(d.neden!);
+        }
+      } catch (_) {}
+      final bytes = await PdfService.propertyPdfBytes(
         mulk: temp,
         danisman: s.adSoyad,
         ofis: s.ofis,
         telefon: s.telefon,
         degerleme: r,
+        resmiVeri: resmi,
         imza: !s.isPro,
       );
-      await PdfService.share(f, text: temp.baslik);
+      await PdfService.shareBytes(bytes, 'degerleme.pdf', text: temp.baslik);
     } catch (e) {
       if (mounted) snack(context, 'PDF oluşturulamadı: $e');
     }
