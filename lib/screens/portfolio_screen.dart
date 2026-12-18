@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
 import '../models.dart';
@@ -8,6 +9,7 @@ import '../widgets.dart';
 import 'customers_screen.dart';
 import 'paywall.dart';
 import '../emsal_bank.dart';
+import '../ilan_metni.dart';
 import '../matching.dart';
 import 'valuation_screen.dart';
 
@@ -146,6 +148,16 @@ class MulkDetailScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _metin(BuildContext context, AppState s, Mulk m) async {
+    try {
+      final t = IlanMetni.olustur(m,
+          danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro);
+      await Share.share(t, subject: m.baslik);
+    } catch (e) {
+      if (context.mounted) snack(context, 'Paylaşılamadı: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
@@ -161,6 +173,11 @@ class MulkDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(m.baslik, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            tooltip: 'İlan metnini paylaş (WhatsApp)',
+            icon: const Icon(Icons.chat_outlined),
+            onPressed: () => _metin(context, s, m),
+          ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => Navigator.push(context,
