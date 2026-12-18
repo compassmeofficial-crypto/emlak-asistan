@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:provider/provider.dart';
 
+import '../app_state.dart';
+import '../fiyat_konum.dart';
 import '../kfe.dart';
+import '../kfe_yukle.dart';
+import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
+import 'fiyat_konum_karti.dart';
+import 'portfolio_screen.dart' show MulkDetailScreen;
 
 const _aylar = [
   'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'
@@ -22,9 +28,7 @@ class KfeScreen extends StatefulWidget {
 }
 
 class _KfeScreenState extends State<KfeScreen> {
-  late final Future<KfeVeri> _veri = rootBundle
-      .loadString('assets/data/kfe.json')
-      .then(KfeVeri.coz);
+  late final Future<KfeVeri> _veri = kfeYukle();
   String _kod = 'TP.KFE.TR';
 
   @override
@@ -117,6 +121,8 @@ class _KfeScreenState extends State<KfeScreen> {
                     ),
                 ]),
               ),
+              const Bolum('Portföyün fiyat konumu'),
+              _PortfoyKiyas(v),
               const SizedBox(height: 12),
               Text(
                 'Kaynak: TCMB Konut Fiyat Endeksi (EVDS). Veri ${v.cekilme} tarihinde alındı; '
@@ -190,4 +196,56 @@ class _Cizgi extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _Cizgi o) => o.n != n;
+}
+
+/// Aktif ilanların, bölge emsallerine göre fiyat konumu.
+class _PortfoyKiyas extends StatelessWidget {
+  const _PortfoyKiyas(this.v);
+  final KfeVeri v;
+
+  @override
+  Widget build(BuildContext context) {
+    final mulkler = context.watch<AppState>().mulkler;
+    final satirlar = <({Mulk m, FiyatKonum k})>[
+      for (final m in mulkler.where((m) => !m.kapandi && m.durum == 'aktif'))
+        (m: m, k: hesapla(m, mulkler, v)),
+    ];
+    // Sapması hesaplananlar büyükten küçüğe; hesaplanamayanlar sonda.
+    satirlar.sort((a, b) {
+      if (a.k.sapma == null && b.k.sapma == null) return 0;
+      if (a.k.sapma == null) return 1;
+      if (b.k.sapma == null) return -1;
+      return b.k.sapma!.compareTo(a.k.sapma!);
+    });
+    if (satirlar.isEmpty) {
+      return const Text('Aktif ilan yok.', style: TextStyle(color: Renk.soluk));
+    }
+    return Column(children: [
+      for (final r in satirlar)
+        Kart(
+          margin: const EdgeInsets.only(bottom: 8),
+          onTap: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => MulkDetailScreen(id: r.m.id!))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                  child: Text(r.m.baslik,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700))),
+              if (r.k.sapma != null)
+                Text(_yuzde(r.k.sapma! * 100),
+                    style: const TextStyle(fontWeight: FontWeight.w800, color: Renk.lacivert)),
+            ]),
+            const SizedBox(height: 2),
+            Text(
+                r.k.seviye != null
+                    ? '${seviyeAdi(r.k.seviye!)} · ${r.k.emsalSayisi} emsal · ${r.k.bolgeAdi}'
+                    : (r.k.neden ?? ''),
+                style: const TextStyle(color: Renk.soluk, fontSize: 12, height: 1.3)),
+            if (r.k.sapma != null) KonumSkalasi(r.k.sapma!),
+          ]),
+        ),
+    ]);
+  }
 }

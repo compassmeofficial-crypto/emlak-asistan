@@ -9,6 +9,7 @@ import '../ui.dart';
 import '../services/pdf_service.dart';
 import '../widgets.dart';
 import 'customers_screen.dart';
+import 'fiyat_konum_karti.dart';
 import 'paywall.dart';
 import '../emsal_bank.dart';
 import '../ilan_metni.dart';
@@ -273,6 +274,10 @@ class MulkDetailScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (!m.kapandi) ...[
+            const SizedBox(height: 14),
+            FiyatKonumKarti(mulk: m),
+          ],
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,

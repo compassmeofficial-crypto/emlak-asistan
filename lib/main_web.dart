@@ -112,6 +112,39 @@ Future<void> _ornekVeri(AppState s) async {
     Mulk(baslik: 'Alsancak 2+1 kiralık', tur: 'daire', il: 'İzmir', ilce: 'Konak', mahalle: 'Alsancak', islem: 'kiralik',
         fiyat: 28000, m2: 85, oda: 2, kat: 2, toplamKat: 5, binaYasi: 15, enlem: 38.4380, boylam: 27.1420),
   ]);
+  // Değerleme ve fiyat konumu için bölge başına 5'er kapanmış emsal (örnek kayıt).
+  void emsaller(String tur, String islem, String il, String ilce, String mah,
+      double lat, double lon, double birim, List<double> m2ler) {
+    const carpan = [0.94, 1.03, 0.98, 1.06, 1.00];
+    const yas = [25, 70, 120, 200, 300];
+    final kira = islem == 'kiralik';
+    for (var i = 0; i < m2ler.length; i++) {
+      final m2 = m2ler[i];
+      final kapanis = (birim * m2 * carpan[i] / 500).round() * 500.0;
+      liste.add(Mulk(
+        baslik: '$mah emsal ${i + 1}', tur: tur, islem: islem, il: il, ilce: ilce,
+        mahalle: mah, fiyat: (kapanis * 1.05 / 500).round() * 500.0, m2: m2,
+        oda: tur == 'daire' ? (m2 < 80 ? 2 : m2 < 120 ? 3 : 4) : 0,
+        kat: 3, toplamKat: 7, binaYasi: tur == 'daire' ? 8 : 0,
+        asansor: tur == 'daire', otopark: false,
+        enlem: lat + 0.0025 * (i - 2), boylam: lon - 0.003 * (i - 2),
+        durum: kira ? 'kiralandi' : 'satildi',
+        kapanisFiyat: kapanis, kapanisTarih: gun(yas[i]),
+      ));
+    }
+  }
+
+  emsaller('daire', 'satilik', 'İstanbul', 'Kadıköy', 'Caferağa', 40.988, 29.026, 42000, [105, 118]);
+  emsaller('daire', 'satilik', 'İstanbul', 'Kadıköy', 'Göztepe', 40.978, 29.045, 62000, [130, 145, 160, 175, 190]);
+  emsaller('daire', 'kiralik', 'İstanbul', 'Kadıköy', 'Kozyatağı', 40.976, 29.095, 390, [70, 80, 90, 100, 110]);
+  emsaller('isyeri', 'satilik', 'İstanbul', 'Kadıköy', 'Suadiye', 40.961, 29.083, 100000, [105, 120, 140, 160, 180]);
+  emsaller('daire', 'satilik', 'Ankara', 'Çankaya', 'Kavaklıdere', 39.903, 32.860, 46000, [105, 118, 130, 142, 155]);
+  emsaller('daire', 'kiralik', 'İzmir', 'Konak', 'Alsancak', 38.438, 27.142, 330, [65, 75, 85, 95, 105]);
+  emsaller('isyeri', 'satilik', 'Antalya', 'Kaş', 'Merkez', 36.202, 29.637, 45000, [650, 780, 900, 1050, 1150]);
+  emsaller('arsa', 'satilik', 'Muğla', 'Bodrum', 'Bitez', 37.035, 27.377, 12500, [600, 700, 820, 950, 1050]);
+  emsaller('arsa', 'satilik', 'Muğla', 'Bodrum', 'Yalıkavak', 37.102, 27.290, 17000, [560, 650, 750, 850, 950]);
+  emsaller('arsa', 'satilik', 'Muğla', 'Bodrum', 'Gündoğan', 37.106, 27.328, 14500, [550, 620]);
+
   for (final m in liste) {
     await s.saveMulk(m);
   }

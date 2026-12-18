@@ -85,3 +85,40 @@ class KfeVeri {
     return l;
   }
 }
+
+extension KfeBolge on KfeVeri {
+  /// İl adına göre bölge serisi. "TR32 (Aydın, Denizli, Muğla)" gibi adlardaki
+  /// il listesinden bulunur. Bulunamazsa null.
+  KfeSeri? bolgeSerisi(String il) {
+    final anahtar = _trAnahtar(il);
+    if (anahtar.isEmpty) return null;
+    for (final s in seriler) {
+      if (s.kod == 'TP.KFE.TR') continue;
+      final m = RegExp(r'\((.*)\)').firstMatch(s.ad);
+      if (m == null) continue;
+      for (final ad in m.group(1)!.split(',')) {
+        if (_trAnahtar(ad) == anahtar) return s;
+      }
+    }
+    return null;
+  }
+}
+
+String _trAnahtar(String s) => s
+    .replaceAll('İ', 'i')
+    .replaceAll('I', 'i')
+    .replaceAll('ı', 'i')
+    .toLowerCase()
+    .trim();
+
+extension KfeAy on KfeSeri {
+  /// Tam o ayın endeks değeri; yoksa null.
+  double? degerAy(int yil, int ay) {
+    final hedef = yil * 12 + ay;
+    for (final n in noktalar.reversed) {
+      if (n.ayNo == hedef) return n.deger;
+      if (n.ayNo < hedef) break;
+    }
+    return null;
+  }
+}
