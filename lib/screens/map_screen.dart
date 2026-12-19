@@ -172,10 +172,16 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ],
             ),
+            Positioned(
+              left: 12,
+              top: 12,
+              right: 12,
+              child: _AramaCubugu(onSec: _yereGit),
+            ),
             if (_konum != null)
               Positioned(
                 left: 12,
-                top: 12,
+                top: 66,
                 right: 64,
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -284,6 +290,15 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   /// Yakında (5 km) kayıtlı bir mülk varsa onun ili, yoksa en yakın il merkezi.
+  /// Aramada seçilen il/ilçeye gidip sığacak kadar yakınlaşır.
+  void _yereGit(YerSonuc y) {
+    _controller.fitCamera(CameraFit.bounds(
+      bounds: LatLngBounds(LatLng(y.minLat, y.minLon), LatLng(y.maxLat, y.maxLon)),
+      padding: const EdgeInsets.all(28),
+      maxZoom: 13,
+    ));
+  }
+
   /// Türkiye'yi kapsayan dikdörtgen (adalar ve sınır kıyıları dahil, biraz pay bırakılmış).
   static final _turkiye = LatLngBounds(const LatLng(35.7, 25.6), const LatLng(42.3, 44.9));
 
@@ -380,5 +395,103 @@ class _MapScreenState extends State<MapScreen> {
           ),
       ],
     ];
+  }
+}
+
+/// Haritanın üstündeki il/ilçe arama satırı. Liste çevrimdışı ilçe verisinden gelir.
+class _AramaCubugu extends StatefulWidget {
+  const _AramaCubugu({required this.onSec});
+  final ValueChanged<YerSonuc> onSec;
+
+  @override
+  State<_AramaCubugu> createState() => _AramaCubuguState();
+}
+
+class _AramaCubuguState extends State<_AramaCubugu> {
+  final _c = TextEditingController();
+  final _odak = FocusNode();
+  IlceVeri? _veri;
+  List<YerSonuc> _sonuc = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    ilceYukle().then((v) {
+      if (mounted) setState(() => _veri = v);
+    }).catchError((Object e) {
+      if (mounted) snack(context, 'Arama verisi okunamadı: $e');
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _odak.dispose();
+    super.dispose();
+  }
+
+  void _sec(YerSonuc y) {
+    _c.text = y.metin;
+    setState(() => _sonuc = const []);
+    _odak.unfocus();
+    widget.onSec(y);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Material(
+        elevation: 3,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        child: TextField(
+          controller: _c,
+          focusNode: _odak,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'İl veya ilçe ara',
+            prefixIcon: const Icon(Icons.search, color: Renk.lacivert),
+            suffixIcon: _c.text.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      _c.clear();
+                      setState(() => _sonuc = const []);
+                    },
+                  ),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            filled: false,
+            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          ),
+          onChanged: (t) => setState(() => _sonuc = _veri?.ara(t) ?? const []),
+          onSubmitted: (_) {
+            if (_sonuc.isNotEmpty) _sec(_sonuc.first);
+          },
+        ),
+      ),
+      if (_sonuc.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Material(
+            elevation: 4,
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final y in _sonuc)
+                ListTile(
+                  dense: true,
+                  leading: Icon(y.ilMi ? Icons.location_city : Icons.place_outlined, size: 20),
+                  title: Text(y.ad),
+                  subtitle: y.ilMi ? const Text('İl') : Text(y.il),
+                  onTap: () => _sec(y),
+                ),
+            ]),
+          ),
+        ),
+    ]);
   }
 }

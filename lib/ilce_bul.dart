@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'il_merkezleri.dart';
+import 'matching.dart' show trNorm;
 
 /// Bir noktanın bulunduğu ilçe ve il.
 class IlceYeri {
@@ -12,6 +13,20 @@ class IlceYeri {
 
   /// "Haymana, Ankara" ya da yalnızca "Ankara".
   String get metin => ilce == null ? il : '$ilce, $il';
+}
+
+/// Arama sonucu: bir il ya da ilçe ve onu çevreleyen dikdörtgen (derece).
+class YerSonuc {
+  const YerSonuc(this.ad, this.il, this.ilMi, this.minLat, this.maxLat, this.minLon, this.maxLon);
+  final String ad;
+  final String il;
+  final bool ilMi;
+  final double minLat, maxLat, minLon, maxLon;
+
+  /// "Bodrum, Muğla" ya da il için "Muğla".
+  String get metin => ilMi ? ad : '$ad, $il';
+  double get merkezLat => (minLat + maxLat) / 2;
+  double get merkezLon => (minLon + maxLon) / 2;
 }
 
 class _Ilce {
@@ -50,6 +65,53 @@ class IlceVeri {
   }
 
   int get ilceSayisi => _ilceler.length;
+
+  List<YerSonuc>? _yerler;
+
+  /// Tüm il ve ilçeler (il sınırı = o ilin ilçelerinin dış dikdörtgeni).
+  List<YerSonuc> get yerler => _yerler ??= () {
+        final iller = <String, List<double>>{};
+        final liste = <YerSonuc>[];
+        for (final i in _ilceler) {
+          final a = i.minLat / _olcek, b = i.maxLat / _olcek, c = i.minLon / _olcek, d = i.maxLon / _olcek;
+          liste.add(YerSonuc(i.ilce, i.il, false, a, b, c, d));
+          final k = iller[i.il];
+          if (k == null) {
+            iller[i.il] = [a, b, c, d];
+          } else {
+            if (a < k[0]) k[0] = a;
+            if (b > k[1]) k[1] = b;
+            if (c < k[2]) k[2] = c;
+            if (d > k[3]) k[3] = d;
+          }
+        }
+        for (final e in iller.entries) {
+          liste.add(YerSonuc(e.key, e.key, true, e.value[0], e.value[1], e.value[2], e.value[3]));
+        }
+        return liste;
+      }();
+
+  /// Yazıya göre il/ilçe önerisi: ada göre, başlayanlar önce; aynı ada sahip il en üstte.
+  List<YerSonuc> ara(String yazi, {int sinir = 8}) {
+    final k = trNorm(yazi);
+    if (k.isEmpty) return const [];
+    final bas = <YerSonuc>[], icer = <YerSonuc>[];
+    for (final y in yerler) {
+      final n = trNorm(y.ad);
+      if (n.startsWith(k)) {
+        bas.add(y);
+      } else if (n.contains(k)) {
+        icer.add(y);
+      }
+    }
+    int sirala(YerSonuc a, YerSonuc b) {
+      if (a.ilMi != b.ilMi) return a.ilMi ? -1 : 1;
+      return a.ad.compareTo(b.ad);
+    }
+    bas.sort(sirala);
+    icer.sort(sirala);
+    return [...bas, ...icer].take(sinir).toList();
+  }
 
   IlceYeri bul(double lat, double lon) {
     final y = lat * _olcek;
