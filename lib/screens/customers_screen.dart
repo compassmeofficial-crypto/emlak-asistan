@@ -55,7 +55,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
         children: [
           const FotoBaslik(
             foto: 'photo-1741156386380-0236c72eb6f9',
-            fotografci: 'Jakub Żerdzicki',
             metin: 'Her görüşme, her randevu kayıt altında',
             simge: Icons.groups_rounded,
             renk: Color(0xFF7B5CE0),

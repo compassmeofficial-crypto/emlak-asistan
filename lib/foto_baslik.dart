@@ -8,7 +8,6 @@ class FotoBaslik extends StatelessWidget {
   const FotoBaslik({
     super.key,
     required this.foto,
-    required this.fotografci,
     required this.metin,
     required this.simge,
     required this.renk,
@@ -18,7 +17,6 @@ class FotoBaslik extends StatelessWidget {
 
   /// images.unsplash.com üzerindeki fotoğraf kimliği (photo-...).
   final String foto;
-  final String fotografci;
   final String metin;
   final IconData simge;
   final Color renk;
@@ -110,14 +108,6 @@ class FotoBaslik extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-              ),
-              Positioned(
-                right: 8,
-                bottom: 4,
-                child: Text(
-                  'Fotoğraf: $fotografci / Unsplash',
-                  style: TextStyle(fontSize: 9, color: Colors.white.withValues(alpha: 0.75)),
                 ),
               ),
             ],

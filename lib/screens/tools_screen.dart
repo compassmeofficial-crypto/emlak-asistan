@@ -47,7 +47,6 @@ class ToolsScreen extends StatelessWidget {
         children: [
           const FotoBaslik(
             foto: 'photo-1603901622056-0a5bee231395',
-            fotografci: 'Lucas Kepner',
             metin: 'Hesapla, karşılaştır, kararını ver',
             simge: Icons.calculate_rounded,
             renk: Color(0xFFE8604C),

@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('fotoğraf yüklenemese de başlık, atıf ve yedek gradyan görünür', (tester) async {
+  testWidgets('fotoğraf yüklenemese de başlık ve yedek gradyan görünür', (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
         body: FotoBaslik(
           foto: 'photo-yok',
-          fotografci: 'Ada Soyad',
           metin: 'Deneme başlığı',
           simge: Icons.apartment_rounded,
           renk: Color(0xFF0FA38A),
@@ -18,7 +17,7 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Deneme başlığı'), findsOneWidget);
-    expect(find.text('Fotoğraf: Ada Soyad / Unsplash'), findsOneWidget);
+    expect(find.textContaining('Unsplash'), findsNothing);
     expect(find.byIcon(Icons.apartment_rounded), findsOneWidget);
   });
 }

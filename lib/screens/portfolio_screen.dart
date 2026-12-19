@@ -64,7 +64,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         children: [
           const FotoBaslik(
             foto: 'photo-1624204386084-dd8c05e32226',
-            fotografci: 'Tobias Wilden',
             metin: 'Mülklerin tek yerde, her an elinin altında',
             simge: Icons.apartment_rounded,
             renk: Color(0xFF0FA38A),

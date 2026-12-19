@@ -64,7 +64,6 @@ class _PlanScreenState extends State<PlanScreen> {
             children: [
               const FotoBaslik(
                 foto: 'photo-1623613229313-5e59f698526f',
-                fotografci: 'Ibrahim Uzun',
                 metin: 'Gününü planla, hiçbir randevuyu kaçırma',
                 simge: Icons.event_available_rounded,
                 renk: Color(0xFF2F7BEA),
