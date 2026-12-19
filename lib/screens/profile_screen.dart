@@ -11,7 +11,6 @@ import '../main.dart' show kSurum;
 import '../theme.dart';
 import '../ui.dart';
 import '../yedek.dart';
-import 'veri_kaynaklari.dart';
 import '../widgets.dart';
 import 'paywall.dart';
 
@@ -249,12 +248,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
             icon: const Icon(Icons.tour_outlined),
             label: const Text('Turu yeniden göster'),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => veriKaynaklariGoster(context),
-            icon: const Icon(Icons.info_outline),
-            label: const Text('Veri kaynakları ve atıflar'),
           ),
           const SizedBox(height: 16),
           Center(
