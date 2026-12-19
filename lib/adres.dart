@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
-import 'matching.dart' show trNorm;
+import 'matching.dart' show trFold, trNorm;
 
 /// İl, ilçe ve mahalle adları (assets/data/adres.json). Formlarda öneri vermek için kullanılır;
 /// listede olmayan bir yazım da kabul edilir, bu yüzden zorunlu doğrulama yapılmaz.
@@ -91,11 +91,11 @@ class Adres {
 
   /// Yazılan metne göre öneri: önce başlayanlar, sonra içerenler. En çok [sinir] kadar.
   static List<String> filtrele(List<String> liste, String yazi, {int sinir = 12}) {
-    final k = trNorm(yazi);
+    final k = trFold(yazi);
     if (k.isEmpty) return liste.take(sinir).toList();
     final bas = <String>[], icer = <String>[];
     for (final s in liste) {
-      final n = trNorm(s);
+      final n = trFold(s);
       if (n.startsWith(k)) {
         bas.add(s);
       } else if (n.contains(k)) {

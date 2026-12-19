@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'il_merkezleri.dart';
-import 'matching.dart' show trNorm;
+import 'matching.dart' show trFold;
 
 /// Bir noktanın bulunduğu ilçe ve il.
 class IlceYeri {
@@ -93,11 +93,11 @@ class IlceVeri {
 
   /// Yazıya göre il/ilçe önerisi: ada göre, başlayanlar önce; aynı ada sahip il en üstte.
   List<YerSonuc> ara(String yazi, {int sinir = 8}) {
-    final k = trNorm(yazi);
+    final k = trFold(yazi);
     if (k.isEmpty) return const [];
     final bas = <YerSonuc>[], icer = <YerSonuc>[];
     for (final y in yerler) {
-      final n = trNorm(y.ad);
+      final n = trFold(y.ad);
       if (n.startsWith(k)) {
         bas.add(y);
       } else if (n.contains(k)) {

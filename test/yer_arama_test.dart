@@ -12,6 +12,7 @@ void main() {
     expect(r.first.ad, 'Muğla');
     expect(v.ara('bodr').map((e) => e.metin), contains('Bodrum, Muğla'));
     expect(v.ara('IĞDIR').first.ad, 'Iğdır');
+    expect(v.ara('canakkale').first.ad, 'Çanakkale');
     expect(v.ara(''), isEmpty);
     expect(v.ara('zzzzqq'), isEmpty);
   });

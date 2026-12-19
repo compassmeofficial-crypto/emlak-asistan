@@ -27,6 +27,7 @@ void main() {
     expect(Adres.filtrele(l, 'bit'), ['Bitez', 'Bitezköy']);
     expect(Adres.filtrele(l, 'ık'), ['Yalıkavak']);
     expect(Adres.filtrele(l, 'IĞ'), isEmpty);
+    expect(Adres.filtrele(l, 'gumbet'), ['Gümbet']); // İngilizce klavye
     expect(Adres.filtrele(l, ''), l);
     expect(Adres.filtrele(l, '', sinir: 2).length, 2);
   });
