@@ -119,23 +119,19 @@ class GokyuzuPainter extends CustomPainter {
             const Color(0x00DDE6FF),
           ]).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 78)),
       );
+      // Halkanın içi gökyüzünü göstersin diye sert disk yok: yumuşak, kenarsız ay ışığı.
       canvas.drawCircle(
         Offset(cx, cy),
-        24.0,
+        34,
         Paint()
           ..shader = RadialGradient(
-            center: const Alignment(-0.35, -0.35),
             colors: [
-              const Color(0xFFFFFCEB).withValues(alpha: a),
-              const Color(0xFFE9E2C4).withValues(alpha: a),
+              const Color(0xFFFFFCEB).withValues(alpha: 0.50 * a),
+              const Color(0x00FFFCEB),
             ],
-          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 24.0)),
+            stops: const [0.2, 1],
+          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 34)),
       );
-      final krater = Paint()..color = const Color(0xFFB9B294).withValues(alpha: 0.30 * a);
-      canvas.drawCircle(Offset(cx - 7, cy - 5), 5, krater);
-      canvas.drawCircle(Offset(cx + 8, cy + 6), 4, krater);
-      canvas.drawCircle(Offset(cx + 3, cy - 11), 2.6, krater);
-      canvas.drawCircle(Offset(cx - 10, cy + 9), 2.8, krater);
     }
 
     if (faz > 0) {
@@ -162,19 +158,18 @@ class GokyuzuPainter extends CustomPainter {
         canvas.drawLine(Offset(cx + math.cos(ac) * ic, cy + math.sin(ac) * ic),
             Offset(cx + math.cos(ac) * dis, cy + math.sin(ac) * dis), isin);
       }
+      // Sert disk yok: halkanın içinde sıcak, kenarsız güneş ışığı.
       canvas.drawCircle(
         Offset(cx, cy),
-        24.0,
+        34,
         Paint()
           ..shader = RadialGradient(
-            center: const Alignment(-0.3, -0.3),
             colors: [
-              const Color(0xFFFFFBDD).withValues(alpha: a),
-              const Color(0xFFFFD04A).withValues(alpha: a),
-              const Color(0xFFFFB02E).withValues(alpha: a),
+              const Color(0xFFFFF4C2).withValues(alpha: 0.55 * a),
+              const Color(0x00FFE08A),
             ],
-            stops: const [0, 0.55, 1],
-          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 24.0)),
+            stops: const [0.2, 1],
+          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 34)),
       );
 
       // Bulutlar: sağ yarıda süzülür (metnin okunurluğunu bozmasın diye soluk).

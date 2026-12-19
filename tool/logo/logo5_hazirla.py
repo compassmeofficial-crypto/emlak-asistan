@@ -155,7 +155,12 @@ _W2 = 2 * int(np.ceil(max(HX, emb_ikon.width - HX)))
 _H2 = 2 * int(np.ceil(max(HY, emb_ikon.height - HY)))
 _kart = Image.new('RGBA', (_W2, _H2), (0, 0, 0, 0))
 _kart.paste(emb_ikon, (int(round(_W2 / 2 - HX)), int(round(_H2 / 2 - HY))), emb_ikon)
-_kart = _kart.resize((360, int(round(360 * _H2 / _W2))), Image.LANCZOS)
+# Mavi ışık huzmesi / mavi kalıntılar: altın olmayan (mavi baskın) pikseller şeffaflaşır.
+_a = np.array(_kart).astype(np.float32)
+_fark = _a[..., 2] - _a[..., 0]
+_a[..., 3] *= np.clip(1 - (_fark - 8) / 30, 0, 1)
+_kart = Image.fromarray(_a.clip(0, 255).astype(np.uint8), 'RGBA')
+_kart = _kart.resize((480, int(round(480 * _H2 / _W2))), Image.LANCZOS)
 _kart.save(os.path.join(KOK, 'assets', 'logo', 'amblem_ikon.png'))
 print('kart emblemi', _kart.size, 'halka yarıçapı/genişlik', round(260 / _W2, 3))
 
