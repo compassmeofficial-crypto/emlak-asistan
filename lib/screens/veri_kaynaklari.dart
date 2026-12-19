@@ -5,7 +5,7 @@ const List<MapEntry<String, String>> kVeriKaynaklari = [
   MapEntry('Harita', '© OpenStreetMap katkıda bulunanlar (ODbL 1.0) · openstreetmap.org/copyright'),
   MapEntry('Uydu görüntüsü', 'Esri, Maxar, Earthstar Geographics'),
   MapEntry('İlçe sınırları', '© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)'),
-  MapEntry('İl, ilçe ve mahalle adları', 'T.C. İçişleri Bakanlığı Nüfus ve Vatandaşlık İşleri Genel Müdürlüğü adres kayıt sistemi (adres.nvi.gov.tr)'),
+  MapEntry('İl, ilçe ve mahalle adları', 'T.C. İçişleri Bakanlığı Nüfus ve Vatandaşlık İşleri Genel Müdürlüğü adres kayıt sistemi (adres.nvi.gov.tr). Derlenmiş veri seti: github.com/melihozkara/il-ilce-mahalle-sokak-veritabani (yazarı verinin kullanılmasına izin vermektedir)'),
   MapEntry('Fotoğraflar', 'Unsplash Lisansı: Tobias Wilden, Ibrahim Uzun, Jakub Żerdzicki, Lucas Kepner (unsplash.com)'),
   MapEntry('Yazı tipi', 'Great Vibes, SIL Open Font License 1.1'),
   MapEntry('Harita altyapısı', 'flutter_map (BSD-3-Clause)'),
