@@ -221,3 +221,8 @@ print('tamam')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'yazi_duzelt.py')).read())
 duzelt(os.path.join(KOK, 'assets', 'logo', 'yazi.png'))
 print('yazı katmanı COMPASS PRO olarak düzeltildi')
+
+# Açılış emblemindeki mavi ışık huzmesini temizle.
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mavi_temizle.py')).read())
+temizle(os.path.join(KOK, 'assets', 'logo', 'amblem.png'))
+print('amblem: mavi huzme temizlendi')

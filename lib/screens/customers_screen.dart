@@ -1,3 +1,4 @@
+import '../filigran.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -91,7 +92,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
           ),
           Expanded(
             child: list.isEmpty
-                ? const Center(child: Text('Henüz müşteri yok.'))
+                ? const BosEkran('Henüz müşteri yok.')
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                     itemCount: list.length,

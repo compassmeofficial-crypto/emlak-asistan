@@ -1,3 +1,4 @@
+import '../filigran.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -98,7 +99,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           ),
           Expanded(
             child: list.isEmpty
-                ? const Center(child: Text('Henüz mülk yok.'))
+                ? const BosEkran('Henüz mülk yok.')
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
                     itemCount: list.length,
