@@ -5,7 +5,7 @@ import 'theme.dart';
 const _emblem = 'assets/logo/amblem_ikon.png';
 
 /// Uygulama genelinde içeriğin üstüne binen, tıklamayı geçiren çok soluk logo filigranı.
-/// Sağ alt köşede, yarısı ekran dışında durur: boş alanı doldurur, okumayı bozmaz.
+/// Ekranın tam ortasında, bütünüyle görünür biçimde durur; okumayı bozmayacak kadar soluktur.
 class Filigran extends StatelessWidget {
   const Filigran({super.key, required this.child});
   final Widget child;
@@ -15,16 +15,18 @@ class Filigran extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(child: child),
-        Positioned(
-          right: -86,
-          bottom: 70,
-          width: 300,
+        Positioned.fill(
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: Opacity(
-                key: const ValueKey('filigran'),
-                opacity: 0.07,
-                child: Image.asset(_emblem, fit: BoxFit.fitWidth),
+              child: Center(
+                child: Opacity(
+                  key: const ValueKey('filigran'),
+                  opacity: 0.07,
+                  child: FractionallySizedBox(
+                    widthFactor: 0.72,
+                    child: Image.asset(_emblem, fit: BoxFit.fitWidth),
+                  ),
+                ),
               ),
             ),
           ),
