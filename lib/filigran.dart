@@ -46,7 +46,7 @@ class Filigran extends StatelessWidget {
                       const SizedBox(height: 14),
                       // Yüksekliği sabit: metin gelip gidince logo yerinden oynamasın.
                       SizedBox(
-                        height: 56,
+                        height: 88,
                         child: ValueListenableBuilder<List<String>>(
                           valueListenable: _bosMetinler,
                           builder: (context, l, _) => AnimatedOpacity(
@@ -54,7 +54,7 @@ class Filigran extends StatelessWidget {
                             opacity: l.isEmpty ? 0 : 1,
                             duration: const Duration(milliseconds: 250),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 36),
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
                               child: Text(
                                 l.isEmpty ? '' : l.last,
                                 textAlign: TextAlign.center,
