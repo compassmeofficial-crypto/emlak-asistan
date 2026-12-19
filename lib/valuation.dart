@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 /// Değerlemesi istenen mülk.
@@ -151,13 +152,12 @@ class ValuationEngine {
 
   static ValuationResult compute(SubjectProperty s, List<EmsalVeri> comps) {
     if (s.areaM2 <= 0) {
-      return ValuationResult.fail('Mülkün m² değeri girilmeli.');
+      return ValuationResult.fail(L.t('valuation.mulkun_m2_degeri_girilmeli'));
     }
     final valid = comps.where((c) => c.areaM2 > 0 && c.price > 0).toList();
     if (valid.length < minComps) {
       return ValuationResult.fail(
-          'En az $minComps geçerli emsal gerekli (şu an ${valid.length}). '
-          'Daha fazla emsal ekleyin.');
+          L.t('valuation.en_az_n_emsal_gerekli', {'min': minComps, 'n': valid.length}));
     }
 
     final adjusted = <double>[];
@@ -195,22 +195,20 @@ class ValuationEngine {
     final confidence = (nScore + dScore + pScore + fScore).round();
 
     final notes = <String>[
-      '$n emsal kullanıldı; orta değer, düzeltilmiş birim fiyatların '
-          'ağırlıklı medyanı (${unitMid.round()} ₺/m²) × ${s.areaM2.toStringAsFixed(0)} m².',
-      'Düzeltme uygulanan emsal: $adjustedCount/$n (bina yaşı, kat, asansör, otopark).',
+      L.t('valuation.n_emsal_kullanildi', {'n': n, 'birim': unitMid.round(), 'm2': s.areaM2.toStringAsFixed(0)}),
+      L.t('valuation.duzeltme_uygulanan', {'a': adjustedCount, 'n': n}),
     ];
     if (n < 5) {
-      notes.add('Emsal sayısı az; 8 ve üzeri emsal güveni artırır.');
+      notes.add(L.t('valuation.emsal_sayisi_az_8_ve'));
     }
     if (cv > 0.15) {
-      notes.add('Emsal fiyatları birbirinden uzak '
-          '(değişim katsayısı %${(cv * 100).round()}).');
+      notes.add(L.t('valuation.fiyatlar_uzak', {'cv': (cv * 100).round()}));
     }
     if (medDist > 1) {
-      notes.add('Emsaller ortalama ${medDist.toStringAsFixed(1)} km uzakta.');
+      notes.add(L.t('valuation.emsaller_km_uzakta', {'km': medDist.toStringAsFixed(1)}));
     }
     if (medAge > freshnessDays) {
-      notes.add('Emsaller eski (medyan ${medAge.round()} gün).');
+      notes.add(L.t('valuation.emsaller_eski', {'gun': medAge.round()}));
     }
 
     return ValuationResult(

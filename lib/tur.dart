@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -297,7 +298,7 @@ class _TurKarti extends StatelessWidget {
                       minimumSize: const Size(0, 40),
                     ),
                     onPressed: onGec,
-                    child: const Text('Geç'),
+                    child: Text(L.t('tur.gec')),
                   ),
                 const Spacer(),
                 if (onOnceki != null)
@@ -308,7 +309,7 @@ class _TurKarti extends StatelessWidget {
                       minimumSize: const Size(0, 40),
                     ),
                     onPressed: onOnceki,
-                    child: const Text('Önceki'),
+                    child: Text(L.t('tur.onceki')),
                   ),
                 const SizedBox(width: 8),
                 FilledButton(
@@ -318,7 +319,7 @@ class _TurKarti extends StatelessWidget {
                     minimumSize: const Size(0, 40),
                   ),
                   onPressed: onSonraki,
-                  child: Text(son ? 'Bitir' : 'Sonraki'),
+                  child: Text(son ? L.t('tur.bitir') : L.t('tur.sonraki')),
                 ),
               ],
             ),
@@ -376,24 +377,24 @@ class _Sayfa {
   final Color renk, renk2;
 }
 
-const _sayfalar = [
+List<_Sayfa> get _sayfalar => [
   _Sayfa(
-    'Compass Pro\'ya hoş geldin',
-    'Emlakçılar için değerleme, müşteri takibi ve ajandayı tek uygulamada topla.',
+    L.t('tur.compass_pro_ya_hos_geldin'),
+    L.t('tur.emlakcilar_icin_degerleme_musteri_'),
     [],
     Color(0xFFE9B94E),
     Color(0xFFFFD98A),
   ),
   _Sayfa(
-    'Mülk ve müşterini yönet',
-    'Mülklerini ve yetki sürelerini kaydet, müşteri taleplerini gir. Uygulama sana uyan eşleşmeleri kendisi bulur.',
+    L.t('tur.mulk_ve_musterini_yonet'),
+    L.t('tur.mulklerini_ve_yetki_surelerini_kay'),
     [Icons.apartment_rounded, Icons.groups_rounded, Icons.handshake_outlined],
     Color(0xFF0FA38A),
     Color(0xFF3CD3B0),
   ),
   _Sayfa(
-    'Değerle, planla, sun',
-    'Emsallerden hızlı değerleme, harita ve çevre analizi, kredi hesabı, yatırım sunumu ve randevu ajandası elinin altında.',
+    L.t('tur.degerle_planla_sun'),
+    L.t('tur.emsallerden_hizli_degerleme_harita'),
     [Icons.calculate_rounded, Icons.map_outlined, Icons.event_available_rounded],
     Color(0xFF2F7BEA),
     Color(0xFF5AA7FF),
@@ -434,7 +435,7 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                   key: const ValueKey('karsilama-gec'),
                   onPressed: () => Navigator.pop(context, KarsilamaSonucu.atla),
                   style: TextButton.styleFrom(foregroundColor: Colors.white70),
-                  child: const Text('Geç'),
+                  child: Text(L.t('tur.gec')),
                 ),
               ),
               Expanded(
@@ -473,7 +474,7 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white38),
                         ),
-                        child: const Text('Geri'),
+                        child: Text(L.t('tur.geri')),
                       ),
                     const Spacer(),
                     FilledButton(
@@ -486,7 +487,7 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                         foregroundColor: Renk.lacivert,
                         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
                       ),
-                      child: Text(son ? 'Turu başlat' : 'Sonraki'),
+                      child: Text(son ? L.t('tur.turu_baslat') : L.t('tur.sonraki')),
                     ),
                   ],
                 ),

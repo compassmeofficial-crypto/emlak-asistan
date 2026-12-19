@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../calculators.dart';
@@ -17,19 +18,19 @@ class CalculatorsScreen extends StatelessWidget {
       initialIndex: baslangic,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Hesaplayıcılar'),
-          bottom: const TabBar(
+          title: Text(L.t('calculators.hesaplayicilar')),
+          bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(text: 'Komisyon'),
-              Tab(text: 'Kira getirisi'),
-              Tab(text: 'Kapora'),
-              Tab(text: 'Kredi'),
-              Tab(text: 'Tapu masrafı'),
-              Tab(text: 'Alan çevirici'),
-              Tab(text: 'Birim fiyat'),
-              Tab(text: 'Kira artışı'),
+              Tab(text: L.t('calculators.komisyon')),
+              Tab(text: L.t('calculators.kira_getirisi')),
+              Tab(text: L.t('calculators.kapora')),
+              Tab(text: L.t('calculators.kredi')),
+              Tab(text: L.t('calculators.tapu_masrafi')),
+              Tab(text: L.t('calculators.alan_cevirici')),
+              Tab(text: L.t('calculators.birim_fiyat')),
+              Tab(text: L.t('calculators.kira_artisi')),
             ],
           ),
         ),
@@ -93,7 +94,7 @@ class _CommissionTabState extends State<_CommissionTab> {
     final p = parseNum(_price.text);
     final rate = parseNum(_rate.text);
     if (p == null || rate == null) {
-      snack(context, 'Fiyat ve oran girin.');
+      snack(context, L.t('calculators.fiyat_ve_oran_girin'));
       return;
     }
     setState(() => _r = Calc.commission(p, rate,
@@ -106,23 +107,23 @@ class _CommissionTabState extends State<_CommissionTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, 'Satış / kira bedeli', suffix: '₺', number: true),
-        textField(_rate, 'Komisyon oranı', suffix: '%', number: true),
-        textField(_kdv, 'KDV oranı', suffix: '%', number: true),
+        textField(_price, L.t('calculators.satis_kira_bedeli'), suffix: '₺', number: true),
+        textField(_rate, L.t('calculators.komisyon_orani'), suffix: '%', number: true),
+        textField(_kdv, L.t('calculators.kdv_orani'), suffix: '%', number: true),
         ChipSelect(
-          label: 'Komisyon alınan taraf',
-          options: const {'1': 'Tek taraf', '2': 'İki taraf'},
+          label: L.t('calculators.komisyon_alinan_taraf'),
+          options: {'1': L.t('calculators.tek_taraf'), '2': L.t('calculators.iki_taraf')},
           value: _sides,
           onChanged: (v) => setState(() => _sides = v),
         ),
-        FilledButton(onPressed: _calc, child: const Text('Hesapla')),
+        FilledButton(onPressed: _calc, child: Text(L.t('calculators.hesapla'))),
         if (r != null)
           _ResultCard([
-            MapEntry('Komisyon', tl(r.net)),
+            MapEntry(L.t('calculators.komisyon'), tl(r.net)),
             MapEntry('KDV', tl(r.kdv)),
-            MapEntry('Toplam', tl(r.total)),
+            MapEntry(L.t('calculators.toplam'), tl(r.total)),
           ]),
-        const Text('KDV oranı varsayılan %20\'dir; güncel oranı doğrulayın.'),
+        Text(L.t('calculators.kdv_orani_varsayilan_20_dir')),
       ],
     );
   }
@@ -153,7 +154,7 @@ class _YieldTabState extends State<_YieldTab> {
     final p = parseNum(_price.text);
     final rent = parseNum(_rent.text);
     if (p == null || rent == null) {
-      snack(context, 'Fiyat ve aylık kira girin.');
+      snack(context, L.t('calculators.fiyat_ve_aylik_kira_girin'));
       return;
     }
     setState(() => _r =
@@ -166,19 +167,19 @@ class _YieldTabState extends State<_YieldTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, 'Mülk fiyatı', suffix: '₺', number: true),
-        textField(_rent, 'Aylık kira', suffix: '₺', number: true),
-        textField(_expense, 'Aylık gider (aidat, vergi...)', suffix: '₺', number: true),
-        FilledButton(onPressed: _calc, child: const Text('Hesapla')),
+        textField(_price, L.t('calculators.mulk_fiyati'), suffix: '₺', number: true),
+        textField(_rent, L.t('calculators.aylik_kira'), suffix: '₺', number: true),
+        textField(_expense, L.t('calculators.aylik_gider_aidat_vergi'), suffix: '₺', number: true),
+        FilledButton(onPressed: _calc, child: Text(L.t('calculators.hesapla'))),
         if (r != null)
           _ResultCard([
-            MapEntry('Brüt getiri', '%${r.grossPercent.toStringAsFixed(2)} / yıl'),
-            MapEntry('Net getiri', '%${r.netPercent.toStringAsFixed(2)} / yıl'),
+            MapEntry(L.t('calculators.brut_getiri'), L.t('calculators.yillik_yuzde', {'n': r.grossPercent.toStringAsFixed(2)})),
+            MapEntry(L.t('calculators.net_getiri'), L.t('calculators.yillik_yuzde', {'n': r.netPercent.toStringAsFixed(2)})),
             MapEntry(
-                'Geri dönüş',
+                L.t('calculators.geri_donus'),
                 r.paybackYears == null
-                    ? 'Hesaplanamadı'
-                    : '${r.paybackYears!.toStringAsFixed(1)} yıl'),
+                    ? L.t('calculators.hesaplanamadi')
+                    : L.t('calculators.n_yil', {'n': r.paybackYears!.toStringAsFixed(1)})),
           ]),
       ],
     );
@@ -210,7 +211,7 @@ class _DepositTabState extends State<_DepositTab> {
     final p = parseNum(_price.text);
     final d = parseNum(_deposit.text);
     if (p == null || d == null) {
-      snack(context, 'Fiyat ve kapora girin.');
+      snack(context, L.t('calculators.fiyat_ve_kapora_girin'));
       return;
     }
     setState(() => _r = Calc.depositSettlement(p, d,
@@ -223,17 +224,16 @@ class _DepositTabState extends State<_DepositTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, 'Satış bedeli', suffix: '₺', number: true),
-        textField(_deposit, 'Alınan kapora', suffix: '₺', number: true),
-        textField(_penalty, 'Cayma halinde kesinti', suffix: '%', number: true),
-        FilledButton(onPressed: _calc, child: const Text('Hesapla')),
+        textField(_price, L.t('calculators.satis_bedeli'), suffix: '₺', number: true),
+        textField(_deposit, L.t('calculators.alinan_kapora'), suffix: '₺', number: true),
+        textField(_penalty, L.t('calculators.cayma_halinde_kesinti'), suffix: '%', number: true),
+        FilledButton(onPressed: _calc, child: Text(L.t('calculators.hesapla'))),
         if (r != null)
           _ResultCard([
-            MapEntry('Kalan bedel', tl(r.remaining)),
-            MapEntry('Cayma halinde iade', tl(r.refund)),
+            MapEntry(L.t('calculators.kalan_bedel'), tl(r.remaining)),
+            MapEntry(L.t('calculators.cayma_halinde_iade'), tl(r.refund)),
           ]),
-        const Text('Kesinti oranı taraflar arasındaki sözleşmeye bağlıdır; '
-            'bu hesap hukuki tavsiye değildir.'),
+        Text(L.t('calculators.kesinti_orani_taraflar_arasindaki_')),
       ],
     );
   }

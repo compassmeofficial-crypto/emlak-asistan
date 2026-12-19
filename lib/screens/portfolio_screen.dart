@@ -1,3 +1,5 @@
+import 'dil_menusu.dart';
+import '../l10n.dart';
 import '../filigran.dart';
 import '../foto.dart';
 import '../foto_baslik.dart';
@@ -22,26 +24,26 @@ import 'valuation_screen.dart';
 import 'yatirim_screen.dart';
 
 const _turlar = mulkTurleri;
-const _islemler = {'satilik': 'Satılık', 'kiralik': 'Kiralık'};
-const _durumlar = {
-  'aktif': 'Aktif',
-  'satildi': 'Satıldı',
-  'kiralandi': 'Kiralandı',
-  'pasif': 'Pasif',
+Map<String, String> get _islemler => {'satilik': L.t('portfolio.satilik'), 'kiralik': L.t('portfolio.kiralik')};
+Map<String, String> get _durumlar => {
+  'aktif': L.t('portfolio.aktif'),
+  'satildi': L.t('portfolio.satildi'),
+  'kiralandi': L.t('portfolio.kiralandi'),
+  'pasif': L.t('portfolio.pasif'),
 };
 
 String _numText(double v) =>
     v == 0 ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
 
 /// Portföy sıralama seçenekleri (kod -> menüde görünen ad).
-const portfoySiralari = {
-  'yeni': 'Önce en yeni',
-  'eski': 'Önce en eski',
-  'fiyat_art': 'Fiyat: düşükten yükseğe',
-  'fiyat_azal': 'Fiyat: yüksekten düşüğe',
-  'm2_azal': 'Büyüklük: büyükten küçüğe',
-  'yetki': 'Yetkisi önce bitecek',
-  'ad': 'Ada göre (A-Z)',
+Map<String, String> get portfoySiralari => {
+  'yeni': L.t('portfolio.once_en_yeni'),
+  'eski': L.t('portfolio.once_en_eski'),
+  'fiyat_art': L.t('portfolio.fiyat_dusukten_yuksege'),
+  'fiyat_azal': L.t('portfolio.fiyat_yuksekten_dusuge'),
+  'm2_azal': L.t('portfolio.buyukluk_buyukten_kucuge'),
+  'yetki': L.t('portfolio.yetkisi_once_bitecek'),
+  'ad': L.t('portfolio.ada_gore_a_z'),
 };
 
 /// [liste]yi yerinde sıralar. Aynı değerde olanlar eklenme sırasına (numaraya) göre dizilir.
@@ -105,10 +107,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Portföy'),
+        title: Text(L.t('portfolio.portfoy')),
         actions: [
           IconButton(
-            tooltip: izgara ? 'Liste görünümü' : 'Izgara görünümü',
+            tooltip: izgara ? L.t('portfolio.liste_gorunumu') : L.t('portfolio.izgara_gorunumu'),
             icon: Icon(izgara ? Icons.view_list_rounded : Icons.grid_view_rounded),
             onPressed: () => s.setAyar('portfoy_gorunum', izgara ? 'liste' : 'izgara'),
           ),
@@ -116,7 +118,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       ),
       // Yalnızca simge: geniş "Mülk ekle" düğmesi satırların fiyatını ve etiketlerini örtüyordu.
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Mülk ekle',
+        tooltip: L.t('portfolio.mulk_ekle'),
         onPressed: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => const MulkFormScreen())),
         child: const Icon(Icons.add),
@@ -124,10 +126,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       // Tüm sayfa tek kaydırmada: üst şerit, arama ve süzgeçler kayıp gider, liste yer kazanır.
       body: CustomScrollView(
         slivers: [
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: FotoBaslik(
               foto: 'photo-1624204386084-dd8c05e32226',
-              metin: 'Mülklerin tek yerde, her an elinin altında',
+              metin: L.t('portfolio.mulklerin_tek_yerde_her_an'),
               simge: Icons.apartment_rounded,
               renk: Color(0xFF0FA38A),
               renk2: Color(0xFF3CD3B0),
@@ -137,9 +139,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: TextField(
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search),
-                  hintText: 'Başlık veya konum ara',
+                  hintText: L.t('portfolio.baslik_veya_konum_ara'),
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -157,7 +159,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          for (final e in {'hepsi': 'Hepsi', ..._islemler}.entries)
+                          for (final e in {'hepsi': L.t('portfolio.hepsi'), ..._islemler}.entries)
                             Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: ChoiceChip(
@@ -179,11 +181,11 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
               child: Row(
                 children: [
-                  Text('${list.length} mülk',
+                  Text(L.t('portfolio.n_mulk', {'n': list.length}),
                       style: const TextStyle(color: Renk.soluk, fontSize: 12.5)),
                   const Spacer(),
                   PopupMenuButton<String>(
-                    tooltip: 'Sırala',
+                    tooltip: L.t('portfolio.sirala'),
                     initialValue: sira,
                     onSelected: (k) => s.setAyar('portfoy_sirala', k),
                     itemBuilder: (_) => [
@@ -207,9 +209,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             ),
           ),
           if (list.isEmpty)
-            const SliverFillRemaining(
+            SliverFillRemaining(
               hasScrollBody: false,
-              child: BosEkran('Henüz mülk yok.\nSağ alttaki + düğmesiyle ilk mülkünü ekle.'),
+              child: BosEkran(L.t('portfolio.henuz_mulk_yok_sag_alttaki')),
             )
           else if (izgara)
             SliverPadding(
@@ -298,9 +300,9 @@ List<Widget> _gostergeler(Mulk m, DateTime now) {
   final bitiyor = m.yetkiBitis != null && m.yetkiBitis!.difference(now).inDays <= 30;
   return [
     if (bitiyor && m.durum == 'aktif')
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(left: 4),
-        child: Hap('Yetki bitiyor', ton: HapTonu.kirmizi),
+        child: Hap(L.t('portfolio.yetki_bitiyor'), ton: HapTonu.kirmizi),
       ),
     if (m.videolar.isNotEmpty && FotoDeposu.destekli)
       Padding(
@@ -449,7 +451,9 @@ class MulkDetailScreen extends StatelessWidget {
   final int id;
 
   Future<void> _pdf(BuildContext context, AppState s, Mulk m) async {
+    if (await pdfDiliSor(context) == null || !context.mounted) return;
     try {
+      await L.pdfIcinCalistir(() async {
       final b = await PdfService.propertyPdfBytes(
         mulk: m,
         danisman: s.adSoyad,
@@ -457,9 +461,10 @@ class MulkDetailScreen extends StatelessWidget {
         telefon: s.telefon,
         imza: !s.isPro,
       );
-      await PdfService.shareBytes(b, 'Sunum - ${m.baslik}', text: m.baslik);
+      await PdfService.shareBytes(b, L.p('portfolio.sunum_baslik', {'baslik': m.baslik}), text: m.baslik);
+      });
     } catch (e) {
-      if (context.mounted) snack(context, 'PDF oluşturulamadı: $e');
+      if (context.mounted) snack(context, L.t('portfolio.pdf_olusturulamadi', {'hata': e}));
     }
   }
 
@@ -469,7 +474,7 @@ class MulkDetailScreen extends StatelessWidget {
           danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro);
       await Share.share(t, subject: m.baslik);
     } catch (e) {
-      if (context.mounted) snack(context, 'Paylaşılamadı: $e');
+      if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
     }
   }
 
@@ -479,7 +484,7 @@ class MulkDetailScreen extends StatelessWidget {
     final m = s.mulkById(id);
     if (m == null) {
       return Scaffold(
-          appBar: AppBar(), body: const Center(child: Text('Kayıt bulunamadı.')));
+          appBar: AppBar(), body: Center(child: Text(L.t('portfolio.kayit_bulunamadi'))));
     }
     final matches = s.eslesmelerMulk(m);
     final owner = s.musteriById(m.sahipMusteriId);
@@ -489,7 +494,7 @@ class MulkDetailScreen extends StatelessWidget {
         title: Text(m.baslik, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
-            tooltip: 'İlan metnini paylaş (WhatsApp)',
+            tooltip: L.t('portfolio.ilan_metnini_paylas_whatsapp'),
             icon: const Icon(Icons.chat_outlined),
             onPressed: () => _metin(context, s, m),
           ),
@@ -501,7 +506,7 @@ class MulkDetailScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
-              if (await confirm(context, 'Bu mülk silinsin mi?')) {
+              if (await confirm(context, L.t('portfolio.bu_mulk_silinsin_mi'))) {
                 await s.deleteMulk(id);
                 if (context.mounted) Navigator.pop(context);
               }
@@ -552,22 +557,22 @@ class MulkDetailScreen extends StatelessWidget {
             margin: EdgeInsets.zero,
             child: Column(
               children: [
-          KeyValue('Tür / işlem', '${_turlar[m.tur]} · ${_islemler[m.islem]}'),
-          if (m.kapandi && m.kapanisFiyat != null) KeyValue('Kapanış fiyatı', tl(m.kapanisFiyat!)),
+          KeyValue(L.t('portfolio.tur_islem'), '${_turlar[m.tur]} · ${_islemler[m.islem]}'),
+          if (m.kapandi && m.kapanisFiyat != null) KeyValue(L.t('portfolio.kapanis_fiyati'), tl(m.kapanisFiyat!)),
           if (m.ada.isNotEmpty || m.parsel.isNotEmpty)
-            KeyValue('Ada / parsel', '${m.ada} / ${m.parsel}'),
+            KeyValue(L.t('portfolio.ada_parsel'), '${m.ada} / ${m.parsel}'),
           if (m.yapili) ...[
-            KeyValue('Oda', '${m.oda}'),
-            KeyValue('Kat',
+            KeyValue(L.t('portfolio.oda'), '${m.oda}'),
+            KeyValue(L.t('portfolio.kat'),
                 m.toplamKat == null ? '${m.kat}' : '${m.kat} / ${m.toplamKat}'),
-            KeyValue('Bina yaşı', '${m.binaYasi}'),
-            KeyValue('Asansör / otopark',
+            KeyValue(L.t('portfolio.bina_yasi'), '${m.binaYasi}'),
+            KeyValue(L.t('portfolio.asansor_otopark'),
                 '${m.asansor ? 'Var' : 'Yok'} / ${m.otopark ? 'Var' : 'Yok'}'),
           ],
-          if (m.yetkiBitis != null) KeyValue('Yetki bitişi', fmtDate(m.yetkiBitis!)),
+          if (m.yetkiBitis != null) KeyValue(L.t('portfolio.yetki_bitisi'), fmtDate(m.yetkiBitis!)),
           if (owner != null)
-            KeyValue('Mülk sahibi', '${owner.ad} ${owner.telefon}'),
-          if (m.notlar.trim().isNotEmpty) KeyValue('Notlar', m.notlar),
+            KeyValue(L.t('portfolio.mulk_sahibi'), '${owner.ad} ${owner.telefon}'),
+          if (m.notlar.trim().isNotEmpty) KeyValue(L.t('portfolio.notlar'), m.notlar),
               ],
             ),
           ),
@@ -586,7 +591,7 @@ class MulkDetailScreen extends StatelessWidget {
                     MaterialPageRoute(
                         builder: (_) => ValuationScreen(mulk: m))),
                 icon: const Icon(Icons.analytics_outlined),
-                label: const Text('Değerle'),
+                label: Text(L.t('portfolio.degerle')),
               ),
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(
@@ -594,18 +599,18 @@ class MulkDetailScreen extends StatelessWidget {
                     MaterialPageRoute(
                         builder: (_) => YatirimScreen(mulk: m))),
                 icon: const Icon(Icons.trending_up),
-                label: const Text('Yatırım sunumu'),
+                label: Text(L.t('portfolio.yatirim_sunumu')),
               ),
               OutlinedButton.icon(
                 onPressed: () => _pdf(context, s, m),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Sunum PDF\'i'),
+                label: Text(L.t('portfolio.sunum_pdf_i')),
               ),
             ],
           ),
-          SectionTitle('Eşleşen müşteriler (${matches.length})'),
+          SectionTitle(L.t('portfolio.eslesen_musteriler_n', {'n': matches.length})),
           if (matches.isEmpty)
-            const Text('Bu mülke uyan müşteri talebi yok.')
+            Text(L.t('portfolio.bu_mulke_uyan_musteri_talebi'))
           else
             for (final r in matches)
               Card(
@@ -622,12 +627,12 @@ class MulkDetailScreen extends StatelessWidget {
                               MusteriDetailScreen(id: r.talep.musteriId))),
                 ),
               ),
-          const SectionTitle('Son değerlemeler'),
+          SectionTitle(L.t('portfolio.son_degerlemeler')),
           FutureBuilder<List<DegerlemeKaydi>>(
             future: s.degerlemelerOf(id),
             builder: (context, snap) {
               final list = snap.data ?? const <DegerlemeKaydi>[];
-              if (list.isEmpty) return const Text('Henüz değerleme yapılmadı.');
+              if (list.isEmpty) return Text(L.t('portfolio.henuz_degerleme_yapilmadi'));
               return Column(
                 children: [
                   for (final d in list.take(3))
@@ -635,7 +640,7 @@ class MulkDetailScreen extends StatelessWidget {
                       contentPadding: EdgeInsets.zero,
                       title: Text('${tlRound(d.alt)} - ${tlRound(d.ust)}'),
                       subtitle: Text(
-                          '${fmtDate(d.tarih)} · güven ${d.guven}/100'),
+                          L.t('portfolio.tarih_guven', {'tarih': fmtDate(d.tarih), 'n': d.guven})),
                     ),
                 ],
               );
@@ -736,11 +741,11 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     final picked = await showDialog<int>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Mülk sahibi'),
+        title: Text(L.t('portfolio.mulk_sahibi')),
         children: [
           SimpleDialogOption(
               onPressed: () => Navigator.pop(ctx, -1),
-              child: const Text('Seçilmedi')),
+              child: Text(L.t('portfolio.secilmedi'))),
           for (final c in s.musteriler)
             SimpleDialogOption(
                 onPressed: () => Navigator.pop(ctx, c.id),
@@ -757,7 +762,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     final koordMetin = _koord.text.trim();
     final koord = koordMetin.isEmpty ? null : parseLatLng(koordMetin);
     if (koordMetin.isNotEmpty && koord == null) {
-      snack(context, 'Koordinat biçimi: 41.0082, 28.9784 (Türkiye sınırları içinde)');
+      snack(context, L.t('portfolio.koordinat_bicimi_41_0082_28'));
       return;
     }
     _m
@@ -807,21 +812,20 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     final owner = s.musteriById(_m.sahipMusteriId);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.mulk == null ? 'Yeni mülk' : 'Mülkü düzenle'),
-        actions: [TextButton(onPressed: _save, child: const Text('Kaydet'))],
+        title: Text(widget.mulk == null ? L.t('portfolio.yeni_mulk') : L.t('portfolio.mulku_duzenle')),
+        actions: [TextButton(onPressed: _save, child: Text(L.t('portfolio.kaydet')))],
       ),
       body: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            textField(_baslik, 'Başlık', required: true),
-            MedyaBaslik('Fotoğraflar', _m.fotolar.length, FotoDeposu.enCok),
-            const Padding(
+            textField(_baslik, L.t('portfolio.baslik'), required: true),
+            MedyaBaslik(L.t('portfolio.fotograflar'), _m.fotolar.length, FotoDeposu.enCok),
+            Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  'Fotoğraf ve videolar yalnızca bu telefonda saklanır. Kaybolmaması için '
-                  'Profil > Yedek al ile düzenli yedekleyin.',
+                  L.t('portfolio.fotograf_ve_videolar_yalnizca_bu'),
                   style: TextStyle(fontSize: 12, color: Renk.soluk)),
             ),
             for (final t in medyaTurleri.keys)
@@ -838,7 +842,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
                   if (_yeniFotolar.remove(ad)) FotoDeposu.sil(ad);
                 }),
               ),
-            MedyaBaslik('Videolar', _m.videolar.length, FotoDeposu.enCokVideo),
+            MedyaBaslik(L.t('portfolio.videolar'), _m.videolar.length, FotoDeposu.enCokVideo),
             for (final t in medyaTurleri.keys)
               VideoSecici(
                 tur: t,
@@ -853,54 +857,54 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
                 }),
               ),
             ChipSelect(
-                label: 'Tür',
+                label: L.t('portfolio.tur'),
                 options: _turlar,
                 value: _m.tur,
                 onChanged: (v) => setState(() => _m.tur = v)),
             ChipSelect(
-                label: 'İşlem',
+                label: L.t('portfolio.islem'),
                 options: _islemler,
                 value: _m.islem,
                 onChanged: (v) => setState(() => _m.islem = v)),
             ChipSelect(
-                label: 'Durum',
+                label: L.t('portfolio.durum'),
                 options: _durumlar,
                 value: _m.durum,
                 onChanged: (v) => setState(() => _m.durum = v)),
-            textField(_fiyat, 'Fiyat', suffix: '₺', number: true, required: true),
+            textField(_fiyat, L.t('portfolio.fiyat'), suffix: '₺', number: true, required: true),
             if (_m.kapandi)
-              textField(_kapanis, 'Gerçekleşen kapanış fiyatı', suffix: '₺', number: true),
-            textField(_m2, 'Brüt alan', suffix: 'm²', number: true, required: true),
+              textField(_kapanis, L.t('portfolio.gerceklesen_kapanis_fiyati'), suffix: '₺', number: true),
+            textField(_m2, L.t('portfolio.brut_alan'), suffix: L.t('portfolio.m2'), number: true, required: true),
             Row(children: [
-              Expanded(child: textField(_oda, 'Oda', keyboard: TextInputType.number)),
+              Expanded(child: textField(_oda, L.t('portfolio.oda'), keyboard: TextInputType.number)),
               const SizedBox(width: 12),
-              Expanded(child: textField(_yas, 'Bina yaşı', keyboard: TextInputType.number)),
+              Expanded(child: textField(_yas, L.t('portfolio.bina_yasi'), keyboard: TextInputType.number)),
             ]),
             Row(children: [
               Expanded(
-                  child: textField(_kat, 'Bulunduğu kat',
+                  child: textField(_kat, L.t('portfolio.bulundugu_kat'),
                       keyboard: const TextInputType.numberWithOptions(signed: true))),
               const SizedBox(width: 12),
               Expanded(
-                  child: textField(_toplamKat, 'Toplam kat',
+                  child: textField(_toplamKat, L.t('portfolio.toplam_kat'),
                       keyboard: TextInputType.number)),
             ]),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Asansör var'),
+              title: Text(L.t('portfolio.asansor_var')),
               value: _m.asansor,
               onChanged: (v) => setState(() => _m.asansor = v),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Otopark var'),
+              title: Text(L.t('portfolio.otopark_var')),
               value: _m.otopark,
               onChanged: (v) => setState(() => _m.otopark = v),
             ),
             const SizedBox(height: 8),
             OneriAlani(
                 controller: _il,
-                label: 'İl',
+                label: L.t('portfolio.il'),
                 secenekler: () => Adres.hazir?.ilAdlari ?? const [],
                 onSecildi: (_) {
                   // İl değişince altındaki seçimler geçersiz olur.
@@ -911,7 +915,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
                 }),
             OneriAlani(
                 controller: _ilce,
-                label: 'İlçe',
+                label: L.t('portfolio.ilce'),
                 secenekler: () => Adres.hazir?.ilceAdlari(_il.text) ?? const [],
                 onSecildi: (_) {
                   _mahalle.clear();
@@ -919,46 +923,46 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
                 }),
             OneriAlani(
                 controller: _mahalle,
-                label: 'Mahalle',
+                label: L.t('portfolio.mahalle'),
                 secenekler: () => Adres.hazir?.mahalleAdlari(_il.text, _ilce.text) ?? const [],
                 onSecildi: (_) => _sokak.clear()),
             OneriAlani(
                 controller: _sokak,
-                label: 'Cadde / sokak',
+                label: L.t('portfolio.cadde_sokak'),
                 secenekler: () {
                   final a = Adres.hazir;
                   a?.sokakYukle(_il.text); // il dosyası arka planda okunur
                   return a?.sokakAdlari(_il.text, _ilce.text, _mahalle.text) ?? const [];
                 }),
             Row(children: [
-              Expanded(child: textField(_ada, 'Ada')),
+              Expanded(child: textField(_ada, L.t('portfolio.ada'))),
               const SizedBox(width: 12),
-              Expanded(child: textField(_parsel, 'Parsel')),
+              Expanded(child: textField(_parsel, L.t('portfolio.parsel'))),
             ]),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Yetki sözleşmesi bitişi'),
+              title: Text(L.t('portfolio.yetki_sozlesmesi_bitisi')),
               subtitle: Text(_m.yetkiBitis == null
-                  ? 'Seçilmedi'
+                  ? L.t('portfolio.secilmedi')
                   : fmtDate(_m.yetkiBitis!)),
               trailing: const Icon(Icons.event),
               onTap: _pickDate,
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Mülk sahibi'),
-              subtitle: Text(owner?.ad ?? 'Seçilmedi'),
+              title: Text(L.t('portfolio.mulk_sahibi')),
+              subtitle: Text(owner?.ad ?? L.t('portfolio.secilmedi')),
               trailing: const Icon(Icons.person_search_outlined),
               onTap: _pickOwner,
             ),
             const SizedBox(height: 8),
-            textField(_koord, 'Koordinat (Haritalar\'dan kopyala: 41.0082, 28.9784)',
+            textField(_koord, L.t('portfolio.koordinat_haritalar_dan_kopyala_41'),
                 // Hatalı koordinat alanın altında gösterilir; eskiden yalnızca altta kısa bir
                 // bildirim çıkıyor, kaydet sessizce reddediliyordu.
                 validator: (v) => (v == null || v.trim().isEmpty || parseLatLng(v.trim()) != null)
                     ? null
-                    : 'Biçim: 41.0082, 28.9784 (Türkiye içinde). Boş da bırakabilirsiniz.'),
-            textField(_notlar, 'Notlar', lines: 3),
+                    : L.t('portfolio.bicim_41_0082_28_9784')),
+            textField(_notlar, L.t('portfolio.notlar'), lines: 3),
           ],
         ),
       ),

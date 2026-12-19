@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,10 +74,10 @@ class _MapScreenState extends State<MapScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Harita analizi'),
+        title: Text(L.t('map.harita_analizi')),
         actions: [
           IconButton(
-            tooltip: _uydu ? 'Harita görünümü' : 'Uydu görünümü',
+            tooltip: _uydu ? L.t('map.harita_gorunumu') : L.t('map.uydu_gorunumu'),
             icon: Icon(_uydu ? Icons.map_outlined : Icons.satellite_alt_outlined),
             onPressed: () => setState(() => _uydu = !_uydu),
           ),
@@ -97,7 +98,7 @@ class _MapScreenState extends State<MapScreen> {
                 cameraConstraint: CameraConstraint.contain(bounds: _turkiye),
                 onTap: (_, p) {
                   if (!_turkiye.contains(p)) {
-                    snack(context, 'Veri yalnızca Türkiye içindeki noktalar için var.');
+                    snack(context, L.t('map.veri_yalnizca_turkiye_icindeki_nok'));
                     return;
                   }
                   setState(() {
@@ -110,7 +111,7 @@ class _MapScreenState extends State<MapScreen> {
                     setState(() => _konum = v.bul(p.latitude, p.longitude));
                   }).catchError((Object e) {
                     if (!mounted) return;
-                    snack(this.context, 'İlçe verisi okunamadı: $e');
+                    snack(this.context, L.t('map.ilce_okunamadi', {'hata': e}));
                   });
                 },
               ),
@@ -163,11 +164,11 @@ class _MapScreenState extends State<MapScreen> {
                   attributions: [
                     TextSourceAttribution(
                         _uydu
-                            ? '© Esri, Maxar, Earthstar Geographics'
-                            : '© OpenStreetMap katkıda bulunanlar',
+                            ? L.t('map.esri_maxar_earthstar_geographics')
+                            : L.t('map.openstreetmap_katkida_bulunanlar'),
                         prependCopyright: false),
-                    const TextSourceAttribution(
-                        'İlçe sınırları: © OpenStreetMap katkıda bulunanlar, Overture Maps Foundation (ODbL 1.0)',
+                    TextSourceAttribution(
+                        L.t('map.ilce_sinirlari_openstreetmap_katki'),
                         prependCopyright: false),
                   ],
                 ),
@@ -214,8 +215,8 @@ class _MapScreenState extends State<MapScreen> {
               width: double.infinity,
               color: Renk.lacivertAcik,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: const Text(
-                  'Tarayıcı demosunda harita görselleri yüklenmeyebilir (sayfa dış görsellere izin vermez). Telefon uygulamasında yüklenir.',
+              child: Text(
+                  L.t('map.tarayici_demosunda_harita_gorselle'),
                   style: TextStyle(fontSize: 11, color: Renk.lacivert, height: 1.3)),
             ),
           Expanded(
@@ -226,10 +227,10 @@ class _MapScreenState extends State<MapScreen> {
                 Row(children: [
                   Expanded(
                     child: SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'arsa', label: Text('Arsa')),
-                        ButtonSegment(value: 'daire', label: Text('Daire')),
-                        ButtonSegment(value: 'isyeri', label: Text('İşyeri')),
+                      segments: [
+                        ButtonSegment(value: 'arsa', label: Text(L.t('map.arsa'))),
+                        ButtonSegment(value: 'daire', label: Text(L.t('map.daire'))),
+                        ButtonSegment(value: 'isyeri', label: Text(L.t('map.isyeri'))),
                       ],
                       selected: {_tur},
                       onSelectionChanged: (v) => setState(() => _tur = v.first),
@@ -240,9 +241,9 @@ class _MapScreenState extends State<MapScreen> {
                 Row(children: [
                   Expanded(
                     child: SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'satilik', label: Text('Satılık')),
-                        ButtonSegment(value: 'kiralik', label: Text('Kiralık')),
+                      segments: [
+                        ButtonSegment(value: 'satilik', label: Text(L.t('map.satilik'))),
+                        ButtonSegment(value: 'kiralik', label: Text(L.t('map.kiralik'))),
                       ],
                       selected: {_islem},
                       onSelectionChanged: (v) =>
@@ -256,8 +257,8 @@ class _MapScreenState extends State<MapScreen> {
                       controller: _m2,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                          labelText: 'm² (ops.)',
+                      decoration: InputDecoration(
+                          labelText: L.t('map.m2_ops'),
                           border: OutlineInputBorder()),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -265,11 +266,10 @@ class _MapScreenState extends State<MapScreen> {
                 ]),
                 const SizedBox(height: 12),
                 if (nokta == null)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(16),
                     child: Text(
-                        'Haritada bir noktaya dokun. Çevresindeki 3 km içinde '
-                        'kapattığın işleri ve portföyünü burada göstereceğim.'),
+                        L.t('map.haritada_bir_noktaya_dokun_cevresi')),
                   )
                 else ...[
                   DevletKarti(
@@ -331,24 +331,22 @@ class _MapScreenState extends State<MapScreen> {
           ]),
         ),
       Row(children: [
-        Expanded(child: Text('Seçilen nokta: $koord')),
+        Expanded(child: Text(L.t('map.secilen_nokta', {'koord': koord}))),
         IconButton(
-          tooltip: 'Koordinatı kopyala',
+          tooltip: L.t('map.koordinati_kopyala'),
           icon: const Icon(Icons.copy),
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: koord));
-            if (context.mounted) snack(context, 'Koordinat kopyalandı');
+            if (context.mounted) snack(context, L.t('map.koordinat_kopyalandi'));
           },
         ),
       ]),
       if (o.emsaller.isEmpty)
-        const Card(
+        Card(
           child: Padding(
             padding: EdgeInsets.all(12),
             child: Text(
-                'Bu çevrede kapanmış, koordinatı girilmiş emsal yok. Yukarıdaki devlet '
-                'verisi tahmini il ortalamasıdır; kendi kapanışlarını girdikçe '
-                'çevreye özel emsal analizi de dolar.'),
+                L.t('map.bu_cevrede_kapanmis_koordinati_gir')),
           ),
         )
       else ...[
@@ -358,14 +356,14 @@ class _MapScreenState extends State<MapScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${o.emsaller.length} emsal · 3 km içinde',
+                Text(L.t('map.n_emsal_3km', {'n': o.emsaller.length}),
                     style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 4),
-                Text('Ortanca birim fiyat: ${tl(o.medyanBirim!)} / m²',
+                Text(L.t('map.ortanca_birim', {'tutar': tl(o.medyanBirim!)}),
                     style: Theme.of(context).textTheme.titleMedium),
-                Text('Aralık: ${tl(o.minBirim!)} – ${tl(o.maxBirim!)} / m²'),
+                Text(L.t('map.aralik', {'min': tl(o.minBirim!), 'max': tl(o.maxBirim!)})),
                 if (o.azVeri)
-                  Text('Az veri: 3 emsalin altı güvenilir bir ölçü değildir.',
+                  Text(L.t('map.az_veri_3_emsalin_alti'),
                       style: TextStyle(
                           color: Theme.of(context).colorScheme.error)),
               ],
@@ -382,9 +380,9 @@ class _MapScreenState extends State<MapScreen> {
           ),
       ],
       if (o.aktifler.isNotEmpty) ...[
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 8),
-          child: Text('Yakındaki aktif portföyün'),
+          child: Text(L.t('map.yakindaki_aktif_portfoyun')),
         ),
         for (final a in o.aktifler)
           ListTile(
@@ -420,7 +418,7 @@ class _AramaCubuguState extends State<_AramaCubugu> {
     ilceYukle().then((v) {
       if (mounted) setState(() => _veri = v);
     }).catchError((Object e) {
-      if (mounted) snack(context, 'Arama verisi okunamadı: $e');
+      if (mounted) snack(context, L.t('map.arama_okunamadi', {'hata': e}));
     });
   }
 
@@ -450,14 +448,14 @@ class _AramaCubuguState extends State<_AramaCubugu> {
           focusNode: _odak,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: 'İl veya ilçe ara',
+            hintText: L.t('map.il_veya_ilce_ara'),
             prefixIcon: IconButton(
-              tooltip: 'Ara',
+              tooltip: L.t('map.ara'),
               icon: const Icon(Icons.search, color: Renk.lacivert),
               onPressed: () {
                 final r = _veri?.ara(_c.text, sinir: 1) ?? const <YerSonuc>[];
                 if (r.isEmpty) {
-                  snack(context, _c.text.trim().isEmpty ? 'Bir il veya ilçe yazın.' : 'Eşleşen il veya ilçe bulunamadı.');
+                  snack(context, _c.text.trim().isEmpty ? L.t('map.bir_il_veya_ilce_yazin') : L.t('map.eslesen_il_veya_ilce_bulunamadi'));
                 } else {
                   _sec(r.first);
                 }
@@ -498,7 +496,7 @@ class _AramaCubuguState extends State<_AramaCubugu> {
                   dense: true,
                   leading: Icon(y.ilMi ? Icons.location_city : Icons.place_outlined, size: 20),
                   title: Text(y.ad),
-                  subtitle: y.ilMi ? const Text('İl') : Text(y.il),
+                  subtitle: y.ilMi ? Text(L.t('map.il')) : Text(y.il),
                   onTap: () => _sec(y),
                 ),
             ]),

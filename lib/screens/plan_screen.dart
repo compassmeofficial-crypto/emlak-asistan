@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import '../filigran.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
@@ -44,14 +45,14 @@ class _PlanScreenState extends State<PlanScreen> {
     final bugun = _gunBasi(now);
     final liste = Randevu.gunIcin(s.randevular, _gun);
     final tamam = liste.where((r) => r.yapildi).length;
-    final ay = DateFormat('MMMM y', 'tr_TR').format(_gun);
+    final ay = DateFormat('MMMM y', L.intlYerel).format(_gun);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ajanda')),
+      appBar: AppBar(title: Text(L.t('plan.ajanda'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _ekle(context),
         icon: const Icon(Icons.add),
-        label: const Text('Randevu'),
+        label: Text(L.t('plan.randevu')),
       ),
       body: SafeArea(
         child: GestureDetector(
@@ -64,9 +65,9 @@ class _PlanScreenState extends State<PlanScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
             children: [
-              const FotoBaslik(
+              FotoBaslik(
                 foto: 'photo-1623613229313-5e59f698526f',
-                metin: 'Gününü planla, hiçbir randevuyu kaçırma',
+                metin: L.t('plan.gununu_planla_hicbir_randevuyu_kac'),
                 simge: Icons.event_available_rounded,
                 renk: Color(0xFF2F7BEA),
                 renk2: Color(0xFF5AA7FF),
@@ -78,14 +79,14 @@ class _PlanScreenState extends State<PlanScreen> {
                     child: Text(_buyukIlk(ay), style: Yazi.baslik.copyWith(fontSize: 26)),
                   ),
                   if (_gun != bugun)
-                    TextButton(onPressed: () => _git(bugun), child: const Text('Bugün')),
+                    TextButton(onPressed: () => _git(bugun), child: Text(L.t('plan.bugun'))),
                   IconButton(
-                    tooltip: 'Önceki hafta',
+                    tooltip: L.t('plan.onceki_hafta'),
                     onPressed: () => _git(_gun.subtract(const Duration(days: 7))),
                     icon: const Icon(Icons.chevron_left),
                   ),
                   IconButton(
-                    tooltip: 'Sonraki hafta',
+                    tooltip: L.t('plan.sonraki_hafta'),
                     onPressed: () => _git(_gun.add(const Duration(days: 7))),
                     icon: const Icon(Icons.chevron_right),
                   ),
@@ -108,11 +109,11 @@ class _PlanScreenState extends State<PlanScreen> {
               ),
               Bolum(_gunBasligi(_gun, bugun), sayi: liste.isEmpty ? null : liste.length),
               if (liste.isEmpty)
-                const BosEkran('Bu gün için randevu yok.\nSağ alttaki Randevu düğmesiyle ekleyebilirsin.')
+                BosEkran(L.t('plan.bu_gun_icin_randevu_yok'))
               else ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: Text('$tamam / ${liste.length} tamamlandı',
+                  child: Text(L.t('plan.n_tamamlandi', {'a': tamam, 'b': liste.length}),
                       style: const TextStyle(color: Renk.soluk, fontSize: 13)),
                 ),
                 for (final r in liste)
@@ -136,10 +137,10 @@ class _PlanScreenState extends State<PlanScreen> {
 
   static String _gunBasligi(DateTime g, DateTime bugun) {
     final fark = g.difference(bugun).inDays;
-    final ad = DateFormat('d MMMM, EEEE', 'tr_TR').format(g);
-    if (fark == 0) return 'Bugün · $ad';
-    if (fark == 1) return 'Yarın · $ad';
-    if (fark == -1) return 'Dün · $ad';
+    final ad = DateFormat('d MMMM, EEEE', L.intlYerel).format(g);
+    if (fark == 0) return L.t('plan.bugun_ad', {'ad': ad});
+    if (fark == 1) return L.t('plan.yarin_ad', {'ad': ad});
+    if (fark == -1) return L.t('plan.dun_ad', {'ad': ad});
     return ad;
   }
 }
@@ -159,7 +160,7 @@ class _GunHucresi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gunAdi = DateFormat('E', 'tr_TR').format(gun);
+    final gunAdi = DateFormat('E', L.intlYerel).format(gun);
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
@@ -294,7 +295,7 @@ class _RandevuSatiri extends StatelessWidget {
                               padding: const EdgeInsets.only(top: 6),
                               child: Wrap(spacing: 6, children: [
                                 Hap(t.ad, ton: HapTonu.lacivert),
-                                if (gecikti) const Hap('Süresi geçti', ton: HapTonu.kirmizi),
+                                if (gecikti) Hap(L.t('plan.suresi_gecti'), ton: HapTonu.kirmizi),
                               ]),
                             ),
                           ],
@@ -302,7 +303,7 @@ class _RandevuSatiri extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: r.yapildi ? 'Geri al' : 'Tamamlandı',
+                      tooltip: r.yapildi ? L.t('plan.geri_al') : L.t('plan.tamamlandi'),
                       onPressed: onToggle,
                       icon: Icon(
                           r.yapildi ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -384,7 +385,7 @@ class _RandevuFormuState extends State<RandevuFormu> {
   }
 
   Future<void> _sil(AppState s) async {
-    if (!await confirm(context, 'Bu randevu silinsin mi?')) return;
+    if (!await confirm(context, L.t('plan.bu_randevu_silinsin_mi'))) return;
     await s.deleteRandevu(widget.mevcut!.id!);
     if (mounted) Navigator.pop(context);
   }
@@ -400,7 +401,7 @@ class _RandevuFormuState extends State<RandevuFormu> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(yeni ? 'Yeni randevu' : 'Randevuyu düzenle',
+            Text(yeni ? L.t('plan.yeni_randevu') : L.t('plan.randevuyu_duzenle'),
                 style: Yazi.baslik.copyWith(fontSize: 22)),
             const SizedBox(height: 14),
             Wrap(
@@ -420,14 +421,14 @@ class _RandevuFormuState extends State<RandevuFormu> {
               ],
             ),
             const SizedBox(height: 16),
-            textField(_baslik, 'Başlık (boşsa tür adı kullanılır)'),
+            textField(_baslik, L.t('plan.baslik_bossa_tur_adi_kullanilir')),
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _tarihSec,
                     icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                    label: Text(DateFormat('d MMM y', 'tr_TR').format(_tarih)),
+                    label: Text(DateFormat('d MMM y', L.intlYerel).format(_tarih)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -443,12 +444,12 @@ class _RandevuFormuState extends State<RandevuFormu> {
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               value: _sure,
-              decoration: const InputDecoration(labelText: 'Süre', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: L.t('plan.sure'), border: OutlineInputBorder()),
               items: [
                 for (final d in _sureler)
                   DropdownMenuItem(
                       value: d,
-                      child: Text(d < 60 ? '$d dk' : (d % 60 == 0 ? '${d ~/ 60} saat' : '${d ~/ 60} saat ${d % 60} dk'))),
+                      child: Text(d < 60 ? L.t('plan.n_dk', {'n': d}) : (d % 60 == 0 ? L.t('plan.n_saat', {'n': d ~/ 60}) : L.t('plan.n_saat_dk', {'s': d ~/ 60, 'd': d % 60})))),
               ],
               onChanged: (v) => setState(() => _sure = v ?? 60),
             ),
@@ -456,9 +457,9 @@ class _RandevuFormuState extends State<RandevuFormu> {
             DropdownButtonFormField<int?>(
               value: _musteri,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Müşteri', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: L.t('plan.musteri'), border: OutlineInputBorder()),
               items: [
-                const DropdownMenuItem<int?>(value: null, child: Text('Seçilmedi')),
+                DropdownMenuItem<int?>(value: null, child: Text(L.t('plan.secilmedi'))),
                 for (final m in s.musteriler)
                   DropdownMenuItem<int?>(value: m.id, child: Text(m.ad, overflow: TextOverflow.ellipsis)),
               ],
@@ -468,17 +469,17 @@ class _RandevuFormuState extends State<RandevuFormu> {
             DropdownButtonFormField<int?>(
               value: _mulk,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Mülk', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: L.t('plan.mulk'), border: OutlineInputBorder()),
               items: [
-                const DropdownMenuItem<int?>(value: null, child: Text('Seçilmedi')),
+                DropdownMenuItem<int?>(value: null, child: Text(L.t('plan.secilmedi'))),
                 for (final m in s.mulkler.where((m) => !m.kapandi))
                   DropdownMenuItem<int?>(value: m.id, child: Text(m.baslik, overflow: TextOverflow.ellipsis)),
               ],
               onChanged: (v) => setState(() => _mulk = v),
             ),
             const SizedBox(height: 12),
-            textField(_yer, 'Yer (adres, ofis, tapu müdürlüğü…)'),
-            textField(_not, 'Not', lines: 2),
+            textField(_yer, L.t('plan.yer_adres_ofis_tapu_mudurlugu')),
+            textField(_not, L.t('plan.not'), lines: 2),
             Row(
               children: [
                 if (!yeni)
@@ -487,11 +488,11 @@ class _RandevuFormuState extends State<RandevuFormu> {
                     child: OutlinedButton(
                       onPressed: () => _sil(s),
                       style: OutlinedButton.styleFrom(foregroundColor: Renk.kirmizi),
-                      child: const Text('Sil'),
+                      child: Text(L.t('plan.sil')),
                     ),
                   ),
                 Expanded(
-                  child: FilledButton(onPressed: () => _kaydet(s), child: const Text('Kaydet')),
+                  child: FilledButton(onPressed: () => _kaydet(s), child: Text(L.t('plan.kaydet'))),
                 ),
               ],
             ),

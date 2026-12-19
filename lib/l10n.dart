@@ -1,0 +1,232 @@
+import 'dart:convert';
+
+import 'package:intl/intl.dart';
+import 'dart:io' show File, Platform;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:path_provider/path_provider.dart';
+
+/// Uygulamanın desteklediği bir dil.
+class DilBilgi {
+  const DilBilgi(this.kod, this.yerelAd, {this.sagdanSola = false});
+
+  /// ISO 639-1 dil kodu; JSON dosya adı ve intl yerel adı olarak kullanılır.
+  final String kod;
+
+  /// Dilin kendi yazısıyla adı (menüde bu görünür).
+  final String yerelAd;
+  final bool sagdanSola;
+}
+
+/// Menüde gösterilen sıra. Türkçe kaynak dildir; diğerleri ondan çevrilir.
+const kDiller = <DilBilgi>[
+  DilBilgi('tr', 'Türkçe'),
+  DilBilgi('en', 'English'),
+  DilBilgi('de', 'Deutsch'),
+  DilBilgi('fr', 'Français'),
+  DilBilgi('es', 'Español'),
+  DilBilgi('it', 'Italiano'),
+  DilBilgi('pt', 'Português'),
+  DilBilgi('ru', 'Русский'),
+  DilBilgi('ar', 'العربية', sagdanSola: true),
+  DilBilgi('fa', 'فارسی', sagdanSola: true),
+  DilBilgi('zh', '中文'),
+  DilBilgi('ja', '日本語'),
+  DilBilgi('ko', '한국어'),
+  DilBilgi('hi', 'हिन्दी'),
+  DilBilgi('id', 'Bahasa Indonesia'),
+  DilBilgi('nl', 'Nederlands'),
+  DilBilgi('pl', 'Polski'),
+  DilBilgi('uk', 'Українська'),
+  DilBilgi('el', 'Ελληνικά'),
+  DilBilgi('az', 'Azərbaycanca'),
+];
+
+/// Çeviri sistemi. Metinler `assets/l10n/<dil>.json` dosyalarındadır; anahtar bulunamazsa önce
+/// Türkçe karşılığı, o da yoksa anahtarın kendisi gösterilir (ekranda boş yazı kalmaz).
+class L extends ChangeNotifier {
+  L._();
+
+  /// Ekranların dinlediği tek örnek; dil değişince bildirir.
+  static final L dil = L._();
+
+  String _kod = 'tr';
+  Map<String, String> _tr = const {};
+  Map<String, String> _gecerli = const {};
+
+  static String get kod => dil._kod;
+  static bool get sagdanSola => bilgi(dil._kod).sagdanSola;
+  static Locale get locale => Locale(dil._kod);
+  static TextDirection get yon => sagdanSola ? TextDirection.rtl : TextDirection.ltr;
+
+  /// intl (tarih, sayı) için yerel adı.
+  static String get intlYerel => dil._pdfModu ? dil._pdfKod : dil._kod;
+
+  /// Ondalık ayracı seçili dile göre olan sayı metni (ör. 12,5 / 12.5).
+  static String sayi(num v, int hane) =>
+      NumberFormat.decimalPatternDigits(locale: intlYerel, decimalDigits: hane).format(v);
+
+  static DilBilgi bilgi(String kod) =>
+      kDiller.firstWhere((d) => d.kod == kod, orElse: () => kDiller.first);
+
+  static bool destekliMi(String kod) => kDiller.any((d) => d.kod == kod);
+
+  /// Cihaz dilini desteklenen bir dile eşler; desteklenmiyorsa İngilizce.
+  static String cihazDili([ui.Locale? cihaz]) {
+    final l = cihaz ?? ui.PlatformDispatcher.instance.locale;
+    final kod = l.languageCode.toLowerCase();
+    // Eski kodlar: İbranice değil ama Endonezce "in" ve Farsça için "fa" kullanılır.
+    final eslesen = switch (kod) {
+      'in' => 'id',
+      _ => kod,
+    };
+    return destekliMi(eslesen) ? eslesen : 'en';
+  }
+
+  /// `{ad}` biçimindeki yer tutucuları [a] ile doldurur.
+  static String t(String anahtar, [Map<String, Object?>? a]) {
+    var s = (dil._pdfModu ? dil._pdfMetin : dil._gecerli)[anahtar] ?? dil._tr[anahtar];
+    if (s == null) {
+      assert(() {
+        debugPrint('Çeviri anahtarı yok: $anahtar');
+        return true;
+      }());
+      return anahtar;
+    }
+    if (a != null) {
+      a.forEach((k, v) => s = s!.replaceAll('{$k}', '${v ?? ''}'));
+    }
+    return s!;
+  }
+
+  static Future<Map<String, String>> _oku(String kod) async {
+    final ham = await rootBundle.loadString('assets/l10n/$kod.json');
+    final m = json.decode(ham) as Map<String, dynamic>;
+    return {for (final e in m.entries) e.key: e.value as String};
+  }
+
+  /// Uygulama açılırken çağrılır: kayıtlı dil, yoksa cihaz dili yüklenir.
+  static Future<void> baslat() async {
+    dil._tr = await _oku('tr');
+    final kayitli = await _kayitliOku();
+    final kod = kayitli != null && destekliMi(kayitli) ? kayitli : cihazDili();
+    dil._kod = kod;
+    dil._gecerli = kod == 'tr' ? dil._tr : await _oku(kod);
+  }
+
+  /// Dili değiştirir, kaydeder ve dinleyenleri uyarır.
+  static Future<void> sec(String kod) async {
+    if (!destekliMi(kod) || kod == dil._kod) return;
+    if (dil._tr.isEmpty) dil._tr = await _oku('tr');
+    dil._gecerli = kod == 'tr' ? dil._tr : await _oku(kod);
+    dil._kod = kod;
+    dil._pdfMetin = const {};
+    await _kaydet(kod);
+    dil.notifyListeners();
+  }
+
+  // --- PDF dili: uygulama dilinden bağımsız, paylaşırken seçilir ---
+  bool _pdfModu = false;
+  String _pdfKod = 'tr';
+  Map<String, String> _pdfMetin = const {};
+
+  /// PDF'te kullanılabilen diller: PDF yazı tipi (DejaVu) yalnızca Latin, Kiril ve Yunan
+  /// alfabelerini içerir. Arapça, Farsça, Çince, Japonca, Korece ve Hintçe için yazı tipi eklenene
+  /// kadar PDF bu dillerde üretilmez.
+  static const pdfDilKodlari = [
+    'tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'pl', 'uk', 'el', 'nl', 'id', 'az',
+  ];
+
+  static String get pdfKod => dil._pdfKod;
+  static String get pdfYerel => dil._pdfKod;
+  static List<DilBilgi> get pdfDilleri => [
+        for (final k in pdfDilKodlari) bilgi(k),
+      ];
+
+  /// Uygulama dilini PDF diline çevirir; PDF yazı tipi desteklemiyorsa İngilizce.
+  static String pdfVarsayilan() => pdfDilKodlari.contains(dil._kod) ? dil._kod : 'en';
+
+  /// PDF dilini yükler. Seçim yapılmadıysa uygulama dili kullanılır.
+  static Future<void> pdfSec([String? kod]) async {
+    final k = kod ?? pdfVarsayilan();
+    if (!pdfDilKodlari.contains(k)) return;
+    if (dil._tr.isEmpty) dil._tr = await _oku('tr');
+    dil._pdfMetin = k == dil._kod ? dil._gecerli : (k == 'tr' ? dil._tr : await _oku(k));
+    dil._pdfKod = k;
+  }
+
+  /// [f] çalışırken `L.t` ve tarih/sayı biçimleri PDF dilinde çalışır (PDF üretimi için).
+  /// Önce [pdfSec] ile dil seçilmiş olmalıdır.
+  static Future<T> pdfIcinCalistir<T>(Future<T> Function() f) async {
+    dil._pdfModu = true;
+    try {
+      return await f();
+    } finally {
+      dil._pdfModu = false;
+    }
+  }
+
+  /// PDF içeriği için çeviri (seçili PDF dilinde).
+  static String p(String anahtar, [Map<String, Object?>? a]) {
+    var s = dil._pdfMetin[anahtar] ?? dil._tr[anahtar];
+    if (s == null) return anahtar;
+    if (a != null) {
+      a.forEach((k, v) => s = s!.replaceAll('{$k}', '${v ?? ''}'));
+    }
+    return s!;
+  }
+
+  /// Testlerde çeviri dosyalarını doğrudan vermek için.
+  @visibleForTesting
+  static void sinamaYukle(String kod, Map<String, String> tr, Map<String, String> secili) {
+    dil._tr = tr;
+    dil._kod = kod;
+    dil._gecerli = secili;
+    dil._pdfKod = kod;
+    dil._pdfMetin = secili;
+  }
+
+  /// Testlerde `assets/l10n/<kod>.json` dosyasını doğrudan okur (paket kökünden çalışılır).
+  @visibleForTesting
+  static void sinamaDosyadan([String kod = 'tr']) {
+    Map<String, String> oku(String k) {
+      final m = json.decode(File('assets/l10n/$k.json').readAsStringSync()) as Map<String, dynamic>;
+      return {for (final e in m.entries) e.key: e.value as String};
+    }
+
+    final tr = oku('tr');
+    sinamaYukle(kod, tr, kod == 'tr' ? tr : oku(kod));
+  }
+
+  static String? _bellek;
+
+  static Future<File?> _dosya() async {
+    if (kIsWeb) return null;
+    try {
+      final d = await getApplicationSupportDirectory();
+      return File('${d.path}${Platform.pathSeparator}dil.txt');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String?> _kayitliOku() async {
+    if (_bellek != null) return _bellek;
+    try {
+      final f = await _dosya();
+      if (f != null && await f.exists()) return (await f.readAsString()).trim();
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<void> _kaydet(String kod) async {
+    _bellek = kod;
+    try {
+      final f = await _dosya();
+      if (f != null) await f.writeAsString(kod);
+    } catch (_) {}
+  }
+}

@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import '../tur.dart';
 import 'dart:io';
 
@@ -39,7 +40,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await s.setAyar('ad', _ad.text.trim());
     await s.setAyar('ofis', _ofis.text.trim());
     await s.setAyar('telefon', _tel.text.trim());
-    if (mounted) snack(context, 'Kaydedildi.');
+    if (mounted) snack(context, L.t('profile.kaydedildi'));
   }
 
   /// Uzun işlerde (yedekleme, geri yükleme) ilerleme penceresi açar; kapatmak için dönen işlevi çağır.
@@ -75,7 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: Text(baslik),
         content: SingleChildScrollView(child: Text(metin)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(L.t('profile.vazgec'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(evet)),
         ],
       ),
@@ -90,23 +91,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final boyut = await Yedek.medyaBoyutu(s);
     if (!mounted) return;
     final tamam = await _onay(
-      'Yedek alınsın mı?',
-      '${s.mulkler.length} mülk, ${s.musteriler.length} müşteri ve tüm fotoğraf/videolar '
-          'tek bir zip dosyasında toplanır. Mülkler ve müşteriler ayrı klasörlerde olur.\n\n'
-          'Yaklaşık boyut: ${yedekBoyutMetni(boyut)}.\n\n'
-          'Sonra açılan pencereden dosyayı Google Drive\'a, e-postaya ya da bilgisayara kaydedin. '
-          'Yedeği yalnızca bu telefonda bırakırsanız, uygulamayla birlikte gider.',
-      'Yedek al',
+      L.t('profile.yedek_alinsin_mi'),
+      L.t('profile.yedek_onay_metni', {'m': s.mulkler.length, 'c': s.musteriler.length, 'boyut': yedekBoyutMetni(boyut)}),
+      L.t('profile.yedek_al'),
     );
     if (!tamam || !mounted) return;
-    final metin = ValueNotifier<String>('Hazırlanıyor');
+    final metin = ValueNotifier<String>(L.t('profile.hazirlaniyor'));
     final kapat = _ilerlemePenceresi(metin);
     YedekSonuc sonuc;
     try {
       sonuc = await Yedek.olustur(s, ilerleme: (t) => metin.value = t);
     } catch (e) {
       kapat();
-      if (mounted) snack(context, 'Yedek alınamadı: $e');
+      if (mounted) snack(context, L.t('profile.yedek_alinamadi', {'hata': e}));
       return;
     }
     kapat();
@@ -119,18 +116,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final secim = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Yedek hazır'),
-        content: Text(
-          'Dosya boyutu: ${yedekBoyutMetni(bayt)}.\n\n'
-          '${kaydetOlur ? 'Telefona kaydet: açılan pencerede Drive\'ı ya da İndirilenler\'i seçebilirsiniz.\n\n' : ''}'
-          'Paylaş: Drive, WhatsApp, e-posta gibi uygulamalara gönderir.\n\n'
-          'Yedeği telefonun dışında da saklayın; yalnızca telefonda kalırsa uygulamayla birlikte gider.',
-        ),
+        title: Text(L.t('profile.yedek_hazir')),
+        content: Text(L.t('profile.yedek_hazir_metni', {'boyut': yedekBoyutMetni(bayt), 'kaydet': kaydetOlur ? L.t('profile.telefona_kaydet_aciklama') : ''})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
-          OutlinedButton(onPressed: () => Navigator.pop(ctx, 'paylas'), child: const Text('Paylaş')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L.t('profile.vazgec'))),
+          OutlinedButton(onPressed: () => Navigator.pop(ctx, 'paylas'), child: Text(L.t('profile.paylas'))),
           if (kaydetOlur)
-            FilledButton(onPressed: () => Navigator.pop(ctx, 'kaydet'), child: const Text('Telefona kaydet')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, 'kaydet'), child: Text(L.t('profile.telefona_kaydet'))),
         ],
       ),
     );
@@ -139,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (secim == 'kaydet') {
       try {
         final yol = await FilePicker.platform.saveFile(
-          dialogTitle: 'Yedeği nereye kaydedelim?',
+          dialogTitle: L.t('profile.yedegi_nereye_kaydedelim'),
           fileName: f.uri.pathSegments.last,
           bytes: await f.readAsBytes(),
           type: FileType.custom,
@@ -151,14 +143,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             await f.delete(); // geçici kopya telefonda yer tutmasın
           } catch (_) {}
         }
-        if (mounted) snack(context, tamamlandi ? 'Yedek kaydedildi.' : 'Kaydedilmedi.');
+        if (mounted) snack(context, tamamlandi ? L.t('profile.yedek_kaydedildi') : L.t('profile.kaydedilmedi'));
       } catch (e) {
-        if (mounted) snack(context, 'Yedek kaydedilemedi: $e');
+        if (mounted) snack(context, L.t('profile.yedek_kaydedilemedi', {'hata': e}));
       }
     } else {
       final r = await Share.shareXFiles(
         [XFile(f.path, mimeType: 'application/zip', name: f.uri.pathSegments.last)],
-        text: 'Compass Pro yedeği',
+        text: L.t('profile.compass_pro_yedegi'),
       );
       tamamlandi = r.status != ShareResultStatus.dismissed;
     }
@@ -166,7 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await s.setAyar('son_yedek', DateTime.now().toIso8601String());
     }
     if (mounted && sonuc.eksik > 0) {
-      snack(context, '${sonuc.eksik} fotoğraf/video telefonda bulunamadığı için yedeğe girmedi.');
+      snack(context, L.t('profile.eksik_medya', {'n': sonuc.eksik}));
     }
   }
 
@@ -174,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final sec = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['zip']);
     final yol = sec?.files.single.path;
     if (yol == null || !mounted) return;
-    final metin = ValueNotifier<String>('Yedek açılıyor');
+    final metin = ValueNotifier<String>(L.t('profile.yedek_aciliyor'));
     final kapat = _ilerlemePenceresi(metin);
     YedekOnizleme onizleme;
     try {
@@ -185,7 +177,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return;
     } catch (e) {
       kapat();
-      if (mounted) snack(context, 'Yedek açılamadı: $e');
+      if (mounted) snack(context, L.t('profile.yedek_acilamadi', {'hata': e}));
       return;
     }
     kapat();
@@ -205,29 +197,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return;
     }
     final tamam = await _onay(
-      'Yedekten geri yüklensin mi?',
-      '${onizleme.mulk} mülk ve ${onizleme.musteri} müşteri bulundu.\n\n'
-          'Bunlar telefondaki mevcut kayıtlara EKLENİR, hiçbir şey silinmez. Aynı yedeği iki kez '
-          'yüklerseniz kayıtlar iki kez görünür.',
-      'Geri yükle',
+      L.t('profile.yedekten_geri_yuklensin_mi'),
+      L.t('profile.geri_yukleme_onay', {'m': onizleme.mulk, 'c': onizleme.musteri}),
+      L.t('profile.geri_yukle'),
     );
     if (!tamam || !mounted) {
       await onizleme.temizle();
       return;
     }
-    final metin2 = ValueNotifier<String>('Geri yükleniyor');
+    final metin2 = ValueNotifier<String>(L.t('profile.geri_yukleniyor'));
     final kapat2 = _ilerlemePenceresi(metin2);
     try {
       final sonuc = await Yedek.geriYukle(s, onizleme, ilerleme: (t) => metin2.value = t);
       kapat2();
       if (mounted) {
         snack(context,
-            '${sonuc.mulk} mülk, ${sonuc.musteri} müşteri, ${sonuc.foto} fotoğraf ve ${sonuc.video} video geri yüklendi.'
-            '${sonuc.eksik > 0 ? ' ${sonuc.eksik} dosya yedekte bulunamadı.' : ''}');
+            L.t('profile.geri_yuklendi', {'m': sonuc.mulk, 'c': sonuc.musteri, 'f': sonuc.foto, 'v': sonuc.video}) +
+            (sonuc.eksik > 0 ? L.t('profile.dosya_bulunamadi', {'n': sonuc.eksik}) : ''));
       }
     } catch (e) {
       kapat2();
-      if (mounted) snack(context, 'Geri yüklenemedi: $e');
+      if (mounted) snack(context, L.t('profile.geri_yuklenemedi', {'hata': e}));
     } finally {
       await onizleme.temizle();
     }
@@ -243,27 +233,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _loaded = true;
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: AppBar(title: Text(L.t('profile.profil'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Card(
             child: ListTile(
               leading: Icon(s.isPro ? Icons.verified : Icons.workspace_premium_outlined),
-              title: Text(s.isPro ? 'Pro aktif' : 'Ücretsiz plan'),
+              title: Text(s.isPro ? L.t('profile.pro_aktif') : L.t('profile.ucretsiz_plan')),
               subtitle: Text(s.isPro
-                  ? 'Tüm sınırlar kaldırıldı.'
-                  : '${AppState.freeMulkLimit} mülk, ${AppState.freeMusteriLimit} müşteri, '
-                      'ayda ${AppState.freeDegerlemeAylik} değerleme'),
+                  ? L.t('profile.tum_sinirlar_kaldirildi')
+                  : L.t('profile.ucretsiz_limitler', {'m': AppState.freeMulkLimit, 'c': AppState.freeMusteriLimit, 'd': AppState.freeDegerlemeAylik})),
               trailing: s.isPro
                   ? null
                   : FilledButton(
                       onPressed: () => showPaywall(context),
-                      child: const Text('Pro\'ya geç')),
+                      child: Text(L.t('profile.pro_ya_gec'))),
             ),
           ),
-          const SectionTitle('Sunum bilgileri'),
-          const Text('PDF sunumların başlığında görünür.'),
+          SectionTitle(L.t('profile.sunum_bilgileri')),
+          Text(L.t('profile.pdf_sunumlarin_basliginda_gorunur')),
           const SizedBox(height: 8),
           Kart(
             color: s.isPro ? Renk.lacivertAcik : Renk.notrAcik,
@@ -276,10 +265,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Expanded(
                   child: Text(
                     s.isPro
-                        ? 'Pro olduğun için PDF ve ilan metinlerinin altında Compass Pro logosu yerine '
-                            'şirket bilgilerin yer alır. Aşağıdaki ad, ofis ve telefon alanlarını doldur.'
-                        : 'Ücretsiz planda PDF\'lerin altında Compass Pro logosu görünür. Pro\'da bunun '
-                            'yerine şirket bilgilerin (ad, ofis, telefon) yer alır.',
+                        ? L.t('profile.pro_oldugun_icin_pdf_ve')
+                        : L.t('profile.ucretsiz_planda_pdf_lerin_altinda'),
                     style: const TextStyle(fontSize: 13.5, height: 1.35),
                   ),
                 ),
@@ -287,24 +274,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          textField(_ad, 'Ad soyad'),
-          textField(_ofis, 'Ofis adı'),
-          textField(_tel, 'Telefon', keyboard: TextInputType.phone),
-          FilledButton(onPressed: () => _save(s), child: const Text('Kaydet')),
-          const SectionTitle('Veri ve yedek'),
+          textField(_ad, L.t('profile.ad_soyad')),
+          textField(_ofis, L.t('profile.ofis_adi')),
+          textField(_tel, L.t('profile.telefon'), keyboard: TextInputType.phone),
+          FilledButton(onPressed: () => _save(s), child: Text(L.t('profile.kaydet'))),
+          SectionTitle(L.t('profile.veri_ve_yedek')),
           Kart(
             color: Renk.kirmiziAcik,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Icon(Icons.warning_amber_rounded, color: Renk.kirmizi),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Verileriniz yalnızca bu telefonda saklanır; bizim sunucumuzda kopyası yoktur. '
-                    'Uygulamayı silerseniz, telefonu sıfırlarsanız ya da kaybederseniz mülkleriniz, '
-                    'müşterileriniz, fotoğraf ve videolarınız GERİ GELMEZ. Düzenli yedek alın ve '
-                    'yedeği telefon dışında (Google Drive, e-posta, bilgisayar) saklayın.',
+                    L.t('profile.verileriniz_yalnizca_bu_telefonda_'),
                     style: TextStyle(fontSize: 13.5, height: 1.35),
                   ),
                 ),
@@ -317,13 +301,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           FilledButton.icon(
             onPressed: () => _yedekAl(s),
             icon: const Icon(Icons.backup_outlined),
-            label: const Text('Yedek al'),
+            label: Text(L.t('profile.yedek_al')),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () => _geriYukle(s),
             icon: const Icon(Icons.restore_outlined),
-            label: const Text('Yedekten geri yükle'),
+            label: Text(L.t('profile.yedekten_geri_yukle')),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
@@ -332,11 +316,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               turIstegi.value++; // Ana kabuk dinler ve turu baştan başlatır.
             },
             icon: const Icon(Icons.tour_outlined),
-            label: const Text('Turu yeniden göster'),
+            label: Text(L.t('profile.turu_yeniden_goster')),
           ),
           const SizedBox(height: 16),
           Center(
-            child: Text('Derleme: $kSurum',
+            child: Text(L.t('profile.derleme', {'surum': kSurum}),
                 style: const TextStyle(fontSize: 12, color: Colors.black45)),
           ),
         ],

@@ -60,6 +60,7 @@ flutter:
     - assets/data/faiz.json
     - assets/data/adres.json
     - assets/data/sokak/
+    - assets/l10n/
     - assets/logo/amblem.png
     - assets/logo/amblem_ikon.png
     - assets/logo/amblem_kucuk.png

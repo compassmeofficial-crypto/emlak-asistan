@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -162,8 +163,8 @@ class MedyaBaslik extends StatelessWidget {
                   fontSize: 13,
                   color: toplam >= enCok ? Renk.kirmizi : Renk.soluk)),
           const SizedBox(width: 6),
-          const Flexible(
-            child: Text('en fazla, zorunlu değil',
+          Flexible(
+            child: Text(L.t('foto.en_fazla_zorunlu_degil'),
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Renk.soluk, fontSize: 11)),
           ),
         ]),
@@ -200,12 +201,12 @@ class _FotoSeciciState extends State<FotoSecici> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Galeriden seç'),
+            title: Text(L.t('foto.galeriden_sec')),
             onTap: () => Navigator.pop(ctx, false),
           ),
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Fotoğraf çek'),
+            title: Text(L.t('foto.fotograf_cek')),
             onTap: () => Navigator.pop(ctx, true),
           ),
         ]),
@@ -217,7 +218,7 @@ class _FotoSeciciState extends State<FotoSecici> {
       final adlar = await FotoDeposu.sec(kamera: kamera, kalan: FotoDeposu.enCok - widget.fotolar.length);
       if (adlar.isNotEmpty) widget.onEklendi(adlar, widget.tur);
     } catch (e) {
-      if (mounted) snack(context, 'Fotoğraf eklenemedi: $e');
+      if (mounted) snack(context, L.t('foto.eklenemedi', {'hata': e}));
     } finally {
       if (mounted) setState(() => _yukleniyor = false);
     }
@@ -231,7 +232,7 @@ class _FotoSeciciState extends State<FotoSecici> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${medyaTurleri[widget.tur]} fotoğraflar',
+        Text(L.t('foto.fotograflar_baslik', {'tur': medyaTurleri[widget.tur]}),
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
         const SizedBox(height: 8),
         SizedBox(
@@ -253,10 +254,10 @@ class _FotoSeciciState extends State<FotoSecici> {
                     ),
                     child: _yukleniyor
                         ? const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))
-                        : const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Icon(Icons.add_a_photo_outlined, color: Renk.lacivert),
                             SizedBox(height: 4),
-                            Text('Ekle', style: TextStyle(color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 12)),
+                            Text(L.t('foto.ekle'), style: TextStyle(color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 12)),
                           ]),
                   ),
                 ),
@@ -356,7 +357,7 @@ class _FotoGaleriState extends State<FotoGaleri> {
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       labelPadding: const EdgeInsets.symmetric(horizontal: 2),
                       label: Text(t == null
-                          ? 'Tümü (${widget.fotolar.length})'
+                          ? L.t('foto.tumu_n', {'n': widget.fotolar.length})
                           : '${medyaTurleri[t]} (${widget.fotolar.where((x) => x.tur == t).length})'),
                       selected: _filtre == t,
                       onSelected: (_) => _filtreSec(t),
@@ -475,12 +476,12 @@ class _VideoSeciciState extends State<VideoSecici> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: const Icon(Icons.video_library_outlined),
-            title: const Text('Galeriden video seç'),
+            title: Text(L.t('foto.galeriden_video_sec')),
             onTap: () => Navigator.pop(ctx, false),
           ),
           ListTile(
             leading: const Icon(Icons.videocam_outlined),
-            title: const Text('Video çek'),
+            title: Text(L.t('foto.video_cek')),
             onTap: () => Navigator.pop(ctx, true),
           ),
         ]),
@@ -492,7 +493,7 @@ class _VideoSeciciState extends State<VideoSecici> {
       final ad = await FotoDeposu.videoSec(kamera: kamera);
       if (ad != null) widget.onEklendi(ad, widget.tur);
     } catch (e) {
-      if (mounted) snack(context, 'Video eklenemedi: $e');
+      if (mounted) snack(context, L.t('foto.video_eklenemedi', {'hata': e}));
     } finally {
       if (mounted) setState(() => _yukleniyor = false);
     }
@@ -506,7 +507,7 @@ class _VideoSeciciState extends State<VideoSecici> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${medyaTurleri[widget.tur]} videolar',
+        Text(L.t('foto.videolar_baslik', {'tur': medyaTurleri[widget.tur]}),
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
         const SizedBox(height: 8),
         for (final v in buradakiler)
@@ -520,7 +521,7 @@ class _VideoSeciciState extends State<VideoSecici> {
               const SizedBox(width: 12),
               Expanded(child: _VideoBilgisi(v.ad)),
               IconButton(
-                tooltip: 'Videoyu kaldır',
+                tooltip: L.t('foto.videoyu_kaldir'),
                 icon: const Icon(Icons.close, color: Colors.white),
                 onPressed: () => widget.onKaldirildi(v.ad),
               ),
@@ -539,15 +540,15 @@ class _VideoSeciciState extends State<VideoSecici> {
               ),
               child: _yukleniyor
                   ? const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))
-                  : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(Icons.video_call_outlined, color: Renk.lacivert),
                       SizedBox(width: 8),
-                      Text('Video ekle', style: TextStyle(color: Renk.lacivert, fontWeight: FontWeight.w700)),
+                      Text(L.t('foto.video_ekle'), style: TextStyle(color: Renk.lacivert, fontWeight: FontWeight.w700)),
                     ]),
             ),
           )
         else if (buradakiler.isEmpty)
-          const Text('Video sınırına ulaşıldı. Yer açmak için başka bir videoyu kaldırın.',
+          Text(L.t('foto.video_sinirina_ulasildi_yer_acmak'),
               style: TextStyle(color: Renk.soluk, fontSize: 12)),
       ]),
     );
@@ -562,7 +563,7 @@ class _VideoBilgisi extends StatelessWidget {
   Widget build(BuildContext context) => FutureBuilder<int>(
         future: FotoDeposu.boyut(ad),
         builder: (_, s) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Video eklendi', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(L.t('foto.video_eklendi'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
           if ((s.data ?? 0) > 0)
             Text(_boyutMetni(s.data!), style: const TextStyle(color: Colors.white70, fontSize: 12)),
         ]),
@@ -583,13 +584,13 @@ class VideoBolumu extends StatelessWidget {
         if (videolar.any((v) => v.tur == t)) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 8, left: 2),
-            child: Text('${medyaTurleri[t]} videolar',
+            child: Text(L.t('foto.videolar_baslik', {'tur': medyaTurleri[t]}),
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           ),
           for (final e in videolar.where((v) => v.tur == t).toList().asMap().entries)
             MulkVideo(e.value.ad,
                 key: ValueKey('oynatici-${e.value.ad}'),
-                etiket: 'Video ${e.key + 1}'),
+                etiket: L.t('foto.video_n', {'n': e.key + 1})),
         ],
     ]);
   }
@@ -627,7 +628,7 @@ class _MulkVideoState extends State<MulkVideo> {
     setState(() => _aciliyor = true);
     try {
       final f = await FotoDeposu.dosya(widget.ad);
-      if (!await f.exists()) throw const FileSystemException('Video dosyası bulunamadı');
+      if (!await f.exists()) throw FileSystemException(L.t('foto.video_dosyasi_bulunamadi'));
       final c = VideoPlayerController.file(f);
       await c.initialize();
       c.addListener(() {
@@ -665,9 +666,9 @@ class _MulkVideoState extends State<MulkVideo> {
     final c = _c;
     Widget govde;
     if (_hata) {
-      govde = const AspectRatio(
+      govde = AspectRatio(
         aspectRatio: 16 / 9,
-        child: Center(child: Text('Video açılamadı.', style: TextStyle(color: Colors.white70))),
+        child: Center(child: Text(L.t('foto.video_acilamadi'), style: TextStyle(color: Colors.white70))),
       );
     } else if (c == null && !widget.tamEkran) {
       // Kapalı hâl: dar bir satır. Fotoğraf boyunda siyah kutular sayfayı uzatıyordu.
@@ -684,7 +685,7 @@ class _MulkVideoState extends State<MulkVideo> {
                 : const Icon(Icons.play_circle_fill, color: Colors.white, size: 32),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(widget.etiket ?? 'Video',
+              child: Text(widget.etiket ?? L.t('foto.video'),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
             ),
             FutureBuilder<int>(
@@ -734,7 +735,7 @@ class _MulkVideoState extends State<MulkVideo> {
           padding: const EdgeInsets.fromLTRB(12, 0, 4, 6),
           child: Row(children: [
             IconButton(
-              tooltip: oynuyor ? 'Duraklat' : 'Oynat',
+              tooltip: oynuyor ? L.t('foto.duraklat') : L.t('foto.oynat'),
               icon: Icon(oynuyor ? Icons.pause : Icons.play_arrow, color: Colors.white),
               onPressed: () => oynuyor ? c.pause() : c.play(),
             ),
@@ -743,7 +744,7 @@ class _MulkVideoState extends State<MulkVideo> {
             const Spacer(),
             if (!widget.tamEkran)
               IconButton(
-                tooltip: 'Tam ekran',
+                tooltip: L.t('foto.tam_ekran'),
                 icon: const Icon(Icons.fullscreen, color: Colors.white),
                 onPressed: () {
                   c.pause();

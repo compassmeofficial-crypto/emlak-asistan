@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -13,8 +14,8 @@ import 'pdf_imza.dart';
 
 /// Müşteriye gönderilen yatırım sunumu (A4, 4 sayfa).
 class YatirimPdf {
-  static final NumberFormat _tl =
-      NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0);
+  static NumberFormat get _tl =>
+      NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
 
   static const _lacivert = PdfColor.fromInt(0xFF0B1F3A);
   static const _lacivertAcik = PdfColor.fromInt(0xFFE8EEF7);
@@ -25,7 +26,7 @@ class YatirimPdf {
 
   static String tl(double v) => _tl.format(v);
   static String yuzde(double v, {int hane = 1}) =>
-      '%${v.toStringAsFixed(hane).replaceAll('.', ',')}';
+      L.p('ortak.yuzde', {'n': L.sayi(v, hane)});
 
   static late pw.Font _sans, _sansBold, _serif, _serifBold;
 
@@ -80,7 +81,7 @@ class YatirimPdf {
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Text(ofis.isEmpty ? 'GAYRİMENKUL DANIŞMANLIĞI' : ofis.toUpperCase(),
+            pw.Text(ofis.isEmpty ? L.p('yatirim_pdf.gayrimenkul_danismanligi') : ofis.toUpperCase(),
                 style: _s(8, color: _soluk, bold: true)),
             pw.Text(sayfa, style: _s(8, color: _soluk)),
           ],
@@ -141,18 +142,18 @@ class YatirimPdf {
         pw.Row(children: [
           pw.Container(width: 8, height: 8, color: _lacivert),
           pw.SizedBox(width: 4),
-          pw.Text('Mülkün son değeri', style: _s(8, color: _soluk)),
+          pw.Text(L.p('yatirim_pdf.mulkun_son_degeri'), style: _s(8, color: _soluk)),
           pw.SizedBox(width: 12),
           pw.Container(width: 8, height: 8, color: _kirmizi),
           pw.SizedBox(width: 4),
-          pw.Text('Toplam net kira', style: _s(8, color: _soluk)),
+          pw.Text(L.p('yatirim_pdf.toplam_net_kira'), style: _s(8, color: _soluk)),
         ]),
       ],
     );
   }
 
   static String _senaryoAciklama(Senaryo s) =>
-      'Değer ${yuzde(s.degerArtisYuzde)} / yıl\nKira ${yuzde(s.kiraArtisYuzde)} / yıl';
+      L.p('yatirim_pdf.senaryo_aciklama', {'d': yuzde(s.degerArtisYuzde), 'k': yuzde(s.kiraArtisYuzde)});
 
   static Future<Uint8List> bytes({
     required Mulk mulk,
@@ -167,15 +168,15 @@ class YatirimPdf {
   }) async {
     await _yukle();
     final doc = pw.Document(
-      title: 'Yatırım sunumu',
+      title: L.p('yatirim_pdf.yatirim_sunumu'),
       author: danisman.isEmpty ? ofis : danisman,
     );
     final kira = Yatirim.kiraGetirisi(girdi);
     final sonuclar = [for (final s in senaryolar) Yatirim.hesapla(girdi, s)];
     final turAd =
         mulkTurleri[mulk.tur] ?? mulk.tur;
-    final islemAd = mulk.islem == 'kiralik' ? 'Kiralık' : 'Satılık';
-    final tarihMetin = DateFormat('d MMMM y', 'tr_TR').format(tarih);
+    final islemAd = mulk.islem == 'kiralik' ? L.p('yatirim_pdf.kiralik') : L.p('yatirim_pdf.satilik');
+    final tarihMetin = DateFormat('d MMMM y', L.intlYerel).format(tarih);
     final imzaBlok = await PdfImza.blok(
       ucretsiz: imza,
       danisman: danisman,
@@ -197,18 +198,18 @@ class YatirimPdf {
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(ofis.isEmpty ? 'GAYRİMENKUL DANIŞMANLIĞI' : ofis.toUpperCase(),
+            pw.Text(ofis.isEmpty ? L.p('yatirim_pdf.gayrimenkul_danismanligi') : ofis.toUpperCase(),
                 style: _s(10, color: _acikYazi, bold: true)),
             pw.Spacer(),
             pw.Container(width: 48, height: 4, color: _kirmizi),
             pw.SizedBox(height: 18),
-            pw.Text('YATIRIM SUNUMU', style: _s(11, color: _acikYazi, bold: true)),
+            pw.Text(L.p('yatirim_pdf.yatirim_sunumu_2'), style: _s(11, color: _acikYazi, bold: true)),
             pw.SizedBox(height: 10),
-            pw.Text(mulk.baslik.isEmpty ? '$islemAd $turAd' : mulk.baslik,
+            pw.Text(mulk.baslik.isEmpty ? L.p('yatirim_pdf.tur_islem', {'islem': islemAd, 'tur': turAd}) : mulk.baslik,
                 style: _s(30, color: PdfColors.white, bold: true, serif: true)),
             pw.SizedBox(height: 10),
             pw.Text(
-                '$islemAd $turAd${mulk.konum.isEmpty ? '' : ' · ${mulk.konum}'}',
+                L.p('yatirim_pdf.tur_islem', {'islem': islemAd, 'tur': turAd}) + (mulk.konum.isEmpty ? '' : ' · ${mulk.konum}'),
                 style: _s(13, color: _acikYazi)),
             pw.SizedBox(height: 28),
             pw.Text(tl(girdi.alisFiyati),
@@ -237,24 +238,24 @@ class YatirimPdf {
       build: (_) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          _ust(ofis, 'Mülk özeti'),
-          _baslik('Mülk özeti'),
+          _ust(ofis, L.p('yatirim_pdf.mulk_ozeti')),
+          _baslik(L.p('yatirim_pdf.mulk_ozeti')),
           pw.Row(children: [
-            _kutu('Brüt alan', '${mulk.m2.toStringAsFixed(0)} m²'),
-            if (mulk.yapili && mulk.oda > 0) _kutu('Oda', '${mulk.oda}'),
+            _kutu(L.p('yatirim_pdf.brut_alan'), '${mulk.m2.toStringAsFixed(0)} m²'),
+            if (mulk.yapili && mulk.oda > 0) _kutu(L.p('yatirim_pdf.oda'), '${mulk.oda}'),
             if (mulk.yapili)
-              _kutu('Kat',
+              _kutu(L.p('yatirim_pdf.kat'),
                   mulk.toplamKat == null ? '${mulk.kat}' : '${mulk.kat}/${mulk.toplamKat}'),
-            if (mulk.yapili) _kutu('Bina yaşı', '${mulk.binaYasi}'),
+            if (mulk.yapili) _kutu(L.p('yatirim_pdf.bina_yasi'), '${mulk.binaYasi}'),
           ]),
           pw.SizedBox(height: 8),
           pw.Row(children: [
             if (mulk.m2 > 0)
-              _kutu('Birim fiyat', '${tl(girdi.alisFiyati / mulk.m2)}/m²'),
-            if (mulk.yapili) _kutu('Asansör', mulk.asansor ? 'Var' : 'Yok'),
-            if (mulk.yapili) _kutu('Otopark', mulk.otopark ? 'Var' : 'Yok'),
+              _kutu(L.p('yatirim_pdf.birim_fiyat'), '${tl(girdi.alisFiyati / mulk.m2)}/m²'),
+            if (mulk.yapili) _kutu(L.p('yatirim_pdf.asansor'), mulk.asansor ? L.p('yatirim_pdf.var') : L.p('yatirim_pdf.yok')),
+            if (mulk.yapili) _kutu(L.p('yatirim_pdf.otopark'), mulk.otopark ? L.p('yatirim_pdf.var') : L.p('yatirim_pdf.yok')),
           ]),
-          _baslik('Fiyatın piyasadaki konumu'),
+          _baslik(L.p('yatirim_pdf.fiyatin_piyasadaki_konumu')),
           pw.Container(
             width: double.infinity,
             padding: const pw.EdgeInsets.all(14),
@@ -269,20 +270,18 @@ class YatirimPdf {
                 if (konum.yeterli) ...[
                   pw.SizedBox(height: 8),
                   pw.Text(
-                      'Bu mülk: ${tl(konum.mulkBirim)}/m²   ·   '
-                      'Emsal ortancası: ${tl(konum.medyanBirim!)}/m²   ·   '
-                      'Emsal sayısı: ${konum.emsalSayisi}',
+                      L.p('yatirim_pdf.bu_mulk', {'birim': tl(konum.mulkBirim), 'medyan': tl(konum.medyanBirim!), 'n': konum.emsalSayisi}),
                       style: _s(9.5, color: _soluk)),
                   pw.SizedBox(height: 4),
                   pw.Text(
-                      'Emsaller, danışmanın son 12 ayda kapattığı benzer işlerden alınmıştır.',
+                      L.p('yatirim_pdf.emsaller_danismanin_son_12_ayda'),
                       style: _s(8.5, color: _soluk)),
                 ],
               ],
             ),
           ),
           if (mulk.notlar.trim().isNotEmpty) ...[
-            _baslik('Danışman notu'),
+            _baslik(L.p('yatirim_pdf.danisman_notu')),
             pw.Text(mulk.notlar.trim(), style: _s(10.5)),
           ],
           pw.Spacer(),
@@ -299,17 +298,17 @@ class YatirimPdf {
       build: (_) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          _ust(ofis, 'Getiri ve senaryolar'),
-          _baslik('Kira getirisi (1. yıl)'),
+          _ust(ofis, L.p('yatirim_pdf.getiri_ve_senaryolar')),
+          _baslik(L.p('yatirim_pdf.kira_getirisi_1_yil')),
           pw.Row(children: [
-            _kutu('Brüt getiri', yuzde(kira.brutYuzde, hane: 2)),
-            _kutu('Net getiri', yuzde(kira.netYuzde, hane: 2)),
-            _kutu('Geri dönüş',
-                kira.geriDonusYili == null ? '-' : '${kira.geriDonusYili!.toStringAsFixed(1).replaceAll('.', ',')} yıl'),
+            _kutu(L.p('yatirim_pdf.brut_getiri'), yuzde(kira.brutYuzde, hane: 2)),
+            _kutu(L.p('yatirim_pdf.net_getiri'), yuzde(kira.netYuzde, hane: 2)),
+            _kutu(L.p('yatirim_pdf.geri_donus'),
+                kira.geriDonusYili == null ? '-' : L.p('calculators.n_yil', {'n': L.sayi(kira.geriDonusYili!, 1)})),
           ]),
-          _baslik('${girdi.yil} yıllık senaryolar'),
+          _baslik(L.p('yatirim_pdf.yillik_senaryolar', {'n': girdi.yil})),
           pw.TableHelper.fromTextArray(
-            headers: ['', 'Varsayım', 'Son değer', 'Net kira', 'Toplam kazanç', 'Yıllık'],
+            headers: ['', L.p('yatirim_pdf.varsayim'), L.p('yatirim_pdf.son_deger'), L.p('yatirim_pdf.net_kira'), L.p('yatirim_pdf.toplam_kazanc'), L.p('yatirim_pdf.yillik')],
             data: [
               for (var i = 0; i < senaryolar.length; i++)
                 [
@@ -337,14 +336,14 @@ class YatirimPdf {
           ),
           pw.SizedBox(height: 6),
           pw.Text(
-              '"Yıllık", son değer ve net kira toplamının yatırılan tutara göre yaklaşık yıllık bileşik getirisidir.',
+              L.p('yatirim_pdf.yillik_son_deger_ve_net'),
               style: _s(8, color: _soluk)),
-          _baslik('Senaryolara göre toplam değer'),
+          _baslik(L.p('yatirim_pdf.senaryolara_gore_toplam_deger')),
           _grafik(senaryolar, sonuclar),
           if (sonuclar[orta].ok) ...[
-            _baslik('${senaryolar[orta].ad} senaryo: yıl yıl'),
+            _baslik(L.p('yatirim_pdf.yil_yil', {'ad': senaryolar[orta].ad})),
             pw.TableHelper.fromTextArray(
-              headers: ['Yıl', 'Tahmini değer', 'Net kira'],
+              headers: [L.p('yatirim_pdf.yil'), L.p('yatirim_pdf.tahmini_deger'), L.p('yatirim_pdf.net_kira')],
               data: [
                 for (final y in sonuclar[orta].yillar)
                   ['${y.yil}', tl(y.deger), tl(y.netKira)],
@@ -383,21 +382,20 @@ class YatirimPdf {
       build: (_) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          _ust(ofis, 'Varsayımlar ve riskler'),
-          _baslik('Hesapta kullanılan varsayımlar'),
-          madde('Alış fiyatı: ${tl(girdi.alisFiyati)}'),
+          _ust(ofis, L.p('yatirim_pdf.varsayimlar_ve_riskler')),
+          _baslik(L.p('yatirim_pdf.hesapta_kullanilan_varsayimlar')),
+          madde(L.p('yatirim_pdf.alis_fiyati', {'tutar': tl(girdi.alisFiyati)})),
           if (girdi.alisMasrafiYuzde > 0)
-            madde('Alım masrafları: ${yuzde(girdi.alisMasrafiYuzde)} (yatırılan tutar: '
-                '${tl(girdi.alisFiyati * (1 + girdi.alisMasrafiYuzde / 100))})'),
-          madde('Aylık kira (1. yıl): ${tl(girdi.aylikKira)}, aylık gider: ${tl(girdi.aylikGider)} (gider sabit varsayıldı)'),
-          madde('Süre: ${girdi.yil} yıl. Değer ve kira artışları yıllık bileşik uygulanmıştır.'),
-          madde('Vergiler, finansman maliyeti, boş kalma süresi ve enflasyon hesaba katılmamıştır.'),
-          _baslik('Dikkat edilmesi gereken riskler'),
-          madde('Piyasa riski: konut ve arsa fiyatları düşebilir veya uzun süre yatay kalabilir.'),
-          madde('Likidite riski: mülkü istenen zamanda istenen fiyattan satmak mümkün olmayabilir.'),
-          madde('Kira riski: kiracı bulunamayabilir, kira beklenenden düşük veya geç tahsil edilebilir.'),
-          madde('Maliyet riski: aidat, bakım, vergi ve harçlar getiriyi azaltabilir.'),
-          _baslik('Önemli bilgilendirme'),
+            madde(L.p('yatirim_pdf.alim_masraflari', {'yuzde': yuzde(girdi.alisMasrafiYuzde), 'tutar': tl(girdi.alisFiyati * (1 + girdi.alisMasrafiYuzde / 100))})),
+          madde(L.p('yatirim_pdf.aylik_kira_gider', {'kira': tl(girdi.aylikKira), 'gider': tl(girdi.aylikGider)})),
+          madde(L.p('yatirim_pdf.sure', {'n': girdi.yil})),
+          madde(L.p('yatirim_pdf.vergiler_finansman_maliyeti_bos_ka')),
+          _baslik(L.p('yatirim_pdf.dikkat_edilmesi_gereken_riskler')),
+          madde(L.p('yatirim_pdf.piyasa_riski_konut_ve_arsa')),
+          madde(L.p('yatirim_pdf.likidite_riski_mulku_istenen_zaman')),
+          madde(L.p('yatirim_pdf.kira_riski_kiraci_bulunamayabilir_')),
+          madde(L.p('yatirim_pdf.maliyet_riski_aidat_bakim_vergi')),
+          _baslik(L.p('yatirim_pdf.onemli_bilgilendirme')),
           pw.Container(
             width: double.infinity,
             padding: const pw.EdgeInsets.all(12),
@@ -416,9 +414,9 @@ class YatirimPdf {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text('Sorularınız için', style: _s(9, color: _acikYazi)),
+                pw.Text(L.p('yatirim_pdf.sorulariniz_icin'), style: _s(9, color: _acikYazi)),
                 pw.SizedBox(height: 4),
-                pw.Text(danisman.isEmpty ? (ofis.isEmpty ? 'Danışmanınız' : ofis) : danisman,
+                pw.Text(danisman.isEmpty ? (ofis.isEmpty ? L.p('yatirim_pdf.danismaniniz') : ofis) : danisman,
                     style: _s(15, color: PdfColors.white, bold: true, serif: true)),
                 if (telefon.isNotEmpty)
                   pw.Text(telefon, style: _s(11, color: PdfColors.white)),

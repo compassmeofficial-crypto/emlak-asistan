@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'package:flutter/foundation.dart';
 
 import 'db.dart';
@@ -74,8 +75,7 @@ class AppState extends ChangeNotifier {
   Future<String?> saveMulk(Mulk m) async {
     if (m.id == null) {
       if (!isPro && mulkLimitiDoldu(mulkler)) {
-        return 'Ücretsiz planda en çok $freeMulkLimit mülk eklenebilir. '
-            'Sınırsız kayıt için Pro\'ya geçin.';
+        return L.t('app_state.mulk_limit', {'n': freeMulkLimit});
       }
       m.id = await db.insert('mulk', m.toMap());
     } else {
@@ -100,8 +100,7 @@ class AppState extends ChangeNotifier {
   Future<String?> saveMusteri(Musteri m) async {
     if (m.id == null) {
       if (!isPro && musteriler.length >= freeMusteriLimit) {
-        return 'Ücretsiz planda en çok $freeMusteriLimit müşteri eklenebilir. '
-            'Sınırsız kayıt için Pro\'ya geçin.';
+        return L.t('app_state.musteri_limit', {'n': freeMusteriLimit});
       }
       m.id = await db.insert('musteri', m.toMap());
     } else {
@@ -237,8 +236,7 @@ class AppState extends ChangeNotifier {
     final sayac = int.tryParse(ayar[_degerlemeSayacAnahtari(now)] ?? '') ?? 0;
     final used = sayilan > sayac ? sayilan : sayac;
     if (used >= freeDegerlemeAylik) {
-      return 'Ücretsiz planda ayda $freeDegerlemeAylik değerleme yapılabilir. '
-          'Sınırsız değerleme için Pro\'ya geçin.';
+      return L.t('app_state.degerleme_limit', {'n': freeDegerlemeAylik});
     }
     return null;
   }

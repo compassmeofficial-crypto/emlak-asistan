@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart' show Color, IconData, Icons;
@@ -7,15 +8,15 @@ DateTime? _d(Object? v) => v == null ? null : DateTime.tryParse(v as String);
 double _n(Object? v) => (v as num?)?.toDouble() ?? 0;
 
 /// Mülk türleri (kayıtta saklanan değer: görünen ad). Sıra seçim ekranındaki sıradır.
-const Map<String, String> mulkTurleri = {
-  'daire': 'Daire',
-  'mustakil': 'Müstakil ev',
-  'villa': 'Villa',
-  'isyeri': 'İşyeri',
-  'otel': 'Otel',
-  'depo': 'Depo / fabrika',
-  'arsa': 'Arsa',
-  'tarla': 'Tarla / bağ-bahçe',
+Map<String, String> get mulkTurleri => {
+  'daire': L.t('models.daire'),
+  'mustakil': L.t('models.mustakil_ev'),
+  'villa': L.t('models.villa'),
+  'isyeri': L.t('models.isyeri'),
+  'otel': L.t('models.otel'),
+  'depo': L.t('models.depo_fabrika'),
+  'arsa': L.t('models.arsa'),
+  'tarla': L.t('models.tarla_bag_bahce'),
 };
 
 /// Fiyat verileri üç ana grupta tutulur: konut ('daire'), ticari ('isyeri'), arazi ('arsa').
@@ -36,7 +37,7 @@ String anaTur(String tur) {
 }
 
 /// Fotoğraf/video kategorileri. "Genel", kategori seçmeden eklenenlerin yeridir.
-const Map<String, String> medyaTurleri = {'genel': 'Genel', 'ic': 'İç mekan', 'dis': 'Dış mekan'};
+Map<String, String> get medyaTurleri => {'genel': L.t('models.genel'), 'ic': L.t('models.ic_mekan'), 'dis': L.t('models.dis_mekan')};
 
 /// Bir mülkün fotoğrafı ya da videosu: cihazdaki dosya adı ve kategorisi ('genel', 'ic', 'dis').
 class MedyaKaydi {
@@ -119,7 +120,7 @@ class Mulk {
   /// Liste satırı için ölçü: "120 m² · 3 oda"; arsada yalnızca m².
   String get olcuMetni {
     final parts = <String>['${m2.toStringAsFixed(0)} m²'];
-    if (yapili && oda > 0) parts.add('$oda oda');
+    if (yapili && oda > 0) parts.add(L.t('models.n_oda', {'n': oda}));
     return parts.join(' · ');
   }
 
@@ -190,18 +191,18 @@ class Mulk {
       );
 }
 
-const musteriTurleri = {
-  'alici': 'Alıcı',
-  'kiraci': 'Kiracı',
-  'satici': 'Satıcı',
+Map<String, String> get musteriTurleri => {
+  'alici': L.t('models.alici'),
+  'kiraci': L.t('models.kiraci'),
+  'satici': L.t('models.satici'),
 };
 
-const asamalar = {
-  'aday': 'Aday',
-  'gosterim': 'Gösterim',
-  'pazarlik': 'Pazarlık',
-  'kapanis': 'Kapanış',
-  'kayip': 'Kayıp',
+Map<String, String> get asamalar => {
+  'aday': L.t('models.aday'),
+  'gosterim': L.t('models.gosterim'),
+  'pazarlik': L.t('models.pazarlik'),
+  'kapanis': L.t('models.kapanis'),
+  'kayip': L.t('models.kayip'),
 };
 
 class Musteri {
@@ -411,12 +412,12 @@ class RandevuTuru {
   final IconData simge;
   final Color renk;
 
-  static const gosterim = RandevuTuru('gosterim', 'Gösterim', Icons.home_work_outlined, Color(0xFF1D3B6E));
-  static const tapu = RandevuTuru('tapu', 'Tapu işlemi', Icons.assignment_turned_in_outlined, Color(0xFFC8102E));
-  static const gorusme = RandevuTuru('gorusme', 'Görüşme', Icons.handshake_outlined, Color(0xFF3B6FB6));
-  static const cekim = RandevuTuru('cekim', 'Fotoğraf çekimi', Icons.photo_camera_outlined, Color(0xFFB8892E));
-  static const arama = RandevuTuru('arama', 'Telefon', Icons.call_outlined, Color(0xFF5B6B82));
-  static const diger = RandevuTuru('diger', 'Diğer', Icons.event_note_outlined, Color(0xFF8A97AB));
+  static const gosterim = RandevuTuru('gosterim', L.t('models.gosterim'), Icons.home_work_outlined, Color(0xFF1D3B6E));
+  static const tapu = RandevuTuru('tapu', L.t('models.tapu_islemi'), Icons.assignment_turned_in_outlined, Color(0xFFC8102E));
+  static const gorusme = RandevuTuru('gorusme', L.t('models.gorusme'), Icons.handshake_outlined, Color(0xFF3B6FB6));
+  static const cekim = RandevuTuru('cekim', L.t('models.fotograf_cekimi'), Icons.photo_camera_outlined, Color(0xFFB8892E));
+  static const arama = RandevuTuru('arama', L.t('models.telefon'), Icons.call_outlined, Color(0xFF5B6B82));
+  static const diger = RandevuTuru('diger', L.t('models.diger'), Icons.event_note_outlined, Color(0xFF8A97AB));
 
   static const liste = [gosterim, tapu, gorusme, cekim, arama, diger];
 

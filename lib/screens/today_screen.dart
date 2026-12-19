@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import '../tur.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import '../ui.dart';
 import '../widgets.dart';
 import 'ana_kart.dart';
 import 'customers_screen.dart';
+import 'dil_menusu.dart';
 import 'plan_screen.dart';
 import 'profile_screen.dart';
 import '../yedek.dart';
@@ -19,9 +21,9 @@ class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
 
   static String selam(DateTime now) {
-    if (now.hour < 12) return 'Günaydın';
-    if (now.hour < 18) return 'İyi günler';
-    return 'İyi akşamlar';
+    if (now.hour < 12) return L.t('today.gunaydin');
+    if (now.hour < 18) return L.t('today.iyi_gunler');
+    return L.t('today.iyi_aksamlar');
   }
 
   @override
@@ -62,6 +64,7 @@ class TodayScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
+            const DilDugmesi(),
             KeyedSubtree(
               key: turKartAnahtari,
               child: AnaKart(
@@ -94,9 +97,9 @@ class TodayScreen extends StatelessWidget {
                 yetki: expiring.length,
               ),
             ),
-            Bolum('Hatırlatıcılar', sayi: bekleyen == 0 ? null : bekleyen),
+            Bolum(L.t('today.hatirlaticilar'), sayi: bekleyen == 0 ? null : bekleyen),
             if (bekleyen == 0)
-              const _Bos('Bugün için bekleyen hatırlatıcı veya randevu yok.'),
+              _Bos(L.t('today.bugun_icin_bekleyen_hatirlatici_ve')),
             for (final r in bugunRandevu)
               _RandevuSatiri(
                 r: r,
@@ -133,9 +136,9 @@ class TodayScreen extends StatelessWidget {
                           ),
                   ),
                 ),
-            Bolum('Yetki süresi dolacaklar', sayi: expiring.isEmpty ? null : expiring.length),
+            Bolum(L.t('today.yetki_suresi_dolacaklar'), sayi: expiring.isEmpty ? null : expiring.length),
             if (expiring.isEmpty)
-              const _Bos('Önümüzdeki 30 günde biten yetki yok.')
+              _Bos(L.t('today.onumuzdeki_30_gunde_biten_yetki'))
             else
               for (final m in expiring)
                 Kart(
@@ -153,7 +156,7 @@ class TodayScreen extends StatelessWidget {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w700, fontSize: 15)),
                             const SizedBox(height: 2),
-                            Text('Bitiş: ${fmtDate(m.yetkiBitis!)}',
+                            Text(L.t('today.bitis_tarih', {'tarih': fmtDate(m.yetkiBitis!)}),
                                 style: const TextStyle(
                                     color: Renk.soluk, fontSize: 13)),
                           ],
@@ -163,9 +166,9 @@ class TodayScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-            Bolum('Müşteri eşleşmesi olanlar', sayi: matches.isEmpty ? null : matches.length),
+            Bolum(L.t('today.musteri_eslesmesi_olanlar'), sayi: matches.isEmpty ? null : matches.length),
             if (matches.isEmpty)
-              const _Bos('Eşleşme yok. Müşterilere talep ekleyince burada görünür.')
+              _Bos(L.t('today.eslesme_yok_musterilere_talep_ekle'))
             else
               for (final e in matches.take(5))
                 Kart(
@@ -188,7 +191,7 @@ class TodayScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Hap('${e.value} müşteri', ton: HapTonu.lacivert),
+                      Hap(L.t('today.n_musteri', {'n': e.value}), ton: HapTonu.lacivert),
                     ],
                   ),
                 ),
@@ -200,9 +203,9 @@ class TodayScreen extends StatelessWidget {
 
   static String _kalan(DateTime bitis, DateTime now) {
     final g = bitis.difference(now).inDays;
-    if (bitis.isBefore(now)) return 'Süresi doldu';
-    if (g == 0) return 'Bugün bitiyor';
-    return '$g gün kaldı';
+    if (bitis.isBefore(now)) return L.t('today.suresi_doldu');
+    if (g == 0) return L.t('today.bugun_bitiyor');
+    return L.t('today.n_gun_kaldi', {'n': g});
   }
 }
 
@@ -239,10 +242,10 @@ class _RandevuSatiri extends StatelessWidget {
         subtitle: Text([
           if (r.baslik.trim().isNotEmpty) t.ad,
           if (musteri != null && musteri!.isNotEmpty) musteri!,
-          if (gecti) 'saati geçti',
+          if (gecti) L.t('today.saati_gecti'),
         ].join(' · ')),
         secondary: IconButton(
-          tooltip: 'Ajandada aç',
+          tooltip: L.t('today.ajandada_ac'),
           icon: Icon(t.simge, color: t.renk),
           onPressed: onAc,
         ),
@@ -304,7 +307,7 @@ class _Ozet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('PORTFÖYÜN',
+          Text(L.t('today.portfoyun'),
               style: TextStyle(
                   color: Color(0xFFB9C6DD),
                   fontSize: 11,
@@ -314,9 +317,9 @@ class _Ozet extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              hucre('Aktif mülk', aktif),
-              hucre('Müşteri', musteri),
-              hucre('Yetkisi biten', yetki, uyari: true),
+              hucre(L.t('today.aktif_mulk'), aktif),
+              hucre(L.t('today.musteri'), musteri),
+              hucre(L.t('today.yetkisi_biten'), yetki, uyari: true),
             ],
           ),
         ],

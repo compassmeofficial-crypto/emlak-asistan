@@ -1,3 +1,5 @@
+import 'dil_menusu.dart';
+import '../l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -21,8 +23,10 @@ class YatirimScreen extends StatefulWidget {
 }
 
 class _SenaryoAlan {
-  _SenaryoAlan(this.ad);
-  final String ad;
+  _SenaryoAlan(this.anahtar);
+  final String anahtar;
+  /// Adı her seferinde o anki dilde (ekran ya da PDF) üretilir.
+  String get ad => L.t(anahtar);
   final deger = TextEditingController();
   final kira = TextEditingController();
   void dispose() {
@@ -39,9 +43,9 @@ class _YatirimScreenState extends State<YatirimScreen> {
   final _masraf = TextEditingController(text: '0');
   final _yil = TextEditingController(text: '5');
   final _alanlar = [
-    _SenaryoAlan('Temkinli'),
-    _SenaryoAlan('Beklenen'),
-    _SenaryoAlan('İyimser'),
+    _SenaryoAlan('yatirim.temkinli'),
+    _SenaryoAlan('yatirim.beklenen'),
+    _SenaryoAlan('yatirim.iyimser'),
   ];
   bool _isleniyor = false;
 
@@ -81,8 +85,10 @@ class _YatirimScreenState extends State<YatirimScreen> {
   Future<void> _pdf() async {
     if (!_form.currentState!.validate()) return;
     final s = context.read<AppState>();
+    if (await pdfDiliSor(context) == null || !mounted) return;
     setState(() => _isleniyor = true);
     try {
+      await L.pdfIcinCalistir(() async {
       final b = await YatirimPdf.bytes(
         mulk: widget.mulk,
         girdi: _girdi(),
@@ -94,18 +100,19 @@ class _YatirimScreenState extends State<YatirimScreen> {
         tarih: DateTime.now(),
         imza: !s.isPro,
       );
-      final baslik = widget.mulk.baslik.trim().isEmpty ? 'Mülk' : widget.mulk.baslik;
-      await PdfService.shareBytes(b, 'Yatırım sunumu - $baslik', text: widget.mulk.baslik);
+      final baslik = widget.mulk.baslik.trim().isEmpty ? L.p('yatirim.mulk') : widget.mulk.baslik;
+      await PdfService.shareBytes(b, L.p('yatirim.sunum_baslik', {'baslik': baslik}), text: widget.mulk.baslik);
+      });
     } catch (e) {
-      if (mounted) snack(context, 'Sunum oluşturulamadı: $e');
+      if (mounted) snack(context, L.t('yatirim.sunum_olusturulamadi', {'hata': e}));
     } finally {
       if (mounted) setState(() => _isleniyor = false);
     }
   }
 
   String? _zorunlu(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Zorunlu';
-    if (parseNum(v) == null) return 'Sayı girin';
+    if (v == null || v.trim().isEmpty) return L.t('yatirim.zorunlu');
+    if (parseNum(v) == null) return L.t('yatirim.sayi_girin');
     return null;
   }
 
@@ -132,7 +139,7 @@ class _YatirimScreenState extends State<YatirimScreen> {
     final konum = FiyatKonumu.hesapla(widget.mulk, s.mulkler);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Yatırım sunumu')),
+      appBar: AppBar(title: Text(L.t('yatirim.yatirim_sunumu'))),
       body: Form(
         key: _form,
         child: ListView(
@@ -140,39 +147,39 @@ class _YatirimScreenState extends State<YatirimScreen> {
           children: [
             Text(widget.mulk.baslik,
                 style: const TextStyle(color: Renk.soluk, fontSize: 14)),
-            const SectionTitle('Mülk ve kira'),
-            _alan(_fiyat, 'Alış fiyatı', ek: '₺'),
+            SectionTitle(L.t('yatirim.mulk_ve_kira')),
+            _alan(_fiyat, L.t('yatirim.alis_fiyati'), ek: '₺'),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: _alan(_kira, 'Aylık kira', ek: '₺')),
+              Expanded(child: _alan(_kira, L.t('yatirim.aylik_kira'), ek: '₺')),
               const SizedBox(width: 12),
-              Expanded(child: _alan(_gider, 'Aylık gider', ek: '₺')),
+              Expanded(child: _alan(_gider, L.t('yatirim.aylik_gider'), ek: '₺')),
             ]),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: _alan(_masraf, 'Alım masrafı', ek: '%')),
+              Expanded(child: _alan(_masraf, L.t('yatirim.alim_masrafi'), ek: '%')),
               const SizedBox(width: 12),
-              Expanded(child: _alan(_yil, 'Süre', ek: 'yıl')),
+              Expanded(child: _alan(_yil, L.t('yatirim.sure'), ek: L.t('yatirim.yil'))),
             ]),
-            const SectionTitle('Senaryo varsayımları (yıllık)'),
-            const Text(
-                'Rakamları siz belirleyin; uygulama tahmin üretmez. Sunumda "varsayım" olarak yazılır.',
+            SectionTitle(L.t('yatirim.senaryo_varsayimlari_yillik')),
+            Text(
+                L.t('yatirim.rakamlari_siz_belirleyin_uygulama_'),
                 style: TextStyle(color: Renk.soluk, fontSize: 13)),
             const SizedBox(height: 12),
             for (final a in _alanlar) ...[
               Text(a.ad, style: const TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               Row(children: [
-                Expanded(child: _alan(a.deger, 'Değer artışı', ek: '%')),
+                Expanded(child: _alan(a.deger, L.t('yatirim.deger_artisi'), ek: '%')),
                 const SizedBox(width: 12),
-                Expanded(child: _alan(a.kira, 'Kira artışı', ek: '%')),
+                Expanded(child: _alan(a.kira, L.t('yatirim.kira_artisi'), ek: '%')),
               ]),
               const SizedBox(height: 14),
             ],
-            const SectionTitle('Fiyat konumu'),
+            SectionTitle(L.t('yatirim.fiyat_konumu')),
             Kart(child: Text(konum.metin)),
             if (sonuclar.isNotEmpty) ...[
-              const SectionTitle('Sonuç'),
+              SectionTitle(L.t('yatirim.sonuc')),
               for (var i = 0; i < sonuclar.length; i++)
                 if (sonuclar[i].ok)
                   Kart(
@@ -193,9 +200,9 @@ class _YatirimScreenState extends State<YatirimScreen> {
                                   : HapTonu.kirmizi),
                         ]),
                         const SizedBox(height: 8),
-                        KeyValue('Son değer', tl(sonuclar[i].sonDeger)),
-                        KeyValue('Toplam net kira', tl(sonuclar[i].toplamNetKira)),
-                        KeyValue('Toplam kazanç', tl(sonuclar[i].toplamKazanc)),
+                        KeyValue(L.t('yatirim.son_deger'), tl(sonuclar[i].sonDeger)),
+                        KeyValue(L.t('yatirim.toplam_net_kira'), tl(sonuclar[i].toplamNetKira)),
+                        KeyValue(L.t('yatirim.toplam_kazanc'), tl(sonuclar[i].toplamKazanc)),
                       ],
                     ),
                   ),
@@ -212,7 +219,7 @@ class _YatirimScreenState extends State<YatirimScreen> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text('Sunumu oluştur ve paylaş'),
+              label: Text(L.t('yatirim.sunumu_olustur_ve_paylas')),
             ),
           ],
         ),

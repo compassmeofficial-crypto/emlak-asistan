@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'kfe.dart';
 import 'matching.dart' show trNorm;
 import 'models.dart';
@@ -9,11 +10,11 @@ import 'models.dart';
 enum KonumSeviye { dusuk, alt, civar, ust, yuksek }
 
 String seviyeAdi(KonumSeviye s) => switch (s) {
-      KonumSeviye.dusuk => 'Piyasanın belirgin altında',
-      KonumSeviye.alt => 'Piyasanın altında',
-      KonumSeviye.civar => 'Piyasa civarında',
-      KonumSeviye.ust => 'Piyasanın üstünde',
-      KonumSeviye.yuksek => 'Piyasanın belirgin üstünde',
+      KonumSeviye.dusuk => L.t('fiyat_konum.piyasanin_belirgin_altinda'),
+      KonumSeviye.alt => L.t('fiyat_konum.piyasanin_altinda'),
+      KonumSeviye.civar => L.t('fiyat_konum.piyasa_civarinda'),
+      KonumSeviye.ust => L.t('fiyat_konum.piyasanin_ustunde'),
+      KonumSeviye.yuksek => L.t('fiyat_konum.piyasanin_belirgin_ustunde'),
     };
 
 class FiyatKonum {
@@ -100,7 +101,7 @@ FiyatKonum hesapla(Mulk m, List<Mulk> havuz, KfeVeri v, {DateTime? simdi}) {
       );
 
   if (m.m2 <= 0 || m.fiyat <= 0) {
-    return sonuc(neden: 'Kıyaslama için metrekare ve fiyat girilmeli.');
+    return sonuc(neden: L.t('fiyat_konum.kiyaslama_icin_metrekare_ve_fiyat'));
   }
   final ilanBirim = m.fiyat / m.m2;
 
@@ -152,8 +153,7 @@ FiyatKonum hesapla(Mulk m, List<Mulk> havuz, KfeVeri v, {DateTime? simdi}) {
       ilanBirim: ilanBirim,
       sayi: secilen.length,
       duzeltme: duzeltme,
-      neden: 'Kıyaslama için en az $_asgariEmsal kapanmış emsal gerekir '
-          '(bulunan: ${secilen.length}).',
+      neden: L.t('fiyat_konum.en_az_n_emsal', {'min': _asgariEmsal, 'n': secilen.length}),
     );
   }
 

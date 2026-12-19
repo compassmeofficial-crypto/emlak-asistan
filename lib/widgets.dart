@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'adres.dart';
@@ -6,16 +7,23 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'theme.dart';
 
-final NumberFormat _tl =
-    NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0);
+NumberFormat? _tlBicim;
+String? _tlYerel;
 
-String tl(num v) => _tl.format(v);
+/// Para biçimi: ₺ simgesi sabit, ayraçlar seçili dile göre.
+String tl(num v) {
+  if (_tlBicim == null || _tlYerel != L.intlYerel) {
+    _tlYerel = L.intlYerel;
+    _tlBicim = NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+  }
+  return _tlBicim!.format(v);
+}
 
 /// Değerleme çıktılarını yuvarlayarak gösterir (varsayılan 10.000 ₺).
 String tlRound(num v, {int step = 10000}) => tl((v / step).round() * step);
 
-String fmtDate(DateTime d) => DateFormat('d MMM y', 'tr_TR').format(d);
-String fmtDateTime(DateTime d) => DateFormat('d MMM y HH:mm', 'tr_TR').format(d);
+String fmtDate(DateTime d) => DateFormat('d MMM y', L.intlYerel).format(d);
+String fmtDateTime(DateTime d) => DateFormat('d MMM y HH:mm', L.intlYerel).format(d);
 
 /// "1.500.000", "1500000", "85,5" ve "85.5" biçimlerini okur.
 double? parseNum(String input) {
@@ -50,14 +58,14 @@ void snack(BuildContext context, String message) {
 Future<void> openUri(BuildContext context, Uri uri) async {
   try {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) snack(context, 'Açılamadı.');
+    if (!ok && context.mounted) snack(context, L.t('widgets.acilamadi'));
   } catch (_) {
-    if (context.mounted) snack(context, 'Açılamadı.');
+    if (context.mounted) snack(context, L.t('widgets.acilamadi'));
   }
 }
 
 Future<bool> confirm(BuildContext context, String message,
-    {String okLabel = 'Sil'}) async {
+    {String okLabel = L.t('widgets.sil')}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -65,7 +73,7 @@ Future<bool> confirm(BuildContext context, String message,
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Vazgeç')),
+            child: Text(L.t('widgets.vazgec'))),
         FilledButton(
             onPressed: () => Navigator.pop(ctx, true), child: Text(okLabel)),
       ],
@@ -103,8 +111,8 @@ Widget textField(
       ),
       validator: validator ?? (required
           ? (v) {
-              if (v == null || v.trim().isEmpty) return 'Zorunlu alan';
-              if (number && parseNum(v) == null) return 'Sayı girin';
+              if (v == null || v.trim().isEmpty) return L.t('widgets.zorunlu_alan');
+              if (number && parseNum(v) == null) return L.t('widgets.sayi_girin');
               return null;
             }
           : null),
@@ -154,7 +162,7 @@ class ChipSelect extends StatelessWidget {
 }
 
 /// "Bilinmiyor / Var / Yok" üçlü seçimi (null = bilinmiyor).
-const triOptions = {'?': 'Bilinmiyor', '1': 'Var', '0': 'Yok'};
+Map<String, String> get triOptions => {'?': L.t('widgets.bilinmiyor'), '1': L.t('widgets.var'), '0': L.t('widgets.yok')};
 
 String triOf(bool? v) => v == null ? '?' : (v ? '1' : '0');
 bool? triToBool(String v) => v == '?' ? null : v == '1';

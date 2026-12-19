@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -15,9 +16,6 @@ import '../widgets.dart' show snack;
 import 'fiyat_konum_karti.dart';
 import 'portfolio_screen.dart' show MulkDetailScreen;
 
-const _aylar = [
-  'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'
-];
 
 const _altin = Color(0xFFE9B94E);
 const _altinAcik = Color(0xFFFFE9A8);
@@ -25,10 +23,10 @@ const _yesil = Color(0xFF2BC48A);
 const _kirmiziAcik = Color(0xFFFF6B7F);
 const _lacivertKoyu = Color(0xFF071530);
 
-String _donem(KfeNokta n) => '${_aylar[n.ay - 1]} ${n.yil}';
-String _sayi(double d) => d.toStringAsFixed(2).replaceAll('.', ',');
+String _donem(KfeNokta n) => '${DateFormat('MMM', L.intlYerel).format(DateTime(2000, n.ay))} ${n.yil}';
+String _sayi(double d) => L.sayi(d, 2);
 String _yuzde(double? d) =>
-    d == null ? '-' : '${d >= 0 ? '+' : ''}${d.toStringAsFixed(1).replaceAll('.', ',')}%';
+    d == null ? '-' : '${d >= 0 ? '+' : ''}${L.t('ortak.yuzde', {'n': L.sayi(d, 1)})}';
 
 /// Konut fiyat trendi: TCMB Konut Fiyat Endeksi (KFE).
 class KfeScreen extends StatefulWidget {
@@ -64,15 +62,15 @@ class _KfeScreenState extends State<KfeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Renk.zemin,
-      appBar: AppBar(title: const Text('Konut fiyat trendi')),
+      appBar: AppBar(title: Text(L.t('kfe.konut_fiyat_trendi'))),
       body: FutureBuilder<KfeVeri>(
         future: _veri,
         builder: (context, snap) {
           if (snap.hasError) {
-            return const Center(
+            return Center(
                 child: Padding(
               padding: EdgeInsets.all(24),
-              child: Text('Veri okunamadı.', textAlign: TextAlign.center),
+              child: Text(L.t('kfe.veri_okunamadi'), textAlign: TextAlign.center),
             ));
           }
           if (!snap.hasData) {
@@ -112,21 +110,17 @@ class _KfeScreenState extends State<KfeScreen> {
                   ],
                 ),
               ),
-              const Bolum('Yıllık artışa göre bölgeler'),
+              Bolum(L.t('kfe.yillik_artisa_gore_bolgeler')),
               _Siralama(
                 bolgeler: bolgeler,
                 seciliKod: secili.kod,
                 onSec: (s) => _sec(s),
               ),
-              const Bolum('Portföyün fiyat konumu'),
+              Bolum(L.t('kfe.portfoyun_fiyat_konumu')),
               _PortfoyKiyas(v),
               const SizedBox(height: 12),
               Text(
-                'Kaynak: TCMB Konut Fiyat Endeksi (EVDS). Veri ${v.cekilme} tarihinde alındı; '
-                'TCMB endeksi il değil bölge (NUTS-2) düzeyinde yayımlar, aynı bölgedeki iller aynı seriyi paylaşır. '
-                'TCMB yalnızca veri sağlayıcıdır, yorumlar ve hesaplamalar uygulamaya aittir. '
-                'Değerler nominal (TL) olup enflasyondan arındırılmamıştır. '
-                'Geçmiş değişim gelecek için tahmin değildir; yatırım danışmanlığı veya ekspertiz değildir.',
+                L.t('kfe.kaynak_notu', {'tarih': v.cekilme}),
                 style: const TextStyle(color: Renk.soluk, fontSize: 11, height: 1.4),
               ),
             ],
@@ -155,7 +149,7 @@ class _Hero extends StatefulWidget {
 }
 
 class _HeroState extends State<_Hero> {
-  static const _araliklar = <(String, int)>[('1Y', 12), ('3Y', 36), ('6Y', 72), ('Tümü', 100000)];
+  static const _araliklar = <(String, int)>[('1Y', 12), ('3Y', 36), ('6Y', 72), (L.t('kfe.tumu'), 100000)];
   int _aralik = 72;
 
   List<KfeNokta> get _noktalar {
@@ -182,8 +176,8 @@ class _HeroState extends State<_Hero> {
     final baslik = widget.il ?? s.gorunenAd;
     // TCMB il/ilçe değil bölge düzeyinde yayımlar; hangi verinin gösterildiği açıkça yazılır.
     final bolge = s.iller.length > 1
-        ? '${s.iller.join(', ')} bölgesi'
-        : (widget.il != null ? '${s.gorunenAd} geneli' : null);
+        ? L.t('kfe.bolgesi', {'iller': s.iller.join(L.t('ortak.virgul'))})
+        : (widget.il != null ? L.t('kfe.geneli', {'ad': s.gorunenAd}) : null);
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -263,17 +257,17 @@ class _HeroState extends State<_Hero> {
                     style: Yazi.fiyat.copyWith(fontSize: 46, color: Colors.white, letterSpacing: -0.5)),
               ),
             ),
-            Text('${_donem(s.son!)} · TCMB endeks değeri',
+            Text(L.t('kfe.endeks_degeri', {'donem': _donem(s.son!)}),
                 style: const TextStyle(color: Colors.white60, fontSize: 12)),
             const SizedBox(height: 14),
             SizedBox(height: 190, child: _Grafik(noktalar: _noktalar, kiyas: _kiyas)),
             if (_kiyas != null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 6),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  _Efsane(Color(0xFFE9B94E), false, 'Seçili bölge'),
+                  _Efsane(Color(0xFFE9B94E), false, L.t('kfe.secili_bolge')),
                   SizedBox(width: 16),
-                  _Efsane(Colors.white70, true, 'Türkiye geneli'),
+                  _Efsane(Colors.white70, true, L.t('kfe.turkiye_geneli')),
                 ]),
               ),
             const SizedBox(height: 10),
@@ -290,11 +284,11 @@ class _HeroState extends State<_Hero> {
             ]),
             const SizedBox(height: 14),
             Row(children: [
-              _Degisim('Aylık', s.degisim(1)),
+              _Degisim(L.t('kfe.aylik'), s.degisim(1)),
               const SizedBox(width: 8),
-              _Degisim('3 aylık', s.degisim(3)),
+              _Degisim(L.t('kfe.3_aylik'), s.degisim(3)),
               const SizedBox(width: 8),
-              _Degisim('Yıllık', s.degisim(12)),
+              _Degisim(L.t('kfe.yillik'), s.degisim(12)),
             ]),
           ]),
         ),
@@ -361,7 +355,7 @@ class _YillikRozet extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(artis ? Icons.trending_up : Icons.trending_down, size: 17, color: renk),
         const SizedBox(width: 5),
-        Text('${_yuzde(deger)} yıllık',
+        Text(L.t('kfe.yillik_yuzde', {'deger': _yuzde(deger)}),
             style: TextStyle(color: renk, fontWeight: FontWeight.w800, fontSize: 13)),
       ]),
     );
@@ -700,7 +694,7 @@ class _IlAraState extends State<_IlAra> {
           void ara() {
             final r = _veri?.ara(c.text, sinir: 1) ?? const <YerSonuc>[];
             if (r.isEmpty) {
-              snack(context, c.text.trim().isEmpty ? 'Bir il veya ilçe yazın.' : 'Eşleşen il veya ilçe bulunamadı.');
+              snack(context, c.text.trim().isEmpty ? L.t('kfe.bir_il_veya_ilce_yazin') : L.t('kfe.eslesen_il_veya_ilce_bulunamadi'));
               return;
             }
             c.text = r.first.metin;
@@ -720,9 +714,9 @@ class _IlAraState extends State<_IlAra> {
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => ara(),
               decoration: InputDecoration(
-                hintText: 'İl veya ilçe ara (ör. Bodrum)',
+                hintText: L.t('kfe.il_veya_ilce_ara_or'),
                 prefixIcon: IconButton(
-                  tooltip: 'Ara',
+                  tooltip: L.t('kfe.ara'),
                   icon: const Icon(Icons.search, color: Renk.lacivert),
                   onPressed: ara,
                 ),
@@ -753,7 +747,7 @@ class _IlAraState extends State<_IlAra> {
                       leading: Icon(y.ilMi ? Icons.location_city : Icons.place_outlined,
                           size: 20, color: Renk.lacivert),
                       title: Text(y.ad),
-                      subtitle: Text(y.ilMi ? 'İl' : y.il),
+                      subtitle: Text(y.ilMi ? L.t('kfe.il') : y.il),
                       onTap: () => onSelected(y),
                     ),
                 ],
@@ -897,7 +891,7 @@ class _PortfoyKiyas extends StatelessWidget {
       return b.k.sapma!.compareTo(a.k.sapma!);
     });
     if (satirlar.isEmpty) {
-      return const Text('Aktif ilan yok.', style: TextStyle(color: Renk.soluk));
+      return Text(L.t('kfe.aktif_ilan_yok'), style: TextStyle(color: Renk.soluk));
     }
     return Column(children: [
       for (final r in satirlar)
@@ -919,7 +913,7 @@ class _PortfoyKiyas extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
                 r.k.seviye != null
-                    ? '${seviyeAdi(r.k.seviye!)} · ${r.k.emsalSayisi} emsal · ${r.k.bolgeAdi}'
+                    ? L.t('kfe.seviye_emsal', {'seviye': seviyeAdi(r.k.seviye!), 'n': r.k.emsalSayisi, 'bolge': r.k.bolgeAdi})
                     : (r.k.neden ?? ''),
                 style: const TextStyle(color: Renk.soluk, fontSize: 12, height: 1.3)),
             if (r.k.sapma != null) KonumSkalasi(r.k.sapma!),

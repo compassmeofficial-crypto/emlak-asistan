@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -23,7 +24,7 @@ String medyaKlasoru(String tur) => switch (tur) {
 
 /// "0012 - Başlık" biçiminde, dosya sistemine güvenli klasör adı.
 /// Numara, aynı başlıklı kayıtların karışmamasını sağlar.
-String yedekKlasorAdi(int id, String baslik, {String yedek = 'Kayıt'}) {
+String yedekKlasorAdi(int id, String baslik, {String yedek = L.t('yedek.kayit')}) {
   var t = baslik
       .replaceAll(RegExp(r'[^\p{L}\p{N} ._-]', unicode: true), '')
       .replaceAll(RegExp(r'\s+'), ' ')
@@ -69,12 +70,12 @@ List<({String ad, String tur})> yedekMedyaCoz(Object? ham) {
 
 /// "Son yedek: 3 gün önce" gibi kısa metin.
 String yedekDurumMetni(DateTime? son, DateTime simdi) {
-  if (son == null) return 'Hiç yedek alınmadı';
+  if (son == null) return L.t('yedek.hic_yedek_alinmadi');
   final fark = simdi.difference(son);
-  if (fark.inMinutes < 2) return 'Son yedek: az önce';
-  if (fark.inHours < 1) return 'Son yedek: ${fark.inMinutes} dakika önce';
-  if (fark.inDays < 1) return 'Son yedek: ${fark.inHours} saat önce';
-  return 'Son yedek: ${fark.inDays} gün önce';
+  if (fark.inMinutes < 2) return L.t('yedek.son_yedek_az_once');
+  if (fark.inHours < 1) return L.t('yedek.dakika_once', {'n': fark.inMinutes});
+  if (fark.inDays < 1) return L.t('yedek.saat_once', {'n': fark.inHours});
+  return L.t('yedek.gun_once', {'n': fark.inDays});
 }
 
 /// Bugün ekranında yedek uyarısı gösterilsin mi: veri var ve yedek yok ya da eski.
@@ -99,19 +100,17 @@ String? yedekSinirMesaji({
   final m = mevcutAktifMulk + yedekAktifMulk;
   final c = mevcutMusteri + yedekMusteri;
   if (m <= mulkSiniri && c <= musteriSiniri) return null;
-  return 'Geri yükleme sonrası $m aktif mülk ve $c müşteri olacak. Ücretsiz planda en çok '
-      '$mulkSiniri aktif mülk ve $musteriSiniri müşteri tutulabilir. Yedeğin tamamını '
-      'geri yüklemek için Pro\'ya geçin.';
+  return L.t('yedek.geri_yukleme_siniri', {'m': m, 'c': c, 'ms': mulkSiniri, 'cs': musteriSiniri});
 }
 
 /// 1536 -> "1,5 KB" gibi okunur boyut.
 String yedekBoyutMetni(int bayt) {
   if (bayt < 1024) return '$bayt B';
   final kb = bayt / 1024;
-  if (kb < 1024) return '${kb.toStringAsFixed(kb < 10 ? 1 : 0).replaceAll('.', ',')} KB';
+  if (kb < 1024) return '${L.sayi(kb, kb < 10 ? 1 : 0)} KB';
   final mb = kb / 1024;
-  if (mb < 1024) return '${mb.toStringAsFixed(mb < 10 ? 1 : 0).replaceAll('.', ',')} MB';
-  return '${(mb / 1024).toStringAsFixed(1).replaceAll('.', ',')} GB';
+  if (mb < 1024) return '${L.sayi(mb, mb < 10 ? 1 : 0)} MB';
+  return '${L.sayi(mb / 1024, 1)} GB';
 }
 
 class YedekSonuc {
@@ -172,27 +171,7 @@ class Yedek {
     return h;
   }
 
-  static const _okubeni = '''COMPASS PRO YEDEĞİ
-
-Bu klasör Compass Pro uygulamasının yedeğidir.
-
-Düzen:
-  mulkler/      Her mülk için ayrı klasör: bilgileri (mulk.json), değerlemeleri,
-                fotoğrafları ve videoları (genel, ic-mekan, dis-mekan alt klasörleri).
-  musteriler/   Her müşteri için ayrı klasör: bilgileri (musteri.json), talepleri,
-                görüşme kayıtları ve hatırlatıcıları.
-  ajanda/       Randevular.
-  profil.json   Ad, ofis ve telefon bilgileri.
-
-Geri yükleme: Compass Pro > Profil > "Yedekten geri yükle" ve bu zip dosyasını seçin.
-Geri yüklenen kayıtlar mevcut kayıtların üstüne EKLENİR, hiçbir şey silinmez.
-
-Lütfen mulk.json, musteri.json ve yedek.json dosyalarını silmeyin ya da elle değiştirmeyin;
-geri yükleme bunlara bakar. Klasörlerin adını değiştirebilirsiniz ama içlerindeki düzeni bozmayın.
-
-Bu dosyayı telefonunuzun dışında da (Google Drive, e-posta, bilgisayar) saklayın.
-Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri geri getirilemez.
-''';
+  static String get _okubeni => L.t('yedek.okubeni');
 
   /// Telefondaki tüm fotoğraf ve videoların toplam boyutu (yedeğin yaklaşık büyüklüğü).
   static Future<int> medyaBoyutu(AppState s) async {
@@ -270,7 +249,7 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
     for (final m in mulkler) {
       final id = m['id'] as int;
       sira++;
-      ilerleme?.call('Mülkler: $sira / ${mulkler.length}');
+      ilerleme?.call(L.t('yedek.mulkler_ilerleme', {'i': sira, 'n': mulkler.length}));
       final klasor = 'mulkler/${yedekKlasorAdi(id, (m['baslik'] as String?) ?? '', yedek: 'Mülk')}';
       yaz('$klasor/mulk.json', json({
         'mulk': m,
@@ -303,7 +282,7 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
     for (final m in musteriler) {
       final id = m['id'] as int;
       sira++;
-      ilerleme?.call('Müşteriler: $sira / ${musteriler.length}');
+      ilerleme?.call(L.t('yedek.musteriler_ilerleme', {'i': sira, 'n': musteriler.length}));
       final klasor = 'musteriler/${yedekKlasorAdi(id, (m['ad'] as String?) ?? '', yedek: 'Müşteri')}';
       yaz('$klasor/musteri.json', json({
         'musteri': m,
@@ -313,12 +292,12 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
       }));
     }
 
-    ilerleme?.call('Ajanda ve ayarlar');
+    ilerleme?.call(L.t('yedek.ajanda_ve_ayarlar'));
     yaz('ajanda/randevular.json', json(randevular));
     yaz('diger/baglantisiz-kayitlar.json', json(baglantisiz));
     yaz('profil.json', json({'ad': s.adSoyad, 'ofis': s.ofis, 'telefon': s.telefon}));
     yaz('yedek.json', json({
-      'uygulama': 'Compass Pro',
+      'uygulama': L.t('yedek.compass_pro'),
       'yedek_surumu': yedekSurumu,
       'tarih': simdi.toIso8601String(),
       'mulk': mulkler.length,
@@ -329,7 +308,7 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
     }));
     yaz('OKUBENI.txt', _okubeni);
 
-    ilerleme?.call('Dosya kapatılıyor');
+    ilerleme?.call(L.t('yedek.dosya_kapatiliyor'));
     // close() dosyayı diske yazıp kapatır; beklenmezse paylaşılan zip yarım kalabilir.
     await enc.close();
 
@@ -357,7 +336,7 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
         try {
           arsiv = ZipDecoder().decodeBuffer(girdi);
         } catch (_) {
-          throw const FormatException('Dosya açılamadı; bozuk ya da zip değil.');
+          throw FormatException(L.t('yedek.dosya_acilamadi_bozuk_ya_da'));
         }
         for (final f in arsiv.files) {
           if (!f.isFile) continue;
@@ -389,16 +368,16 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
         }
       }
       if (kok == null) {
-        throw const FormatException('Bu dosya bir Compass Pro yedeği değil.');
+        throw FormatException(L.t('yedek.bu_dosya_bir_compass_pro'));
       }
       final bilgi = jsonDecode(await File(p.join(kok.path, 'yedek.json')).readAsString());
-      if (bilgi is! Map || bilgi['uygulama'] != 'Compass Pro') {
-        throw const FormatException('Bu dosya bir Compass Pro yedeği değil.');
+      if (bilgi is! Map || bilgi['uygulama'] != L.t('yedek.compass_pro')) {
+        throw FormatException(L.t('yedek.bu_dosya_bir_compass_pro'));
       }
       final surum = bilgi['yedek_surumu'];
       if (surum is! int || surum > yedekSurumu) {
-        throw const FormatException(
-            'Bu yedek uygulamanın daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelleyin.');
+        throw FormatException(
+            L.t('yedek.bu_yedek_uygulamanin_daha_yeni'));
       }
 
       Future<List<Directory>> altKlasorler(String ad, String dosya) async {
@@ -420,7 +399,7 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
           final durum = (j is Map && j['mulk'] is Map) ? (j['mulk'] as Map)['durum'] : null;
           if (durum != 'satildi' && durum != 'kiralandi') aktif++;
         } catch (_) {
-          throw FormatException('Yedekteki bir mülk dosyası bozuk: ${p.basename(d.path)}');
+          throw FormatException(L.t('yedek.bozuk_mulk', {'dosya': p.basename(d.path)}));
         }
       }
       return YedekOnizleme(
@@ -504,7 +483,7 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
         }
 
         for (var i = 0; i < musteriPaketleri.length; i++) {
-          ilerleme?.call('Müşteriler: ${i + 1} / ${musteriPaketleri.length}');
+          ilerleme?.call(L.t('yedek.musteriler_ilerleme', {'i': i + 1, 'n': musteriPaketleri.length}));
           final satir = _satir(musteriPaketleri[i]['musteri']);
           final eski = satir['id'];
           final yeni = await ekleSatir('musteri', satir);
@@ -512,7 +491,7 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
         }
 
         for (var i = 0; i < mulkPaketleri.length; i++) {
-          ilerleme?.call('Mülkler: ${i + 1} / ${mulkPaketleri.length}');
+          ilerleme?.call(L.t('yedek.mulkler_ilerleme', {'i': i + 1, 'n': mulkPaketleri.length}));
           final d = o.mulkKlasorleri[i];
           final satir = _satir(mulkPaketleri[i]['mulk']);
           final eski = satir['id'];
@@ -525,7 +504,7 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
           if (eski is int) mulkHarita[eski] = yeni;
         }
 
-        ilerleme?.call('Talepler ve görüşme kayıtları');
+        ilerleme?.call(L.t('yedek.talepler_ve_gorusme_kayitlari'));
         Future<void> ekle(String tablo, Object? satirlar) async {
           if (satirlar is! List) return;
           for (final ham in satirlar) {

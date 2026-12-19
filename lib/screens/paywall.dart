@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -34,14 +35,14 @@ class _Paywall extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Text('Pro', style: Yazi.baslik),
+                Text(L.t('paywall.pro'), style: Yazi.baslik),
                 const SizedBox(width: 10),
-                const Hap('Profesyonel plan', ton: HapTonu.kirmizi),
+                Hap(L.t('paywall.profesyonel_plan'), ton: HapTonu.kirmizi),
               ],
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Sınırları kaldırın, müşteriye giden çıktıda sadece sizin adınız olsun.',
+            Text(
+              L.t('paywall.sinirlari_kaldirin_musteriye_giden'),
               style: TextStyle(color: Renk.soluk, height: 1.4),
             ),
             if (reason != null) ...[
@@ -69,13 +70,12 @@ class _Paywall extends StatelessWidget {
             const _Karsilastirma(),
             const SizedBox(height: 18),
             if (!billing.available)
-              const Text(
-                'Abonelik ürünleri şu an yüklenemedi. Uygulamanın Google Play '
-                'üzerinden kurulduğundan ve internete bağlı olduğunuzdan emin olun.',
+              Text(
+                L.t('paywall.abonelik_urunleri_su_an_yuklenemed'),
                 style: TextStyle(color: Renk.soluk, height: 1.4),
               )
             else if (billing.products.isEmpty)
-              const Text('Abonelik ürünleri bulunamadı.',
+              Text(L.t('paywall.abonelik_urunleri_bulunamadi'),
                   style: TextStyle(color: Renk.soluk))
             else
               for (final p in billing.products)
@@ -103,15 +103,14 @@ class _Paywall extends StatelessWidget {
               child: TextButton(
                 onPressed: () async {
                   await billing.restore();
-                  if (context.mounted) snack(context, 'Satın alımlar kontrol ediliyor.');
+                  if (context.mounted) snack(context, L.t('paywall.satin_alimlar_kontrol_ediliyor'));
                 },
-                child: const Text('Satın alımları geri yükle'),
+                child: Text(L.t('paywall.satin_alimlari_geri_yukle')),
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Abonelik Google Play hesabınızdan istediğiniz zaman iptal edilebilir. '
-              'Fiyat ve yenileme koşulları satın alma ekranında gösterilir.',
+            Text(
+              L.t('paywall.abonelik_google_play_hesabinizdan_'),
               style: TextStyle(color: Renk.soluk, fontSize: 12, height: 1.4),
             ),
           ],
@@ -139,12 +138,12 @@ class _Karsilastirma extends StatelessWidget {
               color: Renk.lacivert,
               borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Expanded(flex: 5, child: SizedBox()),
                 Expanded(
                     flex: 4,
-                    child: Text('Ücretsiz',
+                    child: Text(L.t('paywall.ucretsiz'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             color: Colors.white70,
@@ -152,7 +151,7 @@ class _Karsilastirma extends StatelessWidget {
                             fontSize: 13))),
                 Expanded(
                     flex: 4,
-                    child: Text('Pro',
+                    child: Text(L.t('paywall.pro'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             color: Colors.white,

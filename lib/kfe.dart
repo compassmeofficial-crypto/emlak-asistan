@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:convert';
 
 import 'matching.dart' show trFold;
@@ -24,7 +25,7 @@ class KfeSeri {
 
   /// "TR10 (İstanbul)" -> "İstanbul"; ana seri -> "Türkiye geneli".
   String get gorunenAd {
-    if (kod == 'TP.KFE.TR') return 'Türkiye geneli';
+    if (kod == 'TP.KFE.TR') return L.t('kfe.turkiye_geneli');
     final m = RegExp(r'^\S+\s+\((.*)\)$').firstMatch(ad);
     return m != null ? m.group(1)! : ad;
   }
@@ -62,7 +63,7 @@ class KfeVeri {
   static KfeVeri coz(String metin) {
     final dynamic j = jsonDecode(metin);
     if (j is! Map || j['seriler'] is! List) {
-      throw const FormatException('KFE verisi beklenen biçimde değil');
+      throw FormatException(L.t('kfe.kfe_verisi_beklenen_bicimde_degil'));
     }
     final seriler = <KfeSeri>[];
     for (final s in j['seriler'] as List) {

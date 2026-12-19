@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 
@@ -42,26 +43,26 @@ class ToolsScreen extends StatelessWidget {
         );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Araçlar')),
+      appBar: AppBar(title: Text(L.t('tools.araclar'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          const FotoBaslik(
+          FotoBaslik(
             foto: 'photo-1603901622056-0a5bee231395',
-            metin: 'Hesapla, kıyasla, karar ver',
+            metin: L.t('tools.hesapla_kiyasla_karar_ver'),
             simge: Icons.calculate_rounded,
             renk: Color(0xFFE8604C),
             renk2: Color(0xFFFF9A6B),
             yatay: 0,
           ),
-          arac(Icons.analytics_rounded, 'Hızlı değerleme',
-              'Emsallerden fiyat aralığı, güven puanı ve açıklama',
+          arac(Icons.analytics_rounded, L.t('tools.hizli_degerleme'),
+              L.t('tools.emsallerden_fiyat_araligi_guven_pu'),
               const ValuationScreen(), Color(0xFF2F7BEA), Color(0xFF5AA7FF)),
-          arac(Icons.map_rounded, 'Harita ve çevre analizi',
-              'Noktayı seç, çevredeki emsalleri ve portföyünü gör',
+          arac(Icons.map_rounded, L.t('tools.harita_ve_cevre_analizi'),
+              L.t('tools.noktayi_sec_cevredeki_emsalleri_ve'),
               const MapScreen(), Color(0xFF0FA38A), Color(0xFF3CD3B0)),
-          arac(Icons.trending_up_rounded, 'Konut fiyat trendi',
-              'TCMB Konut Fiyat Endeksi: Türkiye ve bölgeler',
+          arac(Icons.trending_up_rounded, L.t('tools.konut_fiyat_trendi'),
+              L.t('tools.tcmb_konut_fiyat_endeksi_turkiye'),
               const KfeScreen(), Color(0xFF7B5CE0), Color(0xFFA98BFF)),
           const SizedBox(height: 6),
           const Padding(
@@ -69,20 +70,20 @@ class ToolsScreen extends StatelessWidget {
             child: Text('HESAPLAYICILAR',
                 style: TextStyle(fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Renk.soluk)),
           ),
-          arac(Icons.account_balance_rounded, 'Kredi ve taksit',
-              'Konut kredisi: aylık taksit, toplam faiz',
+          arac(Icons.account_balance_rounded, L.t('tools.kredi_ve_taksit'),
+              L.t('tools.konut_kredisi_aylik_taksit_toplam'),
               const CalculatorsScreen(baslangic: 3), Color(0xFFE8604C), Color(0xFFFF9A6B)),
-          arac(Icons.receipt_long_rounded, 'Tapu harcı ve masraf',
-              'Alıcı ve satıcı için harç ve toplam masraf',
+          arac(Icons.receipt_long_rounded, L.t('tools.tapu_harci_ve_masraf'),
+              L.t('tools.alici_ve_satici_icin_harc'),
               const CalculatorsScreen(baslangic: 4), Color(0xFFF2A516), Color(0xFFFFD04A)),
-          arac(Icons.handshake_rounded, 'Komisyon',
-              'Satış veya kira komisyonu ve KDV',
+          arac(Icons.handshake_rounded, L.t('tools.komisyon'),
+              L.t('tools.satis_veya_kira_komisyonu_ve'),
               const CalculatorsScreen(baslangic: 0), Color(0xFFE0457B), Color(0xFFFF7FA8)),
-          arac(Icons.square_foot_rounded, 'Alan ve birim fiyat',
-              'Dönüm, hektar, m²; net-brüt; m² fiyatı ve pazarlık',
+          arac(Icons.square_foot_rounded, L.t('tools.alan_ve_birim_fiyat'),
+              L.t('tools.donum_hektar_m2_net_brut'),
               const CalculatorsScreen(baslangic: 5), Color(0xFF14A7C9), Color(0xFF55D6F0)),
-          arac(Icons.calculate_rounded, 'Tüm hesaplayıcılar',
-              'Kira getirisi, kapora, kira artışı ve diğerleri',
+          arac(Icons.calculate_rounded, L.t('tools.tum_hesaplayicilar'),
+              L.t('tools.kira_getirisi_kapora_kira_artisi'),
               const CalculatorsScreen(), Color(0xFF3B4A8C), Color(0xFF6F80D6)),
         ],
       ),
