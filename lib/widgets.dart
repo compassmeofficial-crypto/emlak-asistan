@@ -242,11 +242,27 @@ class _OneriAlaniState extends State<OneriAlani> {
     super.dispose();
   }
 
+  /// Alanın altında (klavye hariç) ve üstünde kalan boşluğa göre listenin yönü ve yüksekliği.
+  (OptionsViewOpenDirection, double) _yon(BuildContext context) {
+    final mq = MediaQuery.of(context); // klavye açılıp kapanınca yeniden hesaplanır
+    final kutu = context.findRenderObject();
+    if (kutu is! RenderBox || !kutu.hasSize) return (OptionsViewOpenDirection.down, 280);
+    final ust = kutu.localToGlobal(Offset.zero).dy;
+    final alt = mq.size.height - mq.viewInsets.bottom - (ust + kutu.size.height);
+    final yukari = ust - mq.padding.top - 56; // 56: uygulama çubuğu
+    if (alt < 180 && yukari > alt) {
+      return (OptionsViewOpenDirection.up, (yukari - 8).clamp(120, 280).toDouble());
+    }
+    return (OptionsViewOpenDirection.down, (alt - 8).clamp(120, 280).toDouble());
+  }
+
   @override
   Widget build(BuildContext context) {
+    final (yon, enYuksek) = _yon(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: RawAutocomplete<String>(
+        optionsViewOpenDirection: yon,
         textEditingController: widget.controller,
         focusNode: _odak,
         optionsBuilder: (v) => Adres.filtrele(widget.secenekler(), v.text, sinir: 100000),
@@ -262,12 +278,12 @@ class _OneriAlaniState extends State<OneriAlani> {
           ),
         ),
         optionsViewBuilder: (context, onSelected, options) => Align(
-          alignment: Alignment.topLeft,
+          alignment: yon == OptionsViewOpenDirection.up ? Alignment.bottomLeft : Alignment.topLeft,
           child: Material(
             elevation: 6,
             borderRadius: BorderRadius.circular(12),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 280, maxWidth: 420),
+              constraints: BoxConstraints(maxHeight: enYuksek, maxWidth: 420),
               child: ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
