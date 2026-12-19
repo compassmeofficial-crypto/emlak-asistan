@@ -1,7 +1,8 @@
+import 'theme.dart';
 import 'l10n.dart';
 import 'dart:convert';
 
-import 'package:flutter/material.dart' show Color, IconData, Icons;
+import 'package:flutter/material.dart' show Color, Colors, IconData, Icons;
 bool _b(Object? v) => v == 1 || v == true;
 int _i(bool v) => v ? 1 : 0;
 DateTime? _d(Object? v) => v == null ? null : DateTime.tryParse(v as String);
@@ -406,14 +407,20 @@ class DegerlemeKaydi {
 
 /// Ajanda randevu türü: kod veritabanına yazılır, görünüm kodda tutulur.
 class RandevuTuru {
-  const RandevuTuru(this.kod, this.anahtar, this.simge, this.renk);
+  const RandevuTuru(this.kod, this.anahtar, this.simge, this._renk);
   final String kod;
   final String anahtar;
 
   /// Görünen ad, seçili dilde.
   String get ad => L.t(anahtar);
   final IconData simge;
-  final Color renk;
+  final Color _renk;
+
+  /// Karanlık temada koyu tonlar okunur olsun diye beyaza doğru açılır.
+  Color get renk {
+    if (!Renk.koyu || _renk.computeLuminance() > 0.25) return _renk;
+    return Color.lerp(_renk, Colors.white, 0.55)!;
+  }
 
   static const gosterim = RandevuTuru('gosterim', 'models.gosterim', Icons.home_work_outlined, Color(0xFF1D3B6E));
   static const tapu = RandevuTuru('tapu', 'models.tapu_islemi', Icons.assignment_turned_in_outlined, Color(0xFFC8102E));
