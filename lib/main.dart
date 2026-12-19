@@ -297,7 +297,12 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: MediaQuery(
+        // Sistem yazı boyutu büyük olsa da sekme adları tek satırda kalsın.
+        data: MediaQuery.of(context).copyWith(
+          textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.0),
+        ),
+        child: NavigationBar(
         key: _navAnahtari,
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
@@ -309,6 +314,7 @@ class _HomeShellState extends State<HomeShell> {
               label: t.ad,
             ),
         ],
+      ),
       ),
     );
     if (!_turAcik) return iskelet;

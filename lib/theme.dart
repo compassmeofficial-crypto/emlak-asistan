@@ -78,9 +78,10 @@ ThemeData tasarimTemasi() {
       elevation: 0,
       height: 68,
       indicatorColor: Colors.transparent,
+      labelPadding: EdgeInsets.zero,
       labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
             fontFamily: Yazi.sans,
-            fontSize: 12,
+            fontSize: 11,
             fontWeight:
                 s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? Renk.lacivert : Renk.soluk,
