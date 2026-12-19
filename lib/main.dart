@@ -183,7 +183,7 @@ class _Sekme {
 /// Her sekmenin kendi rengi var: seçili değilken renkli dolu ikon, seçilince renkli gradyan kutu.
 const _sekmeler = [
   _Sekme('Bugün', Icons.wb_sunny_rounded, Color(0xFFF2A516), Color(0xFFFFD04A)),
-  _Sekme('Plan', Icons.event_available_rounded, Color(0xFF2F7BEA), Color(0xFF5AA7FF)),
+  _Sekme('Ajanda', Icons.event_available_rounded, Color(0xFF2F7BEA), Color(0xFF5AA7FF)),
   _Sekme('Portföy', Icons.apartment_rounded, Color(0xFF0FA38A), Color(0xFF3CD3B0)),
   _Sekme('Müşteriler', Icons.groups_rounded, Color(0xFF7B5CE0), Color(0xFFA98BFF)),
   _Sekme('Araçlar', Icons.calculate_rounded, Color(0xFFE8604C), Color(0xFFFF9A6B)),

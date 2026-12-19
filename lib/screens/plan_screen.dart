@@ -46,6 +46,7 @@ class _PlanScreenState extends State<PlanScreen> {
     final ay = DateFormat('MMMM y', 'tr_TR').format(_gun);
 
     return Scaffold(
+      appBar: AppBar(title: const Text('Ajanda')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _ekle(context),
         icon: const Icon(Icons.add),
