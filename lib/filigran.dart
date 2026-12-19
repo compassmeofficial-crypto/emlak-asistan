@@ -28,15 +28,18 @@ class Filigran extends StatelessWidget {
             color: Renk.zemin,
             child: IgnorePointer(
               child: ExcludeSemantics(
-                child: Center(
+                child: LayoutBuilder(builder: (context, c) {
+                  // Hem genişliğe hem yüksekliğe göre sınırla: yatay tutulan telefonda da sığsın.
+                  final double boy = (c.maxWidth * 0.72).clamp(0.0, c.maxHeight * 0.46).toDouble();
+                  return Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Opacity(
                         key: const ValueKey('filigran'),
                         opacity: kFiligranOpaklik,
-                        child: FractionallySizedBox(
-                          widthFactor: 0.72,
+                        child: SizedBox(
+                          width: boy,
                           child: Image.asset(_emblem, fit: BoxFit.fitWidth),
                         ),
                       ),
@@ -63,7 +66,8 @@ class Filigran extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
+                  );
+                }),
               ),
             ),
           ),
