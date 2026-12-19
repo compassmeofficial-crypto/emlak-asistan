@@ -578,6 +578,13 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
           children: [
             textField(_baslik, 'Başlık', required: true),
             MedyaBaslik('Fotoğraflar', _m.fotolar.length, FotoDeposu.enCok),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text(
+                  'Fotoğraf ve videolar yalnızca bu telefonda saklanır. Kaybolmaması için '
+                  'Profil > Yedek al ile düzenli yedekleyin.',
+                  style: TextStyle(fontSize: 12, color: Renk.soluk)),
+            ),
             for (final t in medyaTurleri.keys)
               FotoSecici(
                 tur: t,

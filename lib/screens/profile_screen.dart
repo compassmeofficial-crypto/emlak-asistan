@@ -1,12 +1,16 @@
 import '../tur.dart';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
 import '../main.dart' show kSurum;
+import '../theme.dart';
+import '../ui.dart';
+import '../yedek.dart';
 import 'veri_kaynaklari.dart';
 import '../widgets.dart';
 import 'paywall.dart';
@@ -39,17 +43,132 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted) snack(context, 'Kaydedildi.');
   }
 
-  Future<void> _backup(AppState s) async {
-    if (!s.isPro) {
-      await showPaywall(context, reason: 'Yedekleme Pro pakete dahildir.');
+  /// Uzun işlerde (yedekleme, geri yükleme) ilerleme penceresi açar; kapatmak için dönen işlevi çağır.
+  VoidCallback _ilerlemePenceresi(ValueNotifier<String> metin) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(children: [
+            const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: ValueListenableBuilder<String>(
+                valueListenable: metin,
+                builder: (_, t, __) => Text(t),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+    return () {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+    };
+  }
+
+  Future<bool> _onay(String baslik, String metin, String evet) async {
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(baslik),
+        content: SingleChildScrollView(child: Text(metin)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(evet)),
+        ],
+      ),
+    );
+    return r ?? false;
+  }
+
+  Future<void> _yedekAl(AppState s) async {
+    final boyut = await Yedek.medyaBoyutu(s);
+    if (!mounted) return;
+    final tamam = await _onay(
+      'Yedek alınsın mı?',
+      '${s.mulkler.length} mülk, ${s.musteriler.length} müşteri ve tüm fotoğraf/videolar '
+          'tek bir zip dosyasında toplanır. Mülkler ve müşteriler ayrı klasörlerde olur.\n\n'
+          'Yaklaşık boyut: ${yedekBoyutMetni(boyut)}.\n\n'
+          'Sonra açılan pencereden dosyayı Google Drive\'a, e-postaya ya da bilgisayara kaydedin. '
+          'Yedeği yalnızca bu telefonda bırakırsanız, uygulamayla birlikte gider.',
+      'Yedek al',
+    );
+    if (!tamam || !mounted) return;
+    final metin = ValueNotifier<String>('Hazırlanıyor');
+    final kapat = _ilerlemePenceresi(metin);
+    YedekSonuc sonuc;
+    try {
+      sonuc = await Yedek.olustur(s, ilerleme: (t) => metin.value = t);
+    } catch (e) {
+      kapat();
+      if (mounted) snack(context, 'Yedek alınamadı: $e');
       return;
     }
-    final f = File(s.db.path);
-    if (!await f.exists()) {
-      if (mounted) snack(context, 'Veritabanı dosyası bulunamadı.');
+    kapat();
+    if (!mounted) return;
+    final f = sonuc.dosya!;
+    final r = await Share.shareXFiles(
+      [XFile(f.path, mimeType: 'application/zip', name: f.uri.pathSegments.last)],
+      text: 'Compass Pro yedeği',
+    );
+    if (r.status != ShareResultStatus.dismissed) {
+      await s.setAyar('son_yedek', DateTime.now().toIso8601String());
+    }
+    if (mounted && sonuc.eksik > 0) {
+      snack(context, '${sonuc.eksik} fotoğraf/video telefonda bulunamadığı için yedeğe girmedi.');
+    }
+  }
+
+  Future<void> _geriYukle(AppState s) async {
+    final sec = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['zip']);
+    final yol = sec?.files.single.path;
+    if (yol == null || !mounted) return;
+    final metin = ValueNotifier<String>('Yedek açılıyor');
+    final kapat = _ilerlemePenceresi(metin);
+    YedekOnizleme onizleme;
+    try {
+      onizleme = await Yedek.ac(File(yol));
+    } on FormatException catch (e) {
+      kapat();
+      if (mounted) snack(context, e.message);
+      return;
+    } catch (e) {
+      kapat();
+      if (mounted) snack(context, 'Yedek açılamadı: $e');
       return;
     }
-    await Share.shareXFiles([XFile(f.path)], text: 'Compass Pro yedeği');
+    kapat();
+    if (!mounted) return;
+    final tamam = await _onay(
+      'Yedekten geri yüklensin mi?',
+      '${onizleme.mulk} mülk ve ${onizleme.musteri} müşteri bulundu.\n\n'
+          'Bunlar telefondaki mevcut kayıtlara EKLENİR, hiçbir şey silinmez. Aynı yedeği iki kez '
+          'yüklerseniz kayıtlar iki kez görünür.',
+      'Geri yükle',
+    );
+    if (!tamam || !mounted) {
+      await onizleme.temizle();
+      return;
+    }
+    final metin2 = ValueNotifier<String>('Geri yükleniyor');
+    final kapat2 = _ilerlemePenceresi(metin2);
+    try {
+      final sonuc = await Yedek.geriYukle(s, onizleme, ilerleme: (t) => metin2.value = t);
+      kapat2();
+      if (mounted) {
+        snack(context,
+            '${sonuc.mulk} mülk, ${sonuc.musteri} müşteri, ${sonuc.foto} fotoğraf ve ${sonuc.video} video geri yüklendi.'
+            '${sonuc.eksik > 0 ? ' ${sonuc.eksik} dosya yedekte bulunamadı.' : ''}');
+      }
+    } catch (e) {
+      kapat2();
+      if (mounted) snack(context, 'Geri yüklenemedi: $e');
+    } finally {
+      await onizleme.temizle();
+    }
   }
 
   @override
@@ -88,13 +207,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
           textField(_ofis, 'Ofis adı'),
           textField(_tel, 'Telefon', keyboard: TextInputType.phone),
           FilledButton(onPressed: () => _save(s), child: const Text('Kaydet')),
-          const SectionTitle('Veri'),
-          const Text('Müşteri ve mülk verileriniz yalnızca bu cihazda saklanır.'),
+          const SectionTitle('Veri ve yedek'),
+          Kart(
+            color: Renk.kirmiziAcik,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const [
+                Icon(Icons.warning_amber_rounded, color: Renk.kirmizi),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Verileriniz yalnızca bu telefonda saklanır; bizim sunucumuzda kopyası yoktur. '
+                    'Uygulamayı silerseniz, telefonu sıfırlarsanız ya da kaybederseniz mülkleriniz, '
+                    'müşterileriniz, fotoğraf ve videolarınız GERİ GELMEZ. Düzenli yedek alın ve '
+                    'yedeği telefon dışında (Google Drive, e-posta, bilgisayar) saklayın.',
+                    style: TextStyle(fontSize: 13.5, height: 1.35),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(yedekDurumMetni(s.sonYedek, DateTime.now()),
+              style: const TextStyle(color: Renk.soluk, fontSize: 13)),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: () => _yedekAl(s),
+            icon: const Icon(Icons.backup_outlined),
+            label: const Text('Yedek al'),
+          ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: () => _backup(s),
-            icon: const Icon(Icons.backup_outlined),
-            label: const Text('Veritabanını yedekle'),
+            onPressed: () => _geriYukle(s),
+            icon: const Icon(Icons.restore_outlined),
+            label: const Text('Yedekten geri yükle'),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(

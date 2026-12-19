@@ -31,6 +31,7 @@ class AppState extends ChangeNotifier {
   Map<String, String> ayar = {};
 
   bool get isPro => ayar['pro'] == '1';
+  DateTime? get sonYedek => DateTime.tryParse(ayar['son_yedek'] ?? '');
   String get adSoyad => ayar['ad'] ?? '';
   String get ofis => ayar['ofis'] ?? '';
   String get telefon => ayar['telefon'] ?? '';
