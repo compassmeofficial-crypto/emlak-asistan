@@ -27,7 +27,7 @@ class Adres {
     final m = jsonDecode(json) as Map<String, dynamic>;
     return Adres._([
       for (final il in m['iller'] as List)
-        _Il(il['a'] as String, [
+        _Il(il['a'] as String, (il['k'] as num?)?.toInt() ?? 0, [
           for (final ic in il['i'] as List)
             _Ilce(ic['a'] as String, List<String>.from(ic['m'] as List)),
         ]),
@@ -56,6 +56,39 @@ class Adres {
     return const [];
   }
 
+  final _sokakOnbellek = <int, Map<String, List<String>>>{};
+  final _sokakYukleniyor = <int, Future<void>>{};
+
+  /// İlin cadde/sokak dosyasını bir kez okur (il başına ayrı dosya, ~60 KB - 1 MB).
+  /// [okuyucu] testlerde dosyadan okumak için değiştirilebilir.
+  Future<void> sokakYukle(String il,
+      {Future<String> Function(String yol)? okuyucu}) {
+    final i = _il(il);
+    if (i == null || i.no == 0) return Future.value();
+    return _sokakYukleniyor[i.no] ??= () async {
+      try {
+        final ham = await (okuyucu ?? rootBundle.loadString)('assets/data/sokak/${i.no}.json');
+        final m = jsonDecode(ham) as Map<String, dynamic>;
+        _sokakOnbellek[i.no] = {for (final e in m.entries) e.key: List<String>.from(e.value as List)};
+      } catch (_) {
+        _sokakYukleniyor.remove(i.no); // sonraki denemede yeniden dener
+      }
+    }();
+  }
+
+  /// Önce [sokakYukle] ile il yüklenmiş olmalı; yüklenmediyse boş döner.
+  List<String> sokakAdlari(String il, String ilce, String mahalle) {
+    final i = _il(il);
+    final harita = i == null ? null : _sokakOnbellek[i.no];
+    if (harita == null) return const [];
+    final ik = trNorm(ilce), mk = trNorm(mahalle);
+    for (final e in harita.entries) {
+      final p = e.key.split('|');
+      if (p.length == 2 && trNorm(p[0]) == ik && trNorm(p[1]) == mk) return e.value;
+    }
+    return const [];
+  }
+
   /// Yazılan metne göre öneri: önce başlayanlar, sonra içerenler. En çok [sinir] kadar.
   static List<String> filtrele(List<String> liste, String yazi, {int sinir = 12}) {
     final k = trNorm(yazi);
@@ -74,8 +107,9 @@ class Adres {
 }
 
 class _Il {
-  _Il(this.ad, this.ilceler);
+  _Il(this.ad, this.no, this.ilceler);
   final String ad;
+  final int no;
   final List<_Ilce> ilceler;
 }
 

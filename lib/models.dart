@@ -42,6 +42,7 @@ class Mulk {
     this.il = '',
     this.ilce = '',
     this.mahalle = '',
+    this.sokak = '',
     this.ada = '',
     this.parsel = '',
     this.enlem,
@@ -67,7 +68,7 @@ class Mulk {
   String baslik;
   String tur; // daire, arsa, isyeri
   String islem; // satilik, kiralik
-  String il, ilce, mahalle, ada, parsel;
+  String il, ilce, mahalle, sokak, ada, parsel;
   double? enlem, boylam;
   double m2;
   int oda;
@@ -108,6 +109,7 @@ class Mulk {
         'il': il,
         'ilce': ilce,
         'mahalle': mahalle,
+        'sokak': sokak,
         'ada': ada,
         'parsel': parsel,
         'enlem': enlem,
@@ -137,6 +139,7 @@ class Mulk {
         il: (m['il'] as String?) ?? '',
         ilce: (m['ilce'] as String?) ?? '',
         mahalle: (m['mahalle'] as String?) ?? '',
+        sokak: (m['sokak'] as String?) ?? '',
         ada: (m['ada'] as String?) ?? '',
         parsel: (m['parsel'] as String?) ?? '',
         enlem: (m['enlem'] as num?)?.toDouble(),

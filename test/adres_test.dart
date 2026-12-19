@@ -31,6 +31,15 @@ void main() {
     expect(Adres.filtrele(l, '', sinir: 2).length, 2);
   });
 
+  test('sokaklar il dosyasindan yuklenir, mahalleye gore gelir', () async {
+    expect(a.sokakAdlari('Muğla', 'Bodrum', 'Bitez'), isEmpty); // yüklenmeden boş
+    await a.sokakYukle('Muğla', okuyucu: (yol) async => File(yol).readAsString());
+    final l = a.sokakAdlari('muğla', 'BODRUM', 'Bitez');
+    expect(l, isNotEmpty);
+    expect(l.every((e) => RegExp(r'(Sokak|Cadde|Bulvar|Meydan|Küme Evler)$').hasMatch(e)), isTrue);
+    expect(a.sokakAdlari('Muğla', 'Bodrum', 'Yok Mahalle'), isEmpty);
+  });
+
   testWidgets('OneriAlani yazdıkça öneri gösterir ve seçilince alanı doldurur', (tester) async {
     final c = TextEditingController();
     await tester.pumpWidget(MaterialApp(

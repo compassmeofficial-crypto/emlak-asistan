@@ -51,6 +51,7 @@ flutter:
     - assets/data/ilce.json
     - assets/data/faiz.json
     - assets/data/adres.json
+    - assets/data/sokak/
     - assets/logo/amblem.png
     - assets/logo/amblem_ikon.png
     - assets/logo/yazi.png

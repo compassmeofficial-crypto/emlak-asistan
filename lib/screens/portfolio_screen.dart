@@ -375,6 +375,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   final _il = TextEditingController();
   final _ilce = TextEditingController();
   final _mahalle = TextEditingController();
+  final _sokak = TextEditingController();
   final _ada = TextEditingController();
   final _parsel = TextEditingController();
   final _m2 = TextEditingController();
@@ -397,6 +398,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _il.text = _m.il;
     _ilce.text = _m.ilce;
     _mahalle.text = _m.mahalle;
+    _sokak.text = _m.sokak;
     _ada.text = _m.ada;
     _parsel.text = _m.parsel;
     _m2.text = _numText(_m.m2);
@@ -414,7 +416,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   @override
   void dispose() {
     for (final c in [
-      _baslik, _il, _ilce, _mahalle, _ada, _parsel, _m2, _oda, _kat,
+      _baslik, _il, _ilce, _mahalle, _sokak, _ada, _parsel, _m2, _oda, _kat,
       _toplamKat, _yas, _fiyat, _kapanis, _koord, _notlar,
     ]) {
       c.dispose();
@@ -467,6 +469,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       ..il = _il.text.trim()
       ..ilce = _ilce.text.trim()
       ..mahalle = _mahalle.text.trim()
+      ..sokak = _sokak.text.trim()
       ..ada = _ada.text.trim()
       ..parsel = _parsel.text.trim()
       ..m2 = parseNum(_m2.text) ?? 0
@@ -567,7 +570,16 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
             OneriAlani(
                 controller: _mahalle,
                 label: 'Mahalle',
-                secenekler: () => Adres.hazir?.mahalleAdlari(_il.text, _ilce.text) ?? const []),
+                secenekler: () => Adres.hazir?.mahalleAdlari(_il.text, _ilce.text) ?? const [],
+                onSecildi: (_) => Adres.hazir?.sokakYukle(_il.text)),
+            OneriAlani(
+                controller: _sokak,
+                label: 'Cadde / sokak',
+                secenekler: () {
+                  final a = Adres.hazir;
+                  a?.sokakYukle(_il.text); // il dosyası arka planda okunur
+                  return a?.sokakAdlari(_il.text, _ilce.text, _mahalle.text) ?? const [];
+                }),
             Row(children: [
               Expanded(child: textField(_ada, 'Ada')),
               const SizedBox(width: 12),
