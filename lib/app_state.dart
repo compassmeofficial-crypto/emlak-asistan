@@ -90,12 +90,7 @@ class AppState extends ChangeNotifier {
       for (final f in mulkById(id)?.fotolar ?? const <MedyaKaydi>[]) f.ad,
       for (final v in mulkById(id)?.videolar ?? const <MedyaKaydi>[]) v.ad,
     ];
-    await db.delete('mulk', id);
-    await db.db.delete('degerleme', where: 'mulk_id = ?', whereArgs: [id]);
-    await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [id]);
-    await db.db.delete('hatirlatici', where: 'mulk_id = ?', whereArgs: [id]);
-    await db.db.delete('aktivite', where: 'mulk_id = ?', whereArgs: [id]);
-    await db.db.update('randevu', {'mulk_id': null}, where: 'mulk_id = ?', whereArgs: [id]);
+    await db.mulkuSil(id);
     await FotoDeposu.silHepsini(silinecek);
     await load();
   }
@@ -117,14 +112,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> deleteMusteri(int id) async {
-    await db.delete('musteri', id);
-    for (final t in ['talep', 'aktivite', 'hatirlatici']) {
-      await db.db.delete(t, where: 'musteri_id = ?', whereArgs: [id]);
-    }
-    await db.db.update('mulk', {'sahip_musteri_id': null},
-        where: 'sahip_musteri_id = ?', whereArgs: [id]);
-    await db.db.update('randevu', {'musteri_id': null},
-        where: 'musteri_id = ?', whereArgs: [id]);
+    await db.musteriyiSil(id);
     await load();
   }
 

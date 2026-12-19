@@ -12,6 +12,25 @@ CREATE TABLE randevu(
   musteri_id INTEGER, mulk_id INTEGER, yer TEXT, notlar TEXT, yapildi INTEGER
 )''';
 
+  /// Sık sorgulanan sütunlar için indeksler. `IF NOT EXISTS` olduğundan her açılışta güvenle
+  /// çalışır; şema sürümünü değiştirmez, eski veriyi etkilemez.
+  static const indeksler = {
+    'idx_mulk_durum': 'mulk(durum)',
+    'idx_talep_musteri': 'talep(musteri_id)',
+    'idx_aktivite_musteri': 'aktivite(musteri_id)',
+    'idx_aktivite_mulk': 'aktivite(mulk_id)',
+    'idx_hatirlatici_zaman': 'hatirlatici(zaman)',
+    'idx_randevu_baslangic': 'randevu(baslangic)',
+    'idx_emsal_mulk': 'emsal(mulk_id)',
+    'idx_degerleme_mulk': 'degerleme(mulk_id)',
+  };
+
+  static Future<void> _indeksler(Database db) async {
+    for (final e in indeksler.entries) {
+      await db.execute('CREATE INDEX IF NOT EXISTS ${e.key} ON ${e.value}');
+    }
+  }
+
   final Database db;
   final String path;
 
@@ -28,6 +47,12 @@ CREATE TABLE randevu(
         if (oldVersion < 3) {
           await db.execute(_randevuTablosu);
         }
+        if (oldVersion < 4) {
+          await db.execute("ALTER TABLE mulk ADD COLUMN sokak TEXT DEFAULT ''");
+        }
+        if (oldVersion < 5) {
+          await db.execute("ALTER TABLE mulk ADD COLUMN fotolar TEXT DEFAULT '[]'");
+        }
         if (oldVersion < 7) {
           await db.execute("ALTER TABLE mulk ADD COLUMN videolar TEXT DEFAULT '[]'");
           // 6. sürümde tek video tutuluyordu; varsa "genel" videosu olarak taşınır.
@@ -37,13 +62,8 @@ CREATE TABLE randevu(
                 "WHERE video IS NOT NULL AND video != ''");
           }
         }
-        if (oldVersion < 5) {
-          await db.execute("ALTER TABLE mulk ADD COLUMN fotolar TEXT DEFAULT '[]'");
-        }
-        if (oldVersion < 4) {
-          await db.execute("ALTER TABLE mulk ADD COLUMN sokak TEXT DEFAULT ''");
-        }
       },
+      onOpen: _indeksler,
       onCreate: (db, version) async {
         await db.execute('''
 CREATE TABLE mulk(
@@ -114,6 +134,32 @@ CREATE TABLE degerleme(
   Future<List<Map<String, Object?>>> all(String table,
       {String? where, List<Object?>? args, String? orderBy}) {
     return db.query(table, where: where, whereArgs: args, orderBy: orderBy);
+  }
+
+  /// Mülkü ve ona bağlı kayıtları tek işlemde siler; yarıda kesilirse hiçbiri silinmez.
+  /// Randevular silinmez, yalnızca mülk bağı kaldırılır.
+  Future<void> mulkuSil(int id) async {
+    await db.transaction((t) async {
+      await t.delete('mulk', where: 'id = ?', whereArgs: [id]);
+      for (final tablo in ['degerleme', 'emsal', 'hatirlatici', 'aktivite']) {
+        await t.delete(tablo, where: 'mulk_id = ?', whereArgs: [id]);
+      }
+      await t.update('randevu', {'mulk_id': null}, where: 'mulk_id = ?', whereArgs: [id]);
+    });
+  }
+
+  /// Müşteriyi ve ona bağlı kayıtları tek işlemde siler. Mülk sahipliği ve randevu bağı kaldırılır.
+  Future<void> musteriyiSil(int id) async {
+    await db.transaction((t) async {
+      await t.delete('musteri', where: 'id = ?', whereArgs: [id]);
+      for (final tablo in ['talep', 'aktivite', 'hatirlatici']) {
+        await t.delete(tablo, where: 'musteri_id = ?', whereArgs: [id]);
+      }
+      await t.update('mulk', {'sahip_musteri_id': null},
+          where: 'sahip_musteri_id = ?', whereArgs: [id]);
+      await t.update('randevu', {'musteri_id': null},
+          where: 'musteri_id = ?', whereArgs: [id]);
+    });
   }
 
   Future<Map<String, String>> readSettings() async {
