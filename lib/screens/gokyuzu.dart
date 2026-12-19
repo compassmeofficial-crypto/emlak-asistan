@@ -58,9 +58,9 @@ class GunesZamani {
 /// Saat kartının arka planı: gündüz parlak güneş ve bulutlar, gece yıldızlar ve dolunay.
 /// Güneş/ay yerine duran logo emblemi: kartın sağ üstünde, profil düğmesinin altında.
 /// (Düğme 18..66 dp aralığında; emblem 73. dp'den başlar, çakışmaz.)
-const double kEmblemGenislik = 84;
-const double kEmblemYukseklik = 84 * 387 / 360; // assets/logo/amblem_ikon.png oranı
-const double kEmblemSagBosluk = 62; // merkezin kartın sağ kenarına uzaklığı
+const double kEmblemGenislik = 76;
+const double kEmblemYukseklik = 76 * 387 / 360; // assets/logo/amblem_ikon.png oranı
+const double kEmblemSagBosluk = 50; // merkezin kartın sağ kenarına uzaklığı
 const double kEmblemMerkezY = 118; // merkezin kartın üstünden uzaklığı
 
 Offset gokyuzuMerkez(Size s) => Offset(s.width - kEmblemSagBosluk, kEmblemMerkezY);
@@ -140,8 +140,8 @@ class GokyuzuPainter extends CustomPainter {
       final don = t * 0.06;
       for (var i = 0; i < 16; i++) {
         final ac = don + i * math.pi / 8;
-        const ic = 47.0;
-        final dis = i.isEven ? 60.0 : 54.0;
+        const ic = 43.0;
+        final dis = i.isEven ? 56.0 : 50.0;
         canvas.drawLine(Offset(cx + math.cos(ac) * ic, cy + math.sin(ac) * ic),
             Offset(cx + math.cos(ac) * dis, cy + math.sin(ac) * dis), isin);
       }
@@ -163,10 +163,10 @@ class GokyuzuPainter extends CustomPainter {
     }
 
     // Madalyon: altın emblemin koyu bir zeminde parlaması için.
-    final madalyon = Rect.fromCircle(center: merkez, radius: 37);
+    final madalyon = Rect.fromCircle(center: merkez, radius: 34);
     canvas.drawCircle(
       merkez,
-      37,
+      34,
       Paint()
         ..shader = const RadialGradient(
           colors: [Color(0xF2071A3C), Color(0xF20E3A78)],
@@ -174,7 +174,7 @@ class GokyuzuPainter extends CustomPainter {
     );
     canvas.drawCircle(
       merkez,
-      37,
+      34,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.4
