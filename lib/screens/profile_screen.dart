@@ -83,6 +83,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return r ?? false;
   }
 
+  /// "Telefona kaydet" dosyayı belleğe okur; bundan büyük yedekte yalnızca paylaşma sunulur.
+  static const _kaydetSiniri = 150 * 1024 * 1024;
+
   Future<void> _yedekAl(AppState s) async {
     final boyut = await Yedek.medyaBoyutu(s);
     if (!mounted) return;
@@ -109,11 +112,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
     kapat();
     if (!mounted) return;
     final f = sonuc.dosya!;
-    final r = await Share.shareXFiles(
-      [XFile(f.path, mimeType: 'application/zip', name: f.uri.pathSegments.last)],
-      text: 'Compass Pro yedeği',
+    final bayt = await f.length();
+    if (!mounted) return;
+    // Büyük yedekte dosya belleğe okunacağı için "Telefona kaydet" yalnızca makul boyutta sunulur.
+    final kaydetOlur = bayt <= _kaydetSiniri;
+    final secim = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Yedek hazır'),
+        content: Text(
+          'Dosya boyutu: ${yedekBoyutMetni(bayt)}.\n\n'
+          '${kaydetOlur ? 'Telefona kaydet: açılan pencerede Drive\'ı ya da İndirilenler\'i seçebilirsiniz.\n\n' : ''}'
+          'Paylaş: Drive, WhatsApp, e-posta gibi uygulamalara gönderir.\n\n'
+          'Yedeği telefonun dışında da saklayın; yalnızca telefonda kalırsa uygulamayla birlikte gider.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
+          OutlinedButton(onPressed: () => Navigator.pop(ctx, 'paylas'), child: const Text('Paylaş')),
+          if (kaydetOlur)
+            FilledButton(onPressed: () => Navigator.pop(ctx, 'kaydet'), child: const Text('Telefona kaydet')),
+        ],
+      ),
     );
-    if (r.status != ShareResultStatus.dismissed) {
+    if (secim == null || !mounted) return;
+    var tamamlandi = false;
+    if (secim == 'kaydet') {
+      try {
+        final yol = await FilePicker.platform.saveFile(
+          dialogTitle: 'Yedeği nereye kaydedelim?',
+          fileName: f.uri.pathSegments.last,
+          bytes: await f.readAsBytes(),
+          type: FileType.custom,
+          allowedExtensions: ['zip'],
+        );
+        tamamlandi = yol != null;
+        if (tamamlandi) {
+          try {
+            await f.delete(); // geçici kopya telefonda yer tutmasın
+          } catch (_) {}
+        }
+        if (mounted) snack(context, tamamlandi ? 'Yedek kaydedildi.' : 'Kaydedilmedi.');
+      } catch (e) {
+        if (mounted) snack(context, 'Yedek kaydedilemedi: $e');
+      }
+    } else {
+      final r = await Share.shareXFiles(
+        [XFile(f.path, mimeType: 'application/zip', name: f.uri.pathSegments.last)],
+        text: 'Compass Pro yedeği',
+      );
+      tamamlandi = r.status != ShareResultStatus.dismissed;
+    }
+    if (tamamlandi) {
       await s.setAyar('son_yedek', DateTime.now().toIso8601String());
     }
     if (mounted && sonuc.eksik > 0) {
