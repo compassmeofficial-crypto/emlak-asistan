@@ -215,6 +215,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SectionTitle('Sunum bilgileri'),
           const Text('PDF sunumların başlığında görünür.'),
+          const SizedBox(height: 8),
+          Kart(
+            color: s.isPro ? Renk.lacivertAcik : Renk.notrAcik,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(s.isPro ? Icons.workspace_premium_outlined : Icons.info_outline,
+                    color: Renk.lacivert),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    s.isPro
+                        ? 'Pro olduğun için PDF ve ilan metinlerinin altında Compass Pro logosu yerine '
+                            'şirket bilgilerin yer alır. Aşağıdaki ad, ofis ve telefon alanlarını doldur.'
+                        : 'Ücretsiz planda PDF\'lerin altında Compass Pro logosu görünür. Pro\'da bunun '
+                            'yerine şirket bilgilerin (ad, ofis, telefon) yer alır.',
+                    style: const TextStyle(fontSize: 13.5, height: 1.35),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           textField(_ad, 'Ad soyad'),
           textField(_ofis, 'Ofis adı'),

@@ -62,6 +62,7 @@ flutter:
     - assets/data/sokak/
     - assets/logo/amblem.png
     - assets/logo/amblem_ikon.png
+    - assets/logo/amblem_kucuk.png
     - assets/logo/yazi.png
     - assets/logo/zemin.png
     - assets/fonts/DejaVuSerif.ttf

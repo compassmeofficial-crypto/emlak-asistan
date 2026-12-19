@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models.dart';
 import '../valuation.dart';
+import 'pdf_imza.dart';
 
 class PdfService {
   static final NumberFormat _tl =
@@ -82,6 +83,14 @@ class PdfService {
     final doc = pw.Document(theme: await _theme());
     final turAd = mulkTurleri[mulk.tur] ?? mulk.tur;
     final islemAd = mulk.islem == 'kiralik' ? 'Kiralık' : 'Satılık';
+    final imzaBlok = await PdfImza.blok(
+      ucretsiz: imza,
+      danisman: danisman,
+      ofis: ofis,
+      telefon: telefon,
+      normal: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+      kalin: pw.TextStyle(fontSize: 9, color: PdfColors.grey800, fontWeight: pw.FontWeight.bold),
+    );
 
     doc.addPage(
       pw.MultiPage(
@@ -160,12 +169,7 @@ class PdfService {
             'Değerler danışmanın girdiği emsallere dayalı istatistiksel tahmindir.',
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
           ),
-          if (imza)
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(top: 6),
-              child: pw.Text('Compass Pro ile hazırlandı',
-                  style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600)),
-            ),
+          imzaBlok,
         ],
       ),
     );
