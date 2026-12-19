@@ -44,7 +44,7 @@ class FotoBaslik extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(yatay, 4, yatay, 6),
+      padding: EdgeInsets.fromLTRB(yatay, 4, yatay, 6),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
         child: SizedBox(
