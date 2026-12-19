@@ -92,7 +92,14 @@ class _MapScreenState extends State<MapScreen> {
               options: MapOptions(
                 initialCenter: _baslangic(s),
                 initialZoom: _varsayilanZoom(s) ? 11 : 6,
+                minZoom: 5,
+                // Harita Türkiye'nin dışına kaydırılamaz (veri yalnızca Türkiye için).
+                cameraConstraint: CameraConstraint.contain(bounds: _turkiye),
                 onTap: (_, p) {
+                  if (!_turkiye.contains(p)) {
+                    snack(context, 'Veri yalnızca Türkiye içindeki noktalar için var.');
+                    return;
+                  }
                   setState(() {
                     _nokta = p;
                     _ilSecim = null;
@@ -277,6 +284,9 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   /// Yakında (5 km) kayıtlı bir mülk varsa onun ili, yoksa en yakın il merkezi.
+  /// Türkiye'yi kapsayan dikdörtgen (adalar ve sınır kıyıları dahil, biraz pay bırakılmış).
+  static final _turkiye = LatLngBounds(const LatLng(35.7, 25.6), const LatLng(42.3, 44.9));
+
   String _ilBul(LatLng p, List<Mulk> havuz) {
     Mulk? en;
     var enKm = 5.0;
