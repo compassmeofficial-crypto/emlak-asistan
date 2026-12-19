@@ -9,8 +9,8 @@ void main() {
         satirlar.firstWhere((s) => s.ozellik == ozellik);
 
     test('beş satır vardır ve özellik adları benzersizdir', () {
-      expect(satirlar.length, 5);
-      expect(satirlar.map((s) => s.ozellik).toSet().length, 5);
+      expect(satirlar.length, 4);
+      expect(satirlar.map((s) => s.ozellik).toSet().length, 4);
     });
 
     test('sayılar uygulamadaki gerçek sınırlardan gelir', () {
