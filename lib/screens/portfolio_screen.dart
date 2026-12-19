@@ -70,11 +70,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      // Yalnızca simge: geniş "Mülk ekle" düğmesi satırların fiyatını ve etiketlerini örtüyordu.
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Mülk ekle',
         onPressed: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => const MulkFormScreen())),
-        icon: const Icon(Icons.add),
-        label: const Text('Mülk ekle'),
+        child: const Icon(Icons.add),
       ),
       // Tüm sayfa tek kaydırmada: üst şerit, arama ve süzgeçler kayıp gider, liste yer kazanır.
       body: CustomScrollView(
@@ -134,7 +135,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           if (list.isEmpty)
             const SliverFillRemaining(
               hasScrollBody: false,
-              child: BosEkran('Henüz mülk yok.\nSağ alttaki düğmeyle ilk mülkünü ekle.'),
+              child: BosEkran('Henüz mülk yok.\nSağ alttaki + düğmesiyle ilk mülkünü ekle.'),
             )
           else if (izgara)
             SliverPadding(
@@ -144,7 +145,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                   crossAxisCount: 2,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  mainAxisExtent: 200,
+                  mainAxisExtent: 208,
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (context, i) => MulkKutusu(list[i], now: now, onTap: () => ac(list[i])),
@@ -331,9 +332,10 @@ class MulkKutusu extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(m.baslik,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14, height: 1.2)),
                         Text(m.konum.isEmpty ? m.olcuMetni : m.konum,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -349,6 +351,7 @@ class MulkKutusu extends StatelessWidget {
                             child: Text(_fiyatMetni(m), style: Yazi.fiyat.copyWith(fontSize: 16)),
                           ),
                         ),
+                        const SizedBox(width: 6),
                         Hap(
                             m.kapandi
                                 ? (_durumlar[m.durum] ?? m.durum)
