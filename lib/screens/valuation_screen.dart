@@ -333,7 +333,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
         resmiVeri: resmi,
         imza: !s.isPro,
       );
-      await PdfService.shareBytes(bytes, 'degerleme.pdf', text: temp.baslik);
+      await PdfService.shareBytes(bytes, 'Değerleme - ${temp.baslik}', text: temp.baslik);
     } catch (e) {
       if (mounted) snack(context, 'PDF oluşturulamadı: $e');
     }

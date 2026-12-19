@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -172,15 +173,44 @@ class PdfService {
     return doc.save();
   }
 
-  /// Baytları dosya yolu olmadan paylaşır; web ve mobilde aynı yol.
+  /// Dosya adını güvenli hale getirir: harf, rakam, boşluk ve . _ - kalır; sonu her zaman .pdf olur.
+  static String pdfAdi(String ad) {
+    var t = ad.trim();
+    if (t.toLowerCase().endsWith('.pdf')) t = t.substring(0, t.length - 4);
+    t = t.replaceAll(RegExp(r'[^\p{L}\p{N} ._-]', unicode: true), '').trim();
+    if (t.isEmpty) t = 'sunum';
+    if (t.length > 60) t = t.substring(0, 60).trim();
+    return '$t.pdf';
+  }
+
+  /// PDF baytlarını paylaşır. Mobilde önce gerçek bir .pdf dosyası yazılır ve
+  /// mime türü verilir; böylece e-posta ve mesajlaşma uygulamalarında ek,
+  /// uzantısı ve türüyle gider ve açılır. Web'de baytlar doğrudan paylaşılır.
   static Future<void> shareBytes(Uint8List bytes, String ad, {String? text}) async {
+    final dosyaAdi = pdfAdi(ad);
+    if (kIsWeb) {
+      await Share.shareXFiles(
+        [XFile.fromData(bytes, mimeType: 'application/pdf', name: dosyaAdi)],
+        text: text,
+      );
+      return;
+    }
+    final f = await pdfDosyasi(bytes, dosyaAdi);
     await Share.shareXFiles(
-      [XFile.fromData(bytes, mimeType: 'application/pdf', name: ad)],
+      [XFile(f.path, mimeType: 'application/pdf', name: dosyaAdi)],
       text: text,
     );
   }
 
+  /// Baytları geçici klasörde [ad] adıyla (.pdf) bir dosyaya yazar.
+  static Future<File> pdfDosyasi(Uint8List bytes, String ad) async {
+    final dir = await getTemporaryDirectory();
+    final f = File('${dir.path}/${pdfAdi(ad)}');
+    await f.writeAsBytes(bytes, flush: true);
+    return f;
+  }
+
   static Future<void> share(File file, {String? text}) async {
-    await Share.shareXFiles([XFile(file.path)], text: text);
+    await Share.shareXFiles([XFile(file.path, mimeType: 'application/pdf')], text: text);
   }
 }

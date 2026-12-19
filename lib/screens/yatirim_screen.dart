@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
 import '../models.dart';
+import '../services/pdf_service.dart';
 import '../services/yatirim_pdf.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -94,8 +94,8 @@ class _YatirimScreenState extends State<YatirimScreen> {
         tarih: DateTime.now(),
         imza: !s.isPro,
       );
-      final f = await YatirimPdf.dosya(b, widget.mulk.id);
-      await Share.shareXFiles([XFile(f.path)], text: widget.mulk.baslik);
+      final baslik = widget.mulk.baslik.trim().isEmpty ? 'Mülk' : widget.mulk.baslik;
+      await PdfService.shareBytes(b, 'Yatırım sunumu - $baslik', text: widget.mulk.baslik);
     } catch (e) {
       if (mounted) snack(context, 'Sunum oluşturulamadı: $e');
     } finally {

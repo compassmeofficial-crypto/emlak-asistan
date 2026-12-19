@@ -219,7 +219,7 @@ class MulkDetailScreen extends StatelessWidget {
         telefon: s.telefon,
         imza: !s.isPro,
       );
-      await PdfService.shareBytes(b, 'sunum.pdf', text: m.baslik);
+      await PdfService.shareBytes(b, 'Sunum - ${m.baslik}', text: m.baslik);
     } catch (e) {
       if (context.mounted) snack(context, 'PDF oluşturulamadı: $e');
     }
