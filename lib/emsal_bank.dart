@@ -170,6 +170,22 @@ class EmsalCsv {
     'toplam': 'toplam',
     'asansor': 'asansor',
     'otopark': 'otopark',
+    // İngilizce sütun adları (diğer dillerdeki örnekler bunları kullanır).
+    'area': 'alan',
+    'size': 'alan',
+    'sqm': 'alan',
+    'price': 'fiyat',
+    'amount': 'fiyat',
+    'distance': 'km',
+    'days': 'gun',
+    'age': 'yas',
+    'buildingage': 'yas',
+    'floor': 'kat',
+    'totalfloors': 'toplam',
+    'floors': 'toplam',
+    'elevator': 'asansor',
+    'lift': 'asansor',
+    'parking': 'otopark',
   };
 
   static String _key(String s) => trNorm(s)
@@ -195,8 +211,8 @@ class EmsalCsv {
   static bool? _bool(String raw) {
     final v = trNorm(raw);
     if (v.isEmpty || v == '?') return null;
-    if (const ['1', 'evet', 'var', 'true', 'e'].contains(v)) return true;
-    if (const ['0', 'hayir', 'yok', 'false', 'h'].contains(v)) return false;
+    if (const ['1', 'evet', 'var', 'true', 'e', 'yes', 'y'].contains(v)) return true;
+    if (const ['0', 'hayir', 'yok', 'false', 'h', 'no', 'n'].contains(v)) return false;
     return null;
   }
 

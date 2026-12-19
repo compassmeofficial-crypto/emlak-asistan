@@ -192,14 +192,14 @@ class PdfService {
     final dosyaAdi = pdfAdi(ad);
     if (kIsWeb) {
       await Share.shareXFiles(
-        [XFile.fromData(bytes, mimeType: L.p('pdf_service.application_pdf'), name: dosyaAdi)],
+        [XFile.fromData(bytes, mimeType: 'application/pdf', name: dosyaAdi)],
         text: text,
       );
       return;
     }
     final f = await pdfDosyasi(bytes, dosyaAdi);
     await Share.shareXFiles(
-      [XFile(f.path, mimeType: L.p('pdf_service.application_pdf'), name: dosyaAdi)],
+      [XFile(f.path, mimeType: 'application/pdf', name: dosyaAdi)],
       text: text,
     );
   }
@@ -213,6 +213,6 @@ class PdfService {
   }
 
   static Future<void> share(File file, {String? text}) async {
-    await Share.shareXFiles([XFile(file.path, mimeType: L.p('pdf_service.application_pdf'))], text: text);
+    await Share.shareXFiles([XFile(file.path, mimeType: 'application/pdf')], text: text);
   }
 }
