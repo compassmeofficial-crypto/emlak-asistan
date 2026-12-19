@@ -102,13 +102,25 @@ def gradyan_zemin(boyut):
         out[m] = np.array(c0) * (1 - t) + np.array(c1) * t
     return Image.fromarray(out.astype(np.uint8))
 
-def emblem_kare(boyut, doluluk):
-    """Emblem, zemin üstünde kare tuval; doluluk = emblem yüksekliğinin tuvale oranı."""
+def halka_merkezi(im):
+    a = np.asarray(im)[..., 3] > 40
+    gen = np.array([(np.where(r)[0].max() - np.where(r)[0].min()) if r.any() else 0 for r in a])
+    y = int(np.argmax(gen))
+    xs_ = np.where(a[y])[0]
+    return (xs_.min() + xs_.max()) / 2.0, float(y)
+
+HX, HY = halka_merkezi(emb)
+print('halka merkezi (emblem içinde)', HX, HY, 'emblem', emb.size)
+
+def yerlestir(tuval, boyut, ust_oran):
+    """Halka merkezini tuvalin merkezine koyar; N ucu merkezden boyut*ust_oran uzakta olur."""
+    k = ust_oran * boyut / HY
+    e = emb.resize((max(1, int(emb.width * k)), max(1, int(emb.height * k))), Image.LANCZOS)
+    tuval.paste(e, (int(round(boyut / 2 - HX * k)), int(round(boyut / 2 - HY * k))), e)
+
+def emblem_kare(boyut, ust_oran):
     tuval = gradyan_zemin(boyut)
-    h = int(boyut * doluluk)
-    w = int(emb.width * h / emb.height)
-    e = emb.resize((w, h), Image.LANCZOS)
-    tuval.paste(e, ((boyut - w) // 2, (boyut - h) // 2 + int(boyut * 0.01)), e)
+    yerlestir(tuval, boyut, ust_oran)
     return tuval
 
 def ciz(yol, im):
@@ -117,12 +129,12 @@ def ciz(yol, im):
 
 res = os.path.join(KOK, 'android_ikon', 'res')
 # Play 512
-ciz(os.path.join(KOK, 'docs', 'play-store', 'ikon-512.png'), emblem_kare(512, 0.82).convert('RGB'))
+ciz(os.path.join(KOK, 'docs', 'play-store', 'ikon-512.png'), emblem_kare(512, 0.44).convert('RGB'))
 # Klasik (yuvarlak köşeli kare) ve uyarlanabilir ön plan
 yog = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
 for k, px in yog.items():
     s = 4
-    kare = emblem_kare(px * s, 0.84).convert('RGBA')
+    kare = emblem_kare(px * s, 0.44).convert('RGBA')
     maske = Image.new('L', kare.size, 0)
     ImageDraw.Draw(maske).rounded_rectangle([0, 0, kare.width - 1, kare.height - 1], radius=int(kare.width * 0.22), fill=255)
     kare.putalpha(maske)
@@ -130,10 +142,7 @@ for k, px in yog.items():
 fg = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
 for k, px in fg.items():
     tuval = Image.new('RGBA', (px, px), (0, 0, 0, 0))
-    h = int(px * 0.60)  # squircle/daire maskede kılıç kuyruğu hafif kırpılabilir, gövde güvende
-    w = int(emb.width * h / emb.height)
-    e = emb.resize((w, h), Image.LANCZOS)
-    tuval.paste(e, ((px - w) // 2, (px - h) // 2), e)
+    yerlestir(tuval, px, 32 / 108)  # N ucu merkezden 32dp: 66dp güvenli dairenin (33dp) içinde
     ciz(os.path.join(res, 'mipmap-' + k, 'ic_launcher_foreground.png'), tuval)
 renk = '#%02X%02X%02X' % GRAD[1][1]
 os.makedirs(os.path.join(res, 'drawable'), exist_ok=True)
