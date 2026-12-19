@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Αιτήματα και σημειώσεις συναντήσεων",
  "yedek_uyari.aciklama": "{durum}. Αν διαγράψετε την εφαρμογή ή χάσετε το κινητό, τα ακίνητα και οι πελάτες σας χάνονται. Κάντε αντίγραφο ασφαλείας.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Τα δεδομένα σας αποθηκεύονται μόνο σε αυτό το κινητό",
- "yedek_uyari.yedek_al": "Δημιουργία αντιγράφου"
+ "yedek_uyari.yedek_al": "Δημιουργία αντιγράφου",
+ "tema.baslik": "Εμφάνιση",
+ "tema.sistem": "Ρύθμιση συσκευής",
+ "tema.aydinlik": "Φωτεινό",
+ "tema.karanlik": "Σκούρο"
 }

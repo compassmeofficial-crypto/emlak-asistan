@@ -120,7 +120,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                   Text(
                                       '${musteriTurleri[m.tur]}'
                                       '${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           color: Renk.soluk, fontSize: 13)),
                                 ],
                               ),

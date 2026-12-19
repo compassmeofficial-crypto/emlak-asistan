@@ -95,7 +95,7 @@ class DevletKarti extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                   L.t('devlet.varsayim_notu', {'kaynak': t.kaynak}),
-                  style: const TextStyle(color: Renk.soluk, fontSize: 12, height: 1.4)),
+                  style: TextStyle(color: Renk.soluk, fontSize: 12, height: 1.4)),
             ],
             const SizedBox(height: 6),
             Text(

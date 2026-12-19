@@ -182,7 +182,7 @@ class SectionTitle extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(text,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: Yazi.serif,
                     fontWeight: FontWeight.w700,
                     fontSize: 17,

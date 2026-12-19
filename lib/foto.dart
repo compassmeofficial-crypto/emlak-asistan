@@ -121,7 +121,7 @@ class MulkFoto extends StatelessWidget {
         height: yukseklik,
         color: Renk.notrAcik,
         alignment: Alignment.center,
-        child: const Icon(Icons.image_not_supported_outlined, color: Renk.soluk),
+        child: Icon(Icons.image_not_supported_outlined, color: Renk.soluk),
       );
 
   @override
@@ -155,7 +155,7 @@ class MedyaBaslik extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 8),
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(baslik, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Renk.lacivert)),
+          Text(baslik, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Renk.lacivert)),
           const SizedBox(width: 10),
           Text('$toplam / $enCok',
               style: TextStyle(
@@ -515,7 +515,7 @@ class _VideoSeciciState extends State<VideoSecici> {
             key: ValueKey('video-${v.ad}'),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
-            decoration: BoxDecoration(color: Renk.lacivert, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: Renk.lacivertDolgu, borderRadius: BorderRadius.circular(14)),
             child: Row(children: [
               const Icon(Icons.play_circle_fill, color: Colors.white, size: 30),
               const SizedBox(width: 12),

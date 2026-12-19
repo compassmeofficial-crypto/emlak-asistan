@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Requests and meeting records",
  "yedek_uyari.aciklama": "{durum}. If you delete the app or lose the phone, your properties and clients are gone. Take a backup.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Your data is stored only on this phone",
- "yedek_uyari.yedek_al": "Back up"
+ "yedek_uyari.yedek_al": "Back up",
+ "tema.baslik": "Appearance",
+ "tema.sistem": "Device setting",
+ "tema.aydinlik": "Light",
+ "tema.karanlik": "Dark"
 }

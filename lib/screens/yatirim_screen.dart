@@ -146,7 +146,7 @@ class _YatirimScreenState extends State<YatirimScreen> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
             Text(widget.mulk.baslik,
-                style: const TextStyle(color: Renk.soluk, fontSize: 14)),
+                style: TextStyle(color: Renk.soluk, fontSize: 14)),
             SectionTitle(L.t('yatirim.mulk_ve_kira')),
             _alan(_fiyat, L.t('yatirim.alis_fiyati'), ek: '₺'),
             const SizedBox(height: 12),
@@ -209,7 +209,7 @@ class _YatirimScreenState extends State<YatirimScreen> {
             ],
             const SizedBox(height: 8),
             Text(Yatirim.yasalUyari,
-                style: const TextStyle(color: Renk.soluk, fontSize: 11.5, height: 1.4)),
+                style: TextStyle(color: Renk.soluk, fontSize: 11.5, height: 1.4)),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: _isleniyor ? null : _pdf,

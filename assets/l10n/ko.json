@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "요구 사항과 미팅 기록",
  "yedek_uyari.aciklama": "{durum}. 앱을 삭제하거나 휴대폰을 분실하면 매물과 고객이 사라집니다. 백업하세요.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "데이터는 이 휴대폰에만 저장됩니다",
- "yedek_uyari.yedek_al": "백업"
+ "yedek_uyari.yedek_al": "백업",
+ "tema.baslik": "화면 모드",
+ "tema.sistem": "기기 설정",
+ "tema.aydinlik": "라이트",
+ "tema.karanlik": "다크"
 }

@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "希望条件と面談記録",
  "yedek_uyari.aciklama": "{durum}。アプリを削除したりスマートフォンを紛失したりすると、物件と顧客は失われます。バックアップを取ってください。",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "データはこのスマートフォンにのみ保存されます",
- "yedek_uyari.yedek_al": "バックアップを作成"
+ "yedek_uyari.yedek_al": "バックアップを作成",
+ "tema.baslik": "外観",
+ "tema.sistem": "デバイスの設定",
+ "tema.aydinlik": "ライト",
+ "tema.karanlik": "ダーク"
 }

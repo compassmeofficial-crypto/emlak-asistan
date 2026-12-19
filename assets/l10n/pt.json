@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Pedidos e registos de reuniões",
  "yedek_uyari.aciklama": "{durum}. Se eliminar a aplicação ou perder o telemóvel, os seus imóveis e clientes perdem-se. Faça uma cópia de segurança.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Os seus dados são guardados apenas neste telemóvel",
- "yedek_uyari.yedek_al": "Fazer cópia"
+ "yedek_uyari.yedek_al": "Fazer cópia",
+ "tema.baslik": "Aparência",
+ "tema.sistem": "Configuração do dispositivo",
+ "tema.aydinlik": "Claro",
+ "tema.karanlik": "Escuro"
 }

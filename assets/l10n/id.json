@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Permintaan dan catatan pertemuan",
  "yedek_uyari.aciklama": "{durum}. Jika Anda menghapus aplikasi atau kehilangan ponsel, properti dan klien Anda hilang. Buat cadangan.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Data Anda disimpan hanya di ponsel ini",
- "yedek_uyari.yedek_al": "Buat cadangan"
+ "yedek_uyari.yedek_al": "Buat cadangan",
+ "tema.baslik": "Tampilan",
+ "tema.sistem": "Pengaturan perangkat",
+ "tema.aydinlik": "Terang",
+ "tema.karanlik": "Gelap"
 }

@@ -122,7 +122,7 @@ class _KfeScreenState extends State<KfeScreen> {
               const SizedBox(height: 12),
               Text(
                 L.t('kfe.kaynak_notu', {'tarih': v.cekilme}),
-                style: const TextStyle(color: Renk.soluk, fontSize: 11, height: 1.4),
+                style: TextStyle(color: Renk.soluk, fontSize: 11, height: 1.4),
               ),
             ],
           );
@@ -182,10 +182,10 @@ class _HeroState extends State<_Hero> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_lacivertKoyu, Renk.lacivert, Renk.lacivertOrta],
+          colors: [_lacivertKoyu, Renk.lacivertDolgu, Renk.lacivertOrta],
         ),
         boxShadow: [
           BoxShadow(color: Renk.lacivert.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 12)),
@@ -644,7 +644,7 @@ class _Hap extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: secili ? Renk.lacivert : Renk.yuzey,
+            color: secili ? Renk.lacivertDolgu : Renk.yuzey,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: secili ? _altin : Renk.cizgi, width: secili ? 1.6 : 1),
             boxShadow: secili
@@ -718,7 +718,7 @@ class _IlAraState extends State<_IlAra> {
                 hintText: L.t('kfe.il_veya_ilce_ara_or'),
                 prefixIcon: IconButton(
                   tooltip: L.t('kfe.ara'),
-                  icon: const Icon(Icons.search, color: Renk.lacivert),
+                  icon: Icon(Icons.search, color: Renk.lacivert),
                   onPressed: ara,
                 ),
                 border: InputBorder.none,
@@ -909,14 +909,14 @@ class _PortfoyKiyas extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700))),
               if (r.k.sapma != null)
                 Text(_yuzde(r.k.sapma! * 100),
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: Renk.lacivert)),
+                    style: TextStyle(fontWeight: FontWeight.w800, color: Renk.lacivert)),
             ]),
             const SizedBox(height: 2),
             Text(
                 r.k.seviye != null
                     ? L.t('kfe.seviye_emsal', {'seviye': seviyeAdi(r.k.seviye!), 'n': r.k.emsalSayisi, 'bolge': r.k.bolgeAdi})
                     : (r.k.neden ?? ''),
-                style: const TextStyle(color: Renk.soluk, fontSize: 12, height: 1.3)),
+                style: TextStyle(color: Renk.soluk, fontSize: 12, height: 1.3)),
             if (r.k.sapma != null) KonumSkalasi(r.k.sapma!),
           ]),
         ),

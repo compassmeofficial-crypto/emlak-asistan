@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "درخواست‌ها و یادداشت جلسات",
  "yedek_uyari.aciklama": "{durum}. اگر برنامه را حذف کنید یا تلفن را گم کنید، ملک‌ها و مشتریان شما از بین می‌روند. نسخهٔ پشتیبان بگیرید.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "داده‌های شما فقط روی همین تلفن ذخیره می‌شود",
- "yedek_uyari.yedek_al": "پشتیبان‌گیری"
+ "yedek_uyari.yedek_al": "پشتیبان‌گیری",
+ "tema.baslik": "ظاهر",
+ "tema.sistem": "تنظیم دستگاه",
+ "tema.aydinlik": "روشن",
+ "tema.karanlik": "تیره"
 }

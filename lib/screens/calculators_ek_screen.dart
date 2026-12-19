@@ -1,4 +1,5 @@
 import '../l10n.dart';
+import '../theme.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class _Sonuc extends StatelessWidget {
 
 Widget _not(String metin) => Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Text(metin, style: const TextStyle(fontSize: 12.5, color: Colors.black54, height: 1.4)),
+      child: Text(metin, style: TextStyle(fontSize: 12.5, color: Renk.soluk, height: 1.4)),
     );
 
 /// Konut kredisi taksit hesabı. Faiz oranı her zaman kullanıcı tarafından değiştirilebilir;
@@ -141,7 +142,7 @@ class _KrediTabState extends State<KrediTab> {
     return ListView(controller: _kaydir, padding: const EdgeInsets.all(16), children: [
       if (t != null)
         Card(
-          color: const Color(0xFFEAF1FB),
+          color: Renk.lacivertAcik,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(children: [
@@ -194,7 +195,7 @@ class _KrediTabState extends State<KrediTab> {
               _yillik
                   ? L.t('calculators_ek.esdeger_aylik', {'n': L.sayi(aylik, 3)})
                   : L.t('calculators_ek.esdeger_yillik', {'n': _bicim(CalcEk.aylikdanYillik(aylik))}),
-              style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+              style: TextStyle(fontSize: 12.5, color: Renk.soluk)),
         ),
       Wrap(spacing: 8, children: [
         for (final ay in const [60, 84, 120, 180, 240])

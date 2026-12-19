@@ -194,13 +194,13 @@ class _MapScreenState extends State<MapScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.place, size: 18, color: Renk.lacivert),
+                        Icon(Icons.place, size: 18, color: Renk.lacivert),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(_konum!.metin,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontWeight: FontWeight.w700, fontSize: 15, color: Renk.lacivert)),
                         ),
                       ]),
@@ -451,7 +451,7 @@ class _AramaCubuguState extends State<_AramaCubugu> {
             hintText: L.t('map.il_veya_ilce_ara'),
             prefixIcon: IconButton(
               tooltip: L.t('map.ara'),
-              icon: const Icon(Icons.search, color: Renk.lacivert),
+              icon: Icon(Icons.search, color: Renk.lacivert),
               onPressed: () {
                 final r = _veri?.ara(_c.text, sinir: 1) ?? const <YerSonuc>[];
                 if (r.isEmpty) {

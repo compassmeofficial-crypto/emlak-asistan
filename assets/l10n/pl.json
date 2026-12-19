@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Zapytania i notatki z rozmów",
  "yedek_uyari.aciklama": "{durum}. Jeśli usuniesz aplikację lub zgubisz telefon, Twoje nieruchomości i klienci przepadną. Wykonaj kopię zapasową.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Twoje dane są przechowywane tylko na tym telefonie",
- "yedek_uyari.yedek_al": "Utwórz kopię"
+ "yedek_uyari.yedek_al": "Utwórz kopię",
+ "tema.baslik": "Wygląd",
+ "tema.sistem": "Ustawienie urządzenia",
+ "tema.aydinlik": "Jasny",
+ "tema.karanlik": "Ciemny"
 }

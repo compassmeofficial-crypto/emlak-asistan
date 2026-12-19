@@ -14,11 +14,13 @@ import 'db.dart';
 import 'l10n.dart';
 import 'main.dart' show EmlakApp;
 import 'models.dart';
+import 'tema_modu.dart';
 import 'services/billing.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await L.baslat();
+  await TemaModu.baslat();
   await initializeDateFormatting();
   databaseFactory = databaseFactoryFfiWebNoWebWorker;
   final db = await Db.open(path: inMemoryDatabasePath);

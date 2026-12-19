@@ -1,4 +1,5 @@
 import '../l10n.dart';
+import '../theme.dart';
 import 'package:flutter/material.dart';
 
 /// Kullanılan veri ve harita kaynaklarının atıfları (lisans gereği görünür olmalı).
@@ -31,7 +32,7 @@ Future<void> veriKaynaklariGoster(BuildContext context) {
               Text(k.value),
               const SizedBox(height: 12),
             ],
-            Text(kYasalUyari, style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+            Text(kYasalUyari, style: TextStyle(fontSize: 12.5, color: Renk.soluk)),
           ],
         ),
       ),

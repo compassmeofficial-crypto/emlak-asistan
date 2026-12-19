@@ -15,6 +15,7 @@ import 'screens/today_screen.dart';
 import 'tur.dart';
 import 'screens/tools_screen.dart';
 import 'services/billing.dart';
+import 'tema_modu.dart';
 import 'theme.dart';
 
 /// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
@@ -23,6 +24,7 @@ const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await L.baslat();
+  await TemaModu.baslat();
   // Açılış animasyonu veritabanı yüklenmeden başlasın: önce ekranı çiz, veriyi arkada yükle.
   runApp(const _Baslat());
 }
@@ -90,8 +92,10 @@ class _BaslatState extends State<_Baslat> {
         }
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          builder: altGuvenli,
+          builder: (c, child) => TemaKoprusu(builder: (_) => altGuvenli(c, child)),
           theme: tasarimTemasi(),
+          darkTheme: tasarimTemasi(koyu: true),
+          themeMode: TemaModu.themeMode,
           locale: L.locale,
           supportedLocales: [for (final d in kDiller) Locale(d.kod)],
           localizationsDelegates: const [
@@ -111,7 +115,7 @@ class _BaslatState extends State<_Baslat> {
                   ValueListenableBuilder<String>(
                     valueListenable: _adim,
                     builder: (_, v, __) => Text('$v…  (derleme $kSurum)',
-                        style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                        style: TextStyle(fontSize: 12, color: Renk.soluk)),
                   ),
                 ]),
               ),
@@ -159,13 +163,16 @@ class EmlakApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: L.dil,
+      listenable: Listenable.merge([L.dil, TemaModu.ornek]),
       builder: (context, _) => MaterialApp(
         title: L.t('main.compass_pro'),
         debugShowCheckedModeBanner: false,
         // Dil değişince tüm ekranlar yeni metinlerle yeniden kurulsun diye anahtar dile bağlıdır.
-        builder: (c, child) => KeyedSubtree(key: ValueKey(L.kod), child: altGuvenli(c, child)),
+        builder: (c, child) => TemaKoprusu(
+            builder: (_) => KeyedSubtree(key: ValueKey(L.kod), child: altGuvenli(c, child))),
         theme: tasarimTemasi(),
+        darkTheme: tasarimTemasi(koyu: true),
+        themeMode: TemaModu.themeMode,
         locale: L.locale,
         supportedLocales: [for (final d in kDiller) Locale(d.kod)],
         localizationsDelegates: const [

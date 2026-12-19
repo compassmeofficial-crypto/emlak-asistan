@@ -61,7 +61,7 @@ class KonumSkalasi extends StatelessWidget {
           ),
           Positioned(
             left: x - 8, top: 0,
-            child: const Icon(Icons.arrow_drop_down, size: 22, color: Renk.lacivert),
+            child: Icon(Icons.arrow_drop_down, size: 22, color: Renk.lacivert),
           ),
           Positioned(
             left: x - 1.5, top: 12, width: 3, height: 14,
@@ -103,7 +103,7 @@ class FiyatKonumKarti extends StatelessWidget {
             ]),
             const SizedBox(height: 8),
             if (k.seviye == null)
-              Text(k.neden ?? '', style: const TextStyle(color: Renk.soluk, fontSize: 13, height: 1.4))
+              Text(k.neden ?? '', style: TextStyle(color: Renk.soluk, fontSize: 13, height: 1.4))
             else ...[
               Text(
                   '${_yuzde(k.sapma!.abs() * 100, isaret: false)} ' +
@@ -125,7 +125,7 @@ class FiyatKonumKarti extends StatelessWidget {
                   k.endeksliDuzeltme
                       ? L.t('fiyat_konum.endeksle_tasindi', {'bolge': k.bolgeAdi})
                       : L.t('fiyat_konum.bu_turde_tcmb_endeksi_uygulanmaz'),
-                  style: const TextStyle(color: Renk.soluk, fontSize: 12, height: 1.4)),
+                  style: TextStyle(color: Renk.soluk, fontSize: 12, height: 1.4)),
             ],
             if (k.bolgeYillik != null) ...[
               const Divider(height: 22),

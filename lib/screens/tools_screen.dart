@@ -33,11 +33,11 @@ class ToolsScreen extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(aciklama,
                         style:
-                            const TextStyle(color: Renk.soluk, fontSize: 13)),
+                            TextStyle(color: Renk.soluk, fontSize: 13)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: Renk.soluk),
+              Icon(Icons.chevron_right, color: Renk.soluk),
             ],
           ),
         );

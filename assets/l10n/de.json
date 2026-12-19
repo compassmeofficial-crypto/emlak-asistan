@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Gesuche und Gesprächsnotizen",
  "yedek_uyari.aciklama": "{durum}. Wenn Sie die App löschen oder das Telefon verlieren, sind Ihre Objekte und Kunden weg. Erstellen Sie eine Sicherung.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Ihre Daten werden nur auf diesem Telefon gespeichert",
- "yedek_uyari.yedek_al": "Sichern"
+ "yedek_uyari.yedek_al": "Sichern",
+ "tema.baslik": "Darstellung",
+ "tema.sistem": "Geräteeinstellung",
+ "tema.aydinlik": "Hell",
+ "tema.karanlik": "Dunkel"
 }

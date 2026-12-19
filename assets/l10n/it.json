@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Richieste e verbali dei colloqui",
  "yedek_uyari.aciklama": "{durum}. Se elimini l'app o perdi il telefono, i tuoi immobili e clienti vanno persi. Fai un backup.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "I tuoi dati sono salvati solo su questo telefono",
- "yedek_uyari.yedek_al": "Esegui backup"
+ "yedek_uyari.yedek_al": "Esegui backup",
+ "tema.baslik": "Aspetto",
+ "tema.sistem": "Impostazione del dispositivo",
+ "tema.aydinlik": "Chiaro",
+ "tema.karanlik": "Scuro"
 }

@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Talepler ve görüşme kayıtları",
  "yedek_uyari.aciklama": "{durum}. Uygulamayı silerseniz ya da telefonu kaybederseniz mülk ve müşterileriniz gider. Yedek alın.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Verileriniz yalnızca bu telefonda",
- "yedek_uyari.yedek_al": "Yedek al"
+ "yedek_uyari.yedek_al": "Yedek al",
+ "tema.baslik": "Görünüm",
+ "tema.sistem": "Cihaz ayarı",
+ "tema.aydinlik": "Aydınlık",
+ "tema.karanlik": "Karanlık"
 }

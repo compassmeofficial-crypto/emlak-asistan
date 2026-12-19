@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Запити та записи про зустрічі",
  "yedek_uyari.aciklama": "{durum}. Якщо ви видалите застосунок або втратите телефон, ваші об'єкти та клієнти буде втрачено. Зробіть резервну копію.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Ваші дані зберігаються лише на цьому телефоні",
- "yedek_uyari.yedek_al": "Створити копію"
+ "yedek_uyari.yedek_al": "Створити копію",
+ "tema.baslik": "Вигляд",
+ "tema.sistem": "Як на пристрої",
+ "tema.aydinlik": "Світла",
+ "tema.karanlik": "Темна"
 }

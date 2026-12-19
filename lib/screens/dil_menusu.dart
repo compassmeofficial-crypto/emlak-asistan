@@ -10,9 +10,7 @@ class DilDugmesi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final su = L.bilgi(L.kod);
-    return Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: Semantics(
+    return Semantics(
         button: true,
         label: L.t('dil.sec'),
         child: Material(
@@ -29,16 +27,15 @@ class DilDugmesi extends StatelessWidget {
                   _DilRozeti(kod: su.kod, secili: true, boyut: 26),
                   const SizedBox(width: 8),
                   Text(su.yerelAd,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 14)),
                   const SizedBox(width: 2),
-                  const Icon(Icons.expand_more_rounded, size: 20, color: Renk.lacivert),
+                  Icon(Icons.expand_more_rounded, size: 20, color: Renk.lacivert),
                 ],
               ),
             ),
           ),
         ),
-      ),
     );
   }
 }
@@ -58,7 +55,7 @@ class _DilRozeti extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: secili ? Renk.lacivert : Renk.notrAcik,
+        color: secili ? Renk.lacivertDolgu : Renk.notrAcik,
       ),
       child: Text(
         kod.toUpperCase(),
@@ -120,15 +117,15 @@ class _DilSecimiState extends State<_DilSecimi> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
               child: Row(
                 children: [
-                  const Icon(Icons.language_rounded, color: Renk.lacivert),
+                  Icon(Icons.language_rounded, color: Renk.lacivert),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(L.t('dil.sec'),
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 20, fontWeight: FontWeight.w800, color: Renk.lacivert)),
                   ),
                   Text('${kDiller.length}',
-                      style: const TextStyle(color: Renk.soluk, fontWeight: FontWeight.w600)),
+                      style: TextStyle(color: Renk.soluk, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -141,23 +138,23 @@ class _DilSecimiState extends State<_DilSecimi> {
                   hintText: L.t('kfe.ara'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: Renk.yuzey,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Renk.cizgi),
+                    borderSide: BorderSide(color: Renk.cizgi),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Renk.cizgi),
+                    borderSide: BorderSide(color: Renk.cizgi),
                   ),
                 ),
               ),
             ),
             Expanded(
               child: liste.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Icon(Icons.search_off_rounded, size: 40, color: Renk.soluk))
                   : ListView.separated(
                       controller: controller,
@@ -190,7 +187,7 @@ class _DilSatiri extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: secili ? Renk.lacivertAcik : Colors.white,
+      color: secili ? Renk.lacivertAcik : Renk.yuzey,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -216,17 +213,17 @@ class _DilSatiri extends StatelessWidget {
                         width: double.infinity,
                         child: Text(dil.yerelAd,
                             textAlign: TextAlign.start,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.w700, color: Renk.lacivert)),
                       ),
                     ),
                     if (dil.ingilizceAd != dil.yerelAd)
                       Text(dil.ingilizceAd,
-                          style: const TextStyle(fontSize: 12.5, color: Renk.soluk)),
+                          style: TextStyle(fontSize: 12.5, color: Renk.soluk)),
                   ],
                 ),
               ),
-              if (secili) const Icon(Icons.check_circle_rounded, color: Renk.lacivert),
+              if (secili) Icon(Icons.check_circle_rounded, color: Renk.lacivert),
             ],
           ),
         ),
@@ -262,7 +259,7 @@ Future<String?> pdfDiliSor(BuildContext context) async {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(L.t('dil.pdf_dili_aciklama'),
-                  style: const TextStyle(color: Renk.soluk, fontSize: 13, height: 1.4)),
+                  style: TextStyle(color: Renk.soluk, fontSize: 13, height: 1.4)),
             ),
           ),
           Expanded(
@@ -273,7 +270,7 @@ Future<String?> pdfDiliSor(BuildContext context) async {
                   ListTile(
                     title: Text(d.yerelAd),
                     trailing: d.kod == varsayilan
-                        ? const Icon(Icons.check_rounded, color: Renk.lacivert)
+                        ? Icon(Icons.check_rounded, color: Renk.lacivert)
                         : null,
                     onTap: () => Navigator.of(ctx).pop(d.kod),
                   ),

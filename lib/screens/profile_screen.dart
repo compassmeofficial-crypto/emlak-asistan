@@ -296,7 +296,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           Text(yedekDurumMetni(s.sonYedek, DateTime.now()),
-              style: const TextStyle(color: Renk.soluk, fontSize: 13)),
+              style: TextStyle(color: Renk.soluk, fontSize: 13)),
           const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: () => _yedekAl(s),
@@ -321,7 +321,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 16),
           Center(
             child: Text(L.t('profile.derleme', {'surum': kSurum}),
-                style: const TextStyle(fontSize: 12, color: Colors.black45)),
+                style: TextStyle(fontSize: 12, color: Renk.soluk)),
           ),
         ],
       ),

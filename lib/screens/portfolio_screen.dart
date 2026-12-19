@@ -182,7 +182,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               child: Row(
                 children: [
                   Text(L.t('portfolio.n_mulk', {'n': list.length}),
-                      style: const TextStyle(color: Renk.soluk, fontSize: 12.5)),
+                      style: TextStyle(color: Renk.soluk, fontSize: 12.5)),
                   const Spacer(),
                   PopupMenuButton<String>(
                     tooltip: L.t('portfolio.sirala'),
@@ -195,12 +195,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.swap_vert_rounded, size: 18, color: Renk.lacivert),
+                        Icon(Icons.swap_vert_rounded, size: 18, color: Renk.lacivert),
                         const SizedBox(width: 4),
                         Text(portfoySiralari[sira]!,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 13)),
-                        const Icon(Icons.arrow_drop_down, color: Renk.lacivert),
+                        Icon(Icons.arrow_drop_down, color: Renk.lacivert),
                       ]),
                     ),
                   ),
@@ -308,9 +308,9 @@ List<Widget> _gostergeler(Mulk m, DateTime now) {
       Padding(
         padding: const EdgeInsets.only(left: 6),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.videocam_outlined, size: 16, color: Renk.soluk),
+          Icon(Icons.videocam_outlined, size: 16, color: Renk.soluk),
           const SizedBox(width: 2),
-          Text('${m.videolar.length}', style: const TextStyle(color: Renk.soluk, fontSize: 12)),
+          Text('${m.videolar.length}', style: TextStyle(color: Renk.soluk, fontSize: 12)),
         ]),
       ),
     Padding(
@@ -355,7 +355,7 @@ class MulkSatiri extends StatelessWidget {
                   Text('${m.konum.isEmpty ? '' : '${m.konum} · '}${m.olcuMetni}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Renk.soluk, fontSize: 12.5)),
+                      style: TextStyle(color: Renk.soluk, fontSize: 12.5)),
                   Row(
                     children: [
                       Expanded(
@@ -415,7 +415,7 @@ class MulkKutusu extends StatelessWidget {
                         Text(m.konum.isEmpty ? m.olcuMetni : m.konum,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Renk.soluk, fontSize: 12)),
+                            style: TextStyle(color: Renk.soluk, fontSize: 12)),
                       ],
                     ),
                     Row(
@@ -521,10 +521,10 @@ class MulkDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Renk.lacivert, Renk.lacivertOrta],
+                colors: [Renk.lacivertDolgu, Renk.lacivertOrta],
               ),
             ),
             child: Column(

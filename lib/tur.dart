@@ -182,7 +182,7 @@ class _PerdePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final tam = Offset.zero & size;
-    final perde = Paint()..color = Renk.lacivert.withValues(alpha: 0.82);
+    final perde = Paint()..color = const Color(0xFF0B1F3A).withValues(alpha: 0.82);
     if (delik == null || delik!.width < 2) {
       canvas.drawRect(tam, perde);
       return;
@@ -255,7 +255,7 @@ class _TurKarti extends StatelessWidget {
                   child: Text(
                     adim.baslik,
                     key: const ValueKey('tur-baslik'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: Yazi.serif,
                       fontWeight: FontWeight.w700,
                       fontSize: 18,
@@ -268,7 +268,7 @@ class _TurKarti extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               adim.aciklama,
-              style: const TextStyle(fontSize: 14.5, height: 1.4, color: Renk.soluk),
+              style: TextStyle(fontSize: 14.5, height: 1.4, color: Renk.soluk),
             ),
             const SizedBox(height: 14),
             Row(
@@ -484,7 +484,7 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                           : _git(_sayfa + 1),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFFE9B94E),
-                        foregroundColor: Renk.lacivert,
+                        foregroundColor: const Color(0xFF0B1F3A),
                         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
                       ),
                       child: Text(son ? L.t('tur.turu_baslat') : L.t('tur.sonraki')),

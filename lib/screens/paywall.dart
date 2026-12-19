@@ -56,11 +56,11 @@ class _Paywall extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.info_outline, size: 18, color: Renk.kirmizi),
+                    Icon(Icons.info_outline, size: 18, color: Renk.kirmizi),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(reason!,
-                          style: const TextStyle(color: Renk.kirmizi, height: 1.35)),
+                          style: TextStyle(color: Renk.kirmizi, height: 1.35)),
                     ),
                   ],
                 ),
@@ -96,7 +96,7 @@ class _Paywall extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(billing.error!,
-                    style: const TextStyle(color: Renk.kirmizi)),
+                    style: TextStyle(color: Renk.kirmizi)),
               ),
             const SizedBox(height: 4),
             Center(
@@ -134,8 +134,8 @@ class _Karsilastirma extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: const BoxDecoration(
-              color: Renk.lacivert,
+            decoration: BoxDecoration(
+              color: Renk.lacivertDolgu,
               borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
             ),
             child: Row(
@@ -174,7 +174,7 @@ class _Karsilastirma extends StatelessWidget {
                   Expanded(
                     flex: 5,
                     child: Text(satirlar[i].ozellik,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.w600,
                             color: Renk.lacivert,
                             fontSize: 13)),
@@ -183,13 +183,13 @@ class _Karsilastirma extends StatelessWidget {
                     flex: 4,
                     child: Text(satirlar[i].ucretsiz,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Renk.soluk, fontSize: 13)),
+                        style: TextStyle(color: Renk.soluk, fontSize: 13)),
                   ),
                   Expanded(
                     flex: 4,
                     child: Text(satirlar[i].pro,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Renk.kirmizi,
                             fontWeight: FontWeight.w800,
                             fontSize: 13)),

@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Sorğular və görüş qeydləri",
  "yedek_uyari.aciklama": "{durum}. Tətbiqi silsəniz və ya telefonu itirsəniz, əmlaklarınız və müştəriləriniz itir. Ehtiyat nüsxə çıxarın.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Məlumatlarınız yalnız bu telefonda saxlanılır",
- "yedek_uyari.yedek_al": "Nüsxə çıxar"
+ "yedek_uyari.yedek_al": "Nüsxə çıxar",
+ "tema.baslik": "Görünüş",
+ "tema.sistem": "Cihaz ayarı",
+ "tema.aydinlik": "Açıq",
+ "tema.karanlik": "Tünd"
 }

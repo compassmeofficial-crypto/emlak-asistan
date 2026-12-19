@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "需求与会面记录",
  "yedek_uyari.aciklama": "{durum}。如果您删除应用或丢失手机，您的房产和客户将会丢失。请进行备份。",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "您的数据仅保存在这部手机上",
- "yedek_uyari.yedek_al": "备份"
+ "yedek_uyari.yedek_al": "备份",
+ "tema.baslik": "外观",
+ "tema.sistem": "跟随设备",
+ "tema.aydinlik": "浅色",
+ "tema.karanlik": "深色"
 }

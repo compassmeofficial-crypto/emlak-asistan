@@ -10,7 +10,7 @@ import '../ui.dart';
 import '../widgets.dart';
 import 'ana_kart.dart';
 import 'customers_screen.dart';
-import 'dil_menusu.dart';
+import 'tema_menusu.dart';
 import 'plan_screen.dart';
 import 'profile_screen.dart';
 import 'portfolio_screen.dart';
@@ -62,7 +62,7 @@ class TodayScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            const DilDugmesi(),
+            const UstDugmeler(),
             KeyedSubtree(
               key: turKartAnahtari,
               child: AnaKart(
@@ -105,7 +105,7 @@ class TodayScreen extends StatelessWidget {
                   child: CheckboxListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                     controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: Renk.lacivert,
+                    activeColor: Renk.lacivertDolgu,
                     value: h.yapildi,
                     onChanged: (_) => s.toggleHatirlatici(h),
                     title: Text(h.metin,
@@ -146,7 +146,7 @@ class TodayScreen extends StatelessWidget {
                                     fontWeight: FontWeight.w700, fontSize: 15)),
                             const SizedBox(height: 2),
                             Text(L.t('today.bitis_tarih', {'tarih': fmtDate(m.yetkiBitis!)}),
-                                style: const TextStyle(
+                                style: TextStyle(
                                     color: Renk.soluk, fontSize: 13)),
                           ],
                         ),
@@ -223,7 +223,7 @@ class _RandevuSatiri extends StatelessWidget {
       child: CheckboxListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12),
         controlAffinity: ListTileControlAffinity.leading,
-        activeColor: Renk.lacivert,
+        activeColor: Renk.lacivertDolgu,
         value: r.yapildi,
         onChanged: (_) => onYapildi(),
         title: Text('$saat · ${r.gorunenBaslik}',
@@ -250,7 +250,7 @@ class _Bos extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
-        child: Text(text, style: const TextStyle(color: Renk.soluk)),
+        child: Text(text, style: TextStyle(color: Renk.soluk)),
       );
 }
 
@@ -285,12 +285,12 @@ class _Ozet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       decoration: BoxDecoration(
-        color: Renk.lacivert,
+        color: Renk.lacivertDolgu,
         borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Renk.lacivert, Renk.lacivertOrta],
+          colors: [Renk.lacivertDolgu, Renk.lacivertOrta],
         ),
       ),
       child: Column(

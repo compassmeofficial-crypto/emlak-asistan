@@ -114,7 +114,7 @@ class _PlanScreenState extends State<PlanScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(L.t('plan.n_tamamlandi', {'a': tamam, 'b': liste.length}),
-                      style: const TextStyle(color: Renk.soluk, fontSize: 13)),
+                      style: TextStyle(color: Renk.soluk, fontSize: 13)),
                 ),
                 for (final r in liste)
                   _RandevuSatiri(
@@ -168,7 +168,7 @@ class _GunHucresi extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 2),
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: secili ? Renk.lacivert : Colors.transparent,
+          color: secili ? Renk.lacivertDolgu : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
               color: bugun && !secili ? Renk.kirmizi : Colors.transparent, width: 1.5),
@@ -248,13 +248,13 @@ class _RandevuSatiri extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(saat.format(r.baslangic),
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontFamily: Yazi.serif,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                           color: Renk.lacivert)),
                   Text(saat.format(r.bitis),
-                      style: const TextStyle(color: Renk.soluk, fontSize: 12)),
+                      style: TextStyle(color: Renk.soluk, fontSize: 12)),
                 ],
               ),
             ),
@@ -289,7 +289,7 @@ class _RandevuSatiri extends StatelessWidget {
                                 child: Text(altSatir,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Renk.soluk, fontSize: 13)),
+                                    style: TextStyle(color: Renk.soluk, fontSize: 13)),
                               ),
                             Padding(
                               padding: const EdgeInsets.only(top: 6),

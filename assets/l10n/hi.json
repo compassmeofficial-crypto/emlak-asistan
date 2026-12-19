@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "ज़रूरतें और मुलाक़ात के नोट्स",
  "yedek_uyari.aciklama": "{durum}। यदि आप ऐप हटाते हैं या फ़ोन खो देते हैं, तो आपकी संपत्तियाँ और ग्राहक खो जाएँगे। बैकअप लें।",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "आपका डेटा केवल इस फ़ोन में रखा जाता है",
- "yedek_uyari.yedek_al": "बैकअप लें"
+ "yedek_uyari.yedek_al": "बैकअप लें",
+ "tema.baslik": "दिखावट",
+ "tema.sistem": "डिवाइस सेटिंग",
+ "tema.aydinlik": "हल्का",
+ "tema.karanlik": "गहरा"
 }

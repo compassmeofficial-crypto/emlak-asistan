@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "الطلبات وملاحظات اللقاءات",
  "yedek_uyari.aciklama": "{durum}. إذا حذفت التطبيق أو فقدت الهاتف فستضيع عقاراتك وعملاؤك. أنشئ نسخة احتياطية.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "تُحفظ بياناتك على هذا الهاتف فقط",
- "yedek_uyari.yedek_al": "إنشاء نسخة"
+ "yedek_uyari.yedek_al": "إنشاء نسخة",
+ "tema.baslik": "المظهر",
+ "tema.sistem": "إعداد الجهاز",
+ "tema.aydinlik": "فاتح",
+ "tema.karanlik": "داكن"
 }

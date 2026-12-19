@@ -18,7 +18,7 @@ class YedekUyarisi extends StatelessWidget {
         onTap: onYedekle,
         child: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Renk.kirmizi, size: 28),
+            Icon(Icons.warning_amber_rounded, color: Renk.kirmizi, size: 28),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -28,7 +28,7 @@ class YedekUyarisi extends StatelessWidget {
                       style: TextStyle(fontWeight: FontWeight.w800, color: Renk.kirmizi)),
                   const SizedBox(height: 2),
                   Text(L.t('yedek_uyari.aciklama', {'durum': durum}),
-                      style: const TextStyle(fontSize: 13, color: Renk.lacivert)),
+                      style: TextStyle(fontSize: 13, color: Renk.lacivert)),
                 ],
               ),
             ),

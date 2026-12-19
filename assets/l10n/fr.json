@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Demandes et comptes rendus d'entretiens",
  "yedek_uyari.aciklama": "{durum}. Si vous supprimez l'application ou perdez le téléphone, vos biens et vos clients disparaissent. Faites une sauvegarde.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Vos données sont stockées uniquement sur ce téléphone",
- "yedek_uyari.yedek_al": "Sauvegarder"
+ "yedek_uyari.yedek_al": "Sauvegarder",
+ "tema.baslik": "Apparence",
+ "tema.sistem": "Réglage de l'appareil",
+ "tema.aydinlik": "Clair",
+ "tema.karanlik": "Sombre"
 }

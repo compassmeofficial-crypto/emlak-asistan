@@ -58,7 +58,7 @@ class Filigran extends StatelessWidget {
                               child: Text(
                                 l.isEmpty ? '' : l.last,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(color: Renk.soluk, fontSize: 15, height: 1.3),
+                                style: TextStyle(color: Renk.soluk, fontSize: 15, height: 1.3),
                               ),
                             ),
                           ),

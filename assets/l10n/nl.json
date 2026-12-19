@@ -777,5 +777,9 @@
  "yedek.talepler_ve_gorusme_kayitlari": "Zoekopdrachten en gespreksnotities",
  "yedek_uyari.aciklama": "{durum}. Als je de app verwijdert of de telefoon kwijtraakt, gaan je objecten en klanten verloren. Maak een back-up.",
  "yedek_uyari.verileriniz_yalnizca_bu_telefonda": "Je gegevens worden alleen op deze telefoon opgeslagen",
- "yedek_uyari.yedek_al": "Back-up maken"
+ "yedek_uyari.yedek_al": "Back-up maken",
+ "tema.baslik": "Weergave",
+ "tema.sistem": "Apparaatinstelling",
+ "tema.aydinlik": "Licht",
+ "tema.karanlik": "Donker"
 }
