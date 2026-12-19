@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'adres.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -206,6 +208,94 @@ class KeyValue extends StatelessWidget {
                       .bodyMedium
                       ?.copyWith(fontWeight: FontWeight.w600))),
         ],
+      ),
+    );
+  }
+}
+
+/// Yazdıkça öneri veren alan. Listede olmayan bir değer de yazılabilir.
+/// [secenekler] her seferinde güncel listeyi verir (ilçe, seçilen ile göre değişir).
+class OneriAlani extends StatefulWidget {
+  const OneriAlani({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.secenekler,
+    this.onSecildi,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final List<String> Function() secenekler;
+  final ValueChanged<String>? onSecildi;
+
+  @override
+  State<OneriAlani> createState() => _OneriAlaniState();
+}
+
+class _OneriAlaniState extends State<OneriAlani> {
+  final _odak = FocusNode();
+
+  @override
+  void dispose() {
+    _odak.dispose();
+    super.dispose();
+  }
+
+  /// Alanın altında (klavye hariç) ve üstünde kalan boşluğa göre listenin yönü ve yüksekliği.
+  (OptionsViewOpenDirection, double) _yon(BuildContext context) {
+    final mq = MediaQuery.of(context); // klavye açılıp kapanınca yeniden hesaplanır
+    final kutu = context.findRenderObject();
+    if (kutu is! RenderBox || !kutu.hasSize) return (OptionsViewOpenDirection.down, 280);
+    final ust = kutu.localToGlobal(Offset.zero).dy;
+    final alt = mq.size.height - mq.viewInsets.bottom - (ust + kutu.size.height);
+    final yukari = ust - mq.padding.top - 56; // 56: uygulama çubuğu
+    if (alt < 180 && yukari > alt) {
+      return (OptionsViewOpenDirection.up, (yukari - 8).clamp(120, 280).toDouble());
+    }
+    return (OptionsViewOpenDirection.down, (alt - 8).clamp(120, 280).toDouble());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (yon, enYuksek) = _yon(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: RawAutocomplete<String>(
+        optionsViewOpenDirection: yon,
+        textEditingController: widget.controller,
+        focusNode: _odak,
+        optionsBuilder: (v) => Adres.filtrele(widget.secenekler(), v.text, sinir: 100000),
+        onSelected: widget.onSecildi,
+        fieldViewBuilder: (context, c, focus, _) => TextFormField(
+          controller: c,
+          focusNode: focus,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            labelText: widget.label,
+            // Ok işareti: dokununca tüm liste açılır; isteyen yazarak da süzer.
+            suffixIcon: const Icon(Icons.arrow_drop_down),
+          ),
+        ),
+        optionsViewBuilder: (context, onSelected, options) => Align(
+          alignment: yon == OptionsViewOpenDirection.up ? Alignment.bottomLeft : Alignment.topLeft,
+          child: Material(
+            elevation: 6,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: enYuksek, maxWidth: 420),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: options.length,
+                itemBuilder: (context, i) {
+                  final o = options.elementAt(i);
+                  return ListTile(dense: true, title: Text(o), onTap: () => onSelected(o));
+                },
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

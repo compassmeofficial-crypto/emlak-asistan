@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'matching.dart' show trNorm;
+import 'models.dart';
 
 /// TCMB EVDS il bazında birim fiyat/kira serileri.
 /// - bie_birimfiyat: konut birim fiyatı (TL/m², üç aylık)
@@ -90,6 +91,8 @@ class DevletTahmini {
 const double belirsizlik = 0.20;
 
 DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required String tur, required String islem, required double m2}) {
+  final asilTur = tur;
+  tur = anaTur(tur); // Villa, otel gibi türler en yakın veri grubuna bağlanır.
   if (tur == 'arsa') {
     return const DevletTahmini(
         neden: 'Arsa için TCMB\'nin yayımladığı bir fiyat serisi yok; '
@@ -128,7 +131,9 @@ DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required Stri
     toplamDusuk: alan == null ? null : b * (1 - belirsizlik) * alan,
     toplamYuksek: alan == null ? null : b * (1 + belirsizlik) * alan,
     donem: s.son!.$1,
-    kaynak: etiket,
+    kaynak: asilTur == tur
+        ? etiket
+        : '$etiket · ${mulkTurleri[asilTur] ?? asilTur} için yaklaşık (aynı gruptaki ortalama)',
     ilAdi: turkiye ? 'Türkiye' : s.ilAdi,
     turkiyeOrtalamasi: turkiye,
   );

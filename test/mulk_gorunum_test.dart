@@ -8,6 +8,25 @@ void main() {
       expect(Mulk(tur: 'isyeri').yapili, isTrue);
       expect(Mulk(tur: 'arsa').yapili, isFalse);
     });
+
+    test('yeni türler: müstakil, villa, otel, depo yapılı; tarla değil', () {
+      for (final t in ['mustakil', 'villa', 'otel', 'depo']) {
+        expect(Mulk(tur: t).yapili, isTrue, reason: t);
+      }
+      expect(Mulk(tur: 'tarla').yapili, isFalse);
+    });
+
+    test('anaTur: veri gruplarına bağlanır ve her tür bir ada sahiptir', () {
+      expect(anaTur('villa'), 'daire');
+      expect(anaTur('mustakil'), 'daire');
+      expect(anaTur('otel'), 'isyeri');
+      expect(anaTur('depo'), 'isyeri');
+      expect(anaTur('tarla'), 'arsa');
+      expect(anaTur('arsa'), 'arsa');
+      for (final k in mulkTurleri.keys) {
+        expect(const ['daire', 'isyeri', 'arsa'], contains(anaTur(k)), reason: k);
+      }
+    });
   });
 
   group('Mulk.olcuMetni', () {

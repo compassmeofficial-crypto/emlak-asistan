@@ -7,7 +7,6 @@ import 'models.dart';
 class IlanMetni {
   static const imzaMetni = 'Compass Pro ile hazırlandı';
 
-  static const _turAd = {'daire': 'daire', 'arsa': 'arsa', 'isyeri': 'işyeri'};
 
   /// 5250000 -> "5.250.000 ₺"
   static String tlMetin(num v) {
@@ -41,7 +40,7 @@ class IlanMetni {
 
     var baslik = m.baslik.trim();
     if (baslik.isEmpty) {
-      baslik = '${kiralik ? 'Kiralık' : 'Satılık'} ${_turAd[m.tur] ?? m.tur}';
+      baslik = '${kiralik ? 'Kiralık' : 'Satılık'} ${(mulkTurleri[m.tur] ?? m.tur).toLowerCase()}';
       if (m.ilce.isNotEmpty) baslik += ' · ${m.ilce}';
     }
     satirlar.add('🏠 $baslik');
@@ -50,11 +49,11 @@ class IlanMetni {
     satirlar.add('💰 ${tlMetin(m.fiyat)}${kiralik ? ' / ay' : ''}');
 
     final olcu = <String>['${m.m2.toStringAsFixed(0)} m²'];
-    if (m.tur == 'daire' && m.oda > 0) olcu.add('${m.oda} oda');
-    if (m.tur != 'arsa') olcu.add(_kat(m));
+    if (m.yapili && m.oda > 0) olcu.add('${m.oda} oda');
+    if (m.yapili) olcu.add(_kat(m));
     satirlar.add('📐 ${olcu.join(' · ')}');
 
-    if (m.tur != 'arsa') {
+    if (m.yapili) {
       final bina = <String>[
         m.binaYasi == 0 ? 'Sıfır bina' : 'Bina yaşı ${m.binaYasi}',
         if (m.asansor) 'Asansör',

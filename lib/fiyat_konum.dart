@@ -105,7 +105,7 @@ FiyatKonum hesapla(Mulk m, List<Mulk> havuz, KfeVeri v, {DateTime? simdi}) {
   final ilanBirim = m.fiyat / m.m2;
 
   // TCMB KFE bir konut satış endeksidir: yalnızca satılık dairede kullanılır.
-  final duzeltme = m.tur == 'daire' && m.islem == 'satilik';
+  final duzeltme = anaTur(m.tur) == 'daire' && m.islem == 'satilik';
   final azamiGun = duzeltme ? _endeksliAzamiGun : _duzeltmesizAzamiGun;
   final sonEndeks = seri.son?.deger;
 

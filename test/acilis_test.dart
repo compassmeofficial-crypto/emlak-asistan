@@ -51,4 +51,17 @@ void main() {
       expect(find.byKey(const ValueKey('acilis-logo')), findsOneWidget);
     }
   });
+
+  testWidgets('imza yazılır: başta yok, sonda "by Raina Kara" görünür', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: AcilisEkrani(animasyon: AlwaysStoppedAnimation<double>(0.3))));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('acilis-imza')), findsNothing);
+    for (final t in [0.7, 0.78, 0.85, 0.95, 1.0]) {
+      await tester.pumpWidget(MaterialApp(home: AcilisEkrani(animasyon: AlwaysStoppedAnimation<double>(t))));
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: 't=$t');
+      expect(find.byKey(const ValueKey('acilis-imza')), findsOneWidget, reason: 't=$t');
+    }
+    expect(find.text('by Raina Kara'), findsOneWidget);
+  });
 }

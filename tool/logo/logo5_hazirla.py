@@ -150,6 +150,20 @@ def ikon_varyanti(e):
 emb_ikon, UST_MESAFE = ikon_varyanti(emb)
 print('ikon varyantı: kuzey ucu mesafesi', UST_MESAFE)
 
+# Ana ekran kartı için: halka merkezi tuvalin tam ortasında olacak şekilde dolgulu emblem.
+_W2 = 2 * int(np.ceil(max(HX, emb_ikon.width - HX)))
+_H2 = 2 * int(np.ceil(max(HY, emb_ikon.height - HY)))
+_kart = Image.new('RGBA', (_W2, _H2), (0, 0, 0, 0))
+_kart.paste(emb_ikon, (int(round(_W2 / 2 - HX)), int(round(_H2 / 2 - HY))), emb_ikon)
+# Mavi ışık huzmesi / mavi kalıntılar: altın olmayan (mavi baskın) pikseller şeffaflaşır.
+_a = np.array(_kart).astype(np.float32)
+_fark = _a[..., 2] - _a[..., 0]
+_a[..., 3] *= np.clip(1 - (_fark - 8) / 30, 0, 1)
+_kart = Image.fromarray(_a.clip(0, 255).astype(np.uint8), 'RGBA')
+_kart = _kart.resize((480, int(round(480 * _H2 / _W2))), Image.LANCZOS)
+_kart.save(os.path.join(KOK, 'assets', 'logo', 'amblem_ikon.png'))
+print('kart emblemi', _kart.size, 'halka yarıçapı/genişlik', round(260 / _W2, 3))
+
 def yerlestir(tuval, boyut, ust_oran):
     """Halka merkezini tuvalin merkezine koyar; N ucu merkezden boyut*ust_oran uzakta olur."""
     k = ust_oran * boyut / UST_MESAFE
@@ -202,3 +216,13 @@ open(os.path.join(res, 'drawable', 'ic_launcher_bg.xml'), 'w').write('''<?xml ve
 xml = os.path.join(res, 'values', 'ic_launcher_background.xml')
 open(xml, 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' % renk)
 print('tamam')
+
+# Kaynak logoda yazım hatası var (COMPAS): yazı katmanını COMPASS olarak düzelt.
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'yazi_duzelt.py')).read())
+duzelt(os.path.join(KOK, 'assets', 'logo', 'yazi.png'))
+print('yazı katmanı COMPASS PRO olarak düzeltildi')
+
+# Açılış emblemindeki mavi ışık huzmesini temizle.
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mavi_temizle.py')).read())
+temizle(os.path.join(KOK, 'assets', 'logo', 'amblem.png'))
+print('amblem: mavi huzme temizlendi')

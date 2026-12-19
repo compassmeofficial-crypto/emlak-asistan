@@ -56,6 +56,15 @@ class GunesZamani {
 }
 
 /// Saat kartının arka planı: gündüz parlak güneş ve bulutlar, gece yıldızlar ve dolunay.
+/// Güneş/ayın üzerine ortalanan logo emblemi: kartın sağ üstünde, profil düğmesinin altında.
+/// (Düğme 18..66 dp aralığında; emblem 73. dp'den başlar, çakışmaz.)
+const double kEmblemGenislik = 80;
+const double kEmblemYukseklik = 80 * 387 / 360; // assets/logo/amblem_ikon.png oranı
+const double kEmblemSagBosluk = 48; // merkezin kartın sağ kenarına uzaklığı
+const double kEmblemMerkezY = 118; // merkezin kartın üstünden uzaklığı
+
+Offset gokyuzuMerkez(Size s) => Offset(s.width - kEmblemSagBosluk, kEmblemMerkezY);
+
 class GokyuzuPainter extends CustomPainter {
   GokyuzuPainter({required this.faz, required this.zaman, this.hareketli = true})
       : super(repaint: zaman);
@@ -85,7 +94,8 @@ class GokyuzuPainter extends CustomPainter {
         ).createShader(rect),
     );
 
-    final cx = w * 0.86, cy = h * 0.40;
+    final merkez = gokyuzuMerkez(size);
+    final cx = merkez.dx, cy = merkez.dy;
 
     if (faz < 1) {
       final a = 1 - faz;
@@ -99,7 +109,7 @@ class GokyuzuPainter extends CustomPainter {
         canvas.drawCircle(Offset(x, y), boy,
             Paint()..color = Colors.white.withValues(alpha: (0.85 * parilti * a).clamp(0.0, 1.0)));
       }
-      // Dolunay: hale, disk, kraterler
+      // Ay ışığı: soğuk hale (disk, üstüne ortalanan logo emblemiyle birlikte durur)
       canvas.drawCircle(
         Offset(cx, cy),
         78,
@@ -109,34 +119,30 @@ class GokyuzuPainter extends CustomPainter {
             const Color(0x00DDE6FF),
           ]).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 78)),
       );
+      // Halkanın içi gökyüzünü göstersin diye sert disk yok: yumuşak, kenarsız ay ışığı.
       canvas.drawCircle(
         Offset(cx, cy),
-        27,
+        34,
         Paint()
           ..shader = RadialGradient(
-            center: const Alignment(-0.35, -0.35),
             colors: [
-              const Color(0xFFFFFCEB).withValues(alpha: a),
-              const Color(0xFFE9E2C4).withValues(alpha: a),
+              const Color(0xFFFFFCEB).withValues(alpha: 0.50 * a),
+              const Color(0x00FFFCEB),
             ],
-          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 27)),
+            stops: const [0.2, 1],
+          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 34)),
       );
-      final krater = Paint()..color = const Color(0xFFB9B294).withValues(alpha: 0.30 * a);
-      canvas.drawCircle(Offset(cx - 8, cy - 6), 6, krater);
-      canvas.drawCircle(Offset(cx + 9, cy + 7), 4.5, krater);
-      canvas.drawCircle(Offset(cx + 4, cy - 12), 3, krater);
-      canvas.drawCircle(Offset(cx - 11, cy + 10), 3.2, krater);
     }
 
     if (faz > 0) {
       final a = faz;
-      // Güneş: geniş hale, dönen ışınlar, parlak disk
+      // Güneş: geniş hale ve dönen ışınlar (disk, üstüne ortalanan logo emblemiyle birlikte durur)
       canvas.drawCircle(
         Offset(cx, cy),
         96,
         Paint()
           ..shader = RadialGradient(colors: [
-            const Color(0xFFFFF4C2).withValues(alpha: 0.85 * a),
+            const Color(0xFFFFF4C2).withValues(alpha: 0.55 * a),
             const Color(0x00FFF4C2),
           ]).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 96)),
       );
@@ -147,24 +153,23 @@ class GokyuzuPainter extends CustomPainter {
       final don = t * 0.06;
       for (var i = 0; i < 16; i++) {
         final ac = don + i * math.pi / 8;
-        const ic = 35.0;
-        final dis = i.isEven ? 49.0 : 43.0;
+        const ic = 46.0;
+        final dis = i.isEven ? 58.0 : 52.0;
         canvas.drawLine(Offset(cx + math.cos(ac) * ic, cy + math.sin(ac) * ic),
             Offset(cx + math.cos(ac) * dis, cy + math.sin(ac) * dis), isin);
       }
+      // Sert disk yok: halkanın içinde sıcak, kenarsız güneş ışığı.
       canvas.drawCircle(
         Offset(cx, cy),
-        28,
+        34,
         Paint()
           ..shader = RadialGradient(
-            center: const Alignment(-0.3, -0.3),
             colors: [
-              const Color(0xFFFFFBDD).withValues(alpha: a),
-              const Color(0xFFFFD04A).withValues(alpha: a),
-              const Color(0xFFFFB02E).withValues(alpha: a),
+              const Color(0xFFFFF4C2).withValues(alpha: 0.55 * a),
+              const Color(0x00FFE08A),
             ],
-            stops: const [0, 0.55, 1],
-          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 28)),
+            stops: const [0.2, 1],
+          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 34)),
       );
 
       // Bulutlar: sağ yarıda süzülür (metnin okunurluğunu bozmasın diye soluk).

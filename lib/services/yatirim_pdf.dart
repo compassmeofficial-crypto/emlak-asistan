@@ -172,7 +172,7 @@ class YatirimPdf {
     final kira = Yatirim.kiraGetirisi(girdi);
     final sonuclar = [for (final s in senaryolar) Yatirim.hesapla(girdi, s)];
     final turAd =
-        {'daire': 'Daire', 'arsa': 'Arsa', 'isyeri': 'İşyeri'}[mulk.tur] ?? mulk.tur;
+        mulkTurleri[mulk.tur] ?? mulk.tur;
     final islemAd = mulk.islem == 'kiralik' ? 'Kiralık' : 'Satılık';
     final tarihMetin = DateFormat('d MMMM y', 'tr_TR').format(tarih);
 

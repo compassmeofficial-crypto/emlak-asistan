@@ -1,3 +1,5 @@
+import '../filigran.dart';
+import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -52,6 +54,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
       ),
       body: Column(
         children: [
+          const FotoBaslik(
+            foto: 'photo-1741156386380-0236c72eb6f9',
+            metin: 'Her görüşme, her randevu kayıt altında',
+            simge: Icons.groups_rounded,
+            renk: Color(0xFF7B5CE0),
+            renk2: Color(0xFFA98BFF),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: TextField(
@@ -83,7 +92,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
           ),
           Expanded(
             child: list.isEmpty
-                ? const Center(child: Text('Henüz müşteri yok.'))
+                ? const BosEkran('Henüz müşteri yok.\nSağ alttaki düğmeyle ilk müşterini ekle.')
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                     itemCount: list.length,

@@ -37,7 +37,8 @@ Future<void> main() async {
         ChangeNotifierProvider<BillingService>.value(
             value: BillingService(onProChanged: state.setPro)),
       ],
-      child: const EmlakApp(),
+      // ?tur=1 ile karşılama sayfaları ve rehberli tur görülebilir.
+      child: EmlakApp(tur: Uri.base.queryParameters['tur'] == '1'),
     ),
   );
 }

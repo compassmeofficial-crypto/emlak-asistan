@@ -72,21 +72,27 @@ ThemeData tasarimTemasi() {
           fontSize: 22,
           color: Renk.lacivert),
     ),
+    tabBarTheme: const TabBarThemeData(
+      labelColor: Renk.lacivert,
+      unselectedLabelColor: Renk.soluk,
+      indicatorColor: Color(0xFFE9B94E),
+      labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+      unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Renk.yuzey,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       height: 68,
-      indicatorColor: Renk.lacivertAcik,
+      indicatorColor: Colors.transparent,
+      labelPadding: EdgeInsets.zero,
       labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
             fontFamily: Yazi.sans,
-            fontSize: 12,
+            fontSize: 11,
             fontWeight:
                 s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? Renk.lacivert : Renk.soluk,
           )),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-          color: s.contains(WidgetState.selected) ? Renk.lacivert : Renk.soluk)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

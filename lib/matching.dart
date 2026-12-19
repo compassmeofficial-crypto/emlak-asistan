@@ -15,6 +15,9 @@ bool trContains(String haystack, String needle) =>
     _fold(haystack).contains(_fold(needle));
 
 /// Aramada İngilizce klavyeyle yazılanı da bulmak için Türkçe harfler sadeleştirilir.
+/// Aramada kullanılan sadeleştirilmiş anahtar ("cankaya" = "Çankaya").
+String trFold(String s) => _fold(s);
+
 String _fold(String s) => trNorm(s)
     .replaceAll('ç', 'c')
     .replaceAll('ğ', 'g')

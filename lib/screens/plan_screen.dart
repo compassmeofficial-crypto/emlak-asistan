@@ -1,3 +1,5 @@
+import '../filigran.dart';
+import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -45,6 +47,7 @@ class _PlanScreenState extends State<PlanScreen> {
     final ay = DateFormat('MMMM y', 'tr_TR').format(_gun);
 
     return Scaffold(
+      appBar: AppBar(title: const Text('Ajanda')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _ekle(context),
         icon: const Icon(Icons.add),
@@ -59,8 +62,16 @@ class _PlanScreenState extends State<PlanScreen> {
             _git(_gun.add(Duration(days: v < 0 ? 1 : -1)));
           },
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
             children: [
+              const FotoBaslik(
+                foto: 'photo-1623613229313-5e59f698526f',
+                metin: 'Gününü planla, hiçbir randevuyu kaçırma',
+                simge: Icons.event_available_rounded,
+                renk: Color(0xFF2F7BEA),
+                renk2: Color(0xFF5AA7FF),
+                yatay: 0,
+              ),
               Row(
                 children: [
                   Expanded(
@@ -97,10 +108,7 @@ class _PlanScreenState extends State<PlanScreen> {
               ),
               Bolum(_gunBasligi(_gun, bugun), sayi: liste.isEmpty ? null : liste.length),
               if (liste.isEmpty)
-                const Kart(
-                  child: Text('Bu gün için randevu yok. Sağ alttaki Randevu düğmesiyle ekleyebilirsin.',
-                      style: TextStyle(color: Renk.soluk)),
-                )
+                const BosEkran('Bu gün için randevu yok.\nSağ alttaki Randevu düğmesiyle ekleyebilirsin.')
               else ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),

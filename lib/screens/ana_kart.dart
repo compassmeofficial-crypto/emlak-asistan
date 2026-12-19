@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -32,6 +33,7 @@ class AnaKart extends StatefulWidget {
     this.siradakiMusteri,
     this.onProfil,
     this.onSiradaki,
+    this.profilAnahtari,
     this.simdi = _varsayilanSimdi,
   });
 
@@ -41,6 +43,9 @@ class AnaKart extends StatefulWidget {
   final String? siradakiMusteri;
   final VoidCallback? onProfil;
   final VoidCallback? onSiradaki;
+
+  /// Rehberli turun profil düğmesini bulması için.
+  final GlobalKey? profilAnahtari;
 
   /// Testte sahte saat verebilmek için.
   final DateTime Function() simdi;
@@ -101,7 +106,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
     final r = widget.siradaki;
     final faz = GunesZamani.faz(_now);
     final ikinci = Color.lerp(const Color(0xFFB9C6DD), Colors.white, faz)!;
-    const golge = [Shadow(color: Color(0x55000000), blurRadius: 6)];
+    const golge = [Shadow(color: Color(0x88000000), blurRadius: 6)];
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -121,6 +126,13 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                 ),
               ),
             ),
+          ),
+          Positioned(
+            right: kEmblemSagBosluk - kEmblemGenislik / 2,
+            top: kEmblemMerkezY - kEmblemYukseklik / 2,
+            width: kEmblemGenislik,
+            height: kEmblemYukseklik,
+            child: IgnorePointer(child: _ParlakEmblem(zaman: _zaman)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 14, 16),
@@ -150,6 +162,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               ),
               if (widget.onProfil != null)
                 IconButton(
+                  key: widget.profilAnahtari,
                   tooltip: 'Profil',
                   onPressed: widget.onProfil,
                   style: IconButton.styleFrom(
@@ -170,7 +183,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   style: const TextStyle(
                       fontFamily: Yazi.serif,
                       fontWeight: FontWeight.w700,
-                      fontSize: 56,
+                      fontSize: 44,
                       height: 1,
                       color: Colors.white)),
               const SizedBox(width: 6),
@@ -179,7 +192,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   style: TextStyle(
                       fontFamily: Yazi.serif,
                       fontWeight: FontWeight.w700,
-                      fontSize: 28,
+                      fontSize: 22,
                       height: 1,
                       color: Color.lerp(_altin, const Color(0xFFFFEFB8), faz))),
             ],
@@ -190,9 +203,16 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               Container(width: 28, height: 2, color: _altin),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  tarih.isEmpty ? tarih : tarih[0].toUpperCase() + tarih.substring(1),
-                  style: TextStyle(color: ikinci, fontSize: 14, letterSpacing: 0.3, shadows: golge),
+                // Dar ekranda tarih ikinci satıra düşmesin: sığmazsa küçülür.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    tarih.isEmpty ? tarih : tarih[0].toUpperCase() + tarih.substring(1),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(color: ikinci, fontSize: 14, letterSpacing: 0.3, shadows: golge),
+                  ),
                 ),
               ),
             ],
@@ -214,7 +234,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      r == null ? 'Planlanmış randevu yok' : _siradakiMetin(r),
+                      r == null ? 'Randevu yok' : _siradakiMetin(r),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontSize: 14),
@@ -232,4 +252,87 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Güneş/ay yerine duran altın emblem. Altı saniyede bir üzerinden ışık geçer ve halkanın
+/// üst köşesinde küçük bir parıltı yanıp söner. "Animasyonları azalt" açıksa durağandır.
+class _ParlakEmblem extends StatelessWidget {
+  const _ParlakEmblem({required this.zaman});
+  final Animation<double> zaman;
+
+  static const _periyot = 6.0; // sn
+  static const _halkaOrani = 0.329; // halka yarıçapı / emblem genişliği
+
+  @override
+  Widget build(BuildContext context) {
+    final resim = Image.asset('assets/logo/amblem_ikon.png',
+        key: const ValueKey('ana-kart-emblem'),
+        fit: BoxFit.fill,
+        filterQuality: FilterQuality.high,
+        gaplessPlayback: true);
+    return Semantics(
+      label: 'Compass Pro',
+      child: AnimatedBuilder(
+        animation: zaman,
+        builder: (context, _) {
+          final f = (zaman.value * 120 % _periyot) / _periyot; // 0..1
+          final tara = f < 0.22 ? f / 0.22 : 0.0; // ışık geçişi
+          final parilti = f > 0.14 && f < 0.46 ? math.sin((f - 0.14) / 0.32 * math.pi) : 0.0;
+          Widget e = resim;
+          if (tara > 0) {
+            final c = tara * 1.4 - 0.2;
+            double k(double v) => v.clamp(0.0, 1.0);
+            e = ShaderMask(
+              blendMode: BlendMode.srcATop,
+              shaderCallback: (r) => LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: const [Color(0x00FFFFFF), Color(0xA6FFFFFF), Color(0x00FFFFFF)],
+                stops: [k(c - 0.13), k(c), k(c + 0.13)],
+              ).createShader(r),
+              child: resim,
+            );
+          }
+          return CustomPaint(
+            foregroundPainter: _IsiltiPainter(parilti),
+            child: e,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _IsiltiPainter extends CustomPainter {
+  _IsiltiPainter(this.s);
+  final double s; // 0..1 parıltı şiddeti
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (s <= 0.01) return;
+    // Halkanın sağ üstü (yaklaşık -50 derece).
+    final r = size.width * _ParlakEmblem._halkaOrani;
+    final m = Offset(size.width / 2 + r * math.cos(-0.87), size.height / 2 + r * math.sin(-0.87));
+    final u = 11.0 * s, k = 1.5 * s;
+    final yol = Path()
+      ..moveTo(m.dx, m.dy - u)
+      ..quadraticBezierTo(m.dx + k, m.dy - k, m.dx + u, m.dy)
+      ..quadraticBezierTo(m.dx + k, m.dy + k, m.dx, m.dy + u)
+      ..quadraticBezierTo(m.dx - k, m.dy + k, m.dx - u, m.dy)
+      ..quadraticBezierTo(m.dx - k, m.dy - k, m.dx, m.dy - u)
+      ..close();
+    canvas.drawCircle(
+      m,
+      8 * s,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          Colors.white.withValues(alpha: 0.75 * s),
+          const Color(0x00FFFFFF),
+        ]).createShader(Rect.fromCircle(center: m, radius: 8 * s)),
+    );
+    canvas.drawPath(yol, Paint()..color = Colors.white.withValues(alpha: (0.95 * s).clamp(0.0, 1.0)));
+  }
+
+  @override
+  bool shouldRepaint(_IsiltiPainter old) => old.s != s;
 }

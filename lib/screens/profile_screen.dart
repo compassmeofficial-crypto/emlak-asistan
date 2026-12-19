@@ -1,3 +1,4 @@
+import '../tur.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -94,6 +95,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () => _backup(s),
             icon: const Icon(Icons.backup_outlined),
             label: const Text('Veritabanını yedekle'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.pop(context);
+              turIstegi.value++; // Ana kabuk dinler ve turu baştan başlatır.
+            },
+            icon: const Icon(Icons.tour_outlined),
+            label: const Text('Turu yeniden göster'),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
