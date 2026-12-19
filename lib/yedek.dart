@@ -24,7 +24,7 @@ String medyaKlasoru(String tur) => switch (tur) {
 
 /// "0012 - Başlık" biçiminde, dosya sistemine güvenli klasör adı.
 /// Numara, aynı başlıklı kayıtların karışmamasını sağlar.
-String yedekKlasorAdi(int id, String baslik, {String yedek = L.t('yedek.kayit')}) {
+String yedekKlasorAdi(int id, String baslik, {String yedek = 'Kayıt'}) {
   var t = baslik
       .replaceAll(RegExp(r'[^\p{L}\p{N} ._-]', unicode: true), '')
       .replaceAll(RegExp(r'\s+'), ' ')

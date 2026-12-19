@@ -1,4 +1,5 @@
 import '../l10n.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -149,7 +150,7 @@ class _Hero extends StatefulWidget {
 }
 
 class _HeroState extends State<_Hero> {
-  static const _araliklar = <(String, int)>[('1Y', 12), ('3Y', 36), ('6Y', 72), (L.t('kfe.tumu'), 100000)];
+  static List<(String, int)> get _araliklar => [('1Y', 12), ('3Y', 36), ('6Y', 72), (L.t('kfe.tumu'), 100000)];
   int _aralik = 72;
 
   List<KfeNokta> get _noktalar {

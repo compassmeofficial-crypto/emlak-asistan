@@ -65,7 +65,7 @@ Future<void> openUri(BuildContext context, Uri uri) async {
 }
 
 Future<bool> confirm(BuildContext context, String message,
-    {String okLabel = L.t('widgets.sil')}) async {
+    {String? okLabel}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -75,7 +75,7 @@ Future<bool> confirm(BuildContext context, String message,
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(L.t('widgets.vazgec'))),
         FilledButton(
-            onPressed: () => Navigator.pop(ctx, true), child: Text(okLabel)),
+            onPressed: () => Navigator.pop(ctx, true), child: Text(okLabel ?? L.t('widgets.sil'))),
       ],
     ),
   );

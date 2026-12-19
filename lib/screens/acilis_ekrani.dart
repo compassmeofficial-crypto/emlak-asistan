@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 /// Uygulama adı; tek yerden değişsin diye burada.
 const String kUygulamaAdi = 'Compass Pro';
-const String kSlogan = L.t('acilis_ekrani.dogru_fiyat_dogru_karar');
+String get kSlogan => L.t('acilis_ekrani.dogru_fiyat_dogru_karar');
 
 /// Açılış ekranının altındaki imza.
 const String kImza = 'by Raina Kara';

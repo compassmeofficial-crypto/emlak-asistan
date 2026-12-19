@@ -23,7 +23,7 @@ import '../matching.dart';
 import 'valuation_screen.dart';
 import 'yatirim_screen.dart';
 
-const _turlar = mulkTurleri;
+Map<String, String> get _turlar => mulkTurleri;
 Map<String, String> get _islemler => {'satilik': L.t('portfolio.satilik'), 'kiralik': L.t('portfolio.kiralik')};
 Map<String, String> get _durumlar => {
   'aktif': L.t('portfolio.aktif'),

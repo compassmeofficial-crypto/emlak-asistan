@@ -87,8 +87,7 @@ class KiraGetirisi {
 class Yatirim {
   static const maxYil = 30;
 
-  static const yasalUyari =
-      L.t('yatirim.bu_sunum_bilgilendirme_amaclidir_y');
+  static String get yasalUyari => L.t('yatirim.bu_sunum_bilgilendirme_amaclidir_y');
 
   /// Birinci yılın kirası [YatirimGirdi.aylikKira]; sonraki yıllarda [Senaryo.kiraArtisYuzde]
   /// kadar artar. Gider sabit varsayılır. Değer her yıl bileşik artar.

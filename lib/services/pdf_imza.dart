@@ -10,7 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 /// Ücretsiz planda: küçük Compass Pro logosu ve "Compass Pro ile hazırlandı".
 /// Pro planda: logo yerine kullanıcının profilde girdiği şirket bilgileri.
 class PdfImza {
-  static const yazi = L.p('pdf_imza.compass_pro_ile_hazirlandi');
+  static String get yazi => L.p('pdf_imza.compass_pro_ile_hazirlandi');
   static Uint8List? _logo;
 
   static Future<Uint8List> _logoBayt() async =>

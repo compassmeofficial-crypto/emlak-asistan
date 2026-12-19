@@ -769,7 +769,6 @@
  "yedek.geri_yukleme_siniri": "Geri yükleme sonrası {m} aktif mülk ve {c} müşteri olacak. Ücretsiz planda en çok {ms} aktif mülk ve {cs} müşteri tutulabilir. Yedeğin tamamını geri yüklemek için Pro'ya geçin.",
  "yedek.gun_once": "Son yedek: {n} gün önce",
  "yedek.hic_yedek_alinmadi": "Hiç yedek alınmadı",
- "yedek.kayit": "Kayıt",
  "yedek.mulkler_ilerleme": "Mülkler: {i} / {n}",
  "yedek.musteriler_ilerleme": "Müşteriler: {i} / {n}",
  "yedek.okubeni": "COMPASS PRO YEDEĞİ\n\nBu klasör Compass Pro uygulamasının yedeğidir.\n\nDüzen:\n  mulkler/      Her mülk için ayrı klasör: bilgileri (mulk.json), değerlemeleri,\n                fotoğrafları ve videoları (genel, ic-mekan, dis-mekan alt klasörleri).\n  musteriler/   Her müşteri için ayrı klasör: bilgileri (musteri.json), talepleri,\n                görüşme kayıtları ve hatırlatıcıları.\n  ajanda/       Randevular.\n  profil.json   Ad, ofis ve telefon bilgileri.\n\nGeri yükleme: Compass Pro > Profil > \"Yedekten geri yükle\" ve bu zip dosyasını seçin.\nGeri yüklenen kayıtlar mevcut kayıtların üstüne EKLENİR, hiçbir şey silinmez.\n\nLütfen mulk.json, musteri.json ve yedek.json dosyalarını silmeyin ya da elle değiştirmeyin;\ngeri yükleme bunlara bakar. Klasörlerin adını değiştirebilirsiniz ama içlerindeki düzeni bozmayın.\n\nBu dosyayı telefonunuzun dışında da (Google Drive, e-posta, bilgisayar) saklayın.\nUygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri geri getirilemez.\n",
