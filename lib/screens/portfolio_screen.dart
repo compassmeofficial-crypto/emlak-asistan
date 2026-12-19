@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../adres.dart';
 import '../app_state.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -389,6 +390,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   @override
   void initState() {
     super.initState();
+    Adres.yukle(); // il/ilçe/mahalle önerileri için (bir kez okunur)
     // Kopya üzerinde çalışılır; kaydedilmeden çıkılırsa listedeki kayıt değişmez.
     _m = widget.mulk == null ? Mulk() : Mulk.fromMap(widget.mulk!.toMap());
     _baslik.text = _m.baslik;
@@ -554,9 +556,18 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
               onChanged: (v) => setState(() => _m.otopark = v),
             ),
             const SizedBox(height: 8),
-            textField(_il, 'İl'),
-            textField(_ilce, 'İlçe'),
-            textField(_mahalle, 'Mahalle'),
+            OneriAlani(
+                controller: _il,
+                label: 'İl',
+                secenekler: () => Adres.hazir?.ilAdlari ?? const []),
+            OneriAlani(
+                controller: _ilce,
+                label: 'İlçe',
+                secenekler: () => Adres.hazir?.ilceAdlari(_il.text) ?? const []),
+            OneriAlani(
+                controller: _mahalle,
+                label: 'Mahalle',
+                secenekler: () => Adres.hazir?.mahalleAdlari(_il.text, _ilce.text) ?? const []),
             Row(children: [
               Expanded(child: textField(_ada, 'Ada')),
               const SizedBox(width: 12),
