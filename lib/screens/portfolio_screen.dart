@@ -126,7 +126,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                     height: 130,
                                     width: double.infinity,
                                     child: Stack(fit: StackFit.expand, children: [
-                                      MulkFoto(m.fotolar.first, onizleme: true),
+                                      MulkFoto(m.fotolar.first.ad, onizleme: true),
                                       if (m.fotolar.length > 1)
                                         Positioned(
                                           right: 8,
@@ -451,7 +451,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _il.text = _m.il;
     _ilce.text = _m.ilce;
     _mahalle.text = _m.mahalle;
-    _ilkFotolar = List<String>.of(_m.fotolar);
+    _ilkFotolar = [for (final f in _m.fotolar) f.ad];
     _ilkVideolar = [for (final v in _m.videolar) v.ad];
     _sokak.text = _m.sokak;
     _ada.text = _m.ada;
@@ -555,7 +555,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _kaydedildi = true;
     // Düzenlemede kaldırılan fotoğrafların dosyaları silinir.
     await FotoDeposu.silHepsini([
-      ..._ilkFotolar.where((a) => !_m.fotolar.contains(a)),
+      ..._ilkFotolar.where((a) => !_m.fotolar.any((f) => f.ad == a)),
       ..._ilkVideolar.where((a) => !_m.videolar.any((v) => v.ad == a)),
     ]);
     if (!mounted) return;
@@ -577,25 +577,28 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             textField(_baslik, 'Başlık', required: true),
-            FotoSecici(
-              fotolar: _m.fotolar,
-              onEklendi: (adlar) => setState(() {
-                _m.fotolar.addAll(adlar);
-                _yeniFotolar.addAll(adlar);
-              }),
-              onKaldirildi: (ad) => setState(() {
-                _m.fotolar.remove(ad);
-                // Bu oturumda eklenip hemen kaldırılan dosya hemen silinebilir.
-                if (_yeniFotolar.remove(ad)) FotoDeposu.sil(ad);
-              }),
-            ),
-            for (final b in const [('İç mekan videoları', 'ic'), ('Dış mekan videoları', 'dis')])
+            MedyaBaslik('Fotoğraflar', _m.fotolar.length, FotoDeposu.enCok),
+            for (final t in medyaTurleri.keys)
+              FotoSecici(
+                tur: t,
+                fotolar: _m.fotolar,
+                onEklendi: (adlar, tur) => setState(() {
+                  _m.fotolar.addAll([for (final a in adlar) MedyaKaydi(a, tur)]);
+                  _yeniFotolar.addAll(adlar);
+                }),
+                onKaldirildi: (ad) => setState(() {
+                  _m.fotolar.removeWhere((f) => f.ad == ad);
+                  // Bu oturumda eklenip hemen kaldırılan dosya hemen silinebilir.
+                  if (_yeniFotolar.remove(ad)) FotoDeposu.sil(ad);
+                }),
+              ),
+            MedyaBaslik('Videolar', _m.videolar.length, FotoDeposu.enCokVideo),
+            for (final t in medyaTurleri.keys)
               VideoSecici(
-                baslik: b.$1,
-                tur: b.$2,
+                tur: t,
                 videolar: _m.videolar,
                 onEklendi: (ad, tur) => setState(() {
-                  _m.videolar.add(VideoKaydi(ad, tur));
+                  _m.videolar.add(MedyaKaydi(ad, tur));
                   _yeniVideolar.add(ad);
                 }),
                 onKaldirildi: (ad) => setState(() {

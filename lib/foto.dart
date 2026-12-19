@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
-import 'models.dart' show VideoKaydi;
+import 'models.dart' show MedyaKaydi, medyaTurleri;
 import 'theme.dart';
 import 'widgets.dart' show snack;
 
@@ -142,11 +142,46 @@ class MulkFoto extends StatelessWidget {
   }
 }
 
-/// Mülk formundaki fotoğraf bölümü: küçük resimler, kaldırma ve ekleme düğmesi.
+/// Fotoğraf ve video bölümlerinin üstündeki başlık: toplam sayı ve üst sınır.
+class MedyaBaslik extends StatelessWidget {
+  const MedyaBaslik(this.baslik, this.toplam, this.enCok, {super.key});
+  final String baslik;
+  final int toplam;
+  final int enCok;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(baslik, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Renk.lacivert)),
+          const SizedBox(width: 10),
+          Text('$toplam / $enCok',
+              style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: toplam >= enCok ? Renk.kirmizi : Renk.soluk)),
+          const SizedBox(width: 6),
+          const Flexible(
+            child: Text('en fazla, zorunlu değil',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Renk.soluk, fontSize: 11)),
+          ),
+        ]),
+      );
+}
+
+/// Mülk formundaki fotoğraf bölümü (genel, iç mekan ya da dış mekan): küçük resimler,
+/// kaldırma ve ekleme düğmesi. Üç bölümün toplamı en fazla [FotoDeposu.enCok] fotoğraf olabilir.
 class FotoSecici extends StatefulWidget {
-  const FotoSecici({super.key, required this.fotolar, required this.onEklendi, required this.onKaldirildi});
-  final List<String> fotolar;
-  final void Function(List<String> adlar) onEklendi;
+  const FotoSecici({
+    super.key,
+    required this.tur,
+    required this.fotolar,
+    required this.onEklendi,
+    required this.onKaldirildi,
+  });
+  final String tur; // 'genel' | 'ic' | 'dis'
+  final List<MedyaKaydi> fotolar; // üç bölümün hepsi
+  final void Function(List<String> adlar, String tur) onEklendi;
   final void Function(String ad) onKaldirildi;
 
   @override
@@ -179,7 +214,7 @@ class _FotoSeciciState extends State<FotoSecici> {
     setState(() => _yukleniyor = true);
     try {
       final adlar = await FotoDeposu.sec(kamera: kamera, kalan: FotoDeposu.enCok - widget.fotolar.length);
-      if (adlar.isNotEmpty) widget.onEklendi(adlar);
+      if (adlar.isNotEmpty) widget.onEklendi(adlar, widget.tur);
     } catch (e) {
       if (mounted) snack(context, 'Fotoğraf eklenemedi: $e');
     } finally {
@@ -189,23 +224,14 @@ class _FotoSeciciState extends State<FotoSecici> {
 
   @override
   Widget build(BuildContext context) {
-    if (!FotoDeposu.destekli) {
-      return const Padding(
-        padding: EdgeInsets.only(bottom: 12),
-        child: Text('Fotoğraf eklemek için uygulamayı telefonda açın (web demosunda kapalı).',
-            style: TextStyle(color: Renk.soluk, fontSize: 12)),
-      );
-    }
+    if (!FotoDeposu.destekli) return const SizedBox.shrink();
+    final buradakiler = [for (final f in widget.fotolar) if (f.tur == widget.tur) f];
     final doldu = widget.fotolar.length >= FotoDeposu.enCok;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Text('Fotoğraflar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-          const SizedBox(width: 8),
-          Text('${widget.fotolar.length}/${FotoDeposu.enCok}',
-              style: const TextStyle(color: Renk.soluk, fontSize: 12)),
-        ]),
+        Text('${medyaTurleri[widget.tur]} fotoğraflar',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
         const SizedBox(height: 8),
         SizedBox(
           height: 92,
@@ -216,7 +242,7 @@ class _FotoSeciciState extends State<FotoSecici> {
                 GestureDetector(
                   onTap: _yukleniyor ? null : _ekle,
                   child: Container(
-                    key: const ValueKey('foto-ekle'),
+                    key: ValueKey('foto-ekle-${widget.tur}'),
                     width: 92,
                     margin: const EdgeInsets.only(right: 8),
                     decoration: BoxDecoration(
@@ -233,21 +259,21 @@ class _FotoSeciciState extends State<FotoSecici> {
                           ]),
                   ),
                 ),
-              for (final ad in widget.fotolar)
+              for (final f in buradakiler)
                 Container(
-                  key: ValueKey('foto-$ad'),
+                  key: ValueKey('foto-${f.ad}'),
                   width: 92,
                   margin: const EdgeInsets.only(right: 8),
                   child: Stack(fit: StackFit.expand, children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: MulkFoto(ad, onizleme: true),
+                      child: MulkFoto(f.ad, onizleme: true),
                     ),
                     Positioned(
                       top: 4,
                       right: 4,
                       child: GestureDetector(
-                        onTap: () => widget.onKaldirildi(ad),
+                        onTap: () => widget.onKaldirildi(f.ad),
                         child: Container(
                           width: 24,
                           height: 24,
@@ -266,18 +292,19 @@ class _FotoSeciciState extends State<FotoSecici> {
   }
 }
 
-/// Mülk detayındaki fotoğraf galerisi: kaydırılır, dokununca tam ekran açılır.
+/// Mülk detayındaki fotoğraf galerisi: kategoriye göre süzülür, kaydırılır, dokununca tam ekran açılır.
 class FotoGaleri extends StatefulWidget {
   const FotoGaleri({super.key, required this.fotolar});
-  final List<String> fotolar;
+  final List<MedyaKaydi> fotolar;
 
   @override
   State<FotoGaleri> createState() => _FotoGaleriState();
 }
 
 class _FotoGaleriState extends State<FotoGaleri> {
-  final _c = PageController();
+  PageController _c = PageController();
   int _i = 0;
+  String? _filtre; // null = tümü
 
   @override
   void dispose() {
@@ -285,65 +312,102 @@ class _FotoGaleriState extends State<FotoGaleri> {
     super.dispose();
   }
 
+  List<String> get _adlar => [
+        for (final f in widget.fotolar)
+          if (_filtre == null || f.tur == _filtre) f.ad,
+      ];
+
+  void _filtreSec(String? t) {
+    _c.dispose();
+    setState(() {
+      _filtre = t;
+      _i = 0;
+      _c = PageController();
+    });
+  }
+
   void _tamEkran(int baslangic) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => _TamEkranFoto(fotolar: widget.fotolar, baslangic: baslangic)),
+      MaterialPageRoute(builder: (_) => _TamEkranFoto(fotolar: _adlar, baslangic: baslangic)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final f = widget.fotolar;
-    if (f.isEmpty || !FotoDeposu.destekli) return const SizedBox.shrink();
+    if (widget.fotolar.isEmpty || !FotoDeposu.destekli) return const SizedBox.shrink();
+    final f = _adlar;
+    final turler = [for (final t in medyaTurleri.keys) if (widget.fotolar.any((x) => x.tur == t)) t];
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: AspectRatio(
-          aspectRatio: 4 / 3,
-          child: Stack(children: [
-            PageView.builder(
-              controller: _c,
-              itemCount: f.length,
-              onPageChanged: (i) => setState(() => _i = i),
-              itemBuilder: (_, i) => GestureDetector(
-                onTap: () => _tamEkran(i),
-                child: SizedBox.expand(child: MulkFoto(f[i])),
-              ),
-            ),
-            if (f.length > 1 && f.length <= 12)
-              Positioned(
-                bottom: 10,
-                left: 0,
-                right: 0,
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  for (var k = 0; k < f.length; k++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: k == _i ? 18 : 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: k == _i ? Colors.white : Colors.white54,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (turler.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                for (final t in <String?>[null, ...turler])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(t == null
+                          ? 'Tümü (${widget.fotolar.length})'
+                          : '${medyaTurleri[t]} (${widget.fotolar.where((x) => x.tur == t).length})'),
+                      selected: _filtre == t,
+                      onSelected: (_) => _filtreSec(t),
                     ),
-                ]),
-              ),
-            Positioned(
-              top: 10,
-              right: 10,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)),
-                child: Text('${_i + 1}/${f.length}',
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-              ),
+                  ),
+              ]),
             ),
-          ]),
+          ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Stack(children: [
+              PageView.builder(
+                controller: _c,
+                itemCount: f.length,
+                onPageChanged: (i) => setState(() => _i = i),
+                itemBuilder: (_, i) => GestureDetector(
+                  onTap: () => _tamEkran(i),
+                  child: SizedBox.expand(child: MulkFoto(f[i])),
+                ),
+              ),
+              if (f.length > 1 && f.length <= 12)
+                Positioned(
+                  bottom: 10,
+                  left: 0,
+                  right: 0,
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    for (var k = 0; k < f.length; k++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: k == _i ? 18 : 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: k == _i ? Colors.white : Colors.white54,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                  ]),
+                ),
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)),
+                  child: Text('${_i + 1}/${f.length}',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ]),
+          ),
         ),
-      ),
+      ]),
     );
   }
 }
@@ -377,20 +441,18 @@ String _boyutMetni(int bayt) {
   return mb >= 1024 ? '${(mb / 1024).toStringAsFixed(1)} GB' : '${mb.toStringAsFixed(mb < 10 ? 1 : 0)} MB';
 }
 
-/// Mülk formundaki video bölümü (iç mekan ya da dış mekan). Süre sınırı yok;
-/// iki bölümün toplamı en fazla [FotoDeposu.enCokVideo] video olabilir.
+/// Mülk formundaki video bölümü (genel, iç mekan ya da dış mekan). Süre sınırı yok;
+/// üç bölümün toplamı en fazla [FotoDeposu.enCokVideo] video olabilir.
 class VideoSecici extends StatefulWidget {
   const VideoSecici({
     super.key,
-    required this.baslik,
     required this.tur,
     required this.videolar,
     required this.onEklendi,
     required this.onKaldirildi,
   });
-  final String baslik;
-  final String tur; // 'ic' | 'dis'
-  final List<VideoKaydi> videolar; // iki bölümün hepsi
+  final String tur; // 'genel' | 'ic' | 'dis'
+  final List<MedyaKaydi> videolar; // üç bölümün hepsi
   final void Function(String ad, String tur) onEklendi;
   final void Function(String ad) onKaldirildi;
 
@@ -436,17 +498,12 @@ class _VideoSeciciState extends State<VideoSecici> {
   Widget build(BuildContext context) {
     if (!FotoDeposu.destekli) return const SizedBox.shrink();
     final buradakiler = [for (final v in widget.videolar) if (v.tur == widget.tur) v];
-    final toplam = widget.videolar.length;
-    final doldu = toplam >= FotoDeposu.enCokVideo;
+    final doldu = widget.videolar.length >= FotoDeposu.enCokVideo;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(widget.baslik, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-          const SizedBox(width: 8),
-          Text('toplam $toplam/${FotoDeposu.enCokVideo}',
-              style: const TextStyle(color: Renk.soluk, fontSize: 12)),
-        ]),
+        Text('${medyaTurleri[widget.tur]} videolar',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
         const SizedBox(height: 8),
         for (final v in buradakiler)
           Container(
@@ -488,9 +545,6 @@ class _VideoSeciciState extends State<VideoSecici> {
         else if (buradakiler.isEmpty)
           const Text('Video sınırına ulaşıldı. Yer açmak için başka bir videoyu kaldırın.',
               style: TextStyle(color: Renk.soluk, fontSize: 12)),
-        const SizedBox(height: 4),
-        const Text('Süre sınırı yok. Uzun videolar telefonda yer kaplar.',
-            style: TextStyle(color: Renk.soluk, fontSize: 11)),
       ]),
     );
   }
@@ -511,29 +565,25 @@ class _VideoBilgisi extends StatelessWidget {
       );
 }
 
-/// Detaydaki video bölümü: iç mekan ve dış mekan başlıkları altında, dokununca açılan oynatıcılar.
+/// Detaydaki video bölümü: genel, iç mekan ve dış mekan başlıkları altında, dokununca açılan oynatıcılar.
+/// Yalnızca bir video varsa o da kendi (çoğunlukla "Genel") başlığı altında listelenir.
 class VideoBolumu extends StatelessWidget {
   const VideoBolumu({super.key, required this.videolar});
-  final List<VideoKaydi> videolar;
+  final List<MedyaKaydi> videolar;
 
   @override
   Widget build(BuildContext context) {
     if (videolar.isEmpty || !FotoDeposu.destekli) return const SizedBox.shrink();
-    Widget grup(String baslik, String tur) {
-      final l = [for (final v in videolar) if (v.tur == tur) v];
-      if (l.isEmpty) return const SizedBox.shrink();
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8, left: 2),
-          child: Text(baslik, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-        ),
-        for (final v in l) MulkVideo(v.ad, key: ValueKey('oynatici-${v.ad}')),
-      ]);
-    }
-
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      grup('İç mekan videoları', 'ic'),
-      grup('Dış mekan videoları', 'dis'),
+      for (final t in medyaTurleri.keys)
+        if (videolar.any((v) => v.tur == t)) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8, left: 2),
+            child: Text('${medyaTurleri[t]} videolar',
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          ),
+          for (final v in videolar.where((v) => v.tur == t)) MulkVideo(v.ad, key: ValueKey('oynatici-${v.ad}')),
+        ],
     ]);
   }
 }

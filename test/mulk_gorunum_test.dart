@@ -53,11 +53,17 @@ void main() {
 
 void fotoTestleri() {
   group('Mulk.fotolar', () {
-    test('varsayılan boş; toMap/fromMap gidiş-dönüşte korunur', () {
+    test('varsayılan boş; toMap/fromMap gidiş-dönüşte ad ve kategori korunur', () {
       expect(Mulk().fotolar, isEmpty);
-      final m = Mulk(baslik: 'x', fotolar: ['a.jpg', 'b.png']);
+      final m = Mulk(baslik: 'x', fotolar: [const MedyaKaydi('a.jpg', 'ic'), const MedyaKaydi('b.png', 'genel')]);
       final geri = Mulk.fromMap(m.toMap());
-      expect(geri.fotolar, ['a.jpg', 'b.png']);
+      expect([for (final f in geri.fotolar) '${f.ad}:${f.tur}'], ['a.jpg:ic', 'b.png:genel']);
+    });
+
+    test('eski kayıt (yalnızca dosya adları) "genel" olarak okunur', () {
+      final map = Mulk(baslik: 'x').toMap()..['fotolar'] = '["a.jpg","b.jpg"]';
+      final l = Mulk.fromMap(map).fotolar;
+      expect([for (final f in l) '${f.ad}:${f.tur}'], ['a.jpg:genel', 'b.jpg:genel']);
     });
 
     test('bozuk, boş ya da eksik veri boş liste verir (eski kayıtlar bozulmaz)', () {
@@ -71,25 +77,25 @@ void fotoTestleri() {
 
     test('videolar adı ve türüyle kaydedilir; eski kayıtta boş gelir', () {
       expect(Mulk().videolar, isEmpty);
-      final m = Mulk(baslik: 'x', videolar: [const VideoKaydi('a.mp4', 'ic'), const VideoKaydi('b.mp4', 'dis')]);
+      final m = Mulk(baslik: 'x', videolar: [const MedyaKaydi('a.mp4', 'ic'), const MedyaKaydi('b.mp4', 'dis')]);
       final geri = Mulk.fromMap(m.toMap());
       expect([for (final v in geri.videolar) '${v.ad}:${v.tur}'], ['a.mp4:ic', 'b.mp4:dis']);
       final eski = Mulk(baslik: 'x').toMap()..remove('videolar');
       expect(Mulk.fromMap(eski).videolar, isEmpty);
     });
 
-    test('bozuk video verisi boş liste verir; bilinmeyen tür iç mekan sayılır', () {
-      for (final ham in [null, '', 'bozuk{', '{"a":1}', 7, '[{"x":1}]', '[1,"a"]']) {
+    test('bozuk video verisi boş liste verir; bilinmeyen tür genel sayılır', () {
+      for (final ham in [null, '', 'bozuk{', '{"a":1}', 7, '[{"x":1}]', '[1, 2]']) {
         final map = Mulk(baslik: 'x').toMap()..['videolar'] = ham;
         expect(Mulk.fromMap(map).videolar, isEmpty, reason: '$ham');
       }
       final map = Mulk(baslik: 'x').toMap()..['videolar'] = '[{"ad":"a.mp4","tur":"garip"}]';
-      expect(Mulk.fromMap(map).videolar.single.tur, 'ic');
+      expect(Mulk.fromMap(map).videolar.single.tur, 'genel');
     });
 
     test('listedeki geçersiz öğeler atlanır', () {
       final map = Mulk(baslik: 'x').toMap()..['fotolar'] = '["a.jpg", 3, "", null, "b.jpg"]';
-      expect(Mulk.fromMap(map).fotolar, ['a.jpg', 'b.jpg']);
+      expect([for (final f in Mulk.fromMap(map).fotolar) f.ad], ['a.jpg', 'b.jpg']);
     });
   });
 }

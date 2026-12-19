@@ -35,12 +35,13 @@ String anaTur(String tur) {
   }
 }
 
-/// Bir mülkün videosu: cihazdaki dosya adı ve nerede çekildiği.
-class VideoKaydi {
-  const VideoKaydi(this.ad, this.tur);
-  final String ad;
+/// Fotoğraf/video kategorileri. "Genel", kategori seçmeden eklenenlerin yeridir.
+const Map<String, String> medyaTurleri = {'genel': 'Genel', 'ic': 'İç mekan', 'dis': 'Dış mekan'};
 
-  /// 'ic' (iç mekan) ya da 'dis' (dış mekan).
+/// Bir mülkün fotoğrafı ya da videosu: cihazdaki dosya adı ve kategorisi ('genel', 'ic', 'dis').
+class MedyaKaydi {
+  const MedyaKaydi(this.ad, this.tur);
+  final String ad;
   final String tur;
 
   Map<String, String> toMap() => {'ad': ad, 'tur': tur};
@@ -56,8 +57,8 @@ class Mulk {
     this.ilce = '',
     this.mahalle = '',
     this.sokak = '',
-    List<String>? fotolar,
-    List<VideoKaydi>? videolar,
+    List<MedyaKaydi>? fotolar,
+    List<MedyaKaydi>? videolar,
     this.ada = '',
     this.parsel = '',
     this.enlem,
@@ -77,8 +78,8 @@ class Mulk {
     this.kapanisFiyat,
     this.kapanisTarih,
     DateTime? olusturma,
-  })  : fotolar = fotolar ?? <String>[],
-        videolar = videolar ?? <VideoKaydi>[],
+  })  : fotolar = fotolar ?? <MedyaKaydi>[],
+        videolar = videolar ?? <MedyaKaydi>[],
         olusturma = olusturma ?? DateTime.now();
 
   int? id;
@@ -87,11 +88,11 @@ class Mulk {
   String islem; // satilik, kiralik
   String il, ilce, mahalle, sokak, ada, parsel;
 
-  /// Cihazdaki fotoğraf dosya adları (klasör: uygulama belgeleri/mulk_foto), gösterim sırasıyla.
-  List<String> fotolar;
+  /// Fotoğraflar: cihazdaki dosya adı ve kategori (klasör: uygulama belgeleri/mulk_foto).
+  List<MedyaKaydi> fotolar;
 
-  /// Tanıtım videoları (süre sınırı yok; iç mekan / dış mekan olarak ayrılır).
-  List<VideoKaydi> videolar;
+  /// Tanıtım videoları (süre sınırı yok; genel / iç mekan / dış mekan).
+  List<MedyaKaydi> videolar;
   double? enlem, boylam;
   double m2;
   int oda;
@@ -133,7 +134,7 @@ class Mulk {
         'ilce': ilce,
         'mahalle': mahalle,
         'sokak': sokak,
-        'fotolar': jsonEncode(fotolar),
+        'fotolar': jsonEncode([for (final f in fotolar) f.toMap()]),
         'videolar': jsonEncode([for (final v in videolar) v.toMap()]),
         'ada': ada,
         'parsel': parsel,
@@ -165,8 +166,8 @@ class Mulk {
         ilce: (m['ilce'] as String?) ?? '',
         mahalle: (m['mahalle'] as String?) ?? '',
         sokak: (m['sokak'] as String?) ?? '',
-        fotolar: _fotolarCoz(m['fotolar']),
-        videolar: _videolarCoz(m['videolar']),
+        fotolar: _medyaCoz(m['fotolar']),
+        videolar: _medyaCoz(m['videolar']),
         ada: (m['ada'] as String?) ?? '',
         parsel: (m['parsel'] as String?) ?? '',
         enlem: (m['enlem'] as num?)?.toDouble(),
@@ -500,28 +501,23 @@ class Randevu {
   }
 }
 
-/// Veritabanındaki JSON listesini okur; bozuk ya da boşsa boş liste döner.
-List<String> _fotolarCoz(Object? ham) {
-  if (ham is! String || ham.isEmpty) return <String>[];
+/// Veritabanındaki medya listesini okur. Eski kayıtlarda yalnızca dosya adı bulunur
+/// (["a.jpg"]); onlar "genel" sayılır. Bozuk ya da boşsa boş liste döner.
+List<MedyaKaydi> _medyaCoz(Object? ham) {
+  if (ham is! String || ham.isEmpty) return <MedyaKaydi>[];
   try {
     final j = jsonDecode(ham);
-    if (j is List) return [for (final e in j) if (e is String && e.isNotEmpty) e];
-  } catch (_) {}
-  return <String>[];
-}
-
-/// Veritabanındaki video listesini okur; bozuk ya da boşsa boş liste döner.
-List<VideoKaydi> _videolarCoz(Object? ham) {
-  if (ham is! String || ham.isEmpty) return <VideoKaydi>[];
-  try {
-    final j = jsonDecode(ham);
-    if (j is List) {
-      return [
-        for (final e in j)
-          if (e is Map && e['ad'] is String && (e['ad'] as String).isNotEmpty)
-            VideoKaydi(e['ad'] as String, e['tur'] == 'dis' ? 'dis' : 'ic'),
-      ];
+    if (j is! List) return <MedyaKaydi>[];
+    final liste = <MedyaKaydi>[];
+    for (final e in j) {
+      if (e is String && e.isNotEmpty) {
+        liste.add(MedyaKaydi(e, 'genel'));
+      } else if (e is Map && e['ad'] is String && (e['ad'] as String).isNotEmpty) {
+        final t = e['tur'];
+        liste.add(MedyaKaydi(e['ad'] as String, medyaTurleri.containsKey(t) ? t as String : 'genel'));
+      }
     }
+    return liste;
   } catch (_) {}
-  return <VideoKaydi>[];
+  return <MedyaKaydi>[];
 }

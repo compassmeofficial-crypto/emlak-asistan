@@ -86,8 +86,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> deleteMulk(int id) async {
     final silinecek = <String>[
-      ...?mulkById(id)?.fotolar,
-      for (final v in mulkById(id)?.videolar ?? const <VideoKaydi>[]) v.ad,
+      for (final f in mulkById(id)?.fotolar ?? const <MedyaKaydi>[]) f.ad,
+      for (final v in mulkById(id)?.videolar ?? const <MedyaKaydi>[]) v.ad,
     ];
     await db.delete('mulk', id);
     await db.db.delete('degerleme', where: 'mulk_id = ?', whereArgs: [id]);

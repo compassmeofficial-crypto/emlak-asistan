@@ -30,10 +30,10 @@ CREATE TABLE randevu(
         }
         if (oldVersion < 7) {
           await db.execute("ALTER TABLE mulk ADD COLUMN videolar TEXT DEFAULT '[]'");
-          // 6. sürümde tek video tutuluyordu; varsa iç mekan videosu olarak taşınır.
+          // 6. sürümde tek video tutuluyordu; varsa "genel" videosu olarak taşınır.
           if (oldVersion == 6) {
             await db.execute(
-                "UPDATE mulk SET videolar = '[{\"ad\":\"' || video || '\",\"tur\":\"ic\"}]' "
+                "UPDATE mulk SET videolar = '[{\"ad\":\"' || video || '\",\"tur\":\"genel\"}]' "
                 "WHERE video IS NOT NULL AND video != ''");
           }
         }
