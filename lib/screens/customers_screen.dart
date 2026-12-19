@@ -92,7 +92,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
           ),
           Expanded(
             child: list.isEmpty
-                ? const BosEkran('Henüz müşteri yok.')
+                ? const BosEkran('Henüz müşteri yok.\nSağ alttaki düğmeyle ilk müşterini ekle.')
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                     itemCount: list.length,

@@ -99,7 +99,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           ),
           Expanded(
             child: list.isEmpty
-                ? const BosEkran('Henüz mülk yok.')
+                ? const BosEkran('Henüz mülk yok.\nSağ alttaki düğmeyle ilk mülkünü ekle.')
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
                     itemCount: list.length,

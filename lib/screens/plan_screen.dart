@@ -1,3 +1,4 @@
+import '../filigran.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -107,10 +108,7 @@ class _PlanScreenState extends State<PlanScreen> {
               ),
               Bolum(_gunBasligi(_gun, bugun), sayi: liste.isEmpty ? null : liste.length),
               if (liste.isEmpty)
-                const Kart(
-                  child: Text('Bu gün için randevu yok. Sağ alttaki Randevu düğmesiyle ekleyebilirsin.',
-                      style: TextStyle(color: Renk.soluk)),
-                )
+                const BosEkran('Bu gün için randevu yok.\nSağ alttaki Randevu düğmesiyle ekleyebilirsin.')
               else ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
