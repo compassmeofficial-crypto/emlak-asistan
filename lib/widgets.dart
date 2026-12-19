@@ -249,13 +249,17 @@ class _OneriAlaniState extends State<OneriAlani> {
       child: RawAutocomplete<String>(
         textEditingController: widget.controller,
         focusNode: _odak,
-        optionsBuilder: (v) => Adres.filtrele(widget.secenekler(), v.text),
+        optionsBuilder: (v) => Adres.filtrele(widget.secenekler(), v.text, sinir: 100000),
         onSelected: widget.onSecildi,
         fieldViewBuilder: (context, c, focus, _) => TextFormField(
           controller: c,
           focusNode: focus,
           textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(labelText: widget.label),
+          decoration: InputDecoration(
+            labelText: widget.label,
+            // Ok işareti: dokununca tüm liste açılır; isteyen yazarak da süzer.
+            suffixIcon: const Icon(Icons.arrow_drop_down),
+          ),
         ),
         optionsViewBuilder: (context, onSelected, options) => Align(
           alignment: Alignment.topLeft,
@@ -263,14 +267,15 @@ class _OneriAlaniState extends State<OneriAlani> {
             elevation: 6,
             borderRadius: BorderRadius.circular(12),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220, maxWidth: 420),
-              child: ListView(
+              constraints: const BoxConstraints(maxHeight: 280, maxWidth: 420),
+              child: ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
-                children: [
-                  for (final o in options)
-                    ListTile(dense: true, title: Text(o), onTap: () => onSelected(o)),
-                ],
+                itemCount: options.length,
+                itemBuilder: (context, i) {
+                  final o = options.elementAt(i);
+                  return ListTile(dense: true, title: Text(o), onTap: () => onSelected(o));
+                },
               ),
             ),
           ),

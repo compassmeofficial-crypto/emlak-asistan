@@ -51,6 +51,9 @@ void main() {
         ),
       ),
     ));
+    await tester.tap(find.byType(TextFormField));
+    await tester.pumpAndSettle();
+    expect(find.text('Gümbet'), findsOneWidget); // dokununca tüm liste açılır
     await tester.enterText(find.byType(TextFormField), 'bi');
     await tester.pumpAndSettle();
     expect(find.text('Bitez'), findsOneWidget);

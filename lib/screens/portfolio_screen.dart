@@ -391,7 +391,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   @override
   void initState() {
     super.initState();
-    Adres.yukle(); // il/ilçe/mahalle önerileri için (bir kez okunur)
+    Adres.yukle().then((a) => a.sokakYukle(_il.text)); // öneri listeleri (bir kez okunur)
     // Kopya üzerinde çalışılır; kaydedilmeden çıkılırsa listedeki kayıt değişmez.
     _m = widget.mulk == null ? Mulk() : Mulk.fromMap(widget.mulk!.toMap());
     _baslik.text = _m.baslik;
@@ -562,16 +562,27 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
             OneriAlani(
                 controller: _il,
                 label: 'İl',
-                secenekler: () => Adres.hazir?.ilAdlari ?? const []),
+                secenekler: () => Adres.hazir?.ilAdlari ?? const [],
+                onSecildi: (_) {
+                  // İl değişince altındaki seçimler geçersiz olur.
+                  _ilce.clear();
+                  _mahalle.clear();
+                  _sokak.clear();
+                  Adres.hazir?.sokakYukle(_il.text);
+                }),
             OneriAlani(
                 controller: _ilce,
                 label: 'İlçe',
-                secenekler: () => Adres.hazir?.ilceAdlari(_il.text) ?? const []),
+                secenekler: () => Adres.hazir?.ilceAdlari(_il.text) ?? const [],
+                onSecildi: (_) {
+                  _mahalle.clear();
+                  _sokak.clear();
+                }),
             OneriAlani(
                 controller: _mahalle,
                 label: 'Mahalle',
                 secenekler: () => Adres.hazir?.mahalleAdlari(_il.text, _ilce.text) ?? const [],
-                onSecildi: (_) => Adres.hazir?.sokakYukle(_il.text)),
+                onSecildi: (_) => _sokak.clear()),
             OneriAlani(
                 controller: _sokak,
                 label: 'Cadde / sokak',
