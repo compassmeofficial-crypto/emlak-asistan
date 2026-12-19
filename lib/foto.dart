@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
+import 'models.dart' show VideoKaydi;
 import 'theme.dart';
 import 'widgets.dart' show snack;
 
@@ -14,7 +15,10 @@ import 'widgets.dart' show snack;
 /// Veritabanında yalnızca dosya adları saklanır.
 class FotoDeposu {
   /// En fazla kaç fotoğraf eklenebilir (sunum ve bellek için makul sınır).
-  static const enCok = 12;
+  static const enCok = 50;
+
+  /// Mülk başına en fazla video (iç ve dış mekan toplamı).
+  static const enCokVideo = 5;
 
   /// Web demosunda dosya sistemi yok; fotoğraf özelliği yalnızca Android/iOS'ta çalışır.
   static bool get destekli => !kIsWeb;
@@ -308,7 +312,7 @@ class _FotoGaleriState extends State<FotoGaleri> {
                 child: SizedBox.expand(child: MulkFoto(f[i])),
               ),
             ),
-            if (f.length > 1)
+            if (f.length > 1 && f.length <= 12)
               Positioned(
                 bottom: 10,
                 left: 0,
@@ -373,11 +377,21 @@ String _boyutMetni(int bayt) {
   return mb >= 1024 ? '${(mb / 1024).toStringAsFixed(1)} GB' : '${mb.toStringAsFixed(mb < 10 ? 1 : 0)} MB';
 }
 
-/// Mülk formundaki video bölümü: en fazla bir video, süre sınırı yok.
+/// Mülk formundaki video bölümü (iç mekan ya da dış mekan). Süre sınırı yok;
+/// iki bölümün toplamı en fazla [FotoDeposu.enCokVideo] video olabilir.
 class VideoSecici extends StatefulWidget {
-  const VideoSecici({super.key, required this.video, required this.onEklendi, required this.onKaldirildi});
-  final String video;
-  final void Function(String ad) onEklendi;
+  const VideoSecici({
+    super.key,
+    required this.baslik,
+    required this.tur,
+    required this.videolar,
+    required this.onEklendi,
+    required this.onKaldirildi,
+  });
+  final String baslik;
+  final String tur; // 'ic' | 'dis'
+  final List<VideoKaydi> videolar; // iki bölümün hepsi
+  final void Function(String ad, String tur) onEklendi;
   final void Function(String ad) onKaldirildi;
 
   @override
@@ -386,25 +400,6 @@ class VideoSecici extends StatefulWidget {
 
 class _VideoSeciciState extends State<VideoSecici> {
   bool _yukleniyor = false;
-  int _boyut = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _boyutuOku();
-  }
-
-  @override
-  void didUpdateWidget(covariant VideoSecici old) {
-    super.didUpdateWidget(old);
-    if (old.video != widget.video) _boyutuOku();
-  }
-
-  Future<void> _boyutuOku() async {
-    if (widget.video.isEmpty || !FotoDeposu.destekli) return;
-    final b = await FotoDeposu.boyut(widget.video);
-    if (mounted) setState(() => _boyut = b);
-  }
 
   Future<void> _ekle() async {
     final kamera = await showModalBottomSheet<bool>(
@@ -429,7 +424,7 @@ class _VideoSeciciState extends State<VideoSecici> {
     setState(() => _yukleniyor = true);
     try {
       final ad = await FotoDeposu.videoSec(kamera: kamera);
-      if (ad != null) widget.onEklendi(ad);
+      if (ad != null) widget.onEklendi(ad, widget.tur);
     } catch (e) {
       if (mounted) snack(context, 'Video eklenemedi: $e');
     } finally {
@@ -440,44 +435,42 @@ class _VideoSeciciState extends State<VideoSecici> {
   @override
   Widget build(BuildContext context) {
     if (!FotoDeposu.destekli) return const SizedBox.shrink();
-    final videoVar = widget.video.isNotEmpty;
+    final buradakiler = [for (final v in widget.videolar) if (v.tur == widget.tur) v];
+    final toplam = widget.videolar.length;
+    final doldu = toplam >= FotoDeposu.enCokVideo;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Video', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+        Row(children: [
+          Text(widget.baslik, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          const SizedBox(width: 8),
+          Text('toplam $toplam/${FotoDeposu.enCokVideo}',
+              style: const TextStyle(color: Renk.soluk, fontSize: 12)),
+        ]),
         const SizedBox(height: 8),
-        if (videoVar)
+        for (final v in buradakiler)
           Container(
-            key: const ValueKey('video-secili'),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Renk.lacivert,
-              borderRadius: BorderRadius.circular(14),
-            ),
+            key: ValueKey('video-${v.ad}'),
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+            decoration: BoxDecoration(color: Renk.lacivert, borderRadius: BorderRadius.circular(14)),
             child: Row(children: [
-              const Icon(Icons.play_circle_fill, color: Colors.white, size: 34),
+              const Icon(Icons.play_circle_fill, color: Colors.white, size: 30),
               const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Video eklendi',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                  if (_boyut > 0)
-                    Text(_boyutMetni(_boyut), style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                ]),
-              ),
+              Expanded(child: _VideoBilgisi(v.ad)),
               IconButton(
                 tooltip: 'Videoyu kaldır',
                 icon: const Icon(Icons.close, color: Colors.white),
-                onPressed: () => widget.onKaldirildi(widget.video),
+                onPressed: () => widget.onKaldirildi(v.ad),
               ),
             ]),
-          )
-        else
+          ),
+        if (!doldu)
           GestureDetector(
             onTap: _yukleniyor ? null : _ekle,
             child: Container(
-              key: const ValueKey('video-ekle'),
-              height: 56,
+              key: ValueKey('video-ekle-${widget.tur}'),
+              height: 52,
               decoration: BoxDecoration(
                 color: Renk.lacivertAcik,
                 borderRadius: BorderRadius.circular(14),
@@ -488,11 +481,13 @@ class _VideoSeciciState extends State<VideoSecici> {
                   : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(Icons.video_call_outlined, color: Renk.lacivert),
                       SizedBox(width: 8),
-                      Text('Video ekle',
-                          style: TextStyle(color: Renk.lacivert, fontWeight: FontWeight.w700)),
+                      Text('Video ekle', style: TextStyle(color: Renk.lacivert, fontWeight: FontWeight.w700)),
                     ]),
             ),
-          ),
+          )
+        else if (buradakiler.isEmpty)
+          const Text('Video sınırına ulaşıldı. Yer açmak için başka bir videoyu kaldırın.',
+              style: TextStyle(color: Renk.soluk, fontSize: 12)),
         const SizedBox(height: 4),
         const Text('Süre sınırı yok. Uzun videolar telefonda yer kaplar.',
             style: TextStyle(color: Renk.soluk, fontSize: 11)),
@@ -501,11 +496,55 @@ class _VideoSeciciState extends State<VideoSecici> {
   }
 }
 
-/// Mülk detayındaki video oynatıcı.
+class _VideoBilgisi extends StatelessWidget {
+  const _VideoBilgisi(this.ad);
+  final String ad;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int>(
+        future: FotoDeposu.boyut(ad),
+        builder: (_, s) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Video eklendi', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          if ((s.data ?? 0) > 0)
+            Text(_boyutMetni(s.data!), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        ]),
+      );
+}
+
+/// Detaydaki video bölümü: iç mekan ve dış mekan başlıkları altında, dokununca açılan oynatıcılar.
+class VideoBolumu extends StatelessWidget {
+  const VideoBolumu({super.key, required this.videolar});
+  final List<VideoKaydi> videolar;
+
+  @override
+  Widget build(BuildContext context) {
+    if (videolar.isEmpty || !FotoDeposu.destekli) return const SizedBox.shrink();
+    Widget grup(String baslik, String tur) {
+      final l = [for (final v in videolar) if (v.tur == tur) v];
+      if (l.isEmpty) return const SizedBox.shrink();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8, left: 2),
+          child: Text(baslik, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+        ),
+        for (final v in l) MulkVideo(v.ad, key: ValueKey('oynatici-${v.ad}')),
+      ]);
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      grup('İç mekan videoları', 'ic'),
+      grup('Dış mekan videoları', 'dis'),
+    ]);
+  }
+}
+
+/// Tek video oynatıcı. Birden çok video aynı anda yüklenmesin diye dosya yalnızca
+/// "oynat"a basılınca açılır.
 class MulkVideo extends StatefulWidget {
-  const MulkVideo(this.ad, {super.key, this.tamEkran = false});
+  const MulkVideo(this.ad, {super.key, this.tamEkran = false, this.otomatikBaslat = false});
   final String ad;
   final bool tamEkran;
+  final bool otomatikBaslat;
 
   @override
   State<MulkVideo> createState() => _MulkVideoState();
@@ -514,14 +553,17 @@ class MulkVideo extends StatefulWidget {
 class _MulkVideoState extends State<MulkVideo> {
   VideoPlayerController? _c;
   bool _hata = false;
+  bool _aciliyor = false;
 
   @override
   void initState() {
     super.initState();
-    _baslat();
+    if (widget.otomatikBaslat) _baslat();
   }
 
   Future<void> _baslat() async {
+    if (_aciliyor || _c != null) return;
+    setState(() => _aciliyor = true);
     try {
       final f = await FotoDeposu.dosya(widget.ad);
       if (!await f.exists()) throw const FileSystemException('Video dosyası bulunamadı');
@@ -535,8 +577,11 @@ class _MulkVideoState extends State<MulkVideo> {
         return;
       }
       setState(() => _c = c);
+      await c.play();
     } catch (_) {
       if (mounted) setState(() => _hata = true);
+    } finally {
+      if (mounted) setState(() => _aciliyor = false);
     }
   }
 
@@ -564,9 +609,21 @@ class _MulkVideoState extends State<MulkVideo> {
         child: Center(child: Text('Video açılamadı.', style: TextStyle(color: Colors.white70))),
       );
     } else if (c == null) {
-      govde = const AspectRatio(
-        aspectRatio: 16 / 9,
-        child: Center(child: CircularProgressIndicator(color: Colors.white)),
+      govde = GestureDetector(
+        onTap: _baslat,
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Center(
+            child: _aciliyor
+                ? const CircularProgressIndicator(color: Colors.white)
+                : Container(
+                    width: 64,
+                    height: 64,
+                    decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
+                    child: const Icon(Icons.play_arrow, color: Colors.white, size: 40),
+                  ),
+          ),
+        ),
       );
     } else {
       final oynuyor = c.value.isPlaying;
@@ -587,8 +644,11 @@ class _MulkVideoState extends State<MulkVideo> {
             ),
           ),
         ]),
-        VideoProgressIndicator(c, allowScrubbing: true, padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-            colors: const VideoProgressColors(playedColor: Color(0xFFE9B94E), bufferedColor: Colors.white24, backgroundColor: Colors.white12)),
+        VideoProgressIndicator(c,
+            allowScrubbing: true,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+            colors: const VideoProgressColors(
+                playedColor: Color(0xFFE9B94E), bufferedColor: Colors.white24, backgroundColor: Colors.white12)),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 4, 6),
           child: Row(children: [
@@ -612,7 +672,7 @@ class _MulkVideoState extends State<MulkVideo> {
                       builder: (_) => Scaffold(
                         backgroundColor: Colors.black,
                         appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
-                        body: Center(child: MulkVideo(widget.ad, tamEkran: true)),
+                        body: Center(child: MulkVideo(widget.ad, tamEkran: true, otomatikBaslat: true)),
                       ),
                     ),
                   );

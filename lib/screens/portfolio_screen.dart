@@ -175,10 +175,15 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                     child:
                                         Hap('Yetki bitiyor', ton: HapTonu.kirmizi),
                                   ),
-                                if (m.video.isNotEmpty && FotoDeposu.destekli)
-                                  const Padding(
-                                    padding: EdgeInsets.only(right: 6),
-                                    child: Icon(Icons.videocam_outlined, size: 18, color: Renk.soluk),
+                                if (m.videolar.isNotEmpty && FotoDeposu.destekli)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 6),
+                                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                      const Icon(Icons.videocam_outlined, size: 18, color: Renk.soluk),
+                                      const SizedBox(width: 2),
+                                      Text('${m.videolar.length}',
+                                          style: const TextStyle(color: Renk.soluk, fontSize: 12)),
+                                    ]),
                                   ),
                                 Hap(
                                     m.kapandi
@@ -270,7 +275,7 @@ class MulkDetailScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           FotoGaleri(fotolar: m.fotolar),
-          if (m.video.isNotEmpty) MulkVideo(m.video, key: ValueKey('video-${m.video}')),
+          VideoBolumu(videolar: m.videolar),
           Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             decoration: BoxDecoration(
@@ -430,8 +435,8 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   final _kapanis = TextEditingController();
   final _koord = TextEditingController();
   final _notlar = TextEditingController();
-  late final String _ilkVideo;
-  String? _yeniVideo; // bu oturumda eklenen video (kaydedilmezse silinir)
+  late final List<String> _ilkVideolar;
+  final _yeniVideolar = <String>[]; // bu oturumda eklenenler (kaydedilmezse silinir)
   late final List<String> _ilkFotolar; // düzenleme açıldığındaki fotoğraflar
   final _yeniFotolar = <String>[]; // bu oturumda eklenenler (kaydedilmezse silinir)
   bool _kaydedildi = false;
@@ -447,7 +452,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _ilce.text = _m.ilce;
     _mahalle.text = _m.mahalle;
     _ilkFotolar = List<String>.of(_m.fotolar);
-    _ilkVideo = _m.video;
+    _ilkVideolar = [for (final v in _m.videolar) v.ad];
     _sokak.text = _m.sokak;
     _ada.text = _m.ada;
     _parsel.text = _m.parsel;
@@ -472,7 +477,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       c.dispose();
     }
     // Kaydetmeden çıkıldıysa bu oturumda eklenen dosyalar yetim kalmasın.
-    if (!_kaydedildi) FotoDeposu.silHepsini([..._yeniFotolar, if (_yeniVideo != null) _yeniVideo!]);
+    if (!_kaydedildi) FotoDeposu.silHepsini([..._yeniFotolar, ..._yeniVideolar]);
     super.dispose();
   }
 
@@ -551,7 +556,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     // Düzenlemede kaldırılan fotoğrafların dosyaları silinir.
     await FotoDeposu.silHepsini([
       ..._ilkFotolar.where((a) => !_m.fotolar.contains(a)),
-      if (_ilkVideo.isNotEmpty && _ilkVideo != _m.video) _ilkVideo,
+      ..._ilkVideolar.where((a) => !_m.videolar.any((v) => v.ad == a)),
     ]);
     if (!mounted) return;
     Navigator.pop(context);
@@ -584,20 +589,20 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
                 if (_yeniFotolar.remove(ad)) FotoDeposu.sil(ad);
               }),
             ),
-            VideoSecici(
-              video: _m.video,
-              onEklendi: (ad) => setState(() {
-                _m.video = ad;
-                _yeniVideo = ad;
-              }),
-              onKaldirildi: (ad) => setState(() {
-                _m.video = '';
-                if (_yeniVideo == ad) {
-                  FotoDeposu.sil(ad);
-                  _yeniVideo = null;
-                }
-              }),
-            ),
+            for (final b in const [('İç mekan videoları', 'ic'), ('Dış mekan videoları', 'dis')])
+              VideoSecici(
+                baslik: b.$1,
+                tur: b.$2,
+                videolar: _m.videolar,
+                onEklendi: (ad, tur) => setState(() {
+                  _m.videolar.add(VideoKaydi(ad, tur));
+                  _yeniVideolar.add(ad);
+                }),
+                onKaldirildi: (ad) => setState(() {
+                  _m.videolar.removeWhere((v) => v.ad == ad);
+                  if (_yeniVideolar.remove(ad)) FotoDeposu.sil(ad);
+                }),
+              ),
             ChipSelect(
                 label: 'Tür',
                 options: _turlar,

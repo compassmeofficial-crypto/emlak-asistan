@@ -35,6 +35,17 @@ String anaTur(String tur) {
   }
 }
 
+/// Bir mülkün videosu: cihazdaki dosya adı ve nerede çekildiği.
+class VideoKaydi {
+  const VideoKaydi(this.ad, this.tur);
+  final String ad;
+
+  /// 'ic' (iç mekan) ya da 'dis' (dış mekan).
+  final String tur;
+
+  Map<String, String> toMap() => {'ad': ad, 'tur': tur};
+}
+
 class Mulk {
   Mulk({
     this.id,
@@ -46,7 +57,7 @@ class Mulk {
     this.mahalle = '',
     this.sokak = '',
     List<String>? fotolar,
-    this.video = '',
+    List<VideoKaydi>? videolar,
     this.ada = '',
     this.parsel = '',
     this.enlem,
@@ -67,6 +78,7 @@ class Mulk {
     this.kapanisTarih,
     DateTime? olusturma,
   })  : fotolar = fotolar ?? <String>[],
+        videolar = videolar ?? <VideoKaydi>[],
         olusturma = olusturma ?? DateTime.now();
 
   int? id;
@@ -78,8 +90,8 @@ class Mulk {
   /// Cihazdaki fotoğraf dosya adları (klasör: uygulama belgeleri/mulk_foto), gösterim sırasıyla.
   List<String> fotolar;
 
-  /// Tek bir tanıtım videosunun dosya adı (süre sınırı yok); yoksa boş.
-  String video;
+  /// Tanıtım videoları (süre sınırı yok; iç mekan / dış mekan olarak ayrılır).
+  List<VideoKaydi> videolar;
   double? enlem, boylam;
   double m2;
   int oda;
@@ -122,7 +134,7 @@ class Mulk {
         'mahalle': mahalle,
         'sokak': sokak,
         'fotolar': jsonEncode(fotolar),
-        'video': video,
+        'videolar': jsonEncode([for (final v in videolar) v.toMap()]),
         'ada': ada,
         'parsel': parsel,
         'enlem': enlem,
@@ -154,7 +166,7 @@ class Mulk {
         mahalle: (m['mahalle'] as String?) ?? '',
         sokak: (m['sokak'] as String?) ?? '',
         fotolar: _fotolarCoz(m['fotolar']),
-        video: (m['video'] as String?) ?? '',
+        videolar: _videolarCoz(m['videolar']),
         ada: (m['ada'] as String?) ?? '',
         parsel: (m['parsel'] as String?) ?? '',
         enlem: (m['enlem'] as num?)?.toDouble(),
@@ -496,4 +508,20 @@ List<String> _fotolarCoz(Object? ham) {
     if (j is List) return [for (final e in j) if (e is String && e.isNotEmpty) e];
   } catch (_) {}
   return <String>[];
+}
+
+/// Veritabanındaki video listesini okur; bozuk ya da boşsa boş liste döner.
+List<VideoKaydi> _videolarCoz(Object? ham) {
+  if (ham is! String || ham.isEmpty) return <VideoKaydi>[];
+  try {
+    final j = jsonDecode(ham);
+    if (j is List) {
+      return [
+        for (final e in j)
+          if (e is Map && e['ad'] is String && (e['ad'] as String).isNotEmpty)
+            VideoKaydi(e['ad'] as String, e['tur'] == 'dis' ? 'dis' : 'ic'),
+      ];
+    }
+  } catch (_) {}
+  return <VideoKaydi>[];
 }
