@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../adres.dart';
+import '../ilce_bul.dart';
 import '../app_state.dart';
 import '../fiyat_konum.dart';
 import '../kfe.dart';
@@ -87,10 +87,9 @@ class _KfeScreenState extends State<KfeScreen> {
               _Hero(key: ValueKey('${secili.kod}|$_il'), seri: secili, il: _il),
               const SizedBox(height: 14),
               _IlAra(
-                iller: v.tumIller,
-                onSec: (il) {
+                onSec: (il, etiket) {
                   final s = v.ilSerisi(il);
-                  if (s != null) _sec(s, il: il);
+                  if (s != null) _sec(s, il: etiket);
                 },
               ),
               const SizedBox(height: 10),
@@ -169,9 +168,10 @@ class _HeroState extends State<_Hero> {
     final yillik = s.degisim(12);
     final artis = (yillik ?? 0) >= 0;
     final baslik = widget.il ?? s.gorunenAd;
-    final bolge = widget.il != null && s.iller.length > 1
+    // TCMB il/ilçe değil bölge düzeyinde yayımlar; hangi verinin gösterildiği açıkça yazılır.
+    final bolge = s.iller.length > 1
         ? '${s.iller.join(', ')} bölgesi'
-        : (s.iller.length > 1 ? s.iller.join(', ') : null);
+        : (widget.il != null ? '${s.gorunenAd} geneli' : null);
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -581,18 +581,36 @@ class _Hap extends StatelessWidget {
       );
 }
 
-/// 81 il içinde arama: yazınca önerir, seçince o ilin bağlı olduğu bölgenin trendini açar.
-class _IlAra extends StatelessWidget {
-  const _IlAra({required this.iller, required this.onSec});
-  final List<String> iller;
-  final ValueChanged<String> onSec;
+/// İl ve ilçe arama: "Bodrum" yazınca "Bodrum, Muğla" önerilir, seçince Muğla'nın bağlı olduğu
+/// bölgenin trendi açılır. Liste çevrimdışı ilçe verisinden (81 il, 973 ilçe) gelir.
+class _IlAra extends StatefulWidget {
+  const _IlAra({required this.onSec});
+  final void Function(String il, String etiket) onSec;
+
+  @override
+  State<_IlAra> createState() => _IlAraState();
+}
+
+class _IlAraState extends State<_IlAra> {
+  IlceVeri? _veri;
+
+  @override
+  void initState() {
+    super.initState();
+    ilceYukle().then((v) {
+      if (mounted) setState(() => _veri = v);
+    }).catchError((Object _) {
+      // Arama çalışmazsa bölge çipleri yine kullanılabilir.
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, k) {
-      return RawAutocomplete<String>(
-        optionsBuilder: (v) => Adres.filtrele(iller, v.text, sinir: 6),
-        onSelected: onSec,
+      return RawAutocomplete<YerSonuc>(
+        displayStringForOption: (y) => y.metin,
+        optionsBuilder: (v) => _veri?.ara(v.text, sinir: 7) ?? const <YerSonuc>[],
+        onSelected: (y) => widget.onSec(y.il, y.metin),
         fieldViewBuilder: (context, c, focus, _) => Material(
           elevation: 2,
           shadowColor: Renk.lacivert.withValues(alpha: 0.2),
@@ -603,7 +621,7 @@ class _IlAra extends StatelessWidget {
             focusNode: focus,
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
-              hintText: 'İl ara (81 ilin tamamı)',
+              hintText: 'İl veya ilçe ara (ör. Bodrum)',
               prefixIcon: Icon(Icons.search, color: Renk.lacivert),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -625,12 +643,14 @@ class _IlAra extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
                 children: [
-                  for (final o in options)
+                  for (final y in options)
                     ListTile(
                       dense: true,
-                      leading: const Icon(Icons.location_city, size: 20, color: Renk.lacivert),
-                      title: Text(o),
-                      onTap: () => onSelected(o),
+                      leading: Icon(y.ilMi ? Icons.location_city : Icons.place_outlined,
+                          size: 20, color: Renk.lacivert),
+                      title: Text(y.ad),
+                      subtitle: Text(y.ilMi ? 'İl' : y.il),
+                      onTap: () => onSelected(y),
                     ),
                 ],
               ),
