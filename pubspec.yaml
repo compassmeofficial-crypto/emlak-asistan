@@ -42,6 +42,9 @@ flutter:
         - asset: assets/fonts/DejaVuSans.ttf
         - asset: assets/fonts/DejaVuSans-Bold.ttf
           weight: 700
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/GreatVibes-Regular.ttf
   assets:
     - assets/data/kfe.json
     - assets/data/birimfiyat.json

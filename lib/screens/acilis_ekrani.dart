@@ -6,10 +6,16 @@ import 'package:flutter/material.dart';
 const String kUygulamaAdi = 'Compass Pro';
 const String kSlogan = 'Doğru fiyat. Doğru karar.';
 
-/// Açılışta ~3,4 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
+/// Açılış ekranının altındaki imza.
+const String kImza = 'by Raina Kara';
+
+/// Logo animasyonu 3,4 sn'lik zaman çizelgesine göre yazıldı; toplam süre imza için uzatıldı.
+const double _logoOlcek = 4500 / 3400;
+
+/// Açılışta ~4,5 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
 /// Ekrana dokunmak animasyonu atlar.
 class AcilisKapisi extends StatefulWidget {
-  const AcilisKapisi({super.key, required this.child, this.sure = const Duration(milliseconds: 3400)});
+  const AcilisKapisi({super.key, required this.child, this.sure = const Duration(milliseconds: 4500)});
   final Widget child;
   final Duration sure;
 
@@ -114,11 +120,21 @@ class AcilisEkrani extends StatelessWidget {
         Image.asset('assets/logo/zemin.png',
             fit: BoxFit.cover, filterQuality: FilterQuality.high, gaplessPlayback: true),
         SafeArea(
-          child: Center(
-            child: AnimatedBuilder(
+          child: Stack(fit: StackFit.expand, children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 56,
+              child: AnimatedBuilder(
+                animation: animasyon,
+                builder: (context, _) => _Imza(t: animasyon.value),
+              ),
+            ),
+            Center(
+              child: AnimatedBuilder(
               animation: animasyon,
               builder: (context, _) {
-                final t = animasyon.value;
+                final t = (animasyon.value * _logoOlcek).clamp(0.0, 1.0);
                 final isik = _a(t, 0.0, 0.55, Curves.easeOut);
                 final nabiz = 0.5 + 0.5 * math.sin(t * math.pi * 2 * 1.5);
                 final ambGiris = _a(t, 0.02, 0.30);
@@ -188,9 +204,112 @@ class AcilisEkrani extends StatelessWidget {
                 );
               },
             ),
-          ),
+            ),
+          ]),
         ),
       ]),
+    );
+  }
+}
+
+/// "by Raina Kara": altın renkli el yazısı; soldan sağa yazılır, ucunda parlak bir kalem ışığı
+/// gezer, yazıldıktan sonra nabız gibi parlar ve üzerinden bir ışık geçer.
+class _Imza extends StatelessWidget {
+  const _Imza({required this.t});
+  final double t; // 0..1, açılışın tamamı
+
+  static const double _yazBas = 0.66, _yazSon = 0.90;
+  static const TextStyle _stil = TextStyle(
+    fontFamily: 'GreatVibes',
+    fontSize: 38,
+    height: 1.1,
+    color: Colors.white,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final yazi = Curves.easeInOut.transform(((t - _yazBas) / (_yazSon - _yazBas)).clamp(0.0, 1.0));
+    if (yazi <= 0) return const SizedBox(height: 52);
+    final bitti = yazi >= 1;
+    final nabiz = bitti ? 0.5 + 0.5 * math.sin((t - _yazSon) * math.pi * 2 * 5) : 0.0;
+    final tp = TextPainter(
+      text: const TextSpan(text: kImza, style: _stil),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final w = tp.width + 28, h = tp.height + 12;
+    final kenar = yazi * 1.12; // yumuşak yazım kenarı
+    final parilti = ((t - _yazSon) / (1 - _yazSon)).clamp(0.0, 1.0);
+    final c = parilti * 1.4 - 0.2;
+    double k(double v) => v.clamp(0.0, 1.0);
+
+    final glow = (0.35 + 0.65 * yazi) * (bitti ? 0.75 + 0.25 * nabiz : 1.0);
+    Widget metin = Text(
+      kImza,
+      key: const ValueKey('acilis-imza'),
+      style: _stil.copyWith(shadows: [
+        Shadow(color: const Color(0xFFE9B94E).withValues(alpha: 0.85 * glow), blurRadius: 8 + 10 * nabiz),
+        Shadow(color: const Color(0xFFFFD98A).withValues(alpha: 0.5 * glow), blurRadius: 22),
+      ]),
+    );
+    metin = ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (r) => const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFFE9A8), Color(0xFFE9B94E), Color(0xFFB98A2C), Color(0xFFF6D88A)],
+        stops: [0, 0.4, 0.75, 1],
+      ).createShader(r),
+      child: metin,
+    );
+    if (parilti > 0 && parilti < 1) {
+      metin = ShaderMask(
+        blendMode: BlendMode.srcATop,
+        shaderCallback: (r) => LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: const [Color(0x00FFFFFF), Color(0xCCFFFFFF), Color(0x00FFFFFF)],
+          stops: [k(c - 0.1), k(c), k(c + 0.1)],
+        ).createShader(r),
+        child: metin,
+      );
+    }
+    if (!bitti) {
+      metin = ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => LinearGradient(
+          colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
+          stops: [0, k(kenar - 0.12), k(kenar)],
+        ).createShader(r),
+        child: metin,
+      );
+    }
+    return Semantics(
+      label: kImza,
+      child: Center(
+        child: SizedBox(
+          width: w,
+          height: h,
+          child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+            metin,
+            if (!bitti)
+              Positioned(
+                left: 14 + (w - 28) * yazi - 9,
+                top: h / 2 - 9,
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [Color(0xFFFFF3C4), Color(0x99E9B94E), Color(0x00E9B94E)],
+                      stops: [0, 0.45, 1],
+                    ),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ),
     );
   }
 }
