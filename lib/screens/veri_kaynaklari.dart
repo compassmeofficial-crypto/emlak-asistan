@@ -5,6 +5,7 @@ const List<MapEntry<String, String>> kVeriKaynaklari = [
   MapEntry('Harita', '© OpenStreetMap katkıda bulunanlar (ODbL 1.0) · openstreetmap.org/copyright'),
   MapEntry('Uydu görüntüsü', 'Esri, Maxar, Earthstar Geographics'),
   MapEntry('İlçe sınırları', '© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)'),
+  MapEntry('Fotoğraflar', 'Unsplash Lisansı: Tobias Wilden, Jakub Żerdzicki, Lucas Kepner (unsplash.com)'),
   MapEntry('Harita altyapısı', 'flutter_map (BSD-3-Clause)'),
   MapEntry('Konut fiyatları ve kredi faizi',
       'TCMB EVDS (Elektronik Veri Dağıtım Sistemi). TCMB yalnızca veri sağlayıcıdır; '

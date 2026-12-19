@@ -1,3 +1,4 @@
+import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -61,6 +62,14 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       ),
       body: Column(
         children: [
+          const FotoBaslik(
+            foto: 'photo-1624204386084-dd8c05e32226',
+            fotografci: 'Tobias Wilden',
+            metin: 'Mülklerin tek yerde, her an elinin altında',
+            simge: Icons.apartment_rounded,
+            renk: Color(0xFF0FA38A),
+            renk2: Color(0xFF3CD3B0),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: TextField(

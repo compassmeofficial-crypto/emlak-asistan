@@ -1,3 +1,4 @@
+import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
@@ -44,6 +45,15 @@ class ToolsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          const FotoBaslik(
+            foto: 'photo-1603901622056-0a5bee231395',
+            fotografci: 'Lucas Kepner',
+            metin: 'Hesapla, karşılaştır, kararını ver',
+            simge: Icons.calculate_rounded,
+            renk: Color(0xFFE8604C),
+            renk2: Color(0xFFFF9A6B),
+            yatay: 0,
+          ),
           arac(Icons.analytics_outlined, 'Hızlı değerleme',
               'Emsallerden fiyat aralığı, güven puanı ve açıklama',
               const ValuationScreen()),
