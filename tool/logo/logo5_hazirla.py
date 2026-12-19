@@ -216,3 +216,8 @@ open(os.path.join(res, 'drawable', 'ic_launcher_bg.xml'), 'w').write('''<?xml ve
 xml = os.path.join(res, 'values', 'ic_launcher_background.xml')
 open(xml, 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' % renk)
 print('tamam')
+
+# Kaynak logoda yazım hatası var (COMPAS): yazı katmanını COMPASS olarak düzelt.
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'yazi_duzelt.py')).read())
+duzelt(os.path.join(KOK, 'assets', 'logo', 'yazi.png'))
+print('yazı katmanı COMPASS PRO olarak düzeltildi')
