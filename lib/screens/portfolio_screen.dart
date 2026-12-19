@@ -1,4 +1,5 @@
 import '../filigran.dart';
+import '../foto.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -116,6 +117,41 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (m.fotolar.isNotEmpty && FotoDeposu.destekli)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: SizedBox(
+                                    height: 130,
+                                    width: double.infinity,
+                                    child: Stack(fit: StackFit.expand, children: [
+                                      MulkFoto(m.fotolar.first, onizleme: true),
+                                      if (m.fotolar.length > 1)
+                                        Positioned(
+                                          right: 8,
+                                          bottom: 8,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            decoration: BoxDecoration(
+                                                color: Colors.black54,
+                                                borderRadius: BorderRadius.circular(10)),
+                                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                              const Icon(Icons.photo_library_outlined,
+                                                  size: 13, color: Colors.white),
+                                              const SizedBox(width: 4),
+                                              Text('${m.fotolar.length}',
+                                                  style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w700)),
+                                            ]),
+                                          ),
+                                        ),
+                                    ]),
+                                  ),
+                                ),
+                              ),
                             Text(m.baslik,
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w700, fontSize: 16)),
@@ -228,6 +264,7 @@ class MulkDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          FotoGaleri(fotolar: m.fotolar),
           Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             decoration: BoxDecoration(
@@ -387,6 +424,9 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   final _kapanis = TextEditingController();
   final _koord = TextEditingController();
   final _notlar = TextEditingController();
+  late final List<String> _ilkFotolar; // düzenleme açıldığındaki fotoğraflar
+  final _yeniFotolar = <String>[]; // bu oturumda eklenenler (kaydedilmezse silinir)
+  bool _kaydedildi = false;
 
   @override
   void initState() {
@@ -398,6 +438,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _il.text = _m.il;
     _ilce.text = _m.ilce;
     _mahalle.text = _m.mahalle;
+    _ilkFotolar = List<String>.of(_m.fotolar);
     _sokak.text = _m.sokak;
     _ada.text = _m.ada;
     _parsel.text = _m.parsel;
@@ -421,6 +462,8 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     ]) {
       c.dispose();
     }
+    // Kaydetmeden çıkıldıysa bu oturumda eklenen dosyalar yetim kalmasın.
+    if (!_kaydedildi) FotoDeposu.silHepsini(_yeniFotolar);
     super.dispose();
   }
 
@@ -495,6 +538,10 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       await showPaywall(context, reason: err);
       return;
     }
+    _kaydedildi = true;
+    // Düzenlemede kaldırılan fotoğrafların dosyaları silinir.
+    await FotoDeposu.silHepsini(_ilkFotolar.where((a) => !_m.fotolar.contains(a)));
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -513,6 +560,18 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             textField(_baslik, 'Başlık', required: true),
+            FotoSecici(
+              fotolar: _m.fotolar,
+              onEklendi: (adlar) => setState(() {
+                _m.fotolar.addAll(adlar);
+                _yeniFotolar.addAll(adlar);
+              }),
+              onKaldirildi: (ad) => setState(() {
+                _m.fotolar.remove(ad);
+                // Bu oturumda eklenip hemen kaldırılan dosya hemen silinebilir.
+                if (_yeniFotolar.remove(ad)) FotoDeposu.sil(ad);
+              }),
+            ),
             ChipSelect(
                 label: 'Tür',
                 options: _turlar,

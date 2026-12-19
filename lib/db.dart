@@ -19,7 +19,7 @@ CREATE TABLE randevu(
     final dbPath = path ?? p.join(await getDatabasesPath(), 'emlak.db');
     final d = await openDatabase(
       dbPath,
-      version: 4,
+      version: 5,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_fiyat REAL');
@@ -27,6 +27,9 @@ CREATE TABLE randevu(
         }
         if (oldVersion < 3) {
           await db.execute(_randevuTablosu);
+        }
+        if (oldVersion < 5) {
+          await db.execute("ALTER TABLE mulk ADD COLUMN fotolar TEXT DEFAULT '[]'");
         }
         if (oldVersion < 4) {
           await db.execute("ALTER TABLE mulk ADD COLUMN sokak TEXT DEFAULT ''");
@@ -41,7 +44,7 @@ CREATE TABLE mulk(
   enlem REAL, boylam REAL, m2 REAL, oda INTEGER, kat INTEGER, toplam_kat INTEGER,
   bina_yasi INTEGER, asansor INTEGER, otopark INTEGER, fiyat REAL, durum TEXT,
   yetki_bitis TEXT, sahip_musteri_id INTEGER, notlar TEXT, olusturma TEXT,
-  kapanis_fiyat REAL, kapanis_tarih TEXT, sokak TEXT DEFAULT ''
+  kapanis_fiyat REAL, kapanis_tarih TEXT, sokak TEXT DEFAULT '', fotolar TEXT DEFAULT '[]'
 )''');
         await db.execute('''
 CREATE TABLE musteri(

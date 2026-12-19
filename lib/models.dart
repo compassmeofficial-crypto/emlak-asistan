@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart' show Color, Colors, IconData, Icons;
 bool _b(Object? v) => v == 1 || v == true;
 int _i(bool v) => v ? 1 : 0;
@@ -43,6 +45,7 @@ class Mulk {
     this.ilce = '',
     this.mahalle = '',
     this.sokak = '',
+    List<String>? fotolar,
     this.ada = '',
     this.parsel = '',
     this.enlem,
@@ -62,13 +65,17 @@ class Mulk {
     this.kapanisFiyat,
     this.kapanisTarih,
     DateTime? olusturma,
-  }) : olusturma = olusturma ?? DateTime.now();
+  })  : fotolar = fotolar ?? <String>[],
+        olusturma = olusturma ?? DateTime.now();
 
   int? id;
   String baslik;
   String tur; // daire, arsa, isyeri
   String islem; // satilik, kiralik
   String il, ilce, mahalle, sokak, ada, parsel;
+
+  /// Cihazdaki fotoğraf dosya adları (klasör: uygulama belgeleri/mulk_foto), gösterim sırasıyla.
+  List<String> fotolar;
   double? enlem, boylam;
   double m2;
   int oda;
@@ -110,6 +117,7 @@ class Mulk {
         'ilce': ilce,
         'mahalle': mahalle,
         'sokak': sokak,
+        'fotolar': jsonEncode(fotolar),
         'ada': ada,
         'parsel': parsel,
         'enlem': enlem,
@@ -140,6 +148,7 @@ class Mulk {
         ilce: (m['ilce'] as String?) ?? '',
         mahalle: (m['mahalle'] as String?) ?? '',
         sokak: (m['sokak'] as String?) ?? '',
+        fotolar: _fotolarCoz(m['fotolar']),
         ada: (m['ada'] as String?) ?? '',
         parsel: (m['parsel'] as String?) ?? '',
         enlem: (m['enlem'] as num?)?.toDouble(),
@@ -471,4 +480,14 @@ class Randevu {
     }
     return en;
   }
+}
+
+/// Veritabanındaki JSON listesini okur; bozuk ya da boşsa boş liste döner.
+List<String> _fotolarCoz(Object? ham) {
+  if (ham is! String || ham.isEmpty) return <String>[];
+  try {
+    final j = jsonDecode(ham);
+    if (j is List) return [for (final e in j) if (e is String && e.isNotEmpty) e];
+  } catch (_) {}
+  return <String>[];
 }

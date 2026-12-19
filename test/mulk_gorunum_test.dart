@@ -2,6 +2,7 @@ import 'package:emlak_asistan/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  fotoTestleri();
   group('Mulk.yapili', () {
     test('daire ve işyeri yapılıdır, arsa değildir', () {
       expect(Mulk(tur: 'daire').yapili, isTrue);
@@ -46,6 +47,31 @@ void main() {
     });
     test('m² ondalıksa yuvarlanır', () {
       expect(Mulk(tur: 'arsa', m2: 499.6).olcuMetni, '500 m²');
+    });
+  });
+}
+
+void fotoTestleri() {
+  group('Mulk.fotolar', () {
+    test('varsayılan boş; toMap/fromMap gidiş-dönüşte korunur', () {
+      expect(Mulk().fotolar, isEmpty);
+      final m = Mulk(baslik: 'x', fotolar: ['a.jpg', 'b.png']);
+      final geri = Mulk.fromMap(m.toMap());
+      expect(geri.fotolar, ['a.jpg', 'b.png']);
+    });
+
+    test('bozuk, boş ya da eksik veri boş liste verir (eski kayıtlar bozulmaz)', () {
+      for (final ham in [null, '', 'bozuk{', '{"a":1}', 5]) {
+        final map = Mulk(baslik: 'x').toMap()..['fotolar'] = ham;
+        expect(Mulk.fromMap(map).fotolar, isEmpty, reason: '$ham');
+      }
+      final eski = Mulk(baslik: 'x').toMap()..remove('fotolar');
+      expect(Mulk.fromMap(eski).fotolar, isEmpty);
+    });
+
+    test('listedeki geçersiz öğeler atlanır', () {
+      final map = Mulk(baslik: 'x').toMap()..['fotolar'] = '["a.jpg", 3, "", null, "b.jpg"]';
+      expect(Mulk.fromMap(map).fotolar, ['a.jpg', 'b.jpg']);
     });
   });
 }

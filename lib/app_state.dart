@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'db.dart';
+import 'foto.dart';
 import 'emsal_bank.dart';
 import 'matching.dart';
 import 'models.dart';
@@ -84,12 +85,14 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> deleteMulk(int id) async {
+    final fotolar = List<String>.of(mulkById(id)?.fotolar ?? const <String>[]);
     await db.delete('mulk', id);
     await db.db.delete('degerleme', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.delete('hatirlatici', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.delete('aktivite', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.update('randevu', {'mulk_id': null}, where: 'mulk_id = ?', whereArgs: [id]);
+    await FotoDeposu.silHepsini(fotolar);
     await load();
   }
 
