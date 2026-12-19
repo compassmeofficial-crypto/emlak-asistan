@@ -129,7 +129,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tapAt(tester.getCenter(find.text('Alttaki', skipOffstage: false)), warnIfMissed: false);
+    await tester.tap(find.text('Alttaki'), warnIfMissed: false);
     expect(basildi, 0);
   });
 
