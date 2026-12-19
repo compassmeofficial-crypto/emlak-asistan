@@ -11,6 +11,7 @@ import '../kfe_yukle.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
+import '../widgets.dart' show snack;
 import 'fiyat_konum_karti.dart';
 import 'portfolio_screen.dart' show MulkDetailScreen;
 
@@ -694,26 +695,46 @@ class _IlAraState extends State<_IlAra> {
         displayStringForOption: (y) => y.metin,
         optionsBuilder: (v) => _veri?.ara(v.text, sinir: 7) ?? const <YerSonuc>[],
         onSelected: (y) => widget.onSec(y.il, y.metin),
-        fieldViewBuilder: (context, c, focus, _) => Material(
-          elevation: 2,
-          shadowColor: Renk.lacivert.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(16),
-          color: Renk.yuzey,
-          child: TextField(
-            controller: c,
-            focusNode: focus,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              hintText: 'İl veya ilçe ara (ör. Bodrum)',
-              prefixIcon: Icon(Icons.search, color: Renk.lacivert),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              filled: false,
-              contentPadding: EdgeInsets.symmetric(vertical: 14),
+        fieldViewBuilder: (context, c, focus, _) {
+          // Büyüteç ve klavyedeki "ara" tuşu: yazılana en uygun ilk sonucu açar.
+          void ara() {
+            final r = _veri?.ara(c.text, sinir: 1) ?? const <YerSonuc>[];
+            if (r.isEmpty) {
+              snack(context, c.text.trim().isEmpty ? 'Bir il veya ilçe yazın.' : 'Eşleşen il veya ilçe bulunamadı.');
+              return;
+            }
+            c.text = r.first.metin;
+            focus.unfocus();
+            widget.onSec(r.first.il, r.first.metin);
+          }
+
+          return Material(
+            elevation: 2,
+            shadowColor: Renk.lacivert.withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(16),
+            color: Renk.yuzey,
+            child: TextField(
+              controller: c,
+              focusNode: focus,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => ara(),
+              decoration: InputDecoration(
+                hintText: 'İl veya ilçe ara (ör. Bodrum)',
+                prefixIcon: IconButton(
+                  tooltip: 'Ara',
+                  icon: const Icon(Icons.search, color: Renk.lacivert),
+                  onPressed: ara,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              ),
             ),
-          ),
-        ),
+          );
+        },
         optionsViewBuilder: (context, onSelected, options) => Align(
           alignment: Alignment.topLeft,
           child: Material(
