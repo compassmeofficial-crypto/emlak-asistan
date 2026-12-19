@@ -19,7 +19,7 @@ import '../matching.dart';
 import 'valuation_screen.dart';
 import 'yatirim_screen.dart';
 
-const _turlar = {'daire': 'Daire', 'arsa': 'Arsa', 'isyeri': 'İşyeri'};
+const _turlar = mulkTurleri;
 const _islemler = {'satilik': 'Satılık', 'kiralik': 'Kiralık'};
 const _durumlar = {
   'aktif': 'Aktif',

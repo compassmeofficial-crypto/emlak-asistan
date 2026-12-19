@@ -4,6 +4,35 @@ int _i(bool v) => v ? 1 : 0;
 DateTime? _d(Object? v) => v == null ? null : DateTime.tryParse(v as String);
 double _n(Object? v) => (v as num?)?.toDouble() ?? 0;
 
+/// Mülk türleri (kayıtta saklanan değer: görünen ad). Sıra seçim ekranındaki sıradır.
+const Map<String, String> mulkTurleri = {
+  'daire': 'Daire',
+  'mustakil': 'Müstakil ev',
+  'villa': 'Villa',
+  'isyeri': 'İşyeri',
+  'otel': 'Otel',
+  'depo': 'Depo / fabrika',
+  'arsa': 'Arsa',
+  'tarla': 'Tarla / bağ-bahçe',
+};
+
+/// Fiyat verileri üç ana grupta tutulur: konut ('daire'), ticari ('isyeri'), arazi ('arsa').
+/// Diğer türler en yakın gruba bağlanır; bu yüzden onların devlet verisi tahmini yaklaşıktır.
+String anaTur(String tur) {
+  switch (tur) {
+    case 'mustakil':
+    case 'villa':
+      return 'daire';
+    case 'otel':
+    case 'depo':
+      return 'isyeri';
+    case 'tarla':
+      return 'arsa';
+    default:
+      return tur;
+  }
+}
+
 class Mulk {
   Mulk({
     this.id,
@@ -60,7 +89,7 @@ class Mulk {
   bool get kapandi => durum == 'satildi' || durum == 'kiralandi';
 
   /// Arsa dışındaki türlerde bina bilgileri (oda, kat, yaş) anlamlıdır.
-  bool get yapili => tur != 'arsa';
+  bool get yapili => anaTur(tur) != 'arsa';
 
   /// Liste satırı için ölçü: "120 m² · 3 oda"; arsada yalnızca m².
   String get olcuMetni {

@@ -79,8 +79,7 @@ class PdfService {
     bool imza = true,
   }) async {
     final doc = pw.Document(theme: await _theme());
-    final turAd = {'daire': 'Daire', 'arsa': 'Arsa', 'isyeri': 'İşyeri'}[mulk.tur] ??
-        mulk.tur;
+    final turAd = mulkTurleri[mulk.tur] ?? mulk.tur;
     final islemAd = mulk.islem == 'kiralik' ? 'Kiralık' : 'Satılık';
 
     doc.addPage(
@@ -120,7 +119,7 @@ class PdfService {
                 style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 12),
           if (mulk.m2 > 0) _row('Brüt alan', '${mulk.m2.toStringAsFixed(0)} m²'),
-          if (mulk.tur != 'arsa') ...[
+          if (mulk.yapili) ...[
             if (mulk.oda > 0) _row('Oda sayısı', '${mulk.oda}'),
             _row('Bulunduğu kat',
                 mulk.toplamKat == null ? '${mulk.kat}' : '${mulk.kat} / ${mulk.toplamKat}'),

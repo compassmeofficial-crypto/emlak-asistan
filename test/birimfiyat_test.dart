@@ -9,6 +9,22 @@ void main() {
   DevletTahmini t(String il, String tur, String islem, double m2) =>
       devletTahmini(v, il: il, tur: tur, islem: islem, m2: m2);
 
+  group('Villa, otel, tarla en yakın veri grubuna bağlanır', () {
+    test('villa satılık = daire verisi, kaynağı "yaklaşık" der', () {
+      final d = t('İstanbul', 'daire', 'satilik', 100);
+      final v1 = t('İstanbul', 'villa', 'satilik', 100);
+      expect(v1.birim, d.birim);
+      expect(v1.kaynak, contains('yaklaşık'));
+      expect(d.kaynak, isNot(contains('yaklaşık')));
+    });
+
+    test('otel satılık = işyeri verisi; tarla = arsa gibi veri yok', () {
+      expect(t('İstanbul', 'otel', 'satilik', 100).birim,
+          t('İstanbul', 'isyeri', 'satilik', 100).birim);
+      expect(t('İstanbul', 'tarla', 'satilik', 100).birim, isNull);
+    });
+  });
+
   group('Gerçek TCMB verisi: iller farklı fiyatlıdır', () {
     test('Türkiye, İstanbul, Muğla ve Van aynı değildir', () {
       final tr = t('Türkiye', 'daire', 'satilik', 100).birim!;
