@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 
 import 'models.dart' show MedyaKaydi, medyaTurleri;
 import 'theme.dart';
+import 'yedek.dart' show yedekBoyutMetni;
 import 'widgets.dart' show snack;
 
 /// Mülk fotoğrafları cihazda, uygulamanın kendi klasöründe tutulur (buluta gitmez).
@@ -349,8 +350,11 @@ class _FotoGaleriState extends State<FotoGaleri> {
               child: Row(children: [
                 for (final t in <String?>[null, ...turler])
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 2),
                       label: Text(t == null
                           ? 'Tümü (${widget.fotolar.length})'
                           : '${medyaTurleri[t]} (${widget.fotolar.where((x) => x.tur == t).length})'),
@@ -582,7 +586,10 @@ class VideoBolumu extends StatelessWidget {
             child: Text('${medyaTurleri[t]} videolar',
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           ),
-          for (final v in videolar.where((v) => v.tur == t)) MulkVideo(v.ad, key: ValueKey('oynatici-${v.ad}')),
+          for (final e in videolar.where((v) => v.tur == t).toList().asMap().entries)
+            MulkVideo(e.value.ad,
+                key: ValueKey('oynatici-${e.value.ad}'),
+                etiket: 'Video ${e.key + 1}'),
         ],
     ]);
   }
@@ -591,8 +598,12 @@ class VideoBolumu extends StatelessWidget {
 /// Tek video oynatıcı. Birden çok video aynı anda yüklenmesin diye dosya yalnızca
 /// "oynat"a basılınca açılır.
 class MulkVideo extends StatefulWidget {
-  const MulkVideo(this.ad, {super.key, this.tamEkran = false, this.otomatikBaslat = false});
+  const MulkVideo(this.ad,
+      {super.key, this.tamEkran = false, this.otomatikBaslat = false, this.etiket});
   final String ad;
+
+  /// Kapalıyken satırda görünen ad ("Video 1" gibi).
+  final String? etiket;
   final bool tamEkran;
   final bool otomatikBaslat;
 
@@ -658,21 +669,41 @@ class _MulkVideoState extends State<MulkVideo> {
         aspectRatio: 16 / 9,
         child: Center(child: Text('Video açılamadı.', style: TextStyle(color: Colors.white70))),
       );
-    } else if (c == null) {
-      govde = GestureDetector(
+    } else if (c == null && !widget.tamEkran) {
+      // Kapalı hâl: dar bir satır. Fotoğraf boyunda siyah kutular sayfayı uzatıyordu.
+      govde = InkWell(
+        borderRadius: BorderRadius.circular(16),
         onTap: _baslat,
-        child: AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Center(
-            child: _aciliyor
-                ? const CircularProgressIndicator(color: Colors.white)
-                : Container(
-                    width: 64,
-                    height: 64,
-                    decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
-                    child: const Icon(Icons.play_arrow, color: Colors.white, size: 40),
-                  ),
-          ),
+        child: SizedBox(
+          height: 56,
+          child: Row(children: [
+            const SizedBox(width: 14),
+            _aciliyor
+                ? const SizedBox(
+                    width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white))
+                : const Icon(Icons.play_circle_fill, color: Colors.white, size: 32),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(widget.etiket ?? 'Video',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            ),
+            FutureBuilder<int>(
+              future: FotoDeposu.boyut(widget.ad),
+              builder: (_, sn) => Text(
+                  sn.hasData && sn.data! > 0 ? yedekBoyutMetni(sn.data!) : '',
+                  style: const TextStyle(color: Colors.white60, fontSize: 12)),
+            ),
+            const SizedBox(width: 14),
+          ]),
+        ),
+      );
+    } else if (c == null) {
+      govde = AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Center(
+          child: _aciliyor
+              ? const CircularProgressIndicator(color: Colors.white)
+              : const Icon(Icons.play_arrow, color: Colors.white, size: 40),
         ),
       );
     } else {
@@ -733,7 +764,7 @@ class _MulkVideoState extends State<MulkVideo> {
       ]);
     }
     return Container(
-      margin: widget.tamEkran ? EdgeInsets.zero : const EdgeInsets.only(bottom: 14),
+      margin: widget.tamEkran ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: Colors.black,
         borderRadius: BorderRadius.circular(widget.tamEkran ? 0 : 20),

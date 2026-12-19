@@ -430,7 +430,10 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 color: Theme.of(context).colorScheme.errorContainer,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text(r.explanation.join('\n')),
+                  child: Text(r.explanation.join('\n'),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                          fontWeight: FontWeight.w600)),
                 ),
               )
             else
