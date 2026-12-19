@@ -88,6 +88,7 @@ class _BaslatState extends State<_Baslat> {
         }
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          builder: altGuvenli,
           theme: tasarimTemasi(),
           home: AcilisKapisi(
             onBitti: () {
@@ -113,6 +114,30 @@ class _BaslatState extends State<_Baslat> {
   }
 }
 
+/// Sistem gezinme çubuğunun altında kalan içeriği önler: tüm ekranlar (açılan sayfalar, alt sayfalar
+/// dahil) çubuğun üstünde biter, altındaki şerit beyaz kalır.
+Widget altGuvenli(BuildContext context, Widget? child) {
+  final mq = MediaQuery.of(context);
+  final alt = mq.viewPadding.bottom;
+  if (alt <= 0 || child == null) return child ?? const SizedBox.shrink();
+  return ColoredBox(
+    color: Renk.yuzey,
+    child: Padding(
+      padding: EdgeInsets.only(bottom: alt),
+      child: MediaQuery(
+        data: mq.copyWith(
+          padding: mq.padding.copyWith(bottom: 0),
+          viewPadding: mq.viewPadding.copyWith(bottom: 0),
+          // Klavye açıkken yükseklik gezinme çubuğunu da içerir; çift sayılmasın.
+          viewInsets: mq.viewInsets.copyWith(
+              bottom: (mq.viewInsets.bottom - alt).clamp(0.0, double.infinity)),
+        ),
+        child: child,
+      ),
+    ),
+  );
+}
+
 class EmlakApp extends StatelessWidget {
   const EmlakApp({super.key, this.acilis = true, this.tur = false});
 
@@ -127,6 +152,7 @@ class EmlakApp extends StatelessWidget {
     return MaterialApp(
       title: 'Compass Pro',
       debugShowCheckedModeBanner: false,
+      builder: altGuvenli,
       theme: tasarimTemasi(),
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [Locale('tr', 'TR')],

@@ -73,7 +73,7 @@ class _MapScreenState extends State<MapScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Harita ve çevre analizi'),
+        title: const Text('Harita analizi'),
         actions: [
           IconButton(
             tooltip: _uydu ? 'Harita görünümü' : 'Uydu görünümü',
@@ -243,7 +243,7 @@ class _MapScreenState extends State<MapScreen> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: const InputDecoration(
-                          labelText: 'm² (isteğe bağlı)',
+                          labelText: 'm² (ops.)',
                           border: OutlineInputBorder()),
                       onChanged: (_) => setState(() {}),
                     ),

@@ -106,7 +106,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
     final r = widget.siradaki;
     final faz = GunesZamani.faz(_now);
     final ikinci = Color.lerp(const Color(0xFFB9C6DD), Colors.white, faz)!;
-    const golge = [Shadow(color: Color(0x55000000), blurRadius: 6)];
+    const golge = [Shadow(color: Color(0x88000000), blurRadius: 6)];
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(

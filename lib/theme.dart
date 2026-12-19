@@ -72,6 +72,13 @@ ThemeData tasarimTemasi() {
           fontSize: 22,
           color: Renk.lacivert),
     ),
+    tabBarTheme: const TabBarThemeData(
+      labelColor: Renk.lacivert,
+      unselectedLabelColor: Renk.soluk,
+      indicatorColor: Color(0xFFE9B94E),
+      labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+      unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Renk.yuzey,
       surfaceTintColor: Colors.transparent,
