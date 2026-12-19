@@ -4,6 +4,9 @@ import 'theme.dart';
 
 const _emblem = 'assets/logo/amblem_ikon.png';
 
+/// Ekranda şu an görünen boş-ekran (BosEkran) sayısı. Sıfırdan büyükse filigran gizlenir.
+final ValueNotifier<int> _gorunenBosEkran = ValueNotifier<int>(0);
+
 /// Uygulama genelinde içeriğin üstüne binen, tıklamayı geçiren çok soluk logo filigranı.
 /// Ekranın tam ortasında, bütünüyle görünür biçimde durur; okumayı bozmayacak kadar soluktur.
 class Filigran extends StatelessWidget {
@@ -19,9 +22,15 @@ class Filigran extends StatelessWidget {
           child: IgnorePointer(
             child: ExcludeSemantics(
               child: Center(
-                child: Opacity(
-                  key: const ValueKey('filigran'),
-                  opacity: 0.07,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _gorunenBosEkran,
+                  builder: (context, n, child) => AnimatedOpacity(
+                    key: const ValueKey('filigran'),
+                    // Boş ekran görünürken kendi belirgin logosu var: filigran çakışmasın diye kapanır.
+                    opacity: n > 0 ? 0 : 0.07,
+                    duration: const Duration(milliseconds: 250),
+                    child: child,
+                  ),
                   child: FractionallySizedBox(
                     widthFactor: 0.72,
                     child: Image.asset(_emblem, fit: BoxFit.fitWidth),
@@ -36,10 +45,44 @@ class Filigran extends StatelessWidget {
   }
 }
 
-/// Boş liste ekranı: belirgin (soluk olmayan) logo ve kısa açıklama.
-class BosEkran extends StatelessWidget {
+/// Boş liste ekranı: belirgin (soluk olmayan) logo ve kısa açıklama. Görünürken filigranı kapatır.
+class BosEkran extends StatefulWidget {
   const BosEkran(this.metin, {super.key});
   final String metin;
+
+  @override
+  State<BosEkran> createState() => _BosEkranState();
+}
+
+class _BosEkranState extends State<BosEkran> {
+  bool _sayildi = false;
+
+  void _ayarla(bool gorunur) {
+    if (gorunur == _sayildi) return;
+    _sayildi = gorunur;
+    // Build sırasında dinleyicileri tetiklememek için kare sonrasına ertele.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _gorunenBosEkran.value += gorunur ? 1 : -1;
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // IndexedStack'te görünmeyen sekmelerin ticker'ları kapalıdır: yalnızca görünen sayılır.
+    _ayarla(TickerMode.of(context));
+  }
+
+  @override
+  void dispose() {
+    if (_sayildi) {
+      _sayildi = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _gorunenBosEkran.value -= 1;
+      });
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +99,7 @@ class BosEkran extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              metin,
+              widget.metin,
               textAlign: TextAlign.center,
               style: const TextStyle(color: Renk.soluk, fontSize: 15),
             ),

@@ -25,4 +25,22 @@ void main() {
     expect(find.byKey(const ValueKey('bos-logo')), findsOneWidget);
     expect(find.text('Henüz mülk yok.'), findsOneWidget);
   });
+
+  testWidgets('boş ekran görünürken filigran kapanır, kalkınca geri gelir', (tester) async {
+    double opaklik() => tester.widget<AnimatedOpacity>(find.byKey(const ValueKey('filigran'))).opacity;
+    Widget uygulama(bool bos) => MaterialApp(
+          home: Scaffold(body: Filigran(child: bos ? const BosEkran('Henüz mülk yok.') : const SizedBox())),
+        );
+    await tester.pumpWidget(uygulama(false));
+    await tester.pump();
+    expect(opaklik(), 0.07);
+    await tester.pumpWidget(uygulama(true));
+    await tester.pump();
+    await tester.pump();
+    expect(opaklik(), 0);
+    await tester.pumpWidget(uygulama(false));
+    await tester.pump();
+    await tester.pump();
+    expect(opaklik(), 0.07);
+  });
 }
