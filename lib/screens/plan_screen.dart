@@ -1,3 +1,4 @@
+import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -61,6 +62,15 @@ class _PlanScreenState extends State<PlanScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
             children: [
+              const FotoBaslik(
+                foto: 'photo-1623613229313-5e59f698526f',
+                fotografci: 'Ibrahim Uzun',
+                metin: 'Gününü planla, hiçbir randevuyu kaçırma',
+                simge: Icons.event_available_rounded,
+                renk: Color(0xFF2F7BEA),
+                renk2: Color(0xFF5AA7FF),
+                yatay: 0,
+              ),
               Row(
                 children: [
                   Expanded(
