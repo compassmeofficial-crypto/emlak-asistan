@@ -33,6 +33,7 @@ class AnaKart extends StatefulWidget {
     this.siradakiMusteri,
     this.onProfil,
     this.onSiradaki,
+    this.profilAnahtari,
     this.simdi = _varsayilanSimdi,
   });
 
@@ -42,6 +43,9 @@ class AnaKart extends StatefulWidget {
   final String? siradakiMusteri;
   final VoidCallback? onProfil;
   final VoidCallback? onSiradaki;
+
+  /// Rehberli turun profil düğmesini bulması için.
+  final GlobalKey? profilAnahtari;
 
   /// Testte sahte saat verebilmek için.
   final DateTime Function() simdi;
@@ -158,6 +162,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               ),
               if (widget.onProfil != null)
                 IconButton(
+                  key: widget.profilAnahtari,
                   tooltip: 'Profil',
                   onPressed: widget.onProfil,
                   style: IconButton.styleFrom(

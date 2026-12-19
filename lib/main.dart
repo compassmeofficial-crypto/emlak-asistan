@@ -11,6 +11,7 @@ import 'screens/customers_screen.dart';
 import 'screens/portfolio_screen.dart';
 import 'screens/plan_screen.dart';
 import 'screens/today_screen.dart';
+import 'tur.dart';
 import 'screens/tools_screen.dart';
 import 'services/billing.dart';
 import 'theme.dart';
@@ -70,7 +71,7 @@ class _BaslatState extends State<_Baslat> {
               ChangeNotifierProvider<AppState>.value(value: state),
               ChangeNotifierProvider<BillingService>.value(value: billing),
             ],
-            child: const EmlakApp(acilis: false),
+            child: EmlakApp(acilis: false, tur: state.ayar[kTurGorulduAnahtari] != '1'),
           );
         }
         if (snap.hasError) {
@@ -112,7 +113,10 @@ class _BaslatState extends State<_Baslat> {
 }
 
 class EmlakApp extends StatelessWidget {
-  const EmlakApp({super.key, this.acilis = true});
+  const EmlakApp({super.key, this.acilis = true, this.tur = false});
+
+  /// True ise ana ekran açılınca karşılama sayfaları ve rehberli tur gösterilir.
+  final bool tur;
 
   /// Web demosu animasyonu kendi içinde oynatır; telefonda animasyon önceden oynadığı için false.
   final bool acilis;
@@ -130,13 +134,18 @@ class EmlakApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: acilis ? const AcilisKapisi(child: HomeShell()) : const HomeShell(),
+      home: acilis
+          ? AcilisKapisi(child: HomeShell(turBaslat: tur))
+          : HomeShell(turBaslat: tur),
     );
   }
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
+  const HomeShell({super.key, this.turBaslat = false});
+
+  /// İlk açılışta true: karşılama sayfaları ve rehberli tur gösterilir.
+  final bool turBaslat;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -144,6 +153,129 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  bool _turAcik = false;
+  final _navAnahtari = GlobalKey(debugLabel: 'alt-menu');
+
+  @override
+  void initState() {
+    super.initState();
+    turIstegi.addListener(_turuBaslat);
+    if (widget.turBaslat) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
+    }
+  }
+
+  @override
+  void dispose() {
+    turIstegi.removeListener(_turuBaslat);
+    super.dispose();
+  }
+
+  Future<void> _turuBaslat() async {
+    if (!mounted || _turAcik) return;
+    setState(() => _index = 0);
+    final sonuc = await Navigator.of(context).push<KarsilamaSonucu>(
+      MaterialPageRoute(fullscreenDialog: true, builder: (_) => const KarsilamaSayfalari()),
+    );
+    if (!mounted) return;
+    if (sonuc == KarsilamaSonucu.turuBaslat) {
+      setState(() => _turAcik = true);
+    } else {
+      _turuKapat();
+    }
+  }
+
+  void _turuKapat() {
+    setState(() {
+      _turAcik = false;
+      _index = 0;
+    });
+    // Bir daha otomatik gösterilmesin (profilden yeniden başlatılabilir).
+    context.read<AppState>().setAyar(kTurGorulduAnahtari, '1');
+  }
+
+  Rect? _navHedefi(RenderBox katman, int sira) {
+    final r = anahtardanRect(_navAnahtari, katman);
+    if (r == null) return null;
+    final w = r.width / _sekmeler.length;
+    return Rect.fromLTWH(r.left + w * sira, r.top, w, r.height).deflate(4);
+  }
+
+  List<TurAdimi> get _turAdimlari => [
+        const TurAdimi(
+          baslik: 'Compass Pro\'ya hoş geldin',
+          aciklama: 'Ana ekranı ve alt menüyü 1 dakikada birlikte gezelim. İstediğin an "Geç" diyebilirsin.',
+          sekme: 0,
+        ),
+        TurAdimi(
+          baslik: 'Günün özeti',
+          aciklama: 'Saat, tarih ve sıradaki randevun burada. Gündüz güneş, gece ay görünür.',
+          simge: Icons.wb_sunny_rounded,
+          renk: const Color(0xFFF2A516),
+          renk2: const Color(0xFFFFD04A),
+          hedef: (k) => anahtardanRect(turKartAnahtari, k),
+          sekme: 0,
+        ),
+        TurAdimi(
+          baslik: 'Profil ve ayarlar',
+          aciklama: 'Ad ve ofis bilgilerini, PDF sunum başlığını ve veri kaynaklarını buradan yönet. Turu da buradan yeniden izleyebilirsin.',
+          simge: Icons.person_rounded,
+          renk: const Color(0xFF1D3B6E),
+          renk2: const Color(0xFF3A66B5),
+          hedef: (k) => anahtardanRect(turProfilAnahtari, k),
+          sekme: 0,
+        ),
+        TurAdimi(
+          baslik: 'Portföyünün özeti',
+          aciklama: 'Aktif mülk, müşteri sayın ve yetki süresi biten mülkler tek bakışta.',
+          simge: Icons.insights_rounded,
+          renk: const Color(0xFF0FA38A),
+          renk2: const Color(0xFF3CD3B0),
+          hedef: (k) => anahtardanRect(turOzetAnahtari, k),
+          sekme: 0,
+        ),
+        TurAdimi(
+          baslik: 'Ajanda',
+          aciklama: 'Randevularını günlük ve haftalık gör. Yana kaydırarak günler arasında geç, "Randevu" düğmesiyle yenisini ekle.',
+          simge: _sekmeler[1].simge,
+          renk: _sekmeler[1].renk,
+          renk2: _sekmeler[1].renk2,
+          hedef: (k) => _navHedefi(k, 1),
+          sekme: 1,
+        ),
+        TurAdimi(
+          baslik: 'Portföy',
+          aciklama: 'Mülklerini ekle, durumlarını ve yetki sürelerini takip et. Her mülk için uyan müşteri taleplerini gör.',
+          simge: _sekmeler[2].simge,
+          renk: _sekmeler[2].renk,
+          renk2: _sekmeler[2].renk2,
+          hedef: (k) => _navHedefi(k, 2),
+          sekme: 2,
+        ),
+        TurAdimi(
+          baslik: 'Müşteriler',
+          aciklama: 'Aday, alıcı ve satıcıları kaydet. Taleplerini gir, görüşmelerini not et, hatırlatıcı kur.',
+          simge: _sekmeler[3].simge,
+          renk: _sekmeler[3].renk,
+          renk2: _sekmeler[3].renk2,
+          hedef: (k) => _navHedefi(k, 3),
+          sekme: 3,
+        ),
+        TurAdimi(
+          baslik: 'Araçlar',
+          aciklama: 'Hızlı değerleme, harita ve çevre analizi, konut fiyat trendi; kredi, tapu harcı ve komisyon hesaplayıcıları.',
+          simge: _sekmeler[4].simge,
+          renk: _sekmeler[4].renk,
+          renk2: _sekmeler[4].renk2,
+          hedef: (k) => _navHedefi(k, 4),
+          sekme: 4,
+        ),
+        const TurAdimi(
+          baslik: 'Hazırsın!',
+          aciklama: 'İlk mülkünü ya da müşterini ekleyerek başlayabilirsin. Turu istediğin zaman Profil ekranından tekrar açabilirsin.',
+          sekme: 0,
+        ),
+      ];
 
   static const _pages = <Widget>[
     TodayScreen(),
@@ -155,7 +287,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final iskelet = Scaffold(
       body: Filigran(
         child: IndexedStack(
           index: _index,
@@ -166,6 +298,7 @@ class _HomeShellState extends State<HomeShell> {
         ),
       ),
       bottomNavigationBar: NavigationBar(
+        key: _navAnahtari,
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
@@ -177,6 +310,22 @@ class _HomeShellState extends State<HomeShell> {
             ),
         ],
       ),
+    );
+    if (!_turAcik) return iskelet;
+    return Stack(
+      children: [
+        iskelet,
+        Positioned.fill(
+          child: TurKatmani(
+            adimlar: _turAdimlari,
+            onBitir: _turuKapat,
+            onAdim: (i, adim) {
+              final sekme = adim.sekme;
+              if (sekme != null && sekme != _index) setState(() => _index = sekme);
+            },
+          ),
+        ),
+      ],
     );
   }
 }

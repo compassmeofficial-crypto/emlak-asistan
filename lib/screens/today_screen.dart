@@ -1,3 +1,4 @@
+import '../tur.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -56,7 +57,10 @@ class TodayScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            AnaKart(
+            KeyedSubtree(
+              key: turKartAnahtari,
+              child: AnaKart(
+              profilAnahtari: turProfilAnahtari,
               ad: ilkAd,
               selam: selam(now),
               siradaki: siradaki,
@@ -65,12 +69,16 @@ class TodayScreen extends StatelessWidget {
                   context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
               onSiradaki: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const PlanScreen())),
+              ),
             ),
             const SizedBox(height: 18),
-            _Ozet(
-              aktif: aktif,
-              musteri: s.musteriler.length,
-              yetki: expiring.length,
+            KeyedSubtree(
+              key: turOzetAnahtari,
+              child: _Ozet(
+                aktif: aktif,
+                musteri: s.musteriler.length,
+                yetki: expiring.length,
+              ),
             ),
             Bolum('Hatırlatıcılar', sayi: due.isEmpty ? null : due.length),
             if (due.isEmpty)
