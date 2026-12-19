@@ -20,6 +20,7 @@ dependencies:
   share_plus: ^9.0.0
   url_launcher: ^6.3.0
   image_picker: ^1.1.2
+  video_player: ^2.9.2
   in_app_purchase: ^3.2.0
   sqflite_common_ffi_web: ^0.4.3+1
   flutter_map: ^7.0.2

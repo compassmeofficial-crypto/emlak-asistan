@@ -46,6 +46,7 @@ class Mulk {
     this.mahalle = '',
     this.sokak = '',
     List<String>? fotolar,
+    this.video = '',
     this.ada = '',
     this.parsel = '',
     this.enlem,
@@ -76,6 +77,9 @@ class Mulk {
 
   /// Cihazdaki fotoğraf dosya adları (klasör: uygulama belgeleri/mulk_foto), gösterim sırasıyla.
   List<String> fotolar;
+
+  /// Tek bir tanıtım videosunun dosya adı (süre sınırı yok); yoksa boş.
+  String video;
   double? enlem, boylam;
   double m2;
   int oda;
@@ -118,6 +122,7 @@ class Mulk {
         'mahalle': mahalle,
         'sokak': sokak,
         'fotolar': jsonEncode(fotolar),
+        'video': video,
         'ada': ada,
         'parsel': parsel,
         'enlem': enlem,
@@ -149,6 +154,7 @@ class Mulk {
         mahalle: (m['mahalle'] as String?) ?? '',
         sokak: (m['sokak'] as String?) ?? '',
         fotolar: _fotolarCoz(m['fotolar']),
+        video: (m['video'] as String?) ?? '',
         ada: (m['ada'] as String?) ?? '',
         parsel: (m['parsel'] as String?) ?? '',
         enlem: (m['enlem'] as num?)?.toDouble(),

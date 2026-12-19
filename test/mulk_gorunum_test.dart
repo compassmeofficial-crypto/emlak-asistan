@@ -69,6 +69,13 @@ void fotoTestleri() {
       expect(Mulk.fromMap(eski).fotolar, isEmpty);
     });
 
+    test('video adı kaydedilir; eski kayıtta boş gelir', () {
+      expect(Mulk().video, '');
+      expect(Mulk.fromMap(Mulk(baslik: 'x', video: 'v.mp4').toMap()).video, 'v.mp4');
+      final eski = Mulk(baslik: 'x').toMap()..remove('video');
+      expect(Mulk.fromMap(eski).video, '');
+    });
+
     test('listedeki geçersiz öğeler atlanır', () {
       final map = Mulk(baslik: 'x').toMap()..['fotolar'] = '["a.jpg", 3, "", null, "b.jpg"]';
       expect(Mulk.fromMap(map).fotolar, ['a.jpg', 'b.jpg']);
