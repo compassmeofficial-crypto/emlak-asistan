@@ -183,7 +183,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   style: const TextStyle(
                       fontFamily: Yazi.serif,
                       fontWeight: FontWeight.w700,
-                      fontSize: 56,
+                      fontSize: 44,
                       height: 1,
                       color: Colors.white)),
               const SizedBox(width: 6),
@@ -192,7 +192,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   style: TextStyle(
                       fontFamily: Yazi.serif,
                       fontWeight: FontWeight.w700,
-                      fontSize: 28,
+                      fontSize: 22,
                       height: 1,
                       color: Color.lerp(_altin, const Color(0xFFFFEFB8), faz))),
             ],
