@@ -15,7 +15,7 @@ Tasarım dokümanı: https://claude.ai/artifact/27FmPmUH2dATe5vnrZrKkX
 1. Flutter SDK kurun (stable). `flutter doctor` temiz olsun.
 2. Bu klasörde Android iskeletini üretin (mevcut `lib/`, `test/`, `pubspec.yaml` korunur):
    ```
-   flutter create --org com.sirketiniz --project-name emlak_asistan --platforms android .
+   flutter create --org com.compasspro --project-name emlak_asistan --platforms android .
    rm -f test/widget_test.dart
    ```
    Flutter varsayılan `test/widget_test.dart` dosyasını ekler; o dosya bu uygulamayı tanımaz ve `flutter test`i bozar, silin.

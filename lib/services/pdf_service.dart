@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
@@ -13,6 +14,8 @@ import '../valuation.dart';
 class PdfService {
   static final NumberFormat _tl =
       NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0);
+
+  static String tl(double v) => _tl.format(v);
 
   static String _round(double v) => _tl.format((v / 10000).round() * 10000);
 
@@ -46,6 +49,33 @@ class PdfService {
     required String ofis,
     required String telefon,
     ValuationResult? degerleme,
+    List<String> resmiVeri = const [],
+    bool imza = true,
+  }) async {
+    final bytes = await propertyPdfBytes(
+      mulk: mulk,
+      danisman: danisman,
+      ofis: ofis,
+      telefon: telefon,
+      degerleme: degerleme,
+      resmiVeri: resmiVeri,
+      imza: imza,
+    );
+    final dir = await getTemporaryDirectory();
+    final file = File(
+        '${dir.path}/sunum_${mulk.id ?? 0}_${DateTime.now().millisecondsSinceEpoch}.pdf');
+    await file.writeAsBytes(bytes);
+    return file;
+  }
+
+  /// Dosya sistemine dokunmadan PDF baytları üretir (testte ve web'de çalışır).
+  static Future<Uint8List> propertyPdfBytes({
+    required Mulk mulk,
+    required String danisman,
+    required String ofis,
+    required String telefon,
+    ValuationResult? degerleme,
+    List<String> resmiVeri = const [],
     bool imza = true,
   }) async {
     final doc = pw.Document(theme: await _theme());
@@ -90,12 +120,14 @@ class PdfService {
                 style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 12),
           if (mulk.m2 > 0) _row('Brüt alan', '${mulk.m2.toStringAsFixed(0)} m²'),
-          if (mulk.oda > 0) _row('Oda sayısı', '${mulk.oda}'),
-          _row('Bulunduğu kat',
-              mulk.toplamKat == null ? '${mulk.kat}' : '${mulk.kat} / ${mulk.toplamKat}'),
-          _row('Bina yaşı', '${mulk.binaYasi}'),
-          _row('Asansör', mulk.asansor ? 'Var' : 'Yok'),
-          _row('Otopark', mulk.otopark ? 'Var' : 'Yok'),
+          if (mulk.tur != 'arsa') ...[
+            if (mulk.oda > 0) _row('Oda sayısı', '${mulk.oda}'),
+            _row('Bulunduğu kat',
+                mulk.toplamKat == null ? '${mulk.kat}' : '${mulk.kat} / ${mulk.toplamKat}'),
+            _row('Bina yaşı', '${mulk.binaYasi}'),
+            _row('Asansör', mulk.asansor ? 'Var' : 'Yok'),
+            _row('Otopark', mulk.otopark ? 'Var' : 'Yok'),
+          ],
           if (mulk.ada.isNotEmpty || mulk.parsel.isNotEmpty)
             _row('Ada / Parsel', '${mulk.ada} / ${mulk.parsel}'),
           if (mulk.notlar.trim().isNotEmpty) ...[
@@ -115,6 +147,13 @@ class PdfService {
             pw.SizedBox(height: 6),
             for (final line in degerleme.explanation) pw.Bullet(text: line),
           ],
+          if (resmiVeri.isNotEmpty) ...[
+            pw.SizedBox(height: 18),
+            pw.Text('Resmî veriyle karşılaştırma',
+                style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 6),
+            for (final line in resmiVeri) pw.Bullet(text: line),
+          ],
           pw.SizedBox(height: 24),
           pw.Text(
             'Bu belge bilgilendirme amaçlıdır; resmi değerleme raporu yerine geçmez. '
@@ -124,18 +163,22 @@ class PdfService {
           if (imza)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 6),
-              child: pw.Text('Emlak Asistan ile hazırlandı',
+              child: pw.Text('Compass Pro ile hazırlandı',
                   style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600)),
             ),
         ],
       ),
     );
 
-    final dir = await getTemporaryDirectory();
-    final file = File(
-        '${dir.path}/sunum_${mulk.id ?? 0}_${DateTime.now().millisecondsSinceEpoch}.pdf');
-    await file.writeAsBytes(await doc.save());
-    return file;
+    return doc.save();
+  }
+
+  /// Baytları dosya yolu olmadan paylaşır; web ve mobilde aynı yol.
+  static Future<void> shareBytes(Uint8List bytes, String ad, {String? text}) async {
+    await Share.shareXFiles(
+      [XFile.fromData(bytes, mimeType: 'application/pdf', name: ad)],
+      text: text,
+    );
   }
 
   static Future<void> share(File file, {String? text}) async {

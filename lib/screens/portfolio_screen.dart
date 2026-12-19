@@ -9,6 +9,7 @@ import '../ui.dart';
 import '../services/pdf_service.dart';
 import '../widgets.dart';
 import 'customers_screen.dart';
+import 'fiyat_konum_karti.dart';
 import 'paywall.dart';
 import '../emsal_bank.dart';
 import '../ilan_metni.dart';
@@ -155,14 +156,14 @@ class MulkDetailScreen extends StatelessWidget {
 
   Future<void> _pdf(BuildContext context, AppState s, Mulk m) async {
     try {
-      final f = await PdfService.propertyPdf(
+      final b = await PdfService.propertyPdfBytes(
         mulk: m,
         danisman: s.adSoyad,
         ofis: s.ofis,
         telefon: s.telefon,
         imza: !s.isPro,
       );
-      await PdfService.share(f, text: m.baslik);
+      await PdfService.shareBytes(b, 'sunum.pdf', text: m.baslik);
     } catch (e) {
       if (context.mounted) snack(context, 'PDF oluşturulamadı: $e');
     }
@@ -273,6 +274,10 @@ class MulkDetailScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (!m.kapandi) ...[
+            const SizedBox(height: 14),
+            FiyatKonumKarti(mulk: m),
+          ],
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,

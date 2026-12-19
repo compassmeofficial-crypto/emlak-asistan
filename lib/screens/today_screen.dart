@@ -6,7 +6,10 @@ import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
+import 'ana_kart.dart';
 import 'customers_screen.dart';
+import 'plan_screen.dart';
+import 'profile_screen.dart';
 import 'portfolio_screen.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -43,6 +46,7 @@ class TodayScreen extends StatelessWidget {
     }
     matches.sort((a, b) => b.value.compareTo(a.value));
 
+    final siradaki = Randevu.siradaki(s.randevular, now);
     final aktif = s.mulkler.where((m) => m.durum == 'aktif').length;
     final ad = s.adSoyad.trim();
     final ilkAd = ad.isEmpty ? '' : ad.split(RegExp(r'\s+')).first;
@@ -52,14 +56,16 @@ class TodayScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            Text('${selam(now)}${ilkAd.isEmpty ? '' : ','}',
-                style: const TextStyle(color: Renk.soluk, fontSize: 15)),
-            const SizedBox(height: 2),
-            Text(ilkAd.isEmpty ? 'Hoş geldiniz' : ilkAd,
-                style: Yazi.baslik.copyWith(fontSize: 30)),
-            const SizedBox(height: 4),
-            Text(fmtDate(now),
-                style: const TextStyle(color: Renk.soluk, fontSize: 13)),
+            AnaKart(
+              ad: ilkAd,
+              selam: selam(now),
+              siradaki: siradaki,
+              siradakiMusteri: s.musteriById(siradaki?.musteriId)?.ad,
+              onProfil: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
+              onSiradaki: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => const PlanScreen())),
+            ),
             const SizedBox(height: 18),
             _Ozet(
               aktif: aktif,

@@ -2,27 +2,48 @@ import 'package:flutter/material.dart';
 
 import '../calculators.dart';
 import '../widgets.dart';
+import 'calculators_ek_screen.dart';
 
 class CalculatorsScreen extends StatelessWidget {
-  const CalculatorsScreen({super.key});
+  const CalculatorsScreen({super.key, this.baslangic = 0});
+
+  /// Açılışta seçili sekme (0 Komisyon, 3 Kredi, 4 Tapu masrafı, 5 Alan çevirici).
+  final int baslangic;
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 8,
+      initialIndex: baslangic,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Hesaplayıcılar'),
           bottom: const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(text: 'Komisyon'),
               Tab(text: 'Kira getirisi'),
               Tab(text: 'Kapora'),
+              Tab(text: 'Kredi'),
+              Tab(text: 'Tapu masrafı'),
+              Tab(text: 'Alan çevirici'),
+              Tab(text: 'Birim fiyat'),
+              Tab(text: 'Kira artışı'),
             ],
           ),
         ),
         body: const TabBarView(
-          children: [_CommissionTab(), _YieldTab(), _DepositTab()],
+          children: [
+            _CommissionTab(),
+            _YieldTab(),
+            _DepositTab(),
+            KrediTab(),
+            TapuTab(),
+            AlanTab(),
+            BirimFiyatTab(),
+            KiraArtisTab(),
+          ],
         ),
       ),
     );

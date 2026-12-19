@@ -5,7 +5,7 @@ import 'models.dart';
 /// Bilerek dışarıda bırakılanlar: dahili notlar (mülk sahibiyle ilgili özel
 /// bilgi içerebilir) ve ada/parsel (müşteriyle paylaşılmaz).
 class IlanMetni {
-  static const imzaMetni = 'Emlak Asistan ile hazırlandı';
+  static const imzaMetni = 'Compass Pro ile hazırlandı';
 
   static const _turAd = {'daire': 'daire', 'arsa': 'arsa', 'isyeri': 'işyeri'};
 

@@ -1,0 +1,76 @@
+name: Test APK
+
+# Telefona kurulabilir DEBUG apk uretir (Play Store surumu degildir, imzasizdir).
+# Indirme: Actions > bu calisma > Artifacts > emlak-asistan-debug-apk
+on:
+  push:
+    branches: [evds-kfe, main]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Android proje dosyalarini uret
+        run: |
+          flutter create --org com.compasspro --platforms android --project-name emlak_asistan .
+          rm -f test/widget_test.dart
+          # Release surumde INTERNET izni otomatik gelmez (harita ve veri icin sart).
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+          grep -n INTERNET android/app/src/main/AndroidManifest.xml
+      - name: Paket kimligini com.compasspro.app yap
+        run: |
+          # Dart paketi emlak_asistan kalir (ic ad); yalnizca Android kimligi degisir.
+          OLD=com.compasspro.emlak_asistan; NEW=com.compasspro.app
+          sed -i "s/$OLD/$NEW/g" android/app/build.gradle*
+          KOTLIN=android/app/src/main/kotlin/com/compasspro
+          mkdir -p $KOTLIN/app
+          mv $KOTLIN/emlak_asistan/MainActivity.kt $KOTLIN/app/MainActivity.kt
+          rmdir $KOTLIN/emlak_asistan
+          sed -i "s/$OLD/$NEW/" $KOTLIN/app/MainActivity.kt
+          echo "--- eski kimlik kalan yerler (bos olmali):"; grep -rn "$OLD" android || true
+          grep -n "applicationId\|namespace" android/app/build.gradle*
+          head -3 $KOTLIN/app/MainActivity.kt
+      - name: Uygulama adini ayarla
+        run: |
+          sed -i 's#android:label="[^"]*"#android:label="Compass Pro"#' android/app/src/main/AndroidManifest.xml
+          grep -n 'android:label' android/app/src/main/AndroidManifest.xml
+          cp -r android_ikon/res/* android/app/src/main/res/
+          ls android/app/src/main/res/mipmap-anydpi-v26
+      - run: flutter pub get
+      - name: Release APK derle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/lint-kapat.gradle <<'EOF'
+          allprojects {
+            tasks.configureEach { t ->
+              if (t.name.startsWith("lintVital")) { t.enabled = false }
+            }
+          }
+          EOF
+          flutter build apk --release --target-platform android-arm64 --dart-define=SURUM=${GITHUB_SHA::7}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emlak-asistan-debug-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+      - name: APK'yi zip'siz almak icin apk-son dalina yaz
+        run: |
+          mkdir -p /tmp/apk && cp build/app/outputs/flutter-apk/app-release.apk /tmp/apk/emlak-asistan.apk
+          cd /tmp/apk
+          git init -q -b apk-son
+          git config user.name "apk-bot"; git config user.email "apk-bot@users.noreply.github.com"
+          git add emlak-asistan.apk
+          git commit -q -m "APK ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk-son

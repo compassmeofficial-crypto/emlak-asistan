@@ -5,6 +5,13 @@ import 'package:sqflite/sqflite.dart';
 class Db {
   Db._(this.db, this.path);
 
+  static const _randevuTablosu = '''
+CREATE TABLE randevu(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tur TEXT, baslik TEXT, baslangic TEXT NOT NULL, sure_dk INTEGER,
+  musteri_id INTEGER, mulk_id INTEGER, yer TEXT, notlar TEXT, yapildi INTEGER
+)''';
+
   final Database db;
   final String path;
 
@@ -12,11 +19,14 @@ class Db {
     final dbPath = path ?? p.join(await getDatabasesPath(), 'emlak.db');
     final d = await openDatabase(
       dbPath,
-      version: 2,
+      version: 3,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_fiyat REAL');
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_tarih TEXT');
+        }
+        if (oldVersion < 3) {
+          await db.execute(_randevuTablosu);
         }
       },
       onCreate: (db, version) async {
@@ -65,6 +75,7 @@ CREATE TABLE degerleme(
   mulk_id INTEGER, tarih TEXT, alt REAL, orta REAL, ust REAL, guven INTEGER,
   aciklama TEXT
 )''');
+        await db.execute(_randevuTablosu);
         await db.execute('CREATE TABLE ayar(anahtar TEXT PRIMARY KEY, deger TEXT)');
       },
     );

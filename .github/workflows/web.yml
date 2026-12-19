@@ -4,7 +4,7 @@ name: Web demo
 # sonucu web-build dalına yazar. Telefon uygulamasından bağımsızdır.
 on:
   push:
-    branches: [web-demo, tasarim-v2, yatirim-sunumu]
+    branches: [web-demo, tasarim-v2, yatirim-sunumu, evds-kfe]
   workflow_dispatch:
 
 permissions:

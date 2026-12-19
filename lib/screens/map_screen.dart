@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -6,7 +7,13 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../cevre.dart';
+import '../il_merkezleri.dart';
+import '../ilce_bul.dart';
+import '../kfe_yukle.dart';
+import '../models.dart';
+import 'devlet_karti.dart';
 import '../emsal_bank.dart';
+import '../theme.dart';
 import '../widgets.dart';
 
 /// Haritadan nokta seç, çevresindeki kendi emsal ve portföy verini gör.
@@ -21,8 +28,11 @@ class _MapScreenState extends State<MapScreen> {
   final _controller = MapController();
   final _m2 = TextEditingController();
   LatLng? _nokta;
-  String _tur = 'arsa';
+  String _tur = 'daire';
   String _islem = 'satilik';
+  String? _ilSecim;
+  IlceYeri? _konum; // dokunulan noktanın ilçe/il bilgisi
+  bool _uydu = false;
 
   @override
   void dispose() {
@@ -62,22 +72,49 @@ class _MapScreenState extends State<MapScreen> {
           );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Harita ve çevre analizi')),
+      appBar: AppBar(
+        title: const Text('Harita ve çevre analizi'),
+        actions: [
+          IconButton(
+            tooltip: _uydu ? 'Harita görünümü' : 'Uydu görünümü',
+            icon: Icon(_uydu ? Icons.map_outlined : Icons.satellite_alt_outlined),
+            onPressed: () => setState(() => _uydu = !_uydu),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(
             flex: 5,
-            child: FlutterMap(
+            child: Stack(children: [
+            FlutterMap(
               mapController: _controller,
               options: MapOptions(
                 initialCenter: _baslangic(s),
                 initialZoom: _varsayilanZoom(s) ? 11 : 6,
-                onTap: (_, p) => setState(() => _nokta = p),
+                onTap: (_, p) {
+                  setState(() {
+                    _nokta = p;
+                    _ilSecim = null;
+                    _konum = null;
+                  });
+                  ilceYukle().then((v) {
+                    if (!mounted || _nokta != p) return;
+                    setState(() => _konum = v.bul(p.latitude, p.longitude));
+                  }).catchError((Object e) {
+                    if (mounted) snack(context, 'İlçe verisi okunamadı: $e');
+                  });
+                },
               ),
               children: [
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.example.emlak_asistan',
+                  // Uydu: Esri World Imagery. Yayına almadan önce Esri kullanım
+                  // koşulları (ticari kullanım/anahtar) kontrol edilmelidir.
+                  urlTemplate: _uydu
+                      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.compasspro.app',
+                  maxNativeZoom: _uydu ? 18 : 19,
                 ),
                 if (nokta != null)
                   CircleLayer(circles: [
@@ -111,12 +148,54 @@ class _MapScreenState extends State<MapScreen> {
                           size: 40, color: Colors.red),
                     ),
                 ]),
-                const RichAttributionWidget(attributions: [
-                  TextSourceAttribution('© OpenStreetMap katkıda bulunanlar'),
+                RichAttributionWidget(attributions: [
+                  TextSourceAttribution(_uydu
+                      ? 'Görüntü: Esri, Maxar, Earthstar Geographics'
+                      : '© OpenStreetMap katkıda bulunanlar'),
+                  const TextSourceAttribution(
+                      'İlçe sınırları: © OpenStreetMap katkıda bulunanlar, Overture Maps Foundation (ODbL 1.0)'),
                 ]),
               ],
             ),
+            if (_konum != null)
+              Positioned(
+                left: 12,
+                top: 12,
+                right: 64,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Material(
+                    elevation: 3,
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.place, size: 18, color: Renk.lacivert),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(_konum!.metin,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w700, fontSize: 15, color: Renk.lacivert)),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
           ),
+          if (kIsWeb)
+            Container(
+              width: double.infinity,
+              color: Renk.lacivertAcik,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: const Text(
+                  'Tarayıcı demosunda harita görselleri yüklenmeyebilir (sayfa dış görsellere izin vermez). Telefon uygulamasında yüklenir.',
+                  style: TextStyle(fontSize: 11, color: Renk.lacivert, height: 1.3)),
+            ),
           Expanded(
             flex: 6,
             child: ListView(
@@ -170,8 +249,17 @@ class _MapScreenState extends State<MapScreen> {
                         'Haritada bir noktaya dokun. Çevresindeki 3 km içinde '
                         'kapattığın işleri ve portföyünü burada göstereceğim.'),
                   )
-                else
+                else ...[
+                  DevletKarti(
+                    il: _ilSecim ?? _ilBul(nokta, s.mulkler),
+                    otomatikIl: _ilSecim == null,
+                    tur: _tur,
+                    islem: _islem,
+                    m2: _alan,
+                    onIl: (i) => setState(() => _ilSecim = i),
+                  ),
                   ..._ozet(context, nokta, ozet!),
+                ],
               ],
             ),
           ),
@@ -180,10 +268,34 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  /// Yakında (5 km) kayıtlı bir mülk varsa onun ili, yoksa en yakın il merkezi.
+  String _ilBul(LatLng p, List<Mulk> havuz) {
+    Mulk? en;
+    var enKm = 5.0;
+    for (final m in havuz) {
+      if (m.enlem == null || m.boylam == null || m.il.trim().isEmpty) continue;
+      final km = haversineKm(p.latitude, p.longitude, m.enlem!, m.boylam!);
+      if (km < enKm) {
+        enKm = km;
+        en = m;
+      }
+    }
+    return en?.il ?? _konum?.il ?? enYakinIl(p.latitude, p.longitude);
+  }
+
   List<Widget> _ozet(BuildContext context, LatLng p, CevreOzet o) {
     final koord = '${p.latitude.toStringAsFixed(5)}, '
         '${p.longitude.toStringAsFixed(5)}';
     return [
+      if (_konum != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(children: [
+            const Icon(Icons.place_outlined, size: 18),
+            const SizedBox(width: 6),
+            Text(_konum!.metin, style: Yazi.baslik.copyWith(fontSize: 18)),
+          ]),
+        ),
       Row(children: [
         Expanded(child: Text('Seçilen nokta: $koord')),
         IconButton(
@@ -200,8 +312,9 @@ class _MapScreenState extends State<MapScreen> {
           child: Padding(
             padding: EdgeInsets.all(12),
             child: Text(
-                'Bu çevrede senin kapattığın, koordinatı girilmiş emsal yok. '
-                'Fiyat tahmini üretemem; emsal ekledikçe burası dolar.'),
+                'Bu çevrede kapanmış, koordinatı girilmiş emsal yok. Yukarıdaki devlet '
+                'verisi tahmini il ortalamasıdır; kendi kapanışlarını girdikçe '
+                'çevreye özel emsal analizi de dolar.'),
           ),
         )
       else ...[
