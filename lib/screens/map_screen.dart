@@ -148,13 +148,21 @@ class _MapScreenState extends State<MapScreen> {
                           size: 40, color: Colors.red),
                     ),
                 ]),
-                RichAttributionWidget(attributions: [
-                  TextSourceAttribution(_uydu
-                      ? 'Görüntü: Esri, Maxar, Earthstar Geographics'
-                      : '© OpenStreetMap katkıda bulunanlar'),
-                  const TextSourceAttribution(
-                      'İlçe sınırları: © OpenStreetMap katkıda bulunanlar, Overture Maps Foundation (ODbL 1.0)'),
-                ]),
+                RichAttributionWidget(
+                  // Kütüphanenin kendi reklam satırı kapalı; kaynaklar Profil'deki
+                  // "Veri kaynakları ve atıflar" ekranında da listelenir.
+                  showFlutterMapAttribution: false,
+                  attributions: [
+                    TextSourceAttribution(
+                        _uydu
+                            ? '© Esri, Maxar, Earthstar Geographics'
+                            : '© OpenStreetMap katkıda bulunanlar',
+                        prependCopyright: false),
+                    const TextSourceAttribution(
+                        'İlçe sınırları: © OpenStreetMap katkıda bulunanlar, Overture Maps Foundation (ODbL 1.0)',
+                        prependCopyright: false),
+                  ],
+                ),
               ],
             ),
             if (_konum != null)
