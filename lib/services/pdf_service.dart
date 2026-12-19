@@ -177,7 +177,7 @@ class PdfService {
   static String pdfAdi(String ad) {
     var t = ad.trim();
     if (t.toLowerCase().endsWith('.pdf')) t = t.substring(0, t.length - 4);
-    t = t.replaceAll(RegExp(r'[^\p{L}\p{N} ._-]', unicode: true), '').trim();
+    t = t.replaceAll(RegExp(r'[^\p{L}\p{N} ._-]', unicode: true), '').replaceAll(RegExp(r'\s+'), ' ').trim();
     if (t.isEmpty) t = 'sunum';
     if (t.length > 60) t = t.substring(0, 60).trim();
     return '$t.pdf';
