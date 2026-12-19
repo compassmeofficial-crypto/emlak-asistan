@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -266,6 +267,17 @@ class _ParlakEmblem extends StatelessWidget {
           final f = (zaman.value * 120 % _periyot) / _periyot; // 0..1
           final tara = f < 0.22 ? f / 0.22 : 0.0; // ışık geçişi
           final parilti = f > 0.14 && f < 0.46 ? math.sin((f - 0.14) / 0.32 * math.pi) : 0.0;
+          // Arka plan yok: yalnızca emblemin şeklini izleyen yumuşak bir gölge (altın okunaklı kalsın).
+          final golge = Transform.translate(
+            offset: const Offset(0, 2),
+            child: ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.mode(Color(0x730A1A3A), BlendMode.srcIn),
+                child: Image.asset('assets/logo/amblem_ikon.png', fit: BoxFit.fill),
+              ),
+            ),
+          );
           Widget e = resim;
           if (tara > 0) {
             final c = tara * 1.4 - 0.2;
@@ -283,7 +295,7 @@ class _ParlakEmblem extends StatelessWidget {
           }
           return CustomPaint(
             foregroundPainter: _IsiltiPainter(parilti),
-            child: e,
+            child: Stack(fit: StackFit.expand, children: [golge, e]),
           );
         },
       ),

@@ -58,9 +58,9 @@ class GunesZamani {
 /// Saat kartının arka planı: gündüz parlak güneş ve bulutlar, gece yıldızlar ve dolunay.
 /// Güneş/ay yerine duran logo emblemi: kartın sağ üstünde, profil düğmesinin altında.
 /// (Düğme 18..66 dp aralığında; emblem 73. dp'den başlar, çakışmaz.)
-const double kEmblemGenislik = 76;
-const double kEmblemYukseklik = 76 * 387 / 360; // assets/logo/amblem_ikon.png oranı
-const double kEmblemSagBosluk = 50; // merkezin kartın sağ kenarına uzaklığı
+const double kEmblemGenislik = 80;
+const double kEmblemYukseklik = 80 * 387 / 360; // assets/logo/amblem_ikon.png oranı
+const double kEmblemSagBosluk = 48; // merkezin kartın sağ kenarına uzaklığı
 const double kEmblemMerkezY = 118; // merkezin kartın üstünden uzaklığı
 
 Offset gokyuzuMerkez(Size s) => Offset(s.width - kEmblemSagBosluk, kEmblemMerkezY);
@@ -161,25 +161,6 @@ class GokyuzuPainter extends CustomPainter {
 
       bulut(10, 2.2, h * 0.13, 0.9);
     }
-
-    // Madalyon: altın emblemin koyu bir zeminde parlaması için.
-    final madalyon = Rect.fromCircle(center: merkez, radius: 34);
-    canvas.drawCircle(
-      merkez,
-      34,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0xF2071A3C), Color(0xF20E3A78)],
-        ).createShader(madalyon),
-    );
-    canvas.drawCircle(
-      merkez,
-      34,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..color = const Color(0xFFE9B94E).withValues(alpha: 0.55),
-    );
   }
 
   @override
