@@ -184,7 +184,9 @@ class _HeroState extends State<_Hero> {
           BoxShadow(color: Renk.lacivert.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 12)),
         ],
       ),
-      child: Stack(children: [
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(children: [
         // Köşedeki altın ışıltı
         Positioned(
           right: -50,
@@ -276,6 +278,7 @@ class _HeroState extends State<_Hero> {
           ]),
         ),
       ]),
+      ),
     );
   }
 }
@@ -709,7 +712,7 @@ class _SiraSatiri extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           SizedBox(
-            width: 104,
+            width: 118,
             child: Text(ad, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
           ),
@@ -735,10 +738,14 @@ class _SiraSatiri extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           SizedBox(
-            width: 56,
-            child: Text(_yuzde(d),
-                textAlign: TextAlign.right,
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: renk)),
+            width: 62,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(_yuzde(d),
+                  maxLines: 1,
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: renk)),
+            ),
           ),
         ]),
       ),
