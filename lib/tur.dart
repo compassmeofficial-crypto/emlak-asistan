@@ -142,10 +142,13 @@ class _TurKatmaniState extends State<TurKatmani> {
               behavior: HitTestBehavior.opaque,
               onTap: () {},
               child: TweenAnimationBuilder<Rect?>(
-                tween: RectTween(end: rect),
+                // Tween'in hedefi null olamaz; hedefsiz adımda boş dikdörtgene
+                // gidilir ve delik hiç çizilmez.
+                tween: RectTween(end: rect ?? Rect.zero),
                 duration: const Duration(milliseconds: 280),
                 curve: Curves.easeOutCubic,
-                builder: (context, r, _) => CustomPaint(painter: _PerdePainter(r)),
+                builder: (context, r, _) =>
+                    CustomPaint(painter: _PerdePainter(rect == null ? null : r)),
               ),
             ),
           ),

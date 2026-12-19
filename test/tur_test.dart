@@ -10,6 +10,7 @@ void main() {
     return MaterialApp(
       home: Scaffold(
         body: Stack(
+          fit: StackFit.expand,
           children: [
             Column(
               children: [
