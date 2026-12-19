@@ -92,4 +92,23 @@ void main() {
       expect(sirali.any((s) => s.kod == 'TP.KFE.TR'), isFalse);
     });
   });
+
+  group('il araması (bölge serileri)', () {
+    final v = KfeVeri.coz(File('assets/data/kfe.json').readAsStringSync());
+
+    test('81 ilin tamamı bir bölge serisine bağlıdır', () {
+      expect(v.tumIller.length, 81);
+      for (final il in v.tumIller) {
+        expect(v.ilSerisi(il), isNotNull, reason: il);
+      }
+    });
+
+    test('aynı bölgedeki iller aynı seriyi paylaşır; Türkçe harfsiz yazım da bulunur', () {
+      expect(v.ilSerisi('Muğla')!.kod, v.ilSerisi('Aydın')!.kod);
+      expect(v.ilSerisi('mugla')!.kod, 'TP.KFE.TR32');
+      expect(v.ilSerisi('İstanbul')!.kod, 'TP.KFE.TR10');
+      expect(v.ilSerisi('Yok Diye Bir Il'), isNull);
+      expect(v.turkiye.iller, isEmpty);
+    });
+  });
 }

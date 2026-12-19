@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'matching.dart' show trFold;
+
 /// TCMB Konut Fiyat Endeksi (KFE) verisi.
 ///
 /// Kaynak: TCMB EVDS. Değerler nominal (TL) endeks değerleridir, enflasyondan
@@ -25,6 +27,14 @@ class KfeSeri {
     if (kod == 'TP.KFE.TR') return 'Türkiye geneli';
     final m = RegExp(r'^\S+\s+\((.*)\)$').firstMatch(ad);
     return m != null ? m.group(1)! : ad;
+  }
+
+  /// Serinin kapsadığı iller: "TR32 (Aydın, Denizli, Muğla)" -> [Aydın, Denizli, Muğla].
+  /// Ana (Türkiye) seri için boş liste.
+  List<String> get iller {
+    final m = RegExp(r'^\S+\s+\((.*)\)$').firstMatch(ad);
+    if (m == null) return const [];
+    return [for (final p in m.group(1)!.split(',')) p.trim()];
   }
 
   KfeNokta? get son => noktalar.isEmpty ? null : noktalar.last;
@@ -71,6 +81,27 @@ class KfeVeri {
       if (s.kod == kod) return s;
     }
     return null;
+  }
+
+  /// TCMB'nin bölge serilerinde adı geçen tüm iller (alfabetik).
+  List<String> get tumIller {
+    final k = <String>{for (final s in seriler) ...s.iller};
+    return k.toList()..sort(_trSirala);
+  }
+
+  /// İlin bağlı olduğu bölge serisi. TCMB KFE'yi il değil, bölge (NUTS-2) düzeyinde yayımlar;
+  /// bu yüzden aynı bölgedeki iller aynı seriyi paylaşır.
+  KfeSeri? ilSerisi(String il) {
+    final k = trFold(il);
+    for (final s in seriler) {
+      if (s.iller.any((i) => trFold(i) == k)) return s;
+    }
+    return null;
+  }
+
+  static int _trSirala(String a, String b) {
+    final x = trFold(a), y = trFold(b);
+    return x.compareTo(y);
   }
 
   KfeSeri get turkiye => seri('TP.KFE.TR')!;
