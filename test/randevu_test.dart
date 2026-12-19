@@ -66,4 +66,24 @@ void main() {
     // Hepsi geçmişse null.
     expect(Randevu.siradaki(liste, DateTime(2026, 12, 25)), isNull);
   });
+
+  group('Randevu.bugunBekleyenler', () {
+    final simdi = DateTime(2026, 12, 19, 19, 27);
+    test('bugünün yapılmamış randevuları saate göre; geçmiş saatler dahil', () {
+      final l = Randevu.bugunBekleyenler([
+        Randevu(id: 1, baslangic: DateTime(2026, 12, 19, 20)),
+        Randevu(id: 2, baslangic: DateTime(2026, 12, 19, 9)),
+        Randevu(id: 3, baslangic: DateTime(2026, 12, 19, 21), yapildi: true),
+        Randevu(id: 4, baslangic: DateTime(2026, 12, 20, 10)),
+        Randevu(id: 5, baslangic: DateTime(2026, 12, 18, 20)),
+      ], simdi);
+      expect(l.map((r) => r.id), [2, 1]);
+    });
+
+    test('üst karttaki sıradaki randevu bugünse listede de vardır', () {
+      final hepsi = [Randevu(id: 7, tur: 'arama', baslangic: DateTime(2026, 12, 19, 20))];
+      final sira = Randevu.siradaki(hepsi, simdi);
+      expect(Randevu.bugunBekleyenler(hepsi, simdi), contains(sira));
+    });
+  });
 }

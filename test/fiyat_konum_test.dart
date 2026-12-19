@@ -70,7 +70,8 @@ void main() {
 
     test('düzeltme olmasaydı aynı ilan pahalı görünürdü (düzeltmenin etkisi)', () {
       final m = Mulk(id: 1, il: 'İstanbul', ilce: 'Kadıköy', m2: 100, fiyat: 5000000 * carpan);
-      final duzeltmesiz = 5000000 * carpan / 100 / 50000 - 1;
+      // İlanın birim fiyatı, endekslenmemiş (eski) emsal birim fiyatıyla kıyaslanırsa:
+      final duzeltmesiz = m.fiyat / m.m2 / 50000 - 1;
       expect(duzeltmesiz, greaterThan(0.2));
     });
 

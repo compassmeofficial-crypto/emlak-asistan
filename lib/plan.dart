@@ -14,6 +14,5 @@ List<PlanSatiri> planSatirlari() => [
       PlanSatiri('Aktif mülk', '${AppState.freeMulkLimit}', 'Sınırsız'),
       PlanSatiri('Müşteri', '${AppState.freeMusteriLimit}', 'Sınırsız'),
       PlanSatiri('Değerleme', '${AppState.freeDegerlemeAylik} / ay', 'Sınırsız'),
-      const PlanSatiri('Sunum PDF ve ilan metni', 'Uygulama imzalı', 'İmzasız'),
-      const PlanSatiri('Veritabanı yedeği', 'Yok', 'Var'),
+      const PlanSatiri('Sunum PDF ve ilan metni', 'Compass Pro logolu', 'Şirket bilgilerinle'),
     ];

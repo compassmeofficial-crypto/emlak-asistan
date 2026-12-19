@@ -9,6 +9,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../models.dart';
 import '../yatirim.dart';
+import 'pdf_imza.dart';
 
 /// Müşteriye gönderilen yatırım sunumu (A4, 4 sayfa).
 class YatirimPdf {
@@ -175,6 +176,14 @@ class YatirimPdf {
         mulkTurleri[mulk.tur] ?? mulk.tur;
     final islemAd = mulk.islem == 'kiralik' ? 'Kiralık' : 'Satılık';
     final tarihMetin = DateFormat('d MMMM y', 'tr_TR').format(tarih);
+    final imzaBlok = await PdfImza.blok(
+      ucretsiz: imza,
+      danisman: danisman,
+      ofis: ofis,
+      telefon: telefon,
+      normal: _s(8, color: _soluk),
+      kalin: _s(8, color: _soluk, bold: true),
+    );
 
     // 1. Kapak
     doc.addPage(pw.Page(
@@ -416,12 +425,7 @@ class YatirimPdf {
               ],
             ),
           ),
-          if (imza)
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(top: 8),
-              child: pw.Text('Compass Pro ile hazırlandı',
-                  style: _s(8, color: _soluk)),
-            ),
+          imzaBlok,
         ],
       ),
     ));

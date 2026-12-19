@@ -46,6 +46,8 @@ ThemeData tasarimTemasi() {
     onSecondaryContainer: Renk.kirmizi,
     error: Renk.kirmizi,
     onError: Colors.white,
+    errorContainer: Renk.kirmiziAcik,
+    onErrorContainer: Renk.kirmizi,
     surface: Renk.yuzey,
     onSurface: Renk.lacivert,
     onSurfaceVariant: Renk.soluk,

@@ -2,14 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 /// Google Play Billing ile Pro abonelik.
 ///
 /// Play Console'da şu ürün kimlikleriyle iki abonelik tanımlanmalı:
 /// `pro_monthly` ve `pro_yearly`.
 ///
-/// Sınırlama: satın alma sunucuda doğrulanmaz ve iptal/süre bitimi izlenmez.
-/// Üretime çıkmadan önce sunucu tarafı doğrulama eklenmelidir.
+/// Uygulama her açılışta Play'deki etkin aboneliğe bakar; iptal ya da süre bitiminde Pro kapanır.
+/// Sınırlama: satın alma sunucuda doğrulanmaz (sunucumuz yok); telefonu rootlu bir kullanıcı
+/// yerel Pro bayrağını değiştirebilir.
 class BillingService extends ChangeNotifier {
   BillingService({required this.onProChanged});
 
@@ -39,6 +41,7 @@ class BillingService extends ChangeNotifier {
         final r = await _iap.queryProductDetails({monthlyId, yearlyId});
         products = List<ProductDetails>.of(r.productDetails)
           ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
+        await _aboneligiEsitle();
         await _iap.restorePurchases();
       }
     } catch (e) {
@@ -46,6 +49,28 @@ class BillingService extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Play'deki etkin abonelikle Pro durumunu eşitler. Abonelik iptal edildiyse ya da
+  /// süresi bittiyse Pro kapanır (eskiden bir kez açılan Pro hiç kapanmıyordu).
+  /// Play'e ulaşılamazsa durum değiştirilmez; çevrimdışı kullanıcı Pro'yu kaybetmez.
+  Future<void> _aboneligiEsitle() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      final ek = _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+      final r = await ek.queryPastPurchases();
+      if (r.error != null) return;
+      await onProChanged(aboneVarMi(r.pastPurchases));
+    } catch (_) {
+      // Bilinmiyorsa dokunma.
+    }
+  }
+
+  /// Satın alımlar arasında etkin (beklemede olmayan) Pro abonelik var mı.
+  static bool aboneVarMi(Iterable<PurchaseDetails> satinAlimlar) => satinAlimlar.any((p) =>
+      (p.productID == monthlyId || p.productID == yearlyId) &&
+      p.status != PurchaseStatus.pending &&
+      p.status != PurchaseStatus.error &&
+      p.status != PurchaseStatus.canceled);
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {

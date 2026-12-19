@@ -1,4 +1,5 @@
 import '../filigran.dart';
+import '../foto.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +33,46 @@ const _durumlar = {
 String _numText(double v) =>
     v == 0 ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
 
+/// Portföy sıralama seçenekleri (kod -> menüde görünen ad).
+const portfoySiralari = {
+  'yeni': 'Önce en yeni',
+  'eski': 'Önce en eski',
+  'fiyat_art': 'Fiyat: düşükten yükseğe',
+  'fiyat_azal': 'Fiyat: yüksekten düşüğe',
+  'm2_azal': 'Büyüklük: büyükten küçüğe',
+  'yetki': 'Yetkisi önce bitecek',
+  'ad': 'Ada göre (A-Z)',
+};
+
+/// [liste]yi yerinde sıralar. Aynı değerde olanlar eklenme sırasına (numaraya) göre dizilir.
+void mulkleriSirala(List<Mulk> liste, String kod) {
+  int numara(Mulk a, Mulk b) => (a.id ?? 0).compareTo(b.id ?? 0);
+  int sonra(int c, Mulk a, Mulk b) => c != 0 ? c : numara(a, b);
+  switch (kod) {
+    case 'eski':
+      liste.sort((a, b) => sonra(a.olusturma.compareTo(b.olusturma), a, b));
+    case 'fiyat_art':
+      liste.sort((a, b) => sonra(a.fiyat.compareTo(b.fiyat), a, b));
+    case 'fiyat_azal':
+      liste.sort((a, b) => sonra(b.fiyat.compareTo(a.fiyat), a, b));
+    case 'm2_azal':
+      liste.sort((a, b) => sonra(b.m2.compareTo(a.m2), a, b));
+    case 'yetki':
+      // Yetki bitişi olmayanlar sona gider.
+      liste.sort((a, b) {
+        final x = a.yetkiBitis, y = b.yetkiBitis;
+        if (x == null && y == null) return numara(a, b);
+        if (x == null) return 1;
+        if (y == null) return -1;
+        return sonra(x.compareTo(y), a, b);
+      });
+    case 'ad':
+      liste.sort((a, b) => sonra(trFold(a.baslik).compareTo(trFold(b.baslik)), a, b));
+    default: // 'yeni'
+      liste.sort((a, b) => sonra(b.olusturma.compareTo(a.olusturma), b, a));
+  }
+}
+
 class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({super.key});
 
@@ -53,108 +94,351 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       if (q.isEmpty) return true;
       return trContains('${m.baslik} ${m.konum}', q);
     }).toList();
+    final sira = portfoySiralari.containsKey(s.ayar['portfoy_sirala'])
+        ? s.ayar['portfoy_sirala']!
+        : 'yeni';
+    mulkleriSirala(list, sira);
+
+    final izgara = s.ayar['portfoy_gorunum'] == 'izgara';
+    void ac(Mulk m) => Navigator.push(
+        context, MaterialPageRoute(builder: (_) => MulkDetailScreen(id: m.id!)));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Portföy')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const MulkFormScreen())),
-        icon: const Icon(Icons.add),
-        label: const Text('Mülk ekle'),
-      ),
-      body: Column(
-        children: [
-          const FotoBaslik(
-            foto: 'photo-1624204386084-dd8c05e32226',
-            metin: 'Mülklerin tek yerde, her an elinin altında',
-            simge: Icons.apartment_rounded,
-            renk: Color(0xFF0FA38A),
-            renk2: Color(0xFF3CD3B0),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TextField(
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Başlık veya konum ara',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (v) => setState(() => _query = v),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Row(
-              children: [
-                for (final e in {'hepsi': 'Hepsi', ..._islemler}.entries)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(e.value),
-                      selected: _islem == e.key,
-                      onSelected: (_) => setState(() => _islem = e.key),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: list.isEmpty
-                ? const BosEkran('Henüz mülk yok.\nSağ alttaki düğmeyle ilk mülkünü ekle.')
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-                    itemCount: list.length,
-                    itemBuilder: (context, i) {
-                      final m = list[i];
-                      final expiring = m.yetkiBitis != null &&
-                          m.yetkiBitis!.difference(now).inDays <= 30;
-                      return Kart(
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => MulkDetailScreen(id: m.id!))),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(m.baslik,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700, fontSize: 16)),
-                            const SizedBox(height: 3),
-                            Text(
-                                '${m.konum.isEmpty ? '' : '${m.konum} · '}${m.olcuMetni}',
-                                style: const TextStyle(
-                                    color: Renk.soluk, fontSize: 13)),
-                            const SizedBox(height: 12),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                      '${tl(m.fiyat)}${m.islem == 'kiralik' ? ' / ay' : ''}',
-                                      style: Yazi.fiyat.copyWith(fontSize: 19)),
-                                ),
-                                if (expiring && m.durum == 'aktif')
-                                  const Padding(
-                                    padding: EdgeInsets.only(right: 6),
-                                    child:
-                                        Hap('Yetki bitiyor', ton: HapTonu.kirmizi),
-                                  ),
-                                Hap(
-                                    m.kapandi
-                                        ? (_durumlar[m.durum] ?? m.durum)
-                                        : (_islemler[m.islem] ?? m.islem),
-                                    ton: m.kapandi
-                                        ? HapTonu.notr
-                                        : HapTonu.lacivert),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+      appBar: AppBar(
+        title: const Text('Portföy'),
+        actions: [
+          IconButton(
+            tooltip: izgara ? 'Liste görünümü' : 'Izgara görünümü',
+            icon: Icon(izgara ? Icons.view_list_rounded : Icons.grid_view_rounded),
+            onPressed: () => s.setAyar('portfoy_gorunum', izgara ? 'liste' : 'izgara'),
           ),
         ],
+      ),
+      // Yalnızca simge: geniş "Mülk ekle" düğmesi satırların fiyatını ve etiketlerini örtüyordu.
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Mülk ekle',
+        onPressed: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const MulkFormScreen())),
+        child: const Icon(Icons.add),
+      ),
+      // Tüm sayfa tek kaydırmada: üst şerit, arama ve süzgeçler kayıp gider, liste yer kazanır.
+      body: CustomScrollView(
+        slivers: [
+          const SliverToBoxAdapter(
+            child: FotoBaslik(
+              foto: 'photo-1624204386084-dd8c05e32226',
+              metin: 'Mülklerin tek yerde, her an elinin altında',
+              simge: Icons.apartment_rounded,
+              renk: Color(0xFF0FA38A),
+              renk2: Color(0xFF3CD3B0),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: TextField(
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: 'Başlık veya konum ara',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final e in {'hepsi': 'Hepsi', ..._islemler}.entries)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(e.value),
+                                selected: _islem == e.key,
+                                onSelected: (_) => setState(() => _islem = e.key),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+              child: Row(
+                children: [
+                  Text('${list.length} mülk',
+                      style: const TextStyle(color: Renk.soluk, fontSize: 12.5)),
+                  const Spacer(),
+                  PopupMenuButton<String>(
+                    tooltip: 'Sırala',
+                    initialValue: sira,
+                    onSelected: (k) => s.setAyar('portfoy_sirala', k),
+                    itemBuilder: (_) => [
+                      for (final e in portfoySiralari.entries)
+                        PopupMenuItem(value: e.key, child: Text(e.value)),
+                    ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.swap_vert_rounded, size: 18, color: Renk.lacivert),
+                        const SizedBox(width: 4),
+                        Text(portfoySiralari[sira]!,
+                            style: const TextStyle(
+                                color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 13)),
+                        const Icon(Icons.arrow_drop_down, color: Renk.lacivert),
+                      ]),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (list.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: BosEkran('Henüz mülk yok.\nSağ alttaki + düğmesiyle ilk mülkünü ekle.'),
+            )
+          else if (izgara)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  mainAxisExtent: 208,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => MulkKutusu(list[i], now: now, onTap: () => ac(list[i])),
+                  childCount: list.length,
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => MulkSatiri(list[i], now: now, onTap: () => ac(list[i])),
+                  childCount: list.length,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Mülk türüne göre küçük simge (fotoğraf yoksa yer tutucuda görünür).
+IconData _turSimgesi(String tur) => switch (anaTur(tur)) {
+      'isyeri' => Icons.storefront_outlined,
+      'arsa' => Icons.terrain_outlined,
+      _ => Icons.apartment_outlined,
+    };
+
+/// Listede ve ızgarada ortak küçük resim: ilk fotoğraf, yoksa tür simgesi.
+class _Kucuk extends StatelessWidget {
+  const _Kucuk(this.m, {this.boyut, this.yukseklik});
+  final Mulk m;
+  final double? boyut, yukseklik;
+
+  @override
+  Widget build(BuildContext context) {
+    final fotoVar = m.fotolar.isNotEmpty && FotoDeposu.destekli;
+    return SizedBox(
+      width: boyut ?? double.infinity,
+      height: boyut ?? yukseklik,
+      child: Stack(fit: StackFit.expand, children: [
+        if (fotoVar)
+          MulkFoto(m.fotolar.first.ad, onizleme: true)
+        else
+          Container(
+            color: Renk.notrAcik,
+            alignment: Alignment.center,
+            child: Icon(_turSimgesi(m.tur), color: Renk.soluk, size: 28),
+          ),
+        if (m.fotolar.length > 1 && FotoDeposu.destekli)
+          Positioned(
+            right: 4,
+            bottom: 4,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration:
+                  BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.photo_library_outlined, size: 11, color: Colors.white),
+                const SizedBox(width: 3),
+                Text('${m.fotolar.length}',
+                    style: const TextStyle(
+                        color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Fiyat satırının sağındaki küçük göstergeler: yetki, video sayısı, durum.
+List<Widget> _gostergeler(Mulk m, DateTime now) {
+  final bitiyor = m.yetkiBitis != null && m.yetkiBitis!.difference(now).inDays <= 30;
+  return [
+    if (bitiyor && m.durum == 'aktif')
+      const Padding(
+        padding: EdgeInsets.only(left: 4),
+        child: Hap('Yetki bitiyor', ton: HapTonu.kirmizi),
+      ),
+    if (m.videolar.isNotEmpty && FotoDeposu.destekli)
+      Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.videocam_outlined, size: 16, color: Renk.soluk),
+          const SizedBox(width: 2),
+          Text('${m.videolar.length}', style: const TextStyle(color: Renk.soluk, fontSize: 12)),
+        ]),
+      ),
+    Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: Hap(
+          m.kapandi ? (_durumlar[m.durum] ?? m.durum) : (_islemler[m.islem] ?? m.islem),
+          ton: m.kapandi ? HapTonu.notr : HapTonu.lacivert),
+    ),
+  ];
+}
+
+String _fiyatMetni(Mulk m) => '${tl(m.fiyat)}${m.islem == 'kiralik' ? ' / ay' : ''}';
+
+/// Liste görünümü: solda küçük resim, sağda başlık, konum, fiyat. Bir ekrana 5-6 mülk sığar.
+class MulkSatiri extends StatelessWidget {
+  const MulkSatiri(this.m, {super.key, required this.now, required this.onTap});
+  final Mulk m;
+  final DateTime now;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Kart(
+      onTap: onTap,
+      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          ClipRRect(borderRadius: BorderRadius.circular(10), child: _Kucuk(m, boyut: 76)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: SizedBox(
+              height: 76,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(m.baslik,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  Text('${m.konum.isEmpty ? '' : '${m.konum} · '}${m.olcuMetni}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Renk.soluk, fontSize: 12.5)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(_fiyatMetni(m), style: Yazi.fiyat.copyWith(fontSize: 17)),
+                        ),
+                      ),
+                      ..._gostergeler(m, now),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Izgara görünümü: üstte resim, altta başlık ve fiyat; iki sütun.
+class MulkKutusu extends StatelessWidget {
+  const MulkKutusu(this.m, {super.key, required this.now, required this.onTap});
+  final Mulk m;
+  final DateTime now;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Kart(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      margin: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Kucuk(m, yukseklik: 100),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(m.baslik,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14, height: 1.2)),
+                        Text(m.konum.isEmpty ? m.olcuMetni : m.konum,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Renk.soluk, fontSize: 12)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(_fiyatMetni(m), style: Yazi.fiyat.copyWith(fontSize: 16)),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Hap(
+                            m.kapandi
+                                ? (_durumlar[m.durum] ?? m.durum)
+                                : (_islemler[m.islem] ?? m.islem),
+                            ton: m.kapandi ? HapTonu.notr : HapTonu.lacivert),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -173,7 +457,7 @@ class MulkDetailScreen extends StatelessWidget {
         telefon: s.telefon,
         imza: !s.isPro,
       );
-      await PdfService.shareBytes(b, 'sunum.pdf', text: m.baslik);
+      await PdfService.shareBytes(b, 'Sunum - ${m.baslik}', text: m.baslik);
     } catch (e) {
       if (context.mounted) snack(context, 'PDF oluşturulamadı: $e');
     }
@@ -260,6 +544,9 @@ class MulkDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+          // Fiyat kartı en üstte; fotoğraf ve videolar hemen altında (eskiden fiyat videoların altında kalıyordu).
+          FotoGaleri(fotolar: m.fotolar),
+          VideoBolumu(videolar: m.videolar),
           Kart(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             margin: EdgeInsets.zero,
@@ -387,6 +674,11 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   final _kapanis = TextEditingController();
   final _koord = TextEditingController();
   final _notlar = TextEditingController();
+  late final List<String> _ilkVideolar;
+  final _yeniVideolar = <String>[]; // bu oturumda eklenenler (kaydedilmezse silinir)
+  late final List<String> _ilkFotolar; // düzenleme açıldığındaki fotoğraflar
+  final _yeniFotolar = <String>[]; // bu oturumda eklenenler (kaydedilmezse silinir)
+  bool _kaydedildi = false;
 
   @override
   void initState() {
@@ -398,6 +690,8 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _il.text = _m.il;
     _ilce.text = _m.ilce;
     _mahalle.text = _m.mahalle;
+    _ilkFotolar = [for (final f in _m.fotolar) f.ad];
+    _ilkVideolar = [for (final v in _m.videolar) v.ad];
     _sokak.text = _m.sokak;
     _ada.text = _m.ada;
     _parsel.text = _m.parsel;
@@ -421,6 +715,8 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     ]) {
       c.dispose();
     }
+    // Kaydetmeden çıkıldıysa bu oturumda eklenen dosyalar yetim kalmasın.
+    if (!_kaydedildi) FotoDeposu.silHepsini([..._yeniFotolar, ..._yeniVideolar]);
     super.dispose();
   }
 
@@ -495,6 +791,13 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       await showPaywall(context, reason: err);
       return;
     }
+    _kaydedildi = true;
+    // Düzenlemede kaldırılan fotoğrafların dosyaları silinir.
+    await FotoDeposu.silHepsini([
+      ..._ilkFotolar.where((a) => !_m.fotolar.any((f) => f.ad == a)),
+      ..._ilkVideolar.where((a) => !_m.videolar.any((v) => v.ad == a)),
+    ]);
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -513,6 +816,42 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             textField(_baslik, 'Başlık', required: true),
+            MedyaBaslik('Fotoğraflar', _m.fotolar.length, FotoDeposu.enCok),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text(
+                  'Fotoğraf ve videolar yalnızca bu telefonda saklanır. Kaybolmaması için '
+                  'Profil > Yedek al ile düzenli yedekleyin.',
+                  style: TextStyle(fontSize: 12, color: Renk.soluk)),
+            ),
+            for (final t in medyaTurleri.keys)
+              FotoSecici(
+                tur: t,
+                fotolar: _m.fotolar,
+                onEklendi: (adlar, tur) => setState(() {
+                  _m.fotolar.addAll([for (final a in adlar) MedyaKaydi(a, tur)]);
+                  _yeniFotolar.addAll(adlar);
+                }),
+                onKaldirildi: (ad) => setState(() {
+                  _m.fotolar.removeWhere((f) => f.ad == ad);
+                  // Bu oturumda eklenip hemen kaldırılan dosya hemen silinebilir.
+                  if (_yeniFotolar.remove(ad)) FotoDeposu.sil(ad);
+                }),
+              ),
+            MedyaBaslik('Videolar', _m.videolar.length, FotoDeposu.enCokVideo),
+            for (final t in medyaTurleri.keys)
+              VideoSecici(
+                tur: t,
+                videolar: _m.videolar,
+                onEklendi: (ad, tur) => setState(() {
+                  _m.videolar.add(MedyaKaydi(ad, tur));
+                  _yeniVideolar.add(ad);
+                }),
+                onKaldirildi: (ad) => setState(() {
+                  _m.videolar.removeWhere((v) => v.ad == ad);
+                  if (_yeniVideolar.remove(ad)) FotoDeposu.sil(ad);
+                }),
+              ),
             ChipSelect(
                 label: 'Tür',
                 options: _turlar,
@@ -613,7 +952,12 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
               onTap: _pickOwner,
             ),
             const SizedBox(height: 8),
-            textField(_koord, 'Koordinat (Haritalar\'dan kopyala: 41.0082, 28.9784)'),
+            textField(_koord, 'Koordinat (Haritalar\'dan kopyala: 41.0082, 28.9784)',
+                // Hatalı koordinat alanın altında gösterilir; eskiden yalnızca altta kısa bir
+                // bildirim çıkıyor, kaydet sessizce reddediliyordu.
+                validator: (v) => (v == null || v.trim().isEmpty || parseLatLng(v.trim()) != null)
+                    ? null
+                    : 'Biçim: 41.0082, 28.9784 (Türkiye içinde). Boş da bırakabilirsiniz.'),
             textField(_notlar, 'Notlar', lines: 3),
           ],
         ),

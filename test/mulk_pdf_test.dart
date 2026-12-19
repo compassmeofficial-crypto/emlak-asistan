@@ -48,4 +48,22 @@ void main() {
       File('${dir.path}/$ad.pdf').writeAsBytesSync(b);
     }
   });
+
+  group('PdfService.pdfAdi', () {
+    test('her zaman .pdf ile biter, uzantı çiftlenmez', () {
+      expect(PdfService.pdfAdi('sunum'), 'sunum.pdf');
+      expect(PdfService.pdfAdi('sunum.pdf'), 'sunum.pdf');
+      expect(PdfService.pdfAdi('Sunum.PDF'), 'Sunum.pdf');
+    });
+
+    test('özel karakterler atılır, Türkçe harfler kalır', () {
+      expect(PdfService.pdfAdi('Sunum - Şişli 3+1 / "Daire" & Ofis'), 'Sunum - Şişli 31 Daire Ofis.pdf');
+    });
+
+    test('boş ad ve çok uzun ad güvenli kalır', () {
+      expect(PdfService.pdfAdi('  '), 'sunum.pdf');
+      expect(PdfService.pdfAdi('///'), 'sunum.pdf');
+      expect(PdfService.pdfAdi('a' * 200).length, lessThanOrEqualTo(64));
+    });
+  });
 }

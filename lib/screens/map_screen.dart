@@ -109,7 +109,8 @@ class _MapScreenState extends State<MapScreen> {
                     if (!mounted || _nokta != p) return;
                     setState(() => _konum = v.bul(p.latitude, p.longitude));
                   }).catchError((Object e) {
-                    if (mounted) snack(context, 'İlçe verisi okunamadı: $e');
+                    if (!mounted) return;
+                    snack(this.context, 'İlçe verisi okunamadı: $e');
                   });
                 },
               ),
@@ -450,7 +451,18 @@ class _AramaCubuguState extends State<_AramaCubugu> {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: 'İl veya ilçe ara',
-            prefixIcon: const Icon(Icons.search, color: Renk.lacivert),
+            prefixIcon: IconButton(
+              tooltip: 'Ara',
+              icon: const Icon(Icons.search, color: Renk.lacivert),
+              onPressed: () {
+                final r = _veri?.ara(_c.text, sinir: 1) ?? const <YerSonuc>[];
+                if (r.isEmpty) {
+                  snack(context, _c.text.trim().isEmpty ? 'Bir il veya ilçe yazın.' : 'Eşleşen il veya ilçe bulunamadı.');
+                } else {
+                  _sec(r.first);
+                }
+              },
+            ),
             suffixIcon: _c.text.isEmpty
                 ? null
                 : IconButton(

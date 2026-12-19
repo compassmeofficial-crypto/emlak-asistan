@@ -48,6 +48,13 @@ jobs:
           grep -n 'android:label' android/app/src/main/AndroidManifest.xml
           cp -r android_ikon/res/* android/app/src/main/res/
           ls android/app/src/main/res/mipmap-anydpi-v26
+      - name: Test imza anahtarini yerlestir
+        run: |
+          # Her derlemede ayni imza olsun diye: Android, imzasi degisen APK'yi ustune kurmaz.
+          # Bu anahtar YALNIZCA test APK'si icindir (sifresi 'android'); Play Store anahtari degildir ve repoya girmez.
+          mkdir -p ~/.android
+          cp tool/test-imza.p12 ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android | tail -2
       - run: flutter pub get
       - name: Release APK derle
         run: |

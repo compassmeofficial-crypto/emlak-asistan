@@ -333,7 +333,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
         resmiVeri: resmi,
         imza: !s.isPro,
       );
-      await PdfService.shareBytes(bytes, 'degerleme.pdf', text: temp.baslik);
+      await PdfService.shareBytes(bytes, 'Değerleme - ${temp.baslik}', text: temp.baslik);
     } catch (e) {
       if (mounted) snack(context, 'PDF oluşturulamadı: $e');
     }
@@ -430,7 +430,10 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 color: Theme.of(context).colorScheme.errorContainer,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text(r.explanation.join('\n')),
+                  child: Text(r.explanation.join('\n'),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                          fontWeight: FontWeight.w600)),
                 ),
               )
             else

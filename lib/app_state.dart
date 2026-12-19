@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'db.dart';
+import 'foto.dart';
 import 'emsal_bank.dart';
 import 'matching.dart';
 import 'models.dart';
@@ -30,6 +31,7 @@ class AppState extends ChangeNotifier {
   Map<String, String> ayar = {};
 
   bool get isPro => ayar['pro'] == '1';
+  DateTime? get sonYedek => DateTime.tryParse(ayar['son_yedek'] ?? '');
   String get adSoyad => ayar['ad'] ?? '';
   String get ofis => ayar['ofis'] ?? '';
   String get telefon => ayar['telefon'] ?? '';
@@ -84,12 +86,17 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> deleteMulk(int id) async {
+    final silinecek = <String>[
+      for (final f in mulkById(id)?.fotolar ?? const <MedyaKaydi>[]) f.ad,
+      for (final v in mulkById(id)?.videolar ?? const <MedyaKaydi>[]) v.ad,
+    ];
     await db.delete('mulk', id);
     await db.db.delete('degerleme', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.delete('hatirlatici', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.delete('aktivite', where: 'mulk_id = ?', whereArgs: [id]);
     await db.db.update('randevu', {'mulk_id': null}, where: 'mulk_id = ?', whereArgs: [id]);
+    await FotoDeposu.silHepsini(silinecek);
     await load();
   }
 
@@ -236,8 +243,11 @@ class AppState extends ChangeNotifier {
   Future<String?> degerlemeHakkiMesaji() async {
     if (isPro) return null;
     final now = DateTime.now();
-    final used =
+    final sayilan =
         await db.countSince('degerleme', 'tarih', DateTime(now.year, now.month));
+    // Mülk silinince değerlemeleri de silinir; sayaç ayrıca tutulur ki hak geri gelmesin.
+    final sayac = int.tryParse(ayar[_degerlemeSayacAnahtari(now)] ?? '') ?? 0;
+    final used = sayilan > sayac ? sayilan : sayac;
     if (used >= freeDegerlemeAylik) {
       return 'Ücretsiz planda ayda $freeDegerlemeAylik değerleme yapılabilir. '
           'Sınırsız değerleme için Pro\'ya geçin.';
@@ -245,8 +255,13 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  static String _degerlemeSayacAnahtari(DateTime t) =>
+      'degerleme_sayac_${t.year}-${t.month.toString().padLeft(2, '0')}';
+
   Future<void> kaydetDegerleme(DegerlemeKaydi k, {List<EmsalVeri>? emsaller}) async {
     await db.insert('degerleme', k.toMap());
+    final anahtar = _degerlemeSayacAnahtari(DateTime.now());
+    await setAyar(anahtar, '${(int.tryParse(ayar[anahtar] ?? '') ?? 0) + 1}');
     if (k.mulkId != null && emsaller != null) {
       await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [k.mulkId]);
       final now = DateTime.now();

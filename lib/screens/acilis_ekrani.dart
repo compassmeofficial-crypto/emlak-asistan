@@ -230,7 +230,6 @@ class _Imza extends StatelessWidget {
     fontFamily: 'GreatVibes',
     fontSize: 38,
     height: 1.1,
-    color: Colors.white,
   );
 
   @override
@@ -244,51 +243,47 @@ class _Imza extends StatelessWidget {
       textDirection: TextDirection.ltr,
     )..layout();
     final w = tp.width + 28, h = tp.height + 12;
-    final kenar = yazi * 1.12; // yumuşak yazım kenarı
     final parilti = ((t - _yazSon) / (1 - _yazSon)).clamp(0.0, 1.0);
     final c = parilti * 1.4 - 0.2;
     double k(double v) => v.clamp(0.0, 1.0);
+    final rect = Rect.fromLTWH(0, 0, tp.width, tp.height);
 
+    // ShaderMask kullanılmaz: iç içe maskeler bazı telefonlarda yazıyı siliyor ya da leke bırakıyordu.
+    // Altın renk ve parıltı, yazının kendi boyasına (foreground shader) verilir.
     final glow = (0.35 + 0.65 * yazi) * (bitti ? 0.75 + 0.25 * nabiz : 1.0);
-    Widget metin = Text(
-      kImza,
-      key: const ValueKey('acilis-imza'),
-      style: _stil.copyWith(shadows: [
-        Shadow(color: const Color(0xFFE9B94E).withValues(alpha: 0.85 * glow), blurRadius: 8 + 10 * nabiz),
-        Shadow(color: const Color(0xFFFFD98A).withValues(alpha: 0.5 * glow), blurRadius: 22),
-      ]),
-    );
-    metin = ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (r) => const LinearGradient(
+    final altin = Paint()
+      ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [Color(0xFFFFE9A8), Color(0xFFE9B94E), Color(0xFFB98A2C), Color(0xFFF6D88A)],
         stops: [0, 0.4, 0.75, 1],
-      ).createShader(r),
-      child: metin,
-    );
-    if (parilti > 0 && parilti < 1) {
-      metin = ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (r) => LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: const [Color(0x00FFFFFF), Color(0xCCFFFFFF), Color(0x00FFFFFF)],
-          stops: [k(c - 0.1), k(c), k(c + 0.1)],
-        ).createShader(r),
-        child: metin,
-      );
-    }
+      ).createShader(rect);
+    Widget metin = Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+      Text(
+        kImza,
+        key: const ValueKey('acilis-imza'),
+        style: _stil.copyWith(foreground: altin, shadows: [
+          Shadow(color: const Color(0xFFE9B94E).withValues(alpha: 0.85 * glow), blurRadius: 8 + 10 * nabiz),
+          Shadow(color: const Color(0xFFFFD98A).withValues(alpha: 0.5 * glow), blurRadius: 22),
+        ]),
+      ),
+      if (parilti > 0 && parilti < 1)
+        Text(
+          kImza,
+          style: _stil.copyWith(
+            foreground: Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: const [Color(0x00FFFFFF), Color(0xCCFFFFFF), Color(0x00FFFFFF)],
+                stops: [k(c - 0.1), k(c), k(c + 0.1)],
+              ).createShader(rect),
+          ),
+        ),
+    ]);
+    // Yazılma: soldan sağa açılan kesim. Dikeyde ve bitince yatayda pay bırakılır ki parlama kesilmesin.
     if (!bitti) {
-      metin = ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (r) => LinearGradient(
-          colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
-          stops: [0, k(kenar - 0.12), k(kenar)],
-        ).createShader(r),
-        child: metin,
-      );
+      metin = ClipRect(clipper: _SolKesim(yazi), child: metin);
     }
     return Semantics(
       label: kImza,
@@ -319,4 +314,19 @@ class _Imza extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Soldan [oran] kadarını gösterir; üst, alt ve sol taraf parlama için geniş tutulur.
+class _SolKesim extends CustomClipper<Rect> {
+  const _SolKesim(this.oran);
+  final double oran;
+
+  @override
+  Rect getClip(Size size) {
+    const pay = 40.0;
+    return Rect.fromLTRB(-pay, -pay, size.width * oran + (oran >= 1 ? pay : 0), size.height + pay);
+  }
+
+  @override
+  bool shouldReclip(_SolKesim old) => old.oran != oran;
 }

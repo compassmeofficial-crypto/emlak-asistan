@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart' show Color, Colors, IconData, Icons;
+import 'dart:convert';
+
+import 'package:flutter/material.dart' show Color, IconData, Icons;
 bool _b(Object? v) => v == 1 || v == true;
 int _i(bool v) => v ? 1 : 0;
 DateTime? _d(Object? v) => v == null ? null : DateTime.tryParse(v as String);
@@ -33,6 +35,18 @@ String anaTur(String tur) {
   }
 }
 
+/// Fotoğraf/video kategorileri. "Genel", kategori seçmeden eklenenlerin yeridir.
+const Map<String, String> medyaTurleri = {'genel': 'Genel', 'ic': 'İç mekan', 'dis': 'Dış mekan'};
+
+/// Bir mülkün fotoğrafı ya da videosu: cihazdaki dosya adı ve kategorisi ('genel', 'ic', 'dis').
+class MedyaKaydi {
+  const MedyaKaydi(this.ad, this.tur);
+  final String ad;
+  final String tur;
+
+  Map<String, String> toMap() => {'ad': ad, 'tur': tur};
+}
+
 class Mulk {
   Mulk({
     this.id,
@@ -43,6 +57,8 @@ class Mulk {
     this.ilce = '',
     this.mahalle = '',
     this.sokak = '',
+    List<MedyaKaydi>? fotolar,
+    List<MedyaKaydi>? videolar,
     this.ada = '',
     this.parsel = '',
     this.enlem,
@@ -62,13 +78,21 @@ class Mulk {
     this.kapanisFiyat,
     this.kapanisTarih,
     DateTime? olusturma,
-  }) : olusturma = olusturma ?? DateTime.now();
+  })  : fotolar = fotolar ?? <MedyaKaydi>[],
+        videolar = videolar ?? <MedyaKaydi>[],
+        olusturma = olusturma ?? DateTime.now();
 
   int? id;
   String baslik;
   String tur; // daire, arsa, isyeri
   String islem; // satilik, kiralik
   String il, ilce, mahalle, sokak, ada, parsel;
+
+  /// Fotoğraflar: cihazdaki dosya adı ve kategori (klasör: uygulama belgeleri/mulk_foto).
+  List<MedyaKaydi> fotolar;
+
+  /// Tanıtım videoları (süre sınırı yok; genel / iç mekan / dış mekan).
+  List<MedyaKaydi> videolar;
   double? enlem, boylam;
   double m2;
   int oda;
@@ -110,6 +134,8 @@ class Mulk {
         'ilce': ilce,
         'mahalle': mahalle,
         'sokak': sokak,
+        'fotolar': jsonEncode([for (final f in fotolar) f.toMap()]),
+        'videolar': jsonEncode([for (final v in videolar) v.toMap()]),
         'ada': ada,
         'parsel': parsel,
         'enlem': enlem,
@@ -140,6 +166,8 @@ class Mulk {
         ilce: (m['ilce'] as String?) ?? '',
         mahalle: (m['mahalle'] as String?) ?? '',
         sokak: (m['sokak'] as String?) ?? '',
+        fotolar: _medyaCoz(m['fotolar']),
+        videolar: _medyaCoz(m['videolar']),
         ada: (m['ada'] as String?) ?? '',
         parsel: (m['parsel'] as String?) ?? '',
         enlem: (m['enlem'] as num?)?.toDouble(),
@@ -471,4 +499,38 @@ class Randevu {
     }
     return en;
   }
+
+  /// [simdi] ile aynı güne düşen, yapılmadı işaretli randevular (saati geçmiş olanlar dahil), saate göre.
+  static List<Randevu> bugunBekleyenler(Iterable<Randevu> hepsi, DateTime simdi) {
+    final l = [
+      for (final r in hepsi)
+        if (!r.yapildi &&
+            r.baslangic.year == simdi.year &&
+            r.baslangic.month == simdi.month &&
+            r.baslangic.day == simdi.day)
+          r
+    ]..sort((a, b) => a.baslangic.compareTo(b.baslangic));
+    return l;
+  }
+}
+
+/// Veritabanındaki medya listesini okur. Eski kayıtlarda yalnızca dosya adı bulunur
+/// (["a.jpg"]); onlar "genel" sayılır. Bozuk ya da boşsa boş liste döner.
+List<MedyaKaydi> _medyaCoz(Object? ham) {
+  if (ham is! String || ham.isEmpty) return <MedyaKaydi>[];
+  try {
+    final j = jsonDecode(ham);
+    if (j is! List) return <MedyaKaydi>[];
+    final liste = <MedyaKaydi>[];
+    for (final e in j) {
+      if (e is String && e.isNotEmpty) {
+        liste.add(MedyaKaydi(e, 'genel'));
+      } else if (e is Map && e['ad'] is String && (e['ad'] as String).isNotEmpty) {
+        final t = e['tur'];
+        liste.add(MedyaKaydi(e['ad'] as String, medyaTurleri.containsKey(t) ? t as String : 'genel'));
+      }
+    }
+    return liste;
+  } catch (_) {}
+  return <MedyaKaydi>[];
 }
