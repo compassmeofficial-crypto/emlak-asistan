@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../app_state.dart';
 import '../matching.dart';
 import '../models.dart';
+import '../theme.dart';
+import '../ui.dart';
 import '../widgets.dart';
 import 'paywall.dart';
 import 'portfolio_screen.dart';
@@ -87,16 +89,37 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     itemCount: list.length,
                     itemBuilder: (context, i) {
                       final m = list[i];
-                      return Card(
-                        child: ListTile(
-                          title: Text(m.ad),
-                          subtitle: Text(
-                              '${musteriTurleri[m.tur]} · ${asamalar[m.asama]}'
-                              '${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}'),
-                          onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => MusteriDetailScreen(id: m.id!))),
+                      return Kart(
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => MusteriDetailScreen(id: m.id!))),
+                        child: Row(
+                          children: [
+                            Avatar(m.ad),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(m.ad,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 16)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                      '${musteriTurleri[m.tur]}'
+                                      '${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}',
+                                      style: const TextStyle(
+                                          color: Renk.soluk, fontSize: 13)),
+                                ],
+                              ),
+                            ),
+                            Hap(asamalar[m.asama] ?? m.asama,
+                                ton: m.asama == 'pazarlik'
+                                    ? HapTonu.dolu
+                                    : HapTonu.lacivert),
+                          ],
                         ),
                       );
                     },

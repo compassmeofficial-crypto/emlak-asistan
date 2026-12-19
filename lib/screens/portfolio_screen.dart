@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
 import '../models.dart';
+import '../theme.dart';
+import '../ui.dart';
 import '../services/pdf_service.dart';
 import '../widgets.dart';
 import 'customers_screen.dart';
 import 'paywall.dart';
 import '../emsal_bank.dart';
+import '../ilan_metni.dart';
 import '../matching.dart';
 import 'valuation_screen.dart';
+import 'yatirim_screen.dart';
 
 const _turlar = {'daire': 'Daire', 'arsa': 'Arsa', 'isyeri': 'İşyeri'};
 const _islemler = {'satilik': 'Satılık', 'kiralik': 'Kiralık'};
@@ -92,30 +97,47 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       final m = list[i];
                       final expiring = m.yetkiBitis != null &&
                           m.yetkiBitis!.difference(now).inDays <= 30;
-                      return Card(
-                        child: ListTile(
-                          title: Text(m.baslik),
-                          subtitle: Text(
-                              '${m.konum.isEmpty ? '' : '${m.konum} · '}'
-                              '${m.m2.toStringAsFixed(0)} m² · ${m.oda} oda'
-                              '${m.durum != 'aktif' ? ' · ${_durumlar[m.durum]}' : ''}'),
-                          trailing: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(tl(m.fiyat),
-                                  style: const TextStyle(fontWeight: FontWeight.w600)),
-                              if (expiring)
-                                Text('Yetki bitiyor',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        color: Theme.of(context).colorScheme.error)),
-                            ],
-                          ),
-                          onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => MulkDetailScreen(id: m.id!))),
+                      return Kart(
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => MulkDetailScreen(id: m.id!))),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(m.baslik,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 16)),
+                            const SizedBox(height: 3),
+                            Text(
+                                '${m.konum.isEmpty ? '' : '${m.konum} · '}${m.olcuMetni}',
+                                style: const TextStyle(
+                                    color: Renk.soluk, fontSize: 13)),
+                            const SizedBox(height: 12),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                      '${tl(m.fiyat)}${m.islem == 'kiralik' ? ' / ay' : ''}',
+                                      style: Yazi.fiyat.copyWith(fontSize: 19)),
+                                ),
+                                if (expiring && m.durum == 'aktif')
+                                  const Padding(
+                                    padding: EdgeInsets.only(right: 6),
+                                    child:
+                                        Hap('Yetki bitiyor', ton: HapTonu.kirmizi),
+                                  ),
+                                Hap(
+                                    m.kapandi
+                                        ? (_durumlar[m.durum] ?? m.durum)
+                                        : (_islemler[m.islem] ?? m.islem),
+                                    ton: m.kapandi
+                                        ? HapTonu.notr
+                                        : HapTonu.lacivert),
+                              ],
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -146,6 +168,16 @@ class MulkDetailScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _metin(BuildContext context, AppState s, Mulk m) async {
+    try {
+      final t = IlanMetni.olustur(m,
+          danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro);
+      await Share.share(t, subject: m.baslik);
+    } catch (e) {
+      if (context.mounted) snack(context, 'Paylaşılamadı: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
@@ -161,6 +193,11 @@ class MulkDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(m.baslik, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            tooltip: 'İlan metnini paylaş (WhatsApp)',
+            icon: const Icon(Icons.chat_outlined),
+            onPressed: () => _metin(context, s, m),
+          ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => Navigator.push(context,
@@ -180,26 +217,63 @@ class MulkDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(tl(m.fiyat), style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Renk.lacivert, Renk.lacivertOrta],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(spacing: 8, runSpacing: 6, children: [
+                  Hap(_islemler[m.islem] ?? m.islem,
+                      ton: m.kapandi ? HapTonu.notr : HapTonu.dolu),
+                  Hap(_durumlar[m.durum] ?? m.durum, ton: HapTonu.lacivert),
+                ]),
+                const SizedBox(height: 14),
+                Text('${tl(m.fiyat)}${m.islem == 'kiralik' ? ' / ay' : ''}',
+                    style: Yazi.fiyat.copyWith(fontSize: 32, color: Colors.white)),
+                if (m.konum.isNotEmpty || m.m2 > 0) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                      '${m.konum.isEmpty ? '' : '${m.konum} · '}${m.olcuMetni}',
+                      style: const TextStyle(
+                          color: Color(0xFFB9C6DD), fontSize: 14, height: 1.3)),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Kart(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
           KeyValue('Tür / işlem', '${_turlar[m.tur]} · ${_islemler[m.islem]}'),
-          KeyValue('Durum', _durumlar[m.durum] ?? m.durum),
           if (m.kapandi && m.kapanisFiyat != null) KeyValue('Kapanış fiyatı', tl(m.kapanisFiyat!)),
-          if (m.konum.isNotEmpty) KeyValue('Konum', m.konum),
           if (m.ada.isNotEmpty || m.parsel.isNotEmpty)
             KeyValue('Ada / parsel', '${m.ada} / ${m.parsel}'),
-          KeyValue('Alan', '${m.m2.toStringAsFixed(0)} m²'),
-          KeyValue('Oda', '${m.oda}'),
-          KeyValue('Kat',
-              m.toplamKat == null ? '${m.kat}' : '${m.kat} / ${m.toplamKat}'),
-          KeyValue('Bina yaşı', '${m.binaYasi}'),
-          KeyValue('Asansör / otopark',
-              '${m.asansor ? 'Var' : 'Yok'} / ${m.otopark ? 'Var' : 'Yok'}'),
+          if (m.yapili) ...[
+            KeyValue('Oda', '${m.oda}'),
+            KeyValue('Kat',
+                m.toplamKat == null ? '${m.kat}' : '${m.kat} / ${m.toplamKat}'),
+            KeyValue('Bina yaşı', '${m.binaYasi}'),
+            KeyValue('Asansör / otopark',
+                '${m.asansor ? 'Var' : 'Yok'} / ${m.otopark ? 'Var' : 'Yok'}'),
+          ],
           if (m.yetkiBitis != null) KeyValue('Yetki bitişi', fmtDate(m.yetkiBitis!)),
           if (owner != null)
             KeyValue('Mülk sahibi', '${owner.ad} ${owner.telefon}'),
           if (m.notlar.trim().isNotEmpty) KeyValue('Notlar', m.notlar),
-          const SizedBox(height: 12),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -211,6 +285,14 @@ class MulkDetailScreen extends StatelessWidget {
                         builder: (_) => ValuationScreen(mulk: m))),
                 icon: const Icon(Icons.analytics_outlined),
                 label: const Text('Değerle'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => YatirimScreen(mulk: m))),
+                icon: const Icon(Icons.trending_up),
+                label: const Text('Yatırım sunumu'),
               ),
               OutlinedButton.icon(
                 onPressed: () => _pdf(context, s, m),

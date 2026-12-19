@@ -17,7 +17,8 @@ class BillingService extends ChangeNotifier {
   static const String yearlyId = 'pro_yearly';
 
   final Future<void> Function(bool) onProChanged;
-  final InAppPurchase _iap = InAppPurchase.instance;
+  // Tembel: web demosunda hiç dokunulmazsa eklenti örneği oluşturulmaz.
+  late final InAppPurchase _iap = InAppPurchase.instance;
   StreamSubscription<List<PurchaseDetails>>? _sub;
 
   List<ProductDetails> products = [];

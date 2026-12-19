@@ -10,6 +10,7 @@ import 'screens/profile_screen.dart';
 import 'screens/today_screen.dart';
 import 'screens/tools_screen.dart';
 import 'services/billing.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,10 +41,7 @@ class EmlakApp extends StatelessWidget {
     return MaterialApp(
       title: 'Emlak Asistan',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF0F766E),
-        useMaterial3: true,
-      ),
+      theme: tasarimTemasi(),
       home: const HomeShell(),
     );
   }

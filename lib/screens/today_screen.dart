@@ -3,12 +3,20 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../models.dart';
+import '../theme.dart';
+import '../ui.dart';
 import '../widgets.dart';
 import 'customers_screen.dart';
 import 'portfolio_screen.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
+
+  static String selam(DateTime now) {
+    if (now.hour < 12) return 'Günaydın';
+    if (now.hour < 18) return 'İyi günler';
+    return 'İyi akşamlar';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,68 +43,200 @@ class TodayScreen extends StatelessWidget {
     }
     matches.sort((a, b) => b.value.compareTo(a.value));
 
+    final aktif = s.mulkler.where((m) => m.durum == 'aktif').length;
+    final ad = s.adSoyad.trim();
+    final ilkAd = ad.isEmpty ? '' : ad.split(RegExp(r'\s+')).first;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Bugün')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(fmtDate(now), style: Theme.of(context).textTheme.bodyMedium),
-          const SectionTitle('Hatırlatıcılar'),
-          if (due.isEmpty)
-            const Text('Bugün için bekleyen hatırlatıcı yok.')
-          else
-            for (final h in due)
-              Card(
-                child: CheckboxListTile(
-                  value: h.yapildi,
-                  onChanged: (_) => s.toggleHatirlatici(h),
-                  title: Text(h.metin),
-                  subtitle: Text(
-                      '${s.musteriById(h.musteriId)?.ad ?? 'Genel'} · ${fmtDateTime(h.zaman)}'
-                      '${h.zaman.isBefore(now) ? ' · gecikti' : ''}'),
-                  secondary: h.musteriId == null
-                      ? null
-                      : IconButton(
-                          icon: const Icon(Icons.chevron_right),
-                          onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      MusteriDetailScreen(id: h.musteriId!))),
-                        ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            Text('${selam(now)}${ilkAd.isEmpty ? '' : ','}',
+                style: const TextStyle(color: Renk.soluk, fontSize: 15)),
+            const SizedBox(height: 2),
+            Text(ilkAd.isEmpty ? 'Hoş geldiniz' : ilkAd,
+                style: Yazi.baslik.copyWith(fontSize: 30)),
+            const SizedBox(height: 4),
+            Text(fmtDate(now),
+                style: const TextStyle(color: Renk.soluk, fontSize: 13)),
+            const SizedBox(height: 18),
+            _Ozet(
+              aktif: aktif,
+              musteri: s.musteriler.length,
+              yetki: expiring.length,
+            ),
+            Bolum('Hatırlatıcılar', sayi: due.isEmpty ? null : due.length),
+            if (due.isEmpty)
+              const _Bos('Bugün için bekleyen hatırlatıcı yok.')
+            else
+              for (final h in due)
+                Kart(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+                  child: CheckboxListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    activeColor: Renk.lacivert,
+                    value: h.yapildi,
+                    onChanged: (_) => s.toggleHatirlatici(h),
+                    title: Text(h.metin,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(
+                        '${s.musteriById(h.musteriId)?.ad ?? 'Genel'} · ${fmtDateTime(h.zaman)}'
+                        '${h.zaman.isBefore(now) ? ' · gecikti' : ''}'),
+                    secondary: h.musteriId == null
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.chevron_right),
+                            onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        MusteriDetailScreen(id: h.musteriId!))),
+                          ),
+                  ),
                 ),
-              ),
-          const SectionTitle('Yetki süresi dolacak mülkler (30 gün)'),
-          if (expiring.isEmpty)
-            const Text('Yaklaşan yetki bitişi yok.')
-          else
-            for (final m in expiring)
-              Card(
-                child: ListTile(
-                  title: Text(m.baslik),
-                  subtitle: Text('Bitiş: ${fmtDate(m.yetkiBitis!)}'
-                      '${m.yetkiBitis!.isBefore(now) ? ' · süresi doldu' : ''}'),
+            Bolum('Yetki süresi dolacaklar', sayi: expiring.isEmpty ? null : expiring.length),
+            if (expiring.isEmpty)
+              const _Bos('Önümüzdeki 30 günde biten yetki yok.')
+            else
+              for (final m in expiring)
+                Kart(
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (_) => MulkDetailScreen(id: m.id!))),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(m.baslik,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 15)),
+                            const SizedBox(height: 2),
+                            Text('Bitiş: ${fmtDate(m.yetkiBitis!)}',
+                                style: const TextStyle(
+                                    color: Renk.soluk, fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                      Hap(_kalan(m.yetkiBitis!, now), ton: HapTonu.kirmizi),
+                    ],
+                  ),
                 ),
-              ),
-          const SectionTitle('Müşteri eşleşmesi olan mülkler'),
-          if (matches.isEmpty)
-            const Text('Eşleşme yok. Müşterilere talep ekleyince burada görünür.')
-          else
-            for (final e in matches.take(5))
-              Card(
-                child: ListTile(
-                  title: Text(e.key.baslik),
-                  subtitle: Text('${e.value} müşteri talebine uyuyor'),
+            Bolum('Müşteri eşleşmesi olanlar', sayi: matches.isEmpty ? null : matches.length),
+            if (matches.isEmpty)
+              const _Bos('Eşleşme yok. Müşterilere talep ekleyince burada görünür.')
+            else
+              for (final e in matches.take(5))
+                Kart(
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (_) => MulkDetailScreen(id: e.key.id!))),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(e.key.baslik,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 15)),
+                            const SizedBox(height: 2),
+                            Text(tl(e.key.fiyat),
+                                style: Yazi.fiyat.copyWith(fontSize: 14)),
+                          ],
+                        ),
+                      ),
+                      Hap('${e.value} müşteri', ton: HapTonu.lacivert),
+                    ],
+                  ),
                 ),
-              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _kalan(DateTime bitis, DateTime now) {
+    final g = bitis.difference(now).inDays;
+    if (bitis.isBefore(now)) return 'Süresi doldu';
+    if (g == 0) return 'Bugün bitiyor';
+    return '$g gün kaldı';
+  }
+}
+
+class _Bos extends StatelessWidget {
+  const _Bos(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
+        child: Text(text, style: const TextStyle(color: Renk.soluk)),
+      );
+}
+
+/// Lacivert özet paneli: üç sayı.
+class _Ozet extends StatelessWidget {
+  const _Ozet({required this.aktif, required this.musteri, required this.yetki});
+  final int aktif, musteri, yetki;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget hucre(String etiket, int n, {bool uyari = false}) => Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$n',
+                  style: TextStyle(
+                      fontFamily: Yazi.serif,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 34,
+                      height: 1.1,
+                      color: uyari && n > 0
+                          ? const Color(0xFFFF8A9A)
+                          : Colors.white)),
+              const SizedBox(height: 4),
+              Text(etiket,
+                  style: const TextStyle(
+                      color: Color(0xFFB9C6DD), fontSize: 12, height: 1.2)),
+            ],
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      decoration: BoxDecoration(
+        color: Renk.lacivert,
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Renk.lacivert, Renk.lacivertOrta],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('PORTFÖYÜN',
+              style: TextStyle(
+                  color: Color(0xFFB9C6DD),
+                  fontSize: 11,
+                  letterSpacing: 1.6,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              hucre('Aktif mülk', aktif),
+              hucre('Müşteri', musteri),
+              hucre('Yetkisi biten', yetki, uyari: true),
+            ],
+          ),
         ],
       ),
     );
