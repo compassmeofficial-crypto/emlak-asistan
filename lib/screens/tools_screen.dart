@@ -65,9 +65,9 @@ class ToolsScreen extends StatelessWidget {
               L.t('tools.tcmb_konut_fiyat_endeksi_turkiye'),
               const KfeScreen(), Color(0xFF7B5CE0), Color(0xFFA98BFF)),
           const SizedBox(height: 6),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(4, 8, 4, 8),
-            child: Text('HESAPLAYICILAR',
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+            child: Text(L.t('tools.hesaplayicilar'),
                 style: TextStyle(fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Renk.soluk)),
           ),
           arac(Icons.account_balance_rounded, L.t('tools.kredi_ve_taksit'),

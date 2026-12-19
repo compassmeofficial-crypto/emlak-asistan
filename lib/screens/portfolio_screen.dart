@@ -617,7 +617,7 @@ class MulkDetailScreen extends StatelessWidget {
                 child: ListTile(
                   title: Text(s.musteriById(r.talep.musteriId)?.ad ?? '-'),
                   subtitle: Text(
-                      '${r.exact ? '' : 'Yakın eşleşme · '}${r.reasons.join(', ')}'),
+                      '${r.exact ? '' : '${L.t('customers.yakin_eslesme')} · '}${r.reasons.join(L.t('ortak.virgul'))}'),
                   trailing: Text('%${r.score}',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.push(
