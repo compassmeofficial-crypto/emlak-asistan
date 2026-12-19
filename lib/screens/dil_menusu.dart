@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n.dart';
 import '../theme.dart';
 
-/// Ana ekranın üstündeki dil düğmesi: seçili dilin adını gösterir, dokununca dil listesini açar.
+/// Ana ekranın üstündeki dil düğmesi: seçili dilin kısaltmasını ve adını gösterir, dokununca dil listesini açar.
 class DilDugmesi extends StatelessWidget {
   const DilDugmesi({super.key});
 
@@ -15,15 +15,27 @@ class DilDugmesi extends StatelessWidget {
       child: Semantics(
         button: true,
         label: L.t('dil.sec'),
-        child: TextButton.icon(
-          onPressed: () => dilSec(context),
-          icon: const Icon(Icons.language_rounded, size: 20),
-          label: Text(su.yerelAd),
-          style: TextButton.styleFrom(
-            foregroundColor: Renk.lacivert,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            minimumSize: const Size(0, 36),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        child: Material(
+          color: Renk.lacivertAcik,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () => dilSec(context),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 12, 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _DilRozeti(kod: su.kod, secili: true, boyut: 26),
+                  const SizedBox(width: 8),
+                  Text(su.yerelAd,
+                      style: const TextStyle(
+                          color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 14)),
+                  const SizedBox(width: 2),
+                  const Icon(Icons.expand_more_rounded, size: 20, color: Renk.lacivert),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -31,54 +43,196 @@ class DilDugmesi extends StatelessWidget {
   }
 }
 
-/// Dil listesini alttan açar; seçilen dil hemen uygulanır ve hatırlanır.
+/// Dilin iki harfli kısaltmasını gösteren yuvarlak rozet.
+class _DilRozeti extends StatelessWidget {
+  const _DilRozeti({required this.kod, required this.secili, this.boyut = 40});
+  final String kod;
+  final bool secili;
+  final double boyut;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: boyut,
+      height: boyut,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: secili ? Renk.lacivert : Renk.notrAcik,
+      ),
+      child: Text(
+        kod.toUpperCase(),
+        style: TextStyle(
+          color: secili ? Colors.white : Renk.lacivert,
+          fontWeight: FontWeight.w800,
+          fontSize: boyut * 0.36,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+}
+
+/// Dil listesini alttan açar: arama kutusu, her dil için kendi adı + İngilizce adı; seçilen dil
+/// hemen uygulanır ve hatırlanır.
 Future<void> dilSec(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (ctx) => DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.7,
-      minChildSize: 0.4,
-      maxChildSize: 0.95,
-      builder: (_, controller) => Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(L.t('dil.sec'),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              controller: controller,
-              children: [
-                for (final d in kDiller)
-                  ListTile(
-                    // Her dil kendi yazı yönünde gösterilir (ör. Arapça sağdan sola).
-                    title: Directionality(
-                      textDirection: d.sagdanSola ? TextDirection.rtl : TextDirection.ltr,
-                      child: Text(d.yerelAd),
-                    ),
-                    trailing: d.kod == L.kod
-                        ? const Icon(Icons.check_rounded, color: Renk.lacivert)
-                        : null,
-                    selected: d.kod == L.kod,
-                    onTap: () async {
-                      Navigator.of(ctx).pop();
-                      await L.sec(d.kod);
-                    },
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
+    backgroundColor: Renk.zemin,
+    builder: (ctx) => const _DilSecimi(),
   );
+}
+
+class _DilSecimi extends StatefulWidget {
+  const _DilSecimi();
+
+  @override
+  State<_DilSecimi> createState() => _DilSecimiState();
+}
+
+class _DilSecimiState extends State<_DilSecimi> {
+  String _q = '';
+
+  bool _uyar(DilBilgi d) {
+    final q = _q.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return d.yerelAd.toLowerCase().contains(q) ||
+        d.ingilizceAd.toLowerCase().contains(q) ||
+        d.kod.contains(q);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final liste = kDiller.where(_uyar).toList();
+    final alt = MediaQuery.of(context).viewInsets.bottom;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.8,
+      minChildSize: 0.5,
+      maxChildSize: 0.95,
+      builder: (_, controller) => Padding(
+        padding: EdgeInsets.only(bottom: alt),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.language_rounded, color: Renk.lacivert),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(L.t('dil.sec'),
+                        style: const TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.w800, color: Renk.lacivert)),
+                  ),
+                  Text('${kDiller.length}',
+                      style: const TextStyle(color: Renk.soluk, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: TextField(
+                onChanged: (v) => setState(() => _q = v),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: L.t('kfe.ara'),
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  filled: true,
+                  fillColor: Colors.white,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Renk.cizgi),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Renk.cizgi),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: liste.isEmpty
+                  ? const Center(
+                      child: Icon(Icons.search_off_rounded, size: 40, color: Renk.soluk))
+                  : ListView.separated(
+                      controller: controller,
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      itemCount: liste.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (ctx, i) => _DilSatiri(
+                        dil: liste[i],
+                        secili: liste[i].kod == L.kod,
+                        onTap: () async {
+                          Navigator.of(ctx).pop();
+                          await L.sec(liste[i].kod);
+                        },
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DilSatiri extends StatelessWidget {
+  const _DilSatiri({required this.dil, required this.secili, required this.onTap});
+  final DilBilgi dil;
+  final bool secili;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: secili ? Renk.lacivertAcik : Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: secili ? Renk.lacivert : Renk.cizgi, width: secili ? 1.5 : 1),
+          ),
+          child: Row(
+            children: [
+              _DilRozeti(kod: dil.kod, secili: secili),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Her dil kendi yazı yönünde gösterilir (ör. Arapça sağdan sola).
+                    Directionality(
+                      textDirection: dil.sagdanSola ? TextDirection.rtl : TextDirection.ltr,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Text(dil.yerelAd,
+                            textAlign: TextAlign.start,
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w700, color: Renk.lacivert)),
+                      ),
+                    ),
+                    if (dil.ingilizceAd != dil.yerelAd)
+                      Text(dil.ingilizceAd,
+                          style: const TextStyle(fontSize: 12.5, color: Renk.soluk)),
+                  ],
+                ),
+              ),
+              if (secili) const Icon(Icons.check_circle_rounded, color: Renk.lacivert),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// PDF'in hangi dilde hazırlanacağını sordurur (uygulama dilinden bağımsız). Vazgeçilirse null.

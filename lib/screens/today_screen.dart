@@ -13,8 +13,6 @@ import 'customers_screen.dart';
 import 'dil_menusu.dart';
 import 'plan_screen.dart';
 import 'profile_screen.dart';
-import '../yedek.dart';
-import '../yedek_uyari.dart';
 import 'portfolio_screen.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -79,15 +77,6 @@ class TodayScreen extends StatelessWidget {
                   context, MaterialPageRoute(builder: (_) => const PlanScreen())),
               ),
             ),
-            if (yedekHatirlatmaGerekli(
-                s.sonYedek, now, s.mulkler.length + s.musteriler.length)) ...[
-              const SizedBox(height: 12),
-              YedekUyarisi(
-                durum: yedekDurumMetni(s.sonYedek, now),
-                onYedekle: () => Navigator.push(
-                    context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
-              ),
-            ],
             const SizedBox(height: 18),
             KeyedSubtree(
               key: turOzetAnahtari,

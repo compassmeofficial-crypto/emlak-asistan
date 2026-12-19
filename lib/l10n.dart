@@ -11,38 +11,41 @@ import 'package:path_provider/path_provider.dart';
 
 /// Uygulamanın desteklediği bir dil.
 class DilBilgi {
-  const DilBilgi(this.kod, this.yerelAd, {this.sagdanSola = false});
+  const DilBilgi(this.kod, this.yerelAd, this.ingilizceAd, {this.sagdanSola = false});
 
   /// ISO 639-1 dil kodu; JSON dosya adı ve intl yerel adı olarak kullanılır.
   final String kod;
 
   /// Dilin kendi yazısıyla adı (menüde bu görünür).
   final String yerelAd;
+
+  /// Dilin İngilizce adı (menüde ikinci satır ve aramada kullanılır; çevrilmez).
+  final String ingilizceAd;
   final bool sagdanSola;
 }
 
 /// Menüde gösterilen sıra. Türkçe kaynak dildir; diğerleri ondan çevrilir.
 const kDiller = <DilBilgi>[
-  DilBilgi('tr', 'Türkçe'),
-  DilBilgi('en', 'English'),
-  DilBilgi('de', 'Deutsch'),
-  DilBilgi('fr', 'Français'),
-  DilBilgi('es', 'Español'),
-  DilBilgi('it', 'Italiano'),
-  DilBilgi('pt', 'Português'),
-  DilBilgi('ru', 'Русский'),
-  DilBilgi('ar', 'العربية', sagdanSola: true),
-  DilBilgi('fa', 'فارسی', sagdanSola: true),
-  DilBilgi('zh', '中文'),
-  DilBilgi('ja', '日本語'),
-  DilBilgi('ko', '한국어'),
-  DilBilgi('hi', 'हिन्दी'),
-  DilBilgi('id', 'Bahasa Indonesia'),
-  DilBilgi('nl', 'Nederlands'),
-  DilBilgi('pl', 'Polski'),
-  DilBilgi('uk', 'Українська'),
-  DilBilgi('el', 'Ελληνικά'),
-  DilBilgi('az', 'Azərbaycanca'),
+  DilBilgi('tr', 'Türkçe', 'Turkish'),
+  DilBilgi('en', 'English', 'English'),
+  DilBilgi('de', 'Deutsch', 'German'),
+  DilBilgi('fr', 'Français', 'French'),
+  DilBilgi('es', 'Español', 'Spanish'),
+  DilBilgi('it', 'Italiano', 'Italian'),
+  DilBilgi('pt', 'Português', 'Portuguese'),
+  DilBilgi('ru', 'Русский', 'Russian'),
+  DilBilgi('ar', 'العربية', 'Arabic', sagdanSola: true),
+  DilBilgi('fa', 'فارسی', 'Persian', sagdanSola: true),
+  DilBilgi('zh', '中文', 'Chinese (Simplified)'),
+  DilBilgi('ja', '日本語', 'Japanese'),
+  DilBilgi('ko', '한국어', 'Korean'),
+  DilBilgi('hi', 'हिन्दी', 'Hindi'),
+  DilBilgi('id', 'Bahasa Indonesia', 'Indonesian'),
+  DilBilgi('nl', 'Nederlands', 'Dutch'),
+  DilBilgi('pl', 'Polski', 'Polish'),
+  DilBilgi('uk', 'Українська', 'Ukrainian'),
+  DilBilgi('el', 'Ελληνικά', 'Greek'),
+  DilBilgi('az', 'Azərbaycanca', 'Azerbaijani'),
 ];
 
 /// Çeviri sistemi. Metinler `assets/l10n/<dil>.json` dosyalarındadır; anahtar bulunamazsa önce
