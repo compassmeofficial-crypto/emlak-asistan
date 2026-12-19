@@ -159,14 +159,55 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.today_outlined), label: 'Bugün'),
-          NavigationDestination(icon: Icon(Icons.event_note_outlined), label: 'Plan'),
-          NavigationDestination(icon: Icon(Icons.home_work_outlined), label: 'Portföy'),
-          NavigationDestination(icon: Icon(Icons.people_outline), label: 'Müşteriler'),
-          NavigationDestination(icon: Icon(Icons.calculate_outlined), label: 'Araçlar'),
+        destinations: [
+          for (final t in _sekmeler)
+            NavigationDestination(
+              icon: Icon(t.simge, color: t.renk.withValues(alpha: 0.85), size: 26),
+              selectedIcon: _SecilmisSimge(t),
+              label: t.ad,
+            ),
         ],
       ),
+    );
+  }
+}
+
+class _Sekme {
+  const _Sekme(this.ad, this.simge, this.renk, this.renk2);
+  final String ad;
+  final IconData simge;
+  final Color renk; // sekmenin ana rengi
+  final Color renk2; // seçilince gradyanın ikinci rengi
+}
+
+/// Her sekmenin kendi rengi var: seçili değilken renkli dolu ikon, seçilince renkli gradyan kutu.
+const _sekmeler = [
+  _Sekme('Bugün', Icons.wb_sunny_rounded, Color(0xFFF2A516), Color(0xFFFFD04A)),
+  _Sekme('Plan', Icons.event_available_rounded, Color(0xFF2F7BEA), Color(0xFF5AA7FF)),
+  _Sekme('Portföy', Icons.apartment_rounded, Color(0xFF0FA38A), Color(0xFF3CD3B0)),
+  _Sekme('Müşteriler', Icons.groups_rounded, Color(0xFF7B5CE0), Color(0xFFA98BFF)),
+  _Sekme('Araçlar', Icons.calculate_rounded, Color(0xFFE8604C), Color(0xFFFF9A6B)),
+];
+
+class _SecilmisSimge extends StatelessWidget {
+  const _SecilmisSimge(this.t);
+  final _Sekme t;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 46,
+      height: 32,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [t.renk, t.renk2],
+        ),
+        boxShadow: [BoxShadow(color: t.renk.withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(0, 3))],
+      ),
+      child: Icon(t.simge, color: Colors.white, size: 22),
     );
   }
 }

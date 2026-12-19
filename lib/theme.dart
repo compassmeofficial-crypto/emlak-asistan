@@ -77,7 +77,7 @@ ThemeData tasarimTemasi() {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       height: 68,
-      indicatorColor: Renk.lacivertAcik,
+      indicatorColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
             fontFamily: Yazi.sans,
             fontSize: 12,
@@ -85,8 +85,6 @@ ThemeData tasarimTemasi() {
                 s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? Renk.lacivert : Renk.soluk,
           )),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-          color: s.contains(WidgetState.selected) ? Renk.lacivert : Renk.soluk)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
