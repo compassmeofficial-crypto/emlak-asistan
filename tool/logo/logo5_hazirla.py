@@ -112,10 +112,48 @@ def halka_merkezi(im):
 HX, HY = halka_merkezi(emb)
 print('halka merkezi (emblem içinde)', HX, HY, 'emblem', emb.size)
 
+# --- ikona özel varyant: N harfi yok, altın daha parlak, halka daha kalın ---
+from PIL import ImageEnhance
+def ikon_varyanti(e):
+    a = np.array(e)
+    al = a[..., 3]
+    x0, x1 = int(HX) - 35, int(HX) + 35
+    band = al[:, x0:x1].max(axis=1)
+    y = int(np.where(band > 200)[0][0])
+    while y < len(band) and band[y] > 200:
+        y += 1                      # N harfinin bittiği yer
+    a[: y + 2, int(HX) - 60:int(HX) + 60, 3] = 0   # N harfini sil
+    al = a[..., 3]
+    y_uc = int(np.where(al[:, x0:x1].max(axis=1) > 200)[0][0])  # kuzey ibresinin ucu
+    # altını parlat ve doygunlaştır
+    rgb = Image.fromarray(a[..., :3])
+    rgb = ImageEnhance.Color(rgb).enhance(1.30)
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.12)
+    rgb = ImageEnhance.Brightness(rgb).enhance(1.07)
+    a[..., :3] = np.array(rgb)
+    # halka bandını kalınlaştır (premultiplied max filtresi)
+    h, w = al.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot(xx - HX, yy - HY)
+    RR = 260.0
+    bant = np.clip(1 - (np.abs(r - RR) - 26) / 8, 0, 1)
+    af = a[..., 3].astype(float) / 255
+    pre = [Image.fromarray((a[..., c] * af).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)) for c in range(3)]
+    ad = Image.fromarray(a[..., 3]).filter(ImageFilter.MaxFilter(9))
+    pre = np.stack([np.array(c, dtype=float) for c in pre], -1)
+    adf = np.array(ad, dtype=float)
+    unp = np.clip(pre / np.maximum(adf[..., None] / 255, 1e-3), 0, 255)
+    yeni = np.dstack([unp, adf])
+    a = (a * (1 - bant[..., None]) + yeni * bant[..., None]).astype(np.uint8)
+    return Image.fromarray(a, 'RGBA'), HY - y_uc
+
+emb_ikon, UST_MESAFE = ikon_varyanti(emb)
+print('ikon varyantı: kuzey ucu mesafesi', UST_MESAFE)
+
 def yerlestir(tuval, boyut, ust_oran):
     """Halka merkezini tuvalin merkezine koyar; N ucu merkezden boyut*ust_oran uzakta olur."""
-    k = ust_oran * boyut / HY
-    e = emb.resize((max(1, int(emb.width * k)), max(1, int(emb.height * k))), Image.LANCZOS)
+    k = ust_oran * boyut / UST_MESAFE
+    e = emb_ikon.resize((max(1, int(emb_ikon.width * k)), max(1, int(emb_ikon.height * k))), Image.LANCZOS)
     r, g, b, al = e.split()
     keskin = Image.merge('RGB', (r, g, b)).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
     e = Image.merge('RGBA', (*keskin.split(), al))
@@ -145,7 +183,7 @@ for k, px in yog.items():
 fg = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
 for k, px in fg.items():
     tuval = Image.new('RGBA', (px, px), (0, 0, 0, 0))
-    yerlestir(tuval, px, 32 / 108)  # N ucu merkezden 32dp: 66dp güvenli dairenin (33dp) içinde
+    yerlestir(tuval, px, 30 / 108)  # kuzey ucu merkezden 30dp; W/E uçları ~32dp: 66dp güvenli dairenin içinde
     ciz(os.path.join(res, 'mipmap-' + k, 'ic_launcher_foreground.png'), tuval)
 renk = '#%02X%02X%02X' % GRAD[1][1]
 os.makedirs(os.path.join(res, 'drawable'), exist_ok=True)
