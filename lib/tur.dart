@@ -292,6 +292,10 @@ class _TurKarti extends StatelessWidget {
                 if (!son)
                   TextButton(
                     key: const ValueKey('tur-gec'),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(0, 40),
+                    ),
                     onPressed: onGec,
                     child: const Text('Geç'),
                   ),
@@ -299,12 +303,20 @@ class _TurKarti extends StatelessWidget {
                 if (onOnceki != null)
                   OutlinedButton(
                     key: const ValueKey('tur-onceki'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      minimumSize: const Size(0, 40),
+                    ),
                     onPressed: onOnceki,
                     child: const Text('Önceki'),
                   ),
                 const SizedBox(width: 8),
                 FilledButton(
                   key: const ValueKey('tur-sonraki'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    minimumSize: const Size(0, 40),
+                  ),
                   onPressed: onSonraki,
                   child: Text(son ? 'Bitir' : 'Sonraki'),
                 ),
