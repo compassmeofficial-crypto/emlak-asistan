@@ -442,6 +442,7 @@ class _OzetState extends State<_Ozet> with SingleTickerProviderStateMixin {
                   return FractionallySizedBox(
                     alignment: Alignment(-1.6 + 3.2 * k, 0),
                     widthFactor: 0.28,
+                    heightFactor: 1.8,
                     child: Transform.rotate(
                       angle: 0.35,
                       child: Container(
