@@ -89,9 +89,22 @@ bg_img = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
 merkez = tuple(int(x) for x in bg[H // 2, W // 2])
 print('merkez zemin rengi', '#%02X%02X%02X' % merkez)
 
+# İkon zemini: merkezden aydınlık, kenarda koyu lacivert (koyu duvar kağıdında da seçilsin).
+GRAD = [(0.0, (0x2A, 0x6B, 0xBE)), (0.5, (0x14, 0x46, 0x8C)), (1.0, (0x06, 0x20, 0x4A))]
+def gradyan_zemin(boyut):
+    yy, xx = np.mgrid[0:boyut, 0:boyut]
+    d = np.sqrt((xx / boyut - 0.5) ** 2 + (yy / boyut - 0.46) ** 2) / 0.75
+    d = np.clip(d, 0, 1)
+    out = np.zeros((boyut, boyut, 3))
+    for (p0, c0), (p1, c1) in zip(GRAD, GRAD[1:]):
+        m = (d >= p0) & (d <= p1)
+        t = ((d - p0) / (p1 - p0))[m][:, None]
+        out[m] = np.array(c0) * (1 - t) + np.array(c1) * t
+    return Image.fromarray(out.astype(np.uint8))
+
 def emblem_kare(boyut, doluluk):
     """Emblem, zemin üstünde kare tuval; doluluk = emblem yüksekliğinin tuvale oranı."""
-    tuval = bg_img.resize((boyut, boyut), Image.LANCZOS).copy()
+    tuval = gradyan_zemin(boyut)
     h = int(boyut * doluluk)
     w = int(emb.width * h / emb.height)
     e = emb.resize((w, h), Image.LANCZOS)
@@ -117,12 +130,25 @@ for k, px in yog.items():
 fg = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
 for k, px in fg.items():
     tuval = Image.new('RGBA', (px, px), (0, 0, 0, 0))
-    h = int(px * 0.52)  # güvenli bölge (66/108 daire) içinde kalır
+    h = int(px * 0.60)  # squircle/daire maskede kılıç kuyruğu hafif kırpılabilir, gövde güvende
     w = int(emb.width * h / emb.height)
     e = emb.resize((w, h), Image.LANCZOS)
     tuval.paste(e, ((px - w) // 2, (px - h) // 2), e)
     ciz(os.path.join(res, 'mipmap-' + k, 'ic_launcher_foreground.png'), tuval)
-renk = '#%02X%02X%02X' % merkez
+renk = '#%02X%02X%02X' % GRAD[1][1]
+os.makedirs(os.path.join(res, 'drawable'), exist_ok=True)
+open(os.path.join(res, 'drawable', 'ic_launcher_bg.xml'), 'w').write('''<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:centerX="0.5"
+        android:centerY="0.46"
+        android:gradientRadius="75%p"
+        android:startColor="#2A6BBE"
+        android:centerColor="#14468C"
+        android:endColor="#06204A" />
+</shape>
+''')
 xml = os.path.join(res, 'values', 'ic_launcher_background.xml')
 open(xml, 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' % renk)
 print('tamam')
