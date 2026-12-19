@@ -61,7 +61,7 @@ class _PlanScreenState extends State<PlanScreen> {
             _git(_gun.add(Duration(days: v < 0 ? 1 : -1)));
           },
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
             children: [
               const FotoBaslik(
                 foto: 'photo-1623613229313-5e59f698526f',
