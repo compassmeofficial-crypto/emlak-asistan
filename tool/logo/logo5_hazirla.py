@@ -90,7 +90,7 @@ merkez = tuple(int(x) for x in bg[H // 2, W // 2])
 print('merkez zemin rengi', '#%02X%02X%02X' % merkez)
 
 # İkon zemini: merkezden aydınlık, kenarda koyu lacivert (koyu duvar kağıdında da seçilsin).
-GRAD = [(0.0, (0x2A, 0x6B, 0xBE)), (0.5, (0x14, 0x46, 0x8C)), (1.0, (0x06, 0x20, 0x4A))]
+GRAD = [(0.0, (0x03, 0x10, 0x2B)), (0.5, (0x1B, 0x4F, 0x96)), (1.0, (0x2E, 0x78, 0xD0))]
 def gradyan_zemin(boyut):
     yy, xx = np.mgrid[0:boyut, 0:boyut]
     d = np.sqrt((xx / boyut - 0.5) ** 2 + (yy / boyut - 0.46) ** 2) / 0.75
@@ -116,6 +116,9 @@ def yerlestir(tuval, boyut, ust_oran):
     """Halka merkezini tuvalin merkezine koyar; N ucu merkezden boyut*ust_oran uzakta olur."""
     k = ust_oran * boyut / HY
     e = emb.resize((max(1, int(emb.width * k)), max(1, int(emb.height * k))), Image.LANCZOS)
+    r, g, b, al = e.split()
+    keskin = Image.merge('RGB', (r, g, b)).filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
+    e = Image.merge('RGBA', (*keskin.split(), al))
     tuval.paste(e, (int(round(boyut / 2 - HX * k)), int(round(boyut / 2 - HY * k))), e)
 
 def emblem_kare(boyut, ust_oran):
@@ -153,9 +156,9 @@ open(os.path.join(res, 'drawable', 'ic_launcher_bg.xml'), 'w').write('''<?xml ve
         android:centerX="0.5"
         android:centerY="0.46"
         android:gradientRadius="75%p"
-        android:startColor="#2A6BBE"
-        android:centerColor="#14468C"
-        android:endColor="#06204A" />
+        android:startColor="#03102B"
+        android:centerColor="#1B4F96"
+        android:endColor="#2E78D0" />
 </shape>
 ''')
 xml = os.path.join(res, 'values', 'ic_launcher_background.xml')
