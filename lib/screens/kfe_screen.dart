@@ -84,7 +84,7 @@ class _KfeScreenState extends State<KfeScreen> {
             controller: _kaydirma,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
-              _Hero(key: ValueKey('${secili.kod}|$_il'), seri: secili, il: _il),
+              _Hero(key: ValueKey('${secili.kod}|$_il'), seri: secili, il: _il, turkiye: v.turkiye),
               const SizedBox(height: 14),
               _IlAra(
                 onSec: (il, etiket) {
@@ -144,8 +144,9 @@ class _KfeScreenState extends State<KfeScreen> {
 
 /// Üstteki koyu, ışıltılı ana kart: büyük endeks değeri, yıllık değişim, etkileşimli grafik.
 class _Hero extends StatefulWidget {
-  const _Hero({super.key, required this.seri, this.il});
+  const _Hero({super.key, required this.seri, required this.turkiye, this.il});
   final KfeSeri seri;
+  final KfeSeri turkiye;
   final String? il;
 
   @override
@@ -160,6 +161,16 @@ class _HeroState extends State<_Hero> {
     final n = widget.seri.noktalar;
     final adet = math.min(n.length, _aralik + 1);
     return n.sublist(n.length - adet);
+  }
+
+  /// Seçili bölge Türkiye geneli değilse, aynı dönemdeki Türkiye serisi kesikli çizgiyle karşılaştırılır.
+  List<KfeNokta>? get _kiyas {
+    if (widget.seri.kod == widget.turkiye.kod) return null;
+    final secili = _noktalar;
+    final tr = {for (final p in widget.turkiye.noktalar) p.ayNo: p};
+    final liste = [for (final p in secili) tr[p.ayNo]];
+    if (liste.any((p) => p == null)) return null;
+    return [for (final p in liste) p!];
   }
 
   @override
@@ -254,7 +265,16 @@ class _HeroState extends State<_Hero> {
             Text('${_donem(s.son!)} · TCMB endeks değeri',
                 style: const TextStyle(color: Colors.white60, fontSize: 12)),
             const SizedBox(height: 14),
-            SizedBox(height: 190, child: _Grafik(noktalar: _noktalar)),
+            SizedBox(height: 190, child: _Grafik(noktalar: _noktalar, kiyas: _kiyas)),
+            if (_kiyas != null)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  _Efsane(Color(0xFFE9B94E), false, 'Seçili bölge'),
+                  SizedBox(width: 16),
+                  _Efsane(Colors.white70, true, 'Türkiye geneli'),
+                ]),
+              ),
             const SizedBox(height: 10),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               for (final a in _araliklar)
@@ -281,6 +301,45 @@ class _HeroState extends State<_Hero> {
       ),
     );
   }
+}
+
+class _Efsane extends StatelessWidget {
+  const _Efsane(this.renk, this.kesikli, this.metin);
+  final Color renk;
+  final bool kesikli;
+  final String metin;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          width: 22,
+          height: 3,
+          child: CustomPaint(painter: _EfsaneCizgi(renk, kesikli)),
+        ),
+        const SizedBox(width: 6),
+        Text(metin, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+      ]);
+}
+
+class _EfsaneCizgi extends CustomPainter {
+  const _EfsaneCizgi(this.renk, this.kesikli);
+  final Color renk;
+  final bool kesikli;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final p = Paint()..color = renk..strokeWidth = 2.4..strokeCap = StrokeCap.round;
+    if (!kesikli) {
+      c.drawLine(Offset(0, s.height / 2), Offset(s.width, s.height / 2), p);
+      return;
+    }
+    for (var x = 0.0; x < s.width; x += 7) {
+      c.drawLine(Offset(x, s.height / 2), Offset(math.min(x + 4, s.width), s.height / 2), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _EfsaneCizgi o) => o.renk != renk || o.kesikli != kesikli;
 }
 
 class _YillikRozet extends StatelessWidget {
@@ -374,8 +433,9 @@ class _Degisim extends StatelessWidget {
 
 /// Çizilerek açılan, parmakla gezilebilen çizgi grafik.
 class _Grafik extends StatefulWidget {
-  const _Grafik({required this.noktalar});
+  const _Grafik({required this.noktalar, this.kiyas});
   final List<KfeNokta> noktalar;
+  final List<KfeNokta>? kiyas;
 
   @override
   State<_Grafik> createState() => _GrafikState();
@@ -420,7 +480,7 @@ class _GrafikState extends State<_Grafik> with SingleTickerProviderStateMixin {
           animation: _c,
           builder: (_, __) => CustomPaint(
             size: Size.infinite,
-            painter: _Cizgi(widget.noktalar, Curves.easeOutCubic.transform(_c.value), _secili),
+            painter: _Cizgi(widget.noktalar, Curves.easeOutCubic.transform(_c.value), _secili, widget.kiyas),
           ),
         ),
       );
@@ -429,7 +489,8 @@ class _GrafikState extends State<_Grafik> with SingleTickerProviderStateMixin {
 }
 
 class _Cizgi extends CustomPainter {
-  _Cizgi(this.n, this.ilerleme, this.secili);
+  _Cizgi(this.n, this.ilerleme, this.secili, [this.kiyas]);
+  final List<KfeNokta>? kiyas;
   final List<KfeNokta> n;
   final double ilerleme;
   final int? secili;
@@ -446,7 +507,8 @@ class _Cizgi extends CustomPainter {
   void paint(Canvas c, Size s) {
     if (n.length < 2) return;
     var lo = n.first.deger, hi = n.first.deger;
-    for (final p in n) {
+    // Karşılaştırma varsa iki çizgi aynı ölçekte çizilir ki fark gözle görülsün.
+    for (final p in [...n, ...?kiyas]) {
       if (p.deger < lo) lo = p.deger;
       if (p.deger > hi) hi = p.deger;
     }
@@ -487,6 +549,25 @@ class _Cizgi extends CustomPainter {
       final a = nokta(tam), b = nokta(tam + 1), t = gorunen - tam;
       uc = Offset(a.dx + (b.dx - a.dx) * t, a.dy + (b.dy - a.dy) * t);
       yol.lineTo(uc.dx, uc.dy);
+    }
+
+    // Türkiye geneli: kesikli beyaz çizgi (seçili bölge Türkiye değilse)
+    final kv = kiyas;
+    if (kv != null && kv.length == n.length) {
+      final kp = Path();
+      for (var i = 0; i <= tam; i++) {
+        final o = Offset(_sol + w * i / (n.length - 1), _ust + h * (1 - (kv[i].deger - lo) / fark));
+        i == 0 ? kp.moveTo(o.dx, o.dy) : kp.lineTo(o.dx, o.dy);
+      }
+      final dash = Paint()
+        ..color = Colors.white.withValues(alpha: 0.7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6;
+      for (final m in kp.computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 8) {
+          c.drawPath(m.extractPath(d, math.min(d + 4, m.length)), dash);
+        }
+      }
     }
 
     // Alan dolgusu
@@ -536,7 +617,9 @@ class _Cizgi extends CustomPainter {
           Paint()..color = Colors.white.withValues(alpha: 0.45)..strokeWidth = 1.2);
       c.drawCircle(o, 8, Paint()..color = Colors.white.withValues(alpha: 0.25));
       c.drawCircle(o, 4.5, Paint()..color = Colors.white);
-      final t1 = _yazi('${_donem(n[secili!])}  ·  ${_sayi(n[secili!].deger)}', _lacivertKoyu, 11,
+      final kvs = kiyas;
+      final tr = (kvs != null && secili! < kvs.length) ? '   TR ${_sayi(kvs[secili!].deger)}' : '';
+      final t1 = _yazi('${_donem(n[secili!])}  ·  ${_sayi(n[secili!].deger)}$tr', _lacivertKoyu, 11,
           w: FontWeight.w800);
       final kutuW = t1.width + 18, kutuH = t1.height + 10;
       final x = (o.dx - kutuW / 2).clamp(2.0, s.width - kutuW - 2);
@@ -548,7 +631,7 @@ class _Cizgi extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _Cizgi o) =>
-      o.ilerleme != ilerleme || o.secili != secili || o.n != n;
+      o.ilerleme != ilerleme || o.secili != secili || o.n != n || o.kiyas != kiyas;
 }
 
 class _Hap extends StatelessWidget {
