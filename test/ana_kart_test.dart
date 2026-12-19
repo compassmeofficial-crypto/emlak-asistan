@@ -50,7 +50,7 @@ void main() {
       home: Scaffold(body: SingleChildScrollView(child: AnaKart(ad: '', selam: 'Günaydın'))),
     ));
     expect(find.text('Hoş geldiniz'), findsOneWidget);
-    expect(find.text('Planlanmış randevu yok'), findsOneWidget);
+    expect(find.text('Randevu yok'), findsOneWidget);
     expect(find.byKey(const ValueKey('ana-kart-emblem')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

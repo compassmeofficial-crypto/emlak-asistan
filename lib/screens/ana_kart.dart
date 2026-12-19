@@ -203,9 +203,16 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               Container(width: 28, height: 2, color: _altin),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  tarih.isEmpty ? tarih : tarih[0].toUpperCase() + tarih.substring(1),
-                  style: TextStyle(color: ikinci, fontSize: 14, letterSpacing: 0.3, shadows: golge),
+                // Dar ekranda tarih ikinci satıra düşmesin: sığmazsa küçülür.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    tarih.isEmpty ? tarih : tarih[0].toUpperCase() + tarih.substring(1),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(color: ikinci, fontSize: 14, letterSpacing: 0.3, shadows: golge),
+                  ),
                 ),
               ),
             ],
@@ -227,7 +234,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      r == null ? 'Planlanmış randevu yok' : _siradakiMetin(r),
+                      r == null ? 'Randevu yok' : _siradakiMetin(r),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontSize: 14),

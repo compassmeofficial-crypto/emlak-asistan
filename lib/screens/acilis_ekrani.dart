@@ -9,15 +9,21 @@ const String kSlogan = 'Doğru fiyat. Doğru karar.';
 /// Açılış ekranının altındaki imza.
 const String kImza = 'by Raina Kara';
 
+/// Açılış animasyonunun toplam süresi (tek yerden).
+const Duration kAcilisSuresi = Duration(milliseconds: 4500);
+
 /// Logo animasyonu 3,4 sn'lik zaman çizelgesine göre yazıldı; toplam süre imza için uzatıldı.
-const double _logoOlcek = 4500 / 3400;
+final double _logoOlcek = kAcilisSuresi.inMilliseconds / 3400;
 
 /// Açılışta ~4,5 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
 /// Ekrana dokunmak animasyonu atlar.
 class AcilisKapisi extends StatefulWidget {
-  const AcilisKapisi({super.key, required this.child, this.sure = const Duration(milliseconds: 4500)});
+  const AcilisKapisi({super.key, required this.child, this.sure = kAcilisSuresi, this.onBitti});
   final Widget child;
   final Duration sure;
+
+  /// Animasyon bitince (ya da dokunup atlanınca) bir kez çağrılır.
+  final VoidCallback? onBitti;
 
   @override
   State<AcilisKapisi> createState() => _AcilisKapisiState();
@@ -50,6 +56,7 @@ class _AcilisKapisiState extends State<AcilisKapisi> with SingleTickerProviderSt
   void _bitir() {
     if (!mounted || _bitti) return;
     setState(() => _bitti = true);
+    widget.onBitti?.call();
   }
 
   @override

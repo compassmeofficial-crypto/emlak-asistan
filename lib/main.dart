@@ -33,7 +33,7 @@ class _Baslat extends StatefulWidget {
 }
 
 class _BaslatState extends State<_Baslat> {
-  static const _animasyonSuresi = Duration(milliseconds: 3400);
+  bool _animBitti = false;
   late final Future<(AppState, BillingService)> _hazir = _yukle();
   final _adim = ValueNotifier<String>('Başlıyor');
 
@@ -54,9 +54,8 @@ class _BaslatState extends State<_Baslat> {
       billing.init(); // Ürünler arka planda yüklenir.
       return (state, billing);
     }();
-    // Animasyon en az süresi kadar sürsün, veri daha geç gelirse onu bekle.
-    final sonuc = await Future.wait([veri, Future<void>.delayed(_animasyonSuresi)]);
-    return sonuc.first as (AppState, BillingService);
+    // Animasyonun bitmesini build içinde (AcilisKapisi.onBitti) bekleriz; veri geç gelirse o beklenir.
+    return veri;
   }
 
   @override
@@ -64,7 +63,7 @@ class _BaslatState extends State<_Baslat> {
     return FutureBuilder<(AppState, BillingService)>(
       future: _hazir,
       builder: (context, snap) {
-        if (snap.hasData) {
+        if (snap.hasData && _animBitti) {
           final (state, billing) = snap.data!;
           return MultiProvider(
             providers: [
@@ -91,7 +90,9 @@ class _BaslatState extends State<_Baslat> {
           debugShowCheckedModeBanner: false,
           theme: tasarimTemasi(),
           home: AcilisKapisi(
-            sure: _animasyonSuresi,
+            onBitti: () {
+              if (mounted) setState(() => _animBitti = true);
+            },
             child: Scaffold(
               body: Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -154,6 +155,8 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   bool _turAcik = false;
+  // İlk açılışta karşılama sayfaları gelene kadar ana ekran görünmesin.
+  late bool _acilisKapak = widget.turBaslat;
   final _navAnahtari = GlobalKey(debugLabel: 'alt-menu');
 
   @override
@@ -174,10 +177,19 @@ class _HomeShellState extends State<HomeShell> {
   Future<void> _turuBaslat() async {
     if (!mounted || _turAcik) return;
     setState(() => _index = 0);
+    final ilk = _acilisKapak;
     final sonuc = await Navigator.of(context).push<KarsilamaSonucu>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => const KarsilamaSayfalari()),
+      ilk
+          ? PageRouteBuilder<KarsilamaSonucu>(
+              opaque: true,
+              transitionDuration: Duration.zero,
+              pageBuilder: (_, __, ___) => const KarsilamaSayfalari(),
+            )
+          : MaterialPageRoute<KarsilamaSonucu>(
+              fullscreenDialog: true, builder: (_) => const KarsilamaSayfalari()),
     );
     if (!mounted) return;
+    if (_acilisKapak) setState(() => _acilisKapak = false);
     if (sonuc == KarsilamaSonucu.turuBaslat) {
       setState(() => _turAcik = true);
     } else {
@@ -317,11 +329,13 @@ class _HomeShellState extends State<HomeShell> {
       ),
       ),
     );
-    if (!_turAcik) return iskelet;
+    if (!_turAcik && !_acilisKapak) return iskelet;
     return Stack(
       children: [
         iskelet,
-        Positioned.fill(
+        if (_acilisKapak) const Positioned.fill(child: ColoredBox(color: Color(0xFF0B2347))),
+        if (_turAcik)
+          Positioned.fill(
           child: TurKatmani(
             adimlar: _turAdimlari,
             onBitir: _turuKapat,
