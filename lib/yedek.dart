@@ -84,6 +84,26 @@ bool yedekHatirlatmaGerekli(DateTime? son, DateTime simdi, int kayitSayisi) {
   return simdi.difference(son).inDays >= yedekHatirlatmaGun;
 }
 
+/// Ücretsiz planda geri yükleme sonrası sınır aşılıyorsa kullanıcıya gösterilecek mesaj; yoksa null.
+/// Yalnızca kapanmamış (satılmamış/kiralanmamış) mülkler sayılır, uygulamadaki kuralla aynı.
+String? yedekSinirMesaji({
+  required bool pro,
+  required int mevcutAktifMulk,
+  required int mevcutMusteri,
+  required int yedekAktifMulk,
+  required int yedekMusteri,
+  required int mulkSiniri,
+  required int musteriSiniri,
+}) {
+  if (pro) return null;
+  final m = mevcutAktifMulk + yedekAktifMulk;
+  final c = mevcutMusteri + yedekMusteri;
+  if (m <= mulkSiniri && c <= musteriSiniri) return null;
+  return 'Geri yükleme sonrası $m aktif mülk ve $c müşteri olacak. Ücretsiz planda en çok '
+      '$mulkSiniri aktif mülk ve $musteriSiniri müşteri tutulabilir. Yedeğin tamamını '
+      'geri yüklemek için Pro\'ya geçin.';
+}
+
 /// 1536 -> "1,5 KB" gibi okunur boyut.
 String yedekBoyutMetni(int bayt) {
   if (bayt < 1024) return '$bayt B';
@@ -115,7 +135,8 @@ class YedekSonuc {
 
 /// Yedek zip'inin içeriği (geri yüklemeden önce kullanıcıya gösterilir).
 class YedekOnizleme {
-  YedekOnizleme(this.kok, this.gecici, this.mulkKlasorleri, this.musteriKlasorleri, this.tarih);
+  YedekOnizleme(this.kok, this.gecici, this.mulkKlasorleri, this.musteriKlasorleri, this.tarih,
+      {this.aktifMulk = 0});
 
   /// Açılmış yedeğin kök klasörü (yedek.json'ın bulunduğu yer).
   final Directory kok;
@@ -124,6 +145,9 @@ class YedekOnizleme {
   final Directory gecici;
   final List<Directory> mulkKlasorleri, musteriKlasorleri;
   final DateTime? tarih;
+
+  /// Yedekteki kapanmamış mülk sayısı (ücretsiz plan sınırı için).
+  final int aktifMulk;
 
   int get mulk => mulkKlasorleri.length;
   int get musteri => musteriKlasorleri.length;
@@ -306,7 +330,8 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
     yaz('OKUBENI.txt', _okubeni);
 
     ilerleme?.call('Dosya kapatılıyor');
-    enc.close();
+    // close() dosyayı diske yazıp kapatır; beklenmezse paylaşılan zip yarım kalabilir.
+    await enc.close();
 
     final f = File(zipYol);
     return YedekSonuc(
@@ -327,18 +352,29 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
     await gecici.create(recursive: true);
     try {
       final girdi = InputFileStream(zip.path);
-      final arsiv = ZipDecoder().decodeBuffer(girdi);
-      for (final f in arsiv.files) {
-        if (!f.isFile) continue;
-        final yol = yedekGuvenliYol(f.name);
-        if (yol == null) continue;
-        final hedef = File(p.join(gecici.path, yol));
-        await hedef.parent.create(recursive: true);
-        final cikti = OutputFileStream(hedef.path);
-        f.writeContent(cikti);
-        await cikti.close();
+      try {
+        final Archive arsiv;
+        try {
+          arsiv = ZipDecoder().decodeBuffer(girdi);
+        } catch (_) {
+          throw const FormatException('Dosya açılamadı; bozuk ya da zip değil.');
+        }
+        for (final f in arsiv.files) {
+          if (!f.isFile) continue;
+          final yol = yedekGuvenliYol(f.name);
+          if (yol == null) continue;
+          final hedef = File(p.join(gecici.path, yol));
+          await hedef.parent.create(recursive: true);
+          final cikti = OutputFileStream(hedef.path);
+          try {
+            f.writeContent(cikti);
+          } finally {
+            await cikti.close();
+          }
+        }
+      } finally {
+        await girdi.close();
       }
-      await girdi.close();
 
       // yedek.json en fazla bir klasör derinliğinde olur.
       Directory? kok;
@@ -376,12 +412,24 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
         return liste;
       }
 
+      final mulkDizinleri = await altKlasorler('mulkler', 'mulk.json');
+      var aktif = 0;
+      for (final d in mulkDizinleri) {
+        try {
+          final j = jsonDecode(await File(p.join(d.path, 'mulk.json')).readAsString());
+          final durum = (j is Map && j['mulk'] is Map) ? (j['mulk'] as Map)['durum'] : null;
+          if (durum != 'satildi' && durum != 'kiralandi') aktif++;
+        } catch (_) {
+          throw FormatException('Yedekteki bir mülk dosyası bozuk: ${p.basename(d.path)}');
+        }
+      }
       return YedekOnizleme(
         kok,
         gecici,
-        await altKlasorler('mulkler', 'mulk.json'),
+        mulkDizinleri,
         await altKlasorler('musteriler', 'musteri.json'),
         DateTime.tryParse((bilgi['tarih'] as String?) ?? ''),
+        aktifMulk: aktif,
       );
     } catch (_) {
       try {
@@ -400,117 +448,129 @@ Uygulamayı silerseniz ya da telefonunuzu kaybederseniz yedeği olmayan veri ger
   /// yedekteki her kayıt yeni numara alır, aralarındaki bağlar (müşteri-mülk-talep...) korunur.
   static Future<YedekSonuc> geriYukle(AppState s, YedekOnizleme o,
       {void Function(String)? ilerleme}) async {
-    final db = s.db;
     final musteriHarita = <int, int>{};
     final mulkHarita = <int, int>{};
     var foto = 0, video = 0, eksik = 0;
     var dosyaSayaci = 0;
+    final kopyalananlar = <String>[]; // hata olursa silinecek dosyalar
+    final musteriPaketleri = <Map<String, Object?>>[];
+    final mulkPaketleri = <Map<String, Object?>>[];
 
     int? esle(Map<int, int> harita, Object? eski) => eski is int ? harita[eski] : null;
 
-    // 1. tur: müşteriler.
-    final musteriPaketleri = <Map<String, Object?>>[];
-    var sira = 0;
+    // Dosyalar önce okunur: bozuk bir yedek veritabanına hiçbir şey eklemeden reddedilir.
     for (final d in o.musteriKlasorleri) {
-      sira++;
-      ilerleme?.call('Müşteriler: $sira / ${o.musteri}');
-      final paket = await _oku(File(p.join(d.path, 'musteri.json')));
-      final satir = _satir(paket['musteri']);
-      final eski = satir['id'];
-      final yeni = await db.insert('musteri', satir);
-      if (eski is int) musteriHarita[eski] = yeni;
-      musteriPaketleri.add(paket);
+      musteriPaketleri.add(await _oku(File(p.join(d.path, 'musteri.json'))));
     }
-
-    // 2. tur: mülkler ve medya dosyaları.
-    final mulkPaketleri = <Map<String, Object?>>[];
-    final kok = await FotoDeposu.klasor();
-    Future<List<Map<String, String>>> medyaKopyala(
-        Directory mulkDizin, Object? ham, String altKlasor, bool videoMu) async {
-      final yeniListe = <Map<String, String>>[];
-      for (final m in yedekMedyaCoz(ham)) {
-        final kaynak = File(p.join(mulkDizin.path, altKlasor, medyaKlasoru(m.tur), m.ad));
-        if (!await kaynak.exists()) {
-          eksik++;
-          continue;
-        }
-        var uzanti = p.extension(m.ad).toLowerCase();
-        if (uzanti.isEmpty || uzanti.length > 5) uzanti = videoMu ? '.mp4' : '.jpg';
-        final yeniAd =
-            '${videoMu ? 'video_' : ''}r${DateTime.now().microsecondsSinceEpoch}_${dosyaSayaci++}$uzanti';
-        await kaynak.copy(p.join(kok.path, yeniAd));
-        yeniListe.add({'ad': yeniAd, 'tur': m.tur});
-        if (videoMu) {
-          video++;
-        } else {
-          foto++;
-        }
-      }
-      return yeniListe;
-    }
-
-    sira = 0;
     for (final d in o.mulkKlasorleri) {
-      sira++;
-      ilerleme?.call('Mülkler: $sira / ${o.mulk}');
-      final paket = await _oku(File(p.join(d.path, 'mulk.json')));
-      final satir = _satir(paket['mulk']);
-      final eski = satir['id'];
-      satir['sahip_musteri_id'] = esle(musteriHarita, satir['sahip_musteri_id']);
-      satir['fotolar'] = jsonEncode(await medyaKopyala(d, satir['fotolar'], 'fotograflar', false));
-      satir['videolar'] = jsonEncode(await medyaKopyala(d, satir['videolar'], 'videolar', true));
-      // Eski 6. sürümden kalan tek video sütunu yeni kayıtta kullanılmaz.
-      satir.remove('video');
-      final yeni = await db.insert('mulk', satir);
-      if (eski is int) mulkHarita[eski] = yeni;
-      mulkPaketleri.add(paket);
+      mulkPaketleri.add(await _oku(File(p.join(d.path, 'mulk.json'))));
     }
-
-    // 3. tur: bağlı kayıtlar.
-    ilerleme?.call('Talepler ve görüşme kayıtları');
-    Future<void> ekle(String tablo, Object? satirlar) async {
-      if (satirlar is! List) return;
-      for (final ham in satirlar) {
-        final r = _satir(ham);
-        if (r.containsKey('musteri_id')) r['musteri_id'] = esle(musteriHarita, r['musteri_id']);
-        if (r.containsKey('mulk_id')) r['mulk_id'] = esle(mulkHarita, r['mulk_id']);
-        // Talep müşterisiz anlamsız; eşlenemeyen talep atlanır.
-        if (tablo == 'talep' && r['musteri_id'] == null) continue;
-        await db.insert(tablo, r);
-      }
-    }
-
-    for (final paket in musteriPaketleri) {
-      await ekle('talep', paket['talepler']);
-      await ekle('aktivite', paket['aktiviteler']);
-      await ekle('hatirlatici', paket['hatirlaticilar']);
-    }
-    for (final paket in mulkPaketleri) {
-      await ekle('degerleme', paket['degerlemeler']);
-      await ekle('emsal', paket['emsaller']);
-      await ekle('aktivite', paket['aktiviteler']);
-      await ekle('hatirlatici', paket['hatirlaticilar']);
-    }
-
     final randevuDosya = File(p.join(o.kok.path, 'ajanda', 'randevular.json'));
-    if (await randevuDosya.exists()) {
-      await ekle('randevu', jsonDecode(await randevuDosya.readAsString()));
-    }
+    final Object? randevular =
+        await randevuDosya.exists() ? jsonDecode(await randevuDosya.readAsString()) : null;
     final digerDosya = File(p.join(o.kok.path, 'diger', 'baglantisiz-kayitlar.json'));
-    if (await digerDosya.exists()) {
-      final j = await _oku(digerDosya);
-      await ekle('aktivite', j['aktiviteler']);
-      await ekle('hatirlatici', j['hatirlaticilar']);
+    final diger = await digerDosya.exists() ? await _oku(digerDosya) : const <String, Object?>{};
+
+    final kok = await FotoDeposu.klasor();
+    try {
+      // Tek işlem (transaction): bir yerde hata olursa hiçbir kayıt eklenmemiş olur.
+      await s.db.db.transaction((txn) async {
+        Future<int> ekleSatir(String tablo, Map<String, Object?> r) =>
+            txn.insert(tablo, Map<String, Object?>.from(r)..remove('id'));
+
+        Future<List<Map<String, String>>> medyaKopyala(
+            Directory mulkDizin, Object? ham, String altKlasor, bool videoMu) async {
+          final yeniListe = <Map<String, String>>[];
+          for (final m in yedekMedyaCoz(ham)) {
+            final kaynak = File(p.join(mulkDizin.path, altKlasor, medyaKlasoru(m.tur), m.ad));
+            if (!await kaynak.exists()) {
+              eksik++;
+              continue;
+            }
+            var uzanti = p.extension(m.ad).toLowerCase();
+            if (uzanti.isEmpty || uzanti.length > 5) uzanti = videoMu ? '.mp4' : '.jpg';
+            final yeniAd =
+                '${videoMu ? 'video_' : ''}r${DateTime.now().microsecondsSinceEpoch}_${dosyaSayaci++}$uzanti';
+            await kaynak.copy(p.join(kok.path, yeniAd));
+            kopyalananlar.add(yeniAd);
+            yeniListe.add({'ad': yeniAd, 'tur': m.tur});
+            if (videoMu) {
+              video++;
+            } else {
+              foto++;
+            }
+          }
+          return yeniListe;
+        }
+
+        for (var i = 0; i < musteriPaketleri.length; i++) {
+          ilerleme?.call('Müşteriler: ${i + 1} / ${musteriPaketleri.length}');
+          final satir = _satir(musteriPaketleri[i]['musteri']);
+          final eski = satir['id'];
+          final yeni = await ekleSatir('musteri', satir);
+          if (eski is int) musteriHarita[eski] = yeni;
+        }
+
+        for (var i = 0; i < mulkPaketleri.length; i++) {
+          ilerleme?.call('Mülkler: ${i + 1} / ${mulkPaketleri.length}');
+          final d = o.mulkKlasorleri[i];
+          final satir = _satir(mulkPaketleri[i]['mulk']);
+          final eski = satir['id'];
+          satir['sahip_musteri_id'] = esle(musteriHarita, satir['sahip_musteri_id']);
+          satir['fotolar'] = jsonEncode(await medyaKopyala(d, satir['fotolar'], 'fotograflar', false));
+          satir['videolar'] = jsonEncode(await medyaKopyala(d, satir['videolar'], 'videolar', true));
+          // Eski 6. sürümden kalan tek video sütunu yeni kayıtta kullanılmaz.
+          satir.remove('video');
+          final yeni = await ekleSatir('mulk', satir);
+          if (eski is int) mulkHarita[eski] = yeni;
+        }
+
+        ilerleme?.call('Talepler ve görüşme kayıtları');
+        Future<void> ekle(String tablo, Object? satirlar) async {
+          if (satirlar is! List) return;
+          for (final ham in satirlar) {
+            final r = _satir(ham);
+            if (r.containsKey('musteri_id')) r['musteri_id'] = esle(musteriHarita, r['musteri_id']);
+            if (r.containsKey('mulk_id')) r['mulk_id'] = esle(mulkHarita, r['mulk_id']);
+            // Talep müşterisiz anlamsız; eşlenemeyen talep atlanır.
+            if (tablo == 'talep' && r['musteri_id'] == null) continue;
+            await ekleSatir(tablo, r);
+          }
+        }
+
+        for (final paket in musteriPaketleri) {
+          await ekle('talep', paket['talepler']);
+          await ekle('aktivite', paket['aktiviteler']);
+          await ekle('hatirlatici', paket['hatirlaticilar']);
+        }
+        for (final paket in mulkPaketleri) {
+          await ekle('degerleme', paket['degerlemeler']);
+          await ekle('emsal', paket['emsaller']);
+          await ekle('aktivite', paket['aktiviteler']);
+          await ekle('hatirlatici', paket['hatirlaticilar']);
+        }
+        await ekle('randevu', randevular);
+        await ekle('aktivite', diger['aktiviteler']);
+        await ekle('hatirlatici', diger['hatirlaticilar']);
+      });
+    } catch (_) {
+      // Veritabanı geri alındı; kopyalanan dosyalar da yetim kalmasın.
+      await FotoDeposu.silHepsini(kopyalananlar);
+      rethrow;
     }
 
     // Profil bilgileri yalnızca boşsa doldurulur; kullanıcının güncel bilgisi ezilmez.
     final profilDosya = File(p.join(o.kok.path, 'profil.json'));
     if (await profilDosya.exists()) {
-      final pr = await _oku(profilDosya);
-      for (final k in ['ad', 'ofis', 'telefon']) {
-        final mevcut = (s.ayar[k] ?? '').trim();
-        final yeni = (pr[k] as String?) ?? '';
-        if (mevcut.isEmpty && yeni.isNotEmpty) await s.setAyar(k, yeni);
+      try {
+        final pr = await _oku(profilDosya);
+        for (final k in ['ad', 'ofis', 'telefon']) {
+          final mevcut = (s.ayar[k] ?? '').trim();
+          final yeni = (pr[k] as String?) ?? '';
+          if (mevcut.isEmpty && yeni.isNotEmpty) await s.setAyar(k, yeni);
+        }
+      } catch (_) {
+        // Profil dosyası bozuksa kayıtlar yine de geri yüklenmiş olur.
       }
     }
 

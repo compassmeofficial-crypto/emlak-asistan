@@ -952,7 +952,12 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
               onTap: _pickOwner,
             ),
             const SizedBox(height: 8),
-            textField(_koord, 'Koordinat (Haritalar\'dan kopyala: 41.0082, 28.9784)'),
+            textField(_koord, 'Koordinat (Haritalar\'dan kopyala: 41.0082, 28.9784)',
+                // Hatalı koordinat alanın altında gösterilir; eskiden yalnızca altta kısa bir
+                // bildirim çıkıyor, kaydet sessizce reddediliyordu.
+                validator: (v) => (v == null || v.trim().isEmpty || parseLatLng(v.trim()) != null)
+                    ? null
+                    : 'Biçim: 41.0082, 28.9784 (Türkiye içinde). Boş da bırakabilirsiniz.'),
             textField(_notlar, 'Notlar', lines: 3),
           ],
         ),

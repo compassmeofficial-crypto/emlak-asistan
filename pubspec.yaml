@@ -24,6 +24,8 @@ dependencies:
   archive: ^3.6.1
   file_picker: ^10.3.3
   in_app_purchase: ^3.2.0
+  # Etkin aboneliği sorgulamak için (in_app_purchase'ın Android parçası, sürümü onunla gelir).
+  in_app_purchase_android: any
   sqflite_common_ffi_web: ^0.4.3+1
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
@@ -31,6 +33,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Testlerde gerçek SQLite veritabanı (yükseltme ve yedek testleri).
+  sqflite_common_ffi: any
   flutter_lints: ^4.0.0
 
 flutter:

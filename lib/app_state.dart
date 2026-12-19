@@ -243,8 +243,11 @@ class AppState extends ChangeNotifier {
   Future<String?> degerlemeHakkiMesaji() async {
     if (isPro) return null;
     final now = DateTime.now();
-    final used =
+    final sayilan =
         await db.countSince('degerleme', 'tarih', DateTime(now.year, now.month));
+    // Mülk silinince değerlemeleri de silinir; sayaç ayrıca tutulur ki hak geri gelmesin.
+    final sayac = int.tryParse(ayar[_degerlemeSayacAnahtari(now)] ?? '') ?? 0;
+    final used = sayilan > sayac ? sayilan : sayac;
     if (used >= freeDegerlemeAylik) {
       return 'Ücretsiz planda ayda $freeDegerlemeAylik değerleme yapılabilir. '
           'Sınırsız değerleme için Pro\'ya geçin.';
@@ -252,8 +255,13 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  static String _degerlemeSayacAnahtari(DateTime t) =>
+      'degerleme_sayac_${t.year}-${t.month.toString().padLeft(2, '0')}';
+
   Future<void> kaydetDegerleme(DegerlemeKaydi k, {List<EmsalVeri>? emsaller}) async {
     await db.insert('degerleme', k.toMap());
+    final anahtar = _degerlemeSayacAnahtari(DateTime.now());
+    await setAyar(anahtar, '${(int.tryParse(ayar[anahtar] ?? '') ?? 0) + 1}');
     if (k.mulkId != null && emsaller != null) {
       await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [k.mulkId]);
       final now = DateTime.now();

@@ -84,6 +84,7 @@ Widget textField(
   int lines = 1,
   TextInputType? keyboard,
   ValueChanged<String>? onChanged,
+  FormFieldValidator<String>? validator,
 }) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -100,13 +101,13 @@ Widget textField(
         suffixText: suffix,
         border: const OutlineInputBorder(),
       ),
-      validator: required
+      validator: validator ?? (required
           ? (v) {
               if (v == null || v.trim().isEmpty) return 'Zorunlu alan';
               if (number && parseNum(v) == null) return 'Sayı girin';
               return null;
             }
-          : null,
+          : null),
     ),
   );
 }

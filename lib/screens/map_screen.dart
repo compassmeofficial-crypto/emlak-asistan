@@ -109,7 +109,8 @@ class _MapScreenState extends State<MapScreen> {
                     if (!mounted || _nokta != p) return;
                     setState(() => _konum = v.bul(p.latitude, p.longitude));
                   }).catchError((Object e) {
-                    if (mounted) snack(context, 'İlçe verisi okunamadı: $e');
+                    if (!mounted) return;
+                    snack(this.context, 'İlçe verisi okunamadı: $e');
                   });
                 },
               ),
