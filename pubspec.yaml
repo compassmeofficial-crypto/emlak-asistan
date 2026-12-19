@@ -47,6 +47,9 @@ flutter:
     - assets/data/birimfiyat.json
     - assets/data/ilce.json
     - assets/data/faiz.json
+    - assets/logo/amblem.png
+    - assets/logo/yazi.png
+    - assets/logo/zemin.png
     - assets/fonts/DejaVuSerif.ttf
     - assets/fonts/DejaVuSerif-Bold.ttf
     - assets/fonts/DejaVuSans.ttf

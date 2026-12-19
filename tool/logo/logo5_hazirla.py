@@ -1,0 +1,128 @@
+"""Logo 5'ten (tool/logo/logo5-kaynak.jpg) uygulama varlıklarını üretir.
+
+Arka plan düşük dereceli bir polinomla modellenir; farktan şeffaf emblem ve yazı katmanları çıkarılır.
+Çıktılar: assets/logo/{amblem,yazi}.png, assets/logo/zemin.png (64x64 arka plan),
+android_ikon/res/**, docs/play-store/ikon-512.png.
+Çalıştırma: python3 tool/logo/logo5_hazirla.py
+"""
+import os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+KOK = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+SRC = os.path.join(KOK, 'tool', 'logo', 'logo5-kaynak.jpg')
+im = Image.open(SRC).convert('RGB')
+H, W = im.height, im.width
+a = np.asarray(im).astype(np.float64)
+mx = a.max(axis=2)
+
+# --- arka plan modeli (polinom, dayanıklı) ---
+yy, xx = np.mgrid[0:H, 0:W]
+u = xx / (W - 1) * 2 - 1
+v = yy / (H - 1) * 2 - 1
+def feats(u, v, d):
+    return np.stack([u**i * v**j for i in range(d + 1) for j in range(d + 1 - i)], axis=-1)
+D = 4
+F = feats(u, v, D)
+logo = mx > 120
+from scipy.ndimage import binary_dilation
+logo = binary_dilation(logo, iterations=45)
+ok = ~logo
+sub = np.zeros_like(ok); sub[::3, ::3] = True
+sel = ok & sub
+bg = np.zeros_like(a)
+for c in range(3):
+    m = sel.copy()
+    for _ in range(4):
+        coef, *_ = np.linalg.lstsq(F[m], a[..., c][m], rcond=None)
+        res = F @ coef - a[..., c]
+        m = sel & (np.abs(res) < 6)
+    bg[..., c] = np.clip(F @ coef, 0, 255)
+    print('kanal', c, 'artik RMS', float(np.sqrt(np.mean(res[sel] ** 2))))
+
+# --- alfa (fark eşlemesi) ---
+diff = a - bg
+dmax = np.abs(diff).max(axis=2)
+lo, hi = 10.0, 50.0
+al = np.clip((dmax - lo) / (hi - lo), 0, 1)
+al = al * al * (3 - 2 * al)
+# Arka plandaki ışık huzmesi gibi şeyler sızmasın: alfa, parlak logo çekirdeğine yakınlıkla sınırlı.
+from scipy.ndimage import distance_transform_edt
+al_s = np.maximum(al, 1e-3)[..., None]
+fg = np.clip(np.where(al[..., None] > 0.999, a, bg + diff / al_s), 0, 255)
+CX = 627
+# Bölgeler: emblem = üst kısım + güney ibresinin ucu (yazının satırlarına birkaç piksel girer).
+y_idx = np.arange(H)[:, None]
+x_idx = np.arange(W)[None, :]
+E_BOL = (y_idx < 832) | ((np.abs(x_idx - 628) <= 16) & (y_idx < 843))
+cekirdek = mx > 140
+c_e = cekirdek & E_BOL
+c_t = cekirdek & ~E_BOL & (y_idx >= 832)
+def yakin(c):
+    return np.clip(1 - distance_transform_edt(~c) / 34.0, 0, 1) ** 1.5
+al_e = al * yakin(c_e) * E_BOL
+al_t = al * yakin(c_t) * (~E_BOL) * (y_idx >= 832)
+def katman(alfa):
+    return Image.fromarray(np.dstack([fg, alfa * 255]).astype(np.uint8), 'RGBA')
+LE, LT = katman(al_e), katman(al_t)
+
+# ortak kırpma kutusu (iki katman aynı boyutta ve hizalı)
+ae = np.asarray(LE)[..., 3]; at = np.asarray(LT)[..., 3]
+ys_e, xs_e = np.where(ae > 40); ys_t, xs_t = np.where(at > 40)
+y0 = max(0, ys_e.min() - 12); y1 = ys_t.max() + 14
+yarim = int(max(CX - xs_e.min(), xs_e.max() - CX, CX - xs_t.min(), xs_t.max() - CX) + 14)
+kutu = (CX - yarim, y0, CX + yarim, y1)
+emb_tam = LE.crop(kutu); yaz_tam = LT.crop(kutu)
+# emblem simgesi için sıkı kırpma (ikonlar)
+ey1 = ys_e.max() + 12
+emb = LE.crop((CX - int(max(CX - xs_e.min(), xs_e.max() - CX) + 14), y0, CX + int(max(CX - xs_e.min(), xs_e.max() - CX) + 14), ey1))
+print('katman', emb_tam.size, 'emblem simgesi', emb.size)
+
+os.makedirs(os.path.join(KOK, 'assets', 'logo'), exist_ok=True)
+emb_tam.save(os.path.join(KOK, 'assets', 'logo', 'amblem.png'))
+yaz_tam.save(os.path.join(KOK, 'assets', 'logo', 'yazi.png'))
+zemin = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8)).resize((64, 64), Image.LANCZOS)
+zemin.save(os.path.join(KOK, 'assets', 'logo', 'zemin.png'))
+
+# --- ikonlar ---
+bg_img = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
+merkez = tuple(int(x) for x in bg[H // 2, W // 2])
+print('merkez zemin rengi', '#%02X%02X%02X' % merkez)
+
+def emblem_kare(boyut, doluluk):
+    """Emblem, zemin üstünde kare tuval; doluluk = emblem yüksekliğinin tuvale oranı."""
+    tuval = bg_img.resize((boyut, boyut), Image.LANCZOS).copy()
+    h = int(boyut * doluluk)
+    w = int(emb.width * h / emb.height)
+    e = emb.resize((w, h), Image.LANCZOS)
+    tuval.paste(e, ((boyut - w) // 2, (boyut - h) // 2 + int(boyut * 0.01)), e)
+    return tuval
+
+def ciz(yol, im):
+    os.makedirs(os.path.dirname(yol), exist_ok=True)
+    im.save(yol)
+
+res = os.path.join(KOK, 'android_ikon', 'res')
+# Play 512
+ciz(os.path.join(KOK, 'docs', 'play-store', 'ikon-512.png'), emblem_kare(512, 0.82).convert('RGB'))
+# Klasik (yuvarlak köşeli kare) ve uyarlanabilir ön plan
+yog = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+for k, px in yog.items():
+    s = 4
+    kare = emblem_kare(px * s, 0.84).convert('RGBA')
+    maske = Image.new('L', kare.size, 0)
+    ImageDraw.Draw(maske).rounded_rectangle([0, 0, kare.width - 1, kare.height - 1], radius=int(kare.width * 0.22), fill=255)
+    kare.putalpha(maske)
+    ciz(os.path.join(res, 'mipmap-' + k, 'ic_launcher.png'), kare.resize((px, px), Image.LANCZOS))
+fg = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
+for k, px in fg.items():
+    tuval = Image.new('RGBA', (px, px), (0, 0, 0, 0))
+    h = int(px * 0.52)  # güvenli bölge (66/108 daire) içinde kalır
+    w = int(emb.width * h / emb.height)
+    e = emb.resize((w, h), Image.LANCZOS)
+    tuval.paste(e, ((px - w) // 2, (px - h) // 2), e)
+    ciz(os.path.join(res, 'mipmap-' + k, 'ic_launcher_foreground.png'), tuval)
+renk = '#%02X%02X%02X' % merkez
+xml = os.path.join(res, 'values', 'ic_launcher_background.xml')
+open(xml, 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' % renk)
+print('tamam')
