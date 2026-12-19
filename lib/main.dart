@@ -156,7 +156,15 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Filigran(child: IndexedStack(index: _index, children: _pages)),
+      body: Filigran(
+        child: IndexedStack(
+          index: _index,
+          children: [
+            for (var i = 0; i < _pages.length; i++)
+              SekmeGorunurlugu(aktif: i == _index, child: _pages[i]),
+          ],
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),

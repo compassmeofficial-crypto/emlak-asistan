@@ -79,6 +79,20 @@ class Filigran extends StatelessWidget {
   }
 }
 
+/// Sekmenin şu an seçili olup olmadığını alt widget'lara bildirir. IndexedStack görünmeyen
+/// sekmelerin ticker'larını kapatmaz; bu yüzden "görünüyor mu" bilgisi buradan gelir.
+class SekmeGorunurlugu extends InheritedWidget {
+  const SekmeGorunurlugu({super.key, required this.aktif, required super.child});
+  final bool aktif;
+
+  /// Sekme dışında (alt sayfa, test) kullanılıyorsa görünür kabul edilir.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SekmeGorunurlugu>()?.aktif ?? true;
+
+  @override
+  bool updateShouldNotify(SekmeGorunurlugu eski) => eski.aktif != aktif;
+}
+
 /// Boş liste işareti: kendisi görünmez, ama ekranda durduğu sürece metni logonun altında gösterir.
 /// Veri girilip bu widget kalkınca metin kaybolur; logo yerinde kalır.
 class BosEkran extends StatefulWidget {
@@ -105,17 +119,19 @@ class _BosEkranState extends State<BosEkran> {
     });
   }
 
+  bool _gorunur(BuildContext c) => TickerMode.of(c) && SekmeGorunurlugu.of(c);
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // IndexedStack'te görünmeyen sekmelerin ticker'ları kapalıdır: yalnızca görünenler sayılır.
-    _kaydet(TickerMode.of(context) ? widget.metin : null);
+    // Yalnızca seçili sekmedeki boş ekranlar sayılır.
+    _kaydet(_gorunur(context) ? widget.metin : null);
   }
 
   @override
   void didUpdateWidget(BosEkran eski) {
     super.didUpdateWidget(eski);
-    _kaydet(TickerMode.of(context) ? widget.metin : null);
+    _kaydet(_gorunur(context) ? widget.metin : null);
   }
 
   @override

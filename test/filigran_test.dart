@@ -36,4 +36,29 @@ void main() {
     // Logo yerinde ve %20 kalır.
     expect(tester.widget<Opacity>(find.byKey(const ValueKey('filigran'))).opacity, 0.20);
   });
+
+  testWidgets('seçili olmayan sekmedeki boş ekran metni göstermez', (tester) async {
+    double metinOpaklik() => tester.widget<AnimatedOpacity>(find.byKey(const ValueKey('bos-metin'))).opacity;
+    Widget kur(int secili) => uygulama(IndexedStack(
+          index: secili,
+          children: [
+            SekmeGorunurlugu(aktif: secili == 0, child: const SizedBox()),
+            SekmeGorunurlugu(aktif: secili == 1, child: const BosEkran('Gizli sekme yazısı')),
+          ],
+        ));
+    await tester.pumpWidget(kur(0));
+    await tester.pump();
+    await tester.pump();
+    expect(metinOpaklik(), 0); // 2. sekme arkada: yazısı sızmamalı
+
+    await tester.pumpWidget(kur(1));
+    await tester.pump();
+    await tester.pump();
+    expect(metinOpaklik(), 1);
+
+    await tester.pumpWidget(kur(0));
+    await tester.pump();
+    await tester.pump();
+    expect(metinOpaklik(), 0);
+  });
 }
