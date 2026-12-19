@@ -33,6 +33,46 @@ const _durumlar = {
 String _numText(double v) =>
     v == 0 ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
 
+/// Portföy sıralama seçenekleri (kod -> menüde görünen ad).
+const portfoySiralari = {
+  'yeni': 'Önce en yeni',
+  'eski': 'Önce en eski',
+  'fiyat_art': 'Fiyat: düşükten yükseğe',
+  'fiyat_azal': 'Fiyat: yüksekten düşüğe',
+  'm2_azal': 'Büyüklük: büyükten küçüğe',
+  'yetki': 'Yetkisi önce bitecek',
+  'ad': 'Ada göre (A-Z)',
+};
+
+/// [liste]yi yerinde sıralar. Aynı değerde olanlar eklenme sırasına (numaraya) göre dizilir.
+void mulkleriSirala(List<Mulk> liste, String kod) {
+  int numara(Mulk a, Mulk b) => (a.id ?? 0).compareTo(b.id ?? 0);
+  int sonra(int c, Mulk a, Mulk b) => c != 0 ? c : numara(a, b);
+  switch (kod) {
+    case 'eski':
+      liste.sort((a, b) => sonra(a.olusturma.compareTo(b.olusturma), a, b));
+    case 'fiyat_art':
+      liste.sort((a, b) => sonra(a.fiyat.compareTo(b.fiyat), a, b));
+    case 'fiyat_azal':
+      liste.sort((a, b) => sonra(b.fiyat.compareTo(a.fiyat), a, b));
+    case 'm2_azal':
+      liste.sort((a, b) => sonra(b.m2.compareTo(a.m2), a, b));
+    case 'yetki':
+      // Yetki bitişi olmayanlar sona gider.
+      liste.sort((a, b) {
+        final x = a.yetkiBitis, y = b.yetkiBitis;
+        if (x == null && y == null) return numara(a, b);
+        if (x == null) return 1;
+        if (y == null) return -1;
+        return sonra(x.compareTo(y), a, b);
+      });
+    case 'ad':
+      liste.sort((a, b) => sonra(trFold(a.baslik).compareTo(trFold(b.baslik)), a, b));
+    default: // 'yeni'
+      liste.sort((a, b) => sonra(b.olusturma.compareTo(a.olusturma), b, a));
+  }
+}
+
 class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({super.key});
 
@@ -54,6 +94,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       if (q.isEmpty) return true;
       return trContains('${m.baslik} ${m.konum}', q);
     }).toList();
+    final sira = portfoySiralari.containsKey(s.ayar['portfoy_sirala'])
+        ? s.ayar['portfoy_sirala']!
+        : 'yeni';
+    mulkleriSirala(list, sira);
 
     final izgara = s.ayar['portfoy_gorunum'] == 'izgara';
     void ac(Mulk m) => Navigator.push(
@@ -126,8 +170,38 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       ),
                     ),
                   ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+              child: Row(
+                children: [
                   Text('${list.length} mülk',
                       style: const TextStyle(color: Renk.soluk, fontSize: 12.5)),
+                  const Spacer(),
+                  PopupMenuButton<String>(
+                    tooltip: 'Sırala',
+                    initialValue: sira,
+                    onSelected: (k) => s.setAyar('portfoy_sirala', k),
+                    itemBuilder: (_) => [
+                      for (final e in portfoySiralari.entries)
+                        PopupMenuItem(value: e.key, child: Text(e.value)),
+                    ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.swap_vert_rounded, size: 18, color: Renk.lacivert),
+                        const SizedBox(width: 4),
+                        Text(portfoySiralari[sira]!,
+                            style: const TextStyle(
+                                color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 13)),
+                        const Icon(Icons.arrow_drop_down, color: Renk.lacivert),
+                      ]),
+                    ),
+                  ),
                 ],
               ),
             ),
