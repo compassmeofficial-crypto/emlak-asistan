@@ -86,7 +86,8 @@ class _MapScreenState extends State<MapScreen> {
         children: [
           Expanded(
             flex: 5,
-            child: FlutterMap(
+            child: Stack(children: [
+            FlutterMap(
               mapController: _controller,
               options: MapOptions(
                 initialCenter: _baslangic(s),
@@ -100,6 +101,8 @@ class _MapScreenState extends State<MapScreen> {
                   ilceYukle().then((v) {
                     if (!mounted || _nokta != p) return;
                     setState(() => _konum = v.bul(p.latitude, p.longitude));
+                  }).catchError((Object e) {
+                    if (mounted) snack(context, 'İlçe verisi okunamadı: $e');
                   });
                 },
               ),
@@ -149,9 +152,40 @@ class _MapScreenState extends State<MapScreen> {
                   TextSourceAttribution(_uydu
                       ? 'Görüntü: Esri, Maxar, Earthstar Geographics'
                       : '© OpenStreetMap katkıda bulunanlar'),
+                  const TextSourceAttribution(
+                      'İlçe sınırları: © OpenStreetMap katkıda bulunanlar, Overture Maps Foundation (ODbL 1.0)'),
                 ]),
               ],
             ),
+            if (_konum != null)
+              Positioned(
+                left: 12,
+                top: 12,
+                right: 64,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Material(
+                    elevation: 3,
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.place, size: 18, color: Renk.lacivert),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(_konum!.metin,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w700, fontSize: 15, color: Renk.lacivert)),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
           ),
           if (kIsWeb)
             Container(
