@@ -499,6 +499,19 @@ class Randevu {
     }
     return en;
   }
+
+  /// [simdi] ile aynı güne düşen, yapılmadı işaretli randevular (saati geçmiş olanlar dahil), saate göre.
+  static List<Randevu> bugunBekleyenler(Iterable<Randevu> hepsi, DateTime simdi) {
+    final l = [
+      for (final r in hepsi)
+        if (!r.yapildi &&
+            r.baslangic.year == simdi.year &&
+            r.baslangic.month == simdi.month &&
+            r.baslangic.day == simdi.day)
+          r
+    ]..sort((a, b) => a.baslangic.compareTo(b.baslangic));
+    return l;
+  }
 }
 
 /// Veritabanındaki medya listesini okur. Eski kayıtlarda yalnızca dosya adı bulunur

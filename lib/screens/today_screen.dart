@@ -50,6 +50,9 @@ class TodayScreen extends StatelessWidget {
     matches.sort((a, b) => b.value.compareTo(a.value));
 
     final siradaki = Randevu.siradaki(s.randevular, now);
+    // Üst karttaki sıradaki randevu aşağıdaki listede de görünsün diye bugünün randevuları da sayılır.
+    final bugunRandevu = Randevu.bugunBekleyenler(s.randevular, now);
+    final bekleyen = due.length + bugunRandevu.length;
     final aktif = s.mulkler.where((m) => m.durum == 'aktif').length;
     final ad = s.adSoyad.trim();
     final ilkAd = ad.isEmpty ? '' : ad.split(RegExp(r'\s+')).first;
@@ -91,10 +94,19 @@ class TodayScreen extends StatelessWidget {
                 yetki: expiring.length,
               ),
             ),
-            Bolum('Hatırlatıcılar', sayi: due.isEmpty ? null : due.length),
-            if (due.isEmpty)
-              const _Bos('Bugün için bekleyen hatırlatıcı yok.')
-            else
+            Bolum('Hatırlatıcılar', sayi: bekleyen == 0 ? null : bekleyen),
+            if (bekleyen == 0)
+              const _Bos('Bugün için bekleyen hatırlatıcı veya randevu yok.'),
+            for (final r in bugunRandevu)
+              _RandevuSatiri(
+                r: r,
+                musteri: s.musteriById(r.musteriId)?.ad,
+                gecti: !r.bitis.isAfter(now),
+                onYapildi: () => s.toggleRandevu(r),
+                onAc: () => Navigator.push(
+                    context, MaterialPageRoute(builder: (_) => const PlanScreen())),
+              ),
+            if (due.isNotEmpty)
               for (final h in due)
                 Kart(
                   padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
@@ -191,6 +203,51 @@ class TodayScreen extends StatelessWidget {
     if (bitis.isBefore(now)) return 'Süresi doldu';
     if (g == 0) return 'Bugün bitiyor';
     return '$g gün kaldı';
+  }
+}
+
+/// Bugünkü bir randevu: işaretlenince "yapıldı" olur ve listeden düşer; dokununca ajanda açılır.
+class _RandevuSatiri extends StatelessWidget {
+  const _RandevuSatiri({
+    required this.r,
+    required this.musteri,
+    required this.gecti,
+    required this.onYapildi,
+    required this.onAc,
+  });
+  final Randevu r;
+  final String? musteri;
+  final bool gecti;
+  final VoidCallback onYapildi;
+  final VoidCallback onAc;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = r.turBilgi;
+    final saat =
+        '${r.baslangic.hour.toString().padLeft(2, '0')}:${r.baslangic.minute.toString().padLeft(2, '0')}';
+    return Kart(
+      padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+      child: CheckboxListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+        controlAffinity: ListTileControlAffinity.leading,
+        activeColor: Renk.lacivert,
+        value: r.yapildi,
+        onChanged: (_) => onYapildi(),
+        title: Text('$saat · ${r.gorunenBaslik}',
+            style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text([
+          if (r.baslik.trim().isNotEmpty) t.ad,
+          if (musteri != null && musteri!.isNotEmpty) musteri!,
+          if (gecti) 'saati geçti',
+        ].join(' · ')),
+        secondary: IconButton(
+          tooltip: 'Ajandada aç',
+          icon: Icon(t.simge, color: t.renk),
+          onPressed: onAc,
+        ),
+      ),
+    );
   }
 }
 
