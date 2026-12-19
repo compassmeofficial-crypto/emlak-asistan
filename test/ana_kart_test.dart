@@ -51,6 +51,30 @@ void main() {
     ));
     expect(find.text('Hoş geldiniz'), findsOneWidget);
     expect(find.text('Planlanmış randevu yok'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ana-kart-emblem')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('emblem profil düğmesiyle çakışmaz (gündüz ve gece)', (tester) async {
+    for (final saat in [13, 2]) {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: AnaKart(
+              ad: 'Ayşe',
+              selam: 'Merhaba',
+              onProfil: () {},
+              simdi: () => DateTime(2026, 12, 19, saat, 0, 0),
+            ),
+          ),
+        ),
+      ));
+      final profil = tester.getRect(find.byTooltip('Profil'));
+      final emblem = tester.getRect(find.byKey(const ValueKey('ana-kart-emblem')));
+      expect(profil.overlaps(emblem), isFalse, reason: 'saat=$saat profil=$profil emblem=$emblem');
+      await tester.pump(const Duration(seconds: 2)); // parıltı animasyonu hata vermeden oynar
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

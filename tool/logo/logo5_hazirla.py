@@ -150,6 +150,15 @@ def ikon_varyanti(e):
 emb_ikon, UST_MESAFE = ikon_varyanti(emb)
 print('ikon varyantı: kuzey ucu mesafesi', UST_MESAFE)
 
+# Ana ekran kartı için: halka merkezi tuvalin tam ortasında olacak şekilde dolgulu emblem.
+_W2 = 2 * int(np.ceil(max(HX, emb_ikon.width - HX)))
+_H2 = 2 * int(np.ceil(max(HY, emb_ikon.height - HY)))
+_kart = Image.new('RGBA', (_W2, _H2), (0, 0, 0, 0))
+_kart.paste(emb_ikon, (int(round(_W2 / 2 - HX)), int(round(_H2 / 2 - HY))), emb_ikon)
+_kart = _kart.resize((360, int(round(360 * _H2 / _W2))), Image.LANCZOS)
+_kart.save(os.path.join(KOK, 'assets', 'logo', 'amblem_ikon.png'))
+print('kart emblemi', _kart.size, 'halka yarıçapı/genişlik', round(260 / _W2, 3))
+
 def yerlestir(tuval, boyut, ust_oran):
     """Halka merkezini tuvalin merkezine koyar; N ucu merkezden boyut*ust_oran uzakta olur."""
     k = ust_oran * boyut / UST_MESAFE
