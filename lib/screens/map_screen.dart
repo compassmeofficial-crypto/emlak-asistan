@@ -113,7 +113,7 @@ class _MapScreenState extends State<MapScreen> {
                   urlTemplate: _uydu
                       ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
                       : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.emlakasistan.emlak_asistan',
+                  userAgentPackageName: 'com.compasspro.app',
                   maxNativeZoom: _uydu ? 18 : 19,
                 ),
                 if (nokta != null)

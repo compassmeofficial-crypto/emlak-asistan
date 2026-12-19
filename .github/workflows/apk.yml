@@ -4,7 +4,7 @@ name: Test APK
 # Indirme: Actions > bu calisma > Artifacts > emlak-asistan-debug-apk
 on:
   push:
-    branches: [evds-kfe]
+    branches: [evds-kfe, main]
 
 permissions:
   contents: write
@@ -24,11 +24,24 @@ jobs:
           cache: true
       - name: Android proje dosyalarini uret
         run: |
-          flutter create --org com.emlakasistan --platforms android --project-name emlak_asistan .
+          flutter create --org com.compasspro --platforms android --project-name emlak_asistan .
           rm -f test/widget_test.dart
           # Release surumde INTERNET izni otomatik gelmez (harita ve veri icin sart).
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           grep -n INTERNET android/app/src/main/AndroidManifest.xml
+      - name: Paket kimligini com.compasspro.app yap
+        run: |
+          # Dart paketi emlak_asistan kalir (ic ad); yalnizca Android kimligi degisir.
+          OLD=com.compasspro.emlak_asistan; NEW=com.compasspro.app
+          sed -i "s/$OLD/$NEW/g" android/app/build.gradle*
+          KOTLIN=android/app/src/main/kotlin/com/compasspro
+          mkdir -p $KOTLIN/app
+          mv $KOTLIN/emlak_asistan/MainActivity.kt $KOTLIN/app/MainActivity.kt
+          rmdir $KOTLIN/emlak_asistan
+          sed -i "s/$OLD/$NEW/" $KOTLIN/app/MainActivity.kt
+          echo "--- eski kimlik kalan yerler (bos olmali):"; grep -rn "$OLD" android || true
+          grep -n "applicationId\|namespace" android/app/build.gradle*
+          head -3 $KOTLIN/app/MainActivity.kt
       - name: Uygulama adini ayarla
         run: |
           sed -i 's#android:label="[^"]*"#android:label="Compass Pro"#' android/app/src/main/AndroidManifest.xml

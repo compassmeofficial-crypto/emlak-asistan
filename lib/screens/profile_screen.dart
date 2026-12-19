@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
 import '../main.dart' show kSurum;
+import 'veri_kaynaklari.dart';
 import '../widgets.dart';
 import 'paywall.dart';
 
@@ -93,6 +94,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () => _backup(s),
             icon: const Icon(Icons.backup_outlined),
             label: const Text('Veritabanını yedekle'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => veriKaynaklariGoster(context),
+            icon: const Icon(Icons.info_outline),
+            label: const Text('Veri kaynakları ve atıflar'),
           ),
           const SizedBox(height: 16),
           Center(
