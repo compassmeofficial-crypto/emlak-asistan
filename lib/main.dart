@@ -209,7 +209,7 @@ class _HomeShellState extends State<HomeShell> {
         ),
         TurAdimi(
           baslik: 'Günün özeti',
-          aciklama: 'Saat, tarih ve sıradaki randevun burada. Gündüz güneş, gece ay görünür.',
+          aciklama: 'Saat, tarih ve sıradaki randevun tek kartta, her an gözünün önünde.',
           simge: Icons.wb_sunny_rounded,
           renk: const Color(0xFFF2A516),
           renk2: const Color(0xFFFFD04A),
