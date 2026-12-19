@@ -56,7 +56,7 @@ class GunesZamani {
 }
 
 /// Saat kartının arka planı: gündüz parlak güneş ve bulutlar, gece yıldızlar ve dolunay.
-/// Güneş/ay yerine duran logo emblemi: kartın sağ üstünde, profil düğmesinin altında.
+/// Güneş/ayın üzerine ortalanan logo emblemi: kartın sağ üstünde, profil düğmesinin altında.
 /// (Düğme 18..66 dp aralığında; emblem 73. dp'den başlar, çakışmaz.)
 const double kEmblemGenislik = 80;
 const double kEmblemYukseklik = 80 * 387 / 360; // assets/logo/amblem_ikon.png oranı
@@ -109,7 +109,7 @@ class GokyuzuPainter extends CustomPainter {
         canvas.drawCircle(Offset(x, y), boy,
             Paint()..color = Colors.white.withValues(alpha: (0.85 * parilti * a).clamp(0.0, 1.0)));
       }
-      // Ay ışığı: soğuk hale (disk yerine logo emblemi durur)
+      // Ay ışığı: soğuk hale (disk, üstüne ortalanan logo emblemiyle birlikte durur)
       canvas.drawCircle(
         Offset(cx, cy),
         78,
@@ -119,11 +119,28 @@ class GokyuzuPainter extends CustomPainter {
             const Color(0x00DDE6FF),
           ]).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 78)),
       );
+      canvas.drawCircle(
+        Offset(cx, cy),
+        24.0,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.35, -0.35),
+            colors: [
+              const Color(0xFFFFFCEB).withValues(alpha: a),
+              const Color(0xFFE9E2C4).withValues(alpha: a),
+            ],
+          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 24.0)),
+      );
+      final krater = Paint()..color = const Color(0xFFB9B294).withValues(alpha: 0.30 * a);
+      canvas.drawCircle(Offset(cx - 7, cy - 5), 5, krater);
+      canvas.drawCircle(Offset(cx + 8, cy + 6), 4, krater);
+      canvas.drawCircle(Offset(cx + 3, cy - 11), 2.6, krater);
+      canvas.drawCircle(Offset(cx - 10, cy + 9), 2.8, krater);
     }
 
     if (faz > 0) {
       final a = faz;
-      // Güneş: geniş hale ve dönen ışınlar (disk yerine logo emblemi durur)
+      // Güneş: geniş hale ve dönen ışınlar (disk, üstüne ortalanan logo emblemiyle birlikte durur)
       canvas.drawCircle(
         Offset(cx, cy),
         96,
@@ -140,11 +157,26 @@ class GokyuzuPainter extends CustomPainter {
       final don = t * 0.06;
       for (var i = 0; i < 16; i++) {
         final ac = don + i * math.pi / 8;
-        const ic = 43.0;
-        final dis = i.isEven ? 56.0 : 50.0;
+        const ic = 46.0;
+        final dis = i.isEven ? 58.0 : 52.0;
         canvas.drawLine(Offset(cx + math.cos(ac) * ic, cy + math.sin(ac) * ic),
             Offset(cx + math.cos(ac) * dis, cy + math.sin(ac) * dis), isin);
       }
+      canvas.drawCircle(
+        Offset(cx, cy),
+        24.0,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.3, -0.3),
+            colors: [
+              const Color(0xFFFFFBDD).withValues(alpha: a),
+              const Color(0xFFFFD04A).withValues(alpha: a),
+              const Color(0xFFFFB02E).withValues(alpha: a),
+            ],
+            stops: const [0, 0.55, 1],
+          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 24.0)),
+      );
+
       // Bulutlar: sağ yarıda süzülür (metnin okunurluğunu bozmasın diye soluk).
       void bulut(double taban, double hiz, double y, double olcek) {
         final alan = w * 0.58;
