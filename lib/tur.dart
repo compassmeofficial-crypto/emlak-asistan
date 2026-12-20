@@ -519,13 +519,20 @@ class _SayfaGorunumu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Küçük ekranda ya da uzun çeviride taşmasın: simge alanı yüksekliğe göre küçülür,
+    // yine sığmazsa tüm içerik orantılı ölçeklenir.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: LayoutBuilder(builder: (context, c) => Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            width: c.maxWidth,
+            child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: 220,
+            height: (c.maxHeight * 0.42).clamp(110.0, 220.0),
             child: ilk
                 ? Image.asset('assets/logo/amblem_ikon.png', fit: BoxFit.contain)
                 : _SimgeKumesi(sayfa: sayfa),
@@ -548,7 +555,10 @@ class _SayfaGorunumu extends StatelessWidget {
             style: const TextStyle(fontSize: 16, height: 1.45, color: Colors.white70),
           ),
         ],
-      ),
+            ),
+          ),
+        ),
+      )),
     );
   }
 }
