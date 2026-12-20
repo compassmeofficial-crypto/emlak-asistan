@@ -32,7 +32,6 @@ dependencies:
   timezone: ^0.10.0
   latlong2: ^0.9.1
   gal: '>=2.1.0 <3.0.0'
-  permission_handler: '>=11.3.1 <13.0.0'
 
 dev_dependencies:
   flutter_test:

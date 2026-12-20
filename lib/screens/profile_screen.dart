@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
 import '../bildirim.dart';
-import '../depolama.dart';
 import '../main.dart' show kSurum;
 import '../theme.dart';
 import '../ui.dart';
@@ -352,29 +351,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: const Icon(Icons.backup_outlined),
             label: Text(L.t('profile.yedek_al')),
           ),
-          if (Depolama.destekli) ...[
-            const SizedBox(height: 8),
-            FutureBuilder<bool>(
-              future: Depolama.izinVar(),
-              builder: (ctx, snap) {
-                final acik = snap.data == true;
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(acik ? Icons.sd_storage_outlined : Icons.sd_storage),
-                  title: Text(L.t('depo.baslik')),
-                  subtitle: Text(acik ? L.t('depo.durum_acik') : L.t('depo.durum_kapali')),
-                  onTap: acik
-                      ? null
-                      : () async {
-                          if (await Depolama.izinDiyalogu(ctx) && await Depolama.izinIste()) {
-                            await Depolama.yedekle(s);
-                          }
-                          if (mounted) setState(() {});
-                        },
-                );
-              },
-            ),
-          ],
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () => _geriYukle(s),

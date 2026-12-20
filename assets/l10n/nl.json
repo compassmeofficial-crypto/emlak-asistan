@@ -793,15 +793,5 @@
  "bildirim.saat_gosterim": "Om {saat}",
  "bildirim.kanal": "Afspraakherinneringen",
  "plan.hatirla": "Herinner me",
- "paywall.aboneligi_yonet": "Abonnement beheren",
- "depo.baslik": "Automatische back-up op de telefoon",
- "depo.neden": "Uw gegevens, foto’s en video’s worden opgeslagen in de map CompassPro op uw telefoon. Uw gegevens komen terug, ook als u de app verwijdert en opnieuw installeert. Hiervoor is de Android-machtiging “toegang tot alle bestanden” nodig, alleen gebruikt voor deze back-up.",
- "depo.simdi_degil": "Niet nu",
- "depo.izin_ver": "Toestaan",
- "depo.bulundu_baslik": "Back-up gevonden op telefoon",
- "depo.bulundu_metni": "Er staat een eerdere Compass Pro-back-up op deze telefoon. Herstellen?",
- "depo.geri_yukle": "Herstellen",
- "depo.geri_yuklendi": "Back-up hersteld.",
- "depo.durum_acik": "Aan: gegevens worden op de telefoon opgeslagen",
- "depo.durum_kapali": "Uit: tik om toe te staan"
+ "paywall.aboneligi_yonet": "Abonnement beheren"
 }

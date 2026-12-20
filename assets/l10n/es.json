@@ -793,15 +793,5 @@
  "bildirim.saat_gosterim": "A las {saat}",
  "bildirim.kanal": "Recordatorios de citas",
  "plan.hatirla": "Recordarme",
- "paywall.aboneligi_yonet": "Administrar suscripción",
- "depo.baslik": "Copia automática en el teléfono",
- "depo.neden": "Sus registros, fotos y vídeos se guardan en la carpeta CompassPro del teléfono. Sus datos vuelven aunque desinstale y reinstale la app. Requiere el permiso de Android «acceso a todos los archivos», usado solo para esta copia.",
- "depo.simdi_degil": "Ahora no",
- "depo.izin_ver": "Permitir",
- "depo.bulundu_baslik": "Copia encontrada en el teléfono",
- "depo.bulundu_metni": "Hay una copia de Compass Pro hecha antes en este teléfono. ¿Restaurarla?",
- "depo.geri_yukle": "Restaurar",
- "depo.geri_yuklendi": "Copia restaurada.",
- "depo.durum_acik": "Activada: datos copiados al teléfono",
- "depo.durum_kapali": "Desactivada: toque para permitir"
+ "paywall.aboneligi_yonet": "Administrar suscripción"
 }

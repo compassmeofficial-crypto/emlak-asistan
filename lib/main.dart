@@ -1,8 +1,6 @@
-import 'dart:async';
 import 'filigran.dart';
 import 'kitap_cevirici.dart';
 import 'bildirim.dart';
-import 'depolama.dart';
 import 'l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -217,17 +215,6 @@ class _HomeShellState extends State<HomeShell> {
     if (widget.turBaslat) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
     }
-    unawaited(_depoyuKur());
-  }
-
-  /// Karşılama/tur bitince telefona otomatik yedek iznini ister ve yedeği başlatır.
-  Future<void> _depoyuKur() async {
-    for (var i = 0; i < 180 && mounted && (_turAcik || _acilisKapak); i++) {
-      await Future<void>.delayed(const Duration(seconds: 1));
-    }
-    await Future<void>.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
-    await Depolama.baslat(context, context.read<AppState>());
   }
 
   @override

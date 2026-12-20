@@ -793,15 +793,5 @@
  "bildirim.saat_gosterim": "À {saat}",
  "bildirim.kanal": "Rappels de rendez-vous",
  "plan.hatirla": "Me rappeler",
- "paywall.aboneligi_yonet": "Gérer l'abonnement",
- "depo.baslik": "Sauvegarde automatique sur le téléphone",
- "depo.neden": "Vos fiches, photos et vidéos sont sauvegardées dans le dossier CompassPro de votre téléphone. Vos données reviennent même si vous désinstallez puis réinstallez l’application. Cela nécessite l’autorisation Android « accès à tous les fichiers », utilisée uniquement pour cette sauvegarde.",
- "depo.simdi_degil": "Pas maintenant",
- "depo.izin_ver": "Autoriser",
- "depo.bulundu_baslik": "Sauvegarde trouvée sur le téléphone",
- "depo.bulundu_metni": "Une sauvegarde Compass Pro existe déjà sur ce téléphone. La restaurer ?",
- "depo.geri_yukle": "Restaurer",
- "depo.geri_yuklendi": "Sauvegarde restaurée.",
- "depo.durum_acik": "Activée : données sauvegardées sur le téléphone",
- "depo.durum_kapali": "Désactivée : touchez pour autoriser"
+ "paywall.aboneligi_yonet": "Gérer l'abonnement"
 }

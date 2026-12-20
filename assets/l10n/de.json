@@ -793,15 +793,5 @@
  "bildirim.saat_gosterim": "Um {saat} Uhr",
  "bildirim.kanal": "Terminerinnerungen",
  "plan.hatirla": "Erinnern",
- "paywall.aboneligi_yonet": "Abo verwalten",
- "depo.baslik": "Automatische Sicherung aufs Handy",
- "depo.neden": "Ihre Einträge, Fotos und Videos werden im Ordner CompassPro auf Ihrem Telefon gesichert. Ihre Daten kehren zurück, auch wenn Sie die App löschen und neu installieren. Dafür ist die Android-Berechtigung „Zugriff auf alle Dateien“ nötig, die nur für diese Sicherung genutzt wird.",
- "depo.simdi_degil": "Nicht jetzt",
- "depo.izin_ver": "Erlauben",
- "depo.bulundu_baslik": "Sicherung auf dem Handy gefunden",
- "depo.bulundu_metni": "Auf diesem Telefon gibt es eine frühere Compass-Pro-Sicherung. Wiederherstellen?",
- "depo.geri_yukle": "Wiederherstellen",
- "depo.geri_yuklendi": "Sicherung wiederhergestellt.",
- "depo.durum_acik": "An: Daten werden auf dem Handy gesichert",
- "depo.durum_kapali": "Aus: zum Erlauben tippen"
+ "paywall.aboneligi_yonet": "Abo verwalten"
 }

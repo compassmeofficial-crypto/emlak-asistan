@@ -793,15 +793,5 @@
  "bildirim.saat_gosterim": "ساعت {saat}",
  "bildirim.kanal": "یادآوری قرارها",
  "plan.hatirla": "یادآوری",
- "paywall.aboneligi_yonet": "مدیریت اشتراک",
- "depo.baslik": "پشتیبان‌گیری خودکار روی گوشی",
- "depo.neden": "سوابق، عکس‌ها و ویدیوهای شما در پوشهٔ CompassPro گوشی پشتیبان‌گیری می‌شود. حتی اگر برنامه را حذف و دوباره نصب کنید، داده‌ها برمی‌گردد. برای این کار مجوز «دسترسی به همهٔ فایل‌ها» لازم است که فقط برای همین پشتیبان استفاده می‌شود.",
- "depo.simdi_degil": "حالا نه",
- "depo.izin_ver": "اجازه",
- "depo.bulundu_baslik": "پشتیبان در گوشی پیدا شد",
- "depo.bulundu_metni": "روی این گوشی پشتیبانی از Compass Pro وجود دارد. بازیابی شود؟",
- "depo.geri_yukle": "بازیابی",
- "depo.geri_yuklendi": "پشتیبان بازیابی شد.",
- "depo.durum_acik": "روشن: داده‌ها روی گوشی پشتیبان‌گیری می‌شود",
- "depo.durum_kapali": "خاموش: برای اجازه لمس کنید"
+ "paywall.aboneligi_yonet": "مدیریت اشتراک"
 }

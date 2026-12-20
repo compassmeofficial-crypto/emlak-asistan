@@ -793,15 +793,5 @@
  "bildirim.saat_gosterim": "Pukul {saat}",
  "bildirim.kanal": "Pengingat janji temu",
  "plan.hatirla": "Ingatkan",
- "paywall.aboneligi_yonet": "Kelola langganan",
- "depo.baslik": "Cadangan otomatis ke ponsel",
- "depo.neden": "Catatan, foto, dan video Anda dicadangkan ke folder CompassPro di ponsel. Data kembali meski aplikasi dihapus lalu dipasang ulang. Ini butuh izin Android «akses semua file», hanya dipakai untuk cadangan ini.",
- "depo.simdi_degil": "Nanti",
- "depo.izin_ver": "Izinkan",
- "depo.bulundu_baslik": "Cadangan ditemukan di ponsel",
- "depo.bulundu_metni": "Ada cadangan Compass Pro sebelumnya di ponsel ini. Pulihkan?",
- "depo.geri_yukle": "Pulihkan",
- "depo.geri_yuklendi": "Cadangan dipulihkan.",
- "depo.durum_acik": "Aktif: data dicadangkan ke ponsel",
- "depo.durum_kapali": "Nonaktif: ketuk untuk mengizinkan"
+ "paywall.aboneligi_yonet": "Kelola langganan"
 }

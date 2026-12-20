@@ -793,15 +793,5 @@
  "bildirim.saat_gosterim": "At {saat}",
  "bildirim.kanal": "Appointment reminders",
  "plan.hatirla": "Remind me",
- "paywall.aboneligi_yonet": "Manage subscription",
- "depo.baslik": "Automatic backup to phone",
- "depo.neden": "Back up your records, photos and videos to the CompassPro folder on your phone. Your data comes back even if you uninstall and reinstall the app. This needs the Android \"all files access\" permission, used only for this backup.",
- "depo.simdi_degil": "Not now",
- "depo.izin_ver": "Allow",
- "depo.bulundu_baslik": "Backup found on phone",
- "depo.bulundu_metni": "A Compass Pro backup made earlier exists on this phone. Restore it?",
- "depo.geri_yukle": "Restore",
- "depo.geri_yuklendi": "Backup restored.",
- "depo.durum_acik": "On: data is backed up to the phone",
- "depo.durum_kapali": "Off: tap to allow"
+ "paywall.aboneligi_yonet": "Manage subscription"
 }
