@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "Müştəri kartında təqdimat dilini və valyutanı seçin; qiymət həmin valyuta ilə də yazılır, 400.000 $-dan yuxarı satılıqlarda \"Türkiyə vətəndaşlığına uyğundur\" nişanı çıxır.",
  "doviz.anlik_kaynak": "Anlıq məzənnə · {saat} · təxmini",
  "doviz.yukleniyor": "Məzənnələr yüklənir",
- "doviz.panel_notu": "Mənbə: Binance (USD/TRY) və Türkiyə Mərkəzi Bankının çarpaz məzənnələri · Hər 3 saniyədən bir yenilənir · Dəyərlər təxminidir"
+ "doviz.panel_notu": "Mənbə: Binance (USD/TRY), çarpaz məzənnələr Türkiyə Mərkəzi Bankı · Hər dövrdə yenilənir · Dəyərlər təxminidir"
 }

@@ -12,7 +12,7 @@ Geliştirici / Developer: [RAINA KARA — ad soyad veya şirket unvanı yazılac
 
 **İzinler.** Uygulama bildirim izni ister (randevu hatırlatmaları için, telefonunuzda yerel olarak çalışır) ve internete erişir. Fotoğraf ve video çekimi telefonunuzun kamera uygulamasıyla yapılır ve çekilenler telefonunuzun galerisinde "Compass Pro" albümüne de kaydedilir; uygulama kamera, konum, rehber veya depolama izni istemez.
 
-**İnternet kullanımı.** Uygulama şu hizmetlerden içerik yükler: harita karoları (OpenStreetMap ve Esri World Imagery), sekme başlıklarındaki fotoğraflar (Unsplash), açılışta güncellenen konut fiyat endeksi verisi (GitHub), döviz kurları (TCMB günlük kurları ve Binance'in herkese açık anlık USDT/TRY verisi). Bu hizmetler harita ve görsel isteği sırasında IP adresinizi görebilir; kendi gizlilik politikalarına tabidir. Uygulama bu isteklere kişisel verilerinizi eklemez.
+**İnternet kullanımı.** Uygulama şu hizmetlerden içerik yükler: harita karoları (OpenStreetMap ve Esri World Imagery), sekme başlıklarındaki fotoğraflar (Unsplash), açılışta güncellenen konut fiyat endeksi verisi (GitHub), döviz kurları (TCMB günlük kurları ve Binance'in herkese açık anlık USDT/TRY verisi; TCMB'ye ulaşılamazsa ExchangeRate-API). Bu hizmetler harita ve görsel isteği sırasında IP adresinizi görebilir; kendi gizlilik politikalarına tabidir. Uygulama bu isteklere kişisel verilerinizi eklemez.
 
 **Satın alma.** Pro abonelik Google Play üzerinden satın alınır. Ödeme bilgilerinizi Google işler; biz kart bilgisi görmeyiz. Abonelik durumu Google Play'den okunur. Aboneliği Google Play > Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz.
 
@@ -30,7 +30,7 @@ Geliştirici / Developer: [RAINA KARA — ad soyad veya şirket unvanı yazılac
 
 **Permissions.** The app asks for notification permission (for appointment reminders, scheduled locally on your phone) and uses the internet. Photos and videos are taken with your phone's camera app and are also saved to a "Compass Pro" album in your gallery; the app does not request camera, location, contacts or storage permissions.
 
-**Internet use.** The app loads content from: map tiles (OpenStreetMap and Esri World Imagery) header photos (Unsplash) and the house price index data refreshed at launch (GitHub) and exchange rates (CBRT daily rates and Binance public USDT/TRY market data). These services may see your IP address when serving map and image requests and are governed by their own privacy policies. The app does not add your personal data to these requests.
+**Internet use.** The app loads content from: map tiles (OpenStreetMap and Esri World Imagery) header photos (Unsplash) and the house price index data refreshed at launch (GitHub) and exchange rates (CBRT daily rates and Binance public USDT/TRY market data; ExchangeRate-API if CBRT is unreachable). These services may see your IP address when serving map and image requests and are governed by their own privacy policies. The app does not add your personal data to these requests.
 
 **Purchases.** The Pro subscription is bought through Google Play. Google processes your payment details; we never see card data. Subscription status is read from Google Play. You can cancel at any time in Google Play > Subscriptions.
 

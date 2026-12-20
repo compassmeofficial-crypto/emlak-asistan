@@ -41,4 +41,12 @@ void main() {
     expect(k['USD'], 42.0);
     expect(k['EUR'], closeTo(48.3, 1e-9));
   });
+
+  test('yedek kaynak JSON\'u TL karşılığına çevrilir', () {
+    final k = Doviz.yedekCoz('{"result":"success","rates":{"USD":1,"TRY":42.0,"EUR":0.84,"GBP":0.75,"RUB":80}}');
+    expect(k['USD'], 42.0);
+    expect(k['EUR'], closeTo(50.0, 1e-9));
+    expect(k['RUB'], closeTo(0.525, 1e-9));
+    expect(Doviz.yedekCoz('bozuk'), isEmpty);
+  });
 }

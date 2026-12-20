@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "Na karcie klienta wybierz język i walutę prezentacji; cena pojawi się też w tej walucie, a oferty sprzedaży powyżej 400 000 $ dostaną odznakę „Kwalifikuje się do obywatelstwa tureckiego”.",
  "doviz.anlik_kaynak": "Kurs na żywo · {saat} · przybliżony",
  "doviz.yukleniyor": "Wczytywanie kursów",
- "doviz.panel_notu": "Źródło: Binance (USD/TRY) i kursy krzyżowe Banku Centralnego Turcji · Aktualizacja co 3 sekundy · Wartości przybliżone"
+ "doviz.panel_notu": "Źródło: Binance (USD/TRY), kursy krzyżowe Banku Centralnego Turcji · Aktualizacja w każdym cyklu · Wartości przybliżone"
 }

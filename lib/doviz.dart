@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -21,8 +20,8 @@ class Doviz {
     'https://api.binance.com/api/v3/ticker/price?symbol=USDTTRY',
   ];
 
-  /// Uygulama açıkken anlık kur bu aralıkla yenilenir.
-  static const yenilemeAraligi = Duration(seconds: 3);
+  /// TCMB'ye ulaşılamazsa çapraz kurlar için yedek kaynak (günlük, anahtarsız).
+  static const yedekAdres = 'https://open.er-api.com/v6/latest/USD';
 
   /// Kurlar her değiştiğinde artar; ekranlar bunu dinler.
   static final surum = ValueNotifier<int>(0);
@@ -30,8 +29,8 @@ class Doviz {
   /// TCMB günlük kurları (çapraz kur için); anlık dolar gelince diğerleri bu oranla ölçeklenir.
   static Map<String, double> _tcmb = {};
   static DateTime? anlikZaman;
-  static Timer? _zamanlayici;
   static bool _cekiliyor = false;
+  static DateTime? _sonCaprazDeneme;
 
   /// Seçilebilen para birimleri; TRY = yalnızca TL.
   static const birimler = ['TRY', 'USD', 'EUR', 'GBP', 'RUB'];
@@ -82,49 +81,64 @@ class Doviz {
       if (f != null && await f.exists()) {
         final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
         kurlar = (j['kurlar'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble()));
-        kurTarihi = 'TCMB ${(j['tarih'] ?? '') as String}';
+        kurTarihi = (j['tarih'] ?? '') as String;
         _tcmb = Map.of(kurlar);
       }
     } catch (_) {}
+    surum.value++;
     await _indir();
     surum.value++;
-    await _anlikYenile();
-    _zamanlayici ??= Timer.periodic(yenilemeAraligi, (_) => _anlikYenile());
+    await yenile();
   }
 
-  /// Anlık dolar/TL'yi çeker; EUR, GBP, RUB TCMB çapraz oranıyla ölçeklenir.
-  /// Uygulama arka plandaysa istek atılmaz; hata olursa son kurlar kalır.
-  static Future<void> _anlikYenile() async {
-    if (kIsWeb || _tcmb['USD'] == null) return;
+  /// İnternetten metin indirir; olmazsa null. Bazı sunucular tarayıcı dışı istekleri reddettiği için
+  /// kimlik başlığı eklenir.
+  static Future<String?> _getir(String adres) async {
+    final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+    try {
+      final istek = await istemci.getUrl(Uri.parse(adres));
+      istek.headers.set(HttpHeaders.userAgentHeader, 'Mozilla/5.0 (Linux; Android) CompassPro');
+      final yanit = await istek.close().timeout(const Duration(seconds: 8));
+      if (yanit.statusCode != 200) return null;
+      return await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 8));
+    } catch (_) {
+      return null;
+    } finally {
+      istemci.close(force: true);
+    }
+  }
+
+  /// Anlık dolar/TL'yi çeker; EUR, GBP, RUB çapraz oranla ölçeklenir. Ana karttaki kayan panel
+  /// her tur başında bunu çağırır. Uygulama arka plandaysa istek atılmaz; hata olursa son kurlar kalır.
+  static Future<void> yenile() async {
+    if (kIsWeb || _cekiliyor) return;
     final durum = WidgetsBinding.instance.lifecycleState;
     if (durum != null && durum != AppLifecycleState.resumed) return;
-    if (_cekiliyor) return; // önceki istek bitmeden yenisi atılmaz
     _cekiliyor = true;
     try {
-    for (final adres in anlikAdresleri) {
-      final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
-      try {
-        final istek = await istemci.getUrl(Uri.parse(adres));
-        final yanit = await istek.close().timeout(const Duration(seconds: 8));
-        if (yanit.statusCode != 200) continue;
-        final j = jsonDecode(await yanit.transform(utf8.decoder).join()) as Map<String, dynamic>;
-        final usd = double.tryParse('${j['price']}');
-        if (usd == null || usd <= 0) continue;
-        kurlar = anlikKurlar(_tcmb, usd);
-        anlikZaman = DateTime.now();
-        kurTarihi = L.t('doviz.anlik_kaynak', {
-          'saat': '${anlikZaman!.hour.toString().padLeft(2, '0')}:${anlikZaman!.minute.toString().padLeft(2, '0')}:${anlikZaman!.second.toString().padLeft(2, '0')}',
-        });
-        surum.value++;
-        return;
-      } catch (_) {
-        // Sıradaki adres denenir.
-      } finally {
-        istemci.close(force: true);
+      // Çapraz kurlar hiç alınamadıysa dakikada bir yeniden denenir.
+      final simdi = DateTime.now();
+      if (_tcmb['USD'] == null &&
+          (_sonCaprazDeneme == null || simdi.difference(_sonCaprazDeneme!) > const Duration(minutes: 1))) {
+        await _indir();
       }
-    }
+      for (final adres in anlikAdresleri) {
+        final metin = await _getir(adres);
+        if (metin == null) continue;
+        try {
+          final usd = double.tryParse('${(jsonDecode(metin) as Map)['price']}');
+          if (usd == null || usd <= 0) continue;
+          kurlar = _tcmb['USD'] == null ? {'USD': usd} : anlikKurlar(_tcmb, usd);
+          anlikZaman = DateTime.now();
+          kurTarihi = L.t('doviz.anlik_kaynak', {
+            'saat': '${anlikZaman!.hour.toString().padLeft(2, '0')}:${anlikZaman!.minute.toString().padLeft(2, '0')}:${anlikZaman!.second.toString().padLeft(2, '0')}',
+          });
+          break;
+        } catch (_) {}
+      }
     } finally {
       _cekiliyor = false;
+      surum.value++;
     }
   }
 
@@ -135,23 +149,50 @@ class Doviz {
     return {for (final e in tcmb.entries) e.key: e.value / tcmbUsd * anlikUsd};
   }
 
+  /// Günlük çapraz kurlar: önce TCMB, olmazsa yedek kaynak.
   static Future<void> _indir() async {
     if (kIsWeb) return;
-    final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    _sonCaprazDeneme = DateTime.now();
+    var m = <String, double>{};
+    var tarih = '';
+    final xml = await _getir(kurAdresi);
+    if (xml != null) {
+      final c = coz(xml);
+      if (c.$1['USD'] != null) {
+        m = c.$1;
+        tarih = 'TCMB ${c.$2}';
+      }
+    }
+    if (m.isEmpty) {
+      final j = await _getir(yedekAdres);
+      if (j != null) {
+        m = yedekCoz(j);
+        if (m.isNotEmpty) tarih = 'ExchangeRate-API';
+      }
+    }
+    if (m['USD'] == null) return;
+    kurlar = m;
+    kurTarihi = tarih;
+    _tcmb = Map.of(m);
     try {
-      final istek = await istemci.getUrl(Uri.parse(kurAdresi));
-      final yanit = await istek.close().timeout(const Duration(seconds: 15));
-      if (yanit.statusCode != 200) return;
-      final (m, tarih) = coz(await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 15)));
-      if (m['USD'] == null) return;
-      kurlar = m;
-      kurTarihi = 'TCMB $tarih';
-      _tcmb = Map.of(m);
       await (await _dosya('kurlar.json'))?.writeAsString(jsonEncode({'tarih': tarih, 'kurlar': m}));
+    } catch (_) {}
+  }
+
+  /// Yedek kaynağın JSON'undan "1 birim kaç TL" haritası çıkarır.
+  @visibleForTesting
+  static Map<String, double> yedekCoz(String metin) {
+    try {
+      final j = jsonDecode(metin) as Map<String, dynamic>;
+      final r = (j['rates'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble()));
+      final tl = r['TRY'];
+      if (tl == null || tl <= 0) return {};
+      return {
+        for (final b in birimler)
+          if (b != 'TRY' && (r[b] ?? 0) > 0) b: tl / r[b]!,
+      };
     } catch (_) {
-      // İnternet yoksa son kayıtlı kurlar kullanılır.
-    } finally {
-      istemci.close(force: true);
+      return {};
     }
   }
 

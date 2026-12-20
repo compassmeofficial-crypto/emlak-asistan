@@ -70,8 +70,8 @@ class _MarkaYazisiState extends State<MarkaYazisi> with SingleTickerProviderStat
             shaderCallback: (r) => LinearGradient(
               begin: Alignment(x - 0.6, -0.3),
               end: Alignment(x + 0.6, 0.3),
-              colors: const [Color(0xFFB8862E), Color(0xFFD8AE55), Color(0xFFFFF6D6), Color(0xFFD8AE55), Color(0xFFB8862E)],
-              stops: const [0, 0.35, 0.5, 0.65, 1],
+              colors: const [Color(0xFFF0B93A), Color(0xFFFFD66B), Color(0xFFFFFFFF), Color(0xFFFFD66B), Color(0xFFF0B93A)],
+              stops: const [0, 0.4, 0.5, 0.6, 1],
               tileMode: TileMode.clamp,
             ).createShader(r),
             child: child,

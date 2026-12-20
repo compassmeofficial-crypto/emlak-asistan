@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "Elige el idioma y la divisa de presentación en la ficha del cliente; el precio aparece también en esa divisa y las ventas de más de 400.000 $ llevan la insignia «Apto para la ciudadanía turca».",
  "doviz.anlik_kaynak": "Cambio en directo · {saat} · aproximado",
  "doviz.yukleniyor": "Cargando tipos de cambio",
- "doviz.panel_notu": "Fuente: Binance (USD/TRY) y tipos cruzados del Banco Central de Turquía · Se actualiza cada 3 segundos · Valores aproximados"
+ "doviz.panel_notu": "Fuente: Binance (USD/TRY), tipos cruzados del Banco Central de Turquía · Se actualiza en cada vuelta · Valores aproximados"
 }

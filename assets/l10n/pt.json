@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "Escolha o idioma e a moeda da apresentação na ficha do cliente; o preço aparece também nessa moeda e as vendas acima de 400.000 $ recebem o selo «Elegível para a cidadania turca».",
  "doviz.anlik_kaynak": "Câmbio em tempo real · {saat} · aproximado",
  "doviz.yukleniyor": "A carregar câmbios",
- "doviz.panel_notu": "Fonte: Binance (USD/TRY) e câmbios cruzados do Banco Central da Turquia · Atualizado a cada 3 segundos · Valores aproximados"
+ "doviz.panel_notu": "Fonte: Binance (USD/TRY), câmbios cruzados do Banco Central da Turquia · Atualizado a cada volta · Valores aproximados"
 }

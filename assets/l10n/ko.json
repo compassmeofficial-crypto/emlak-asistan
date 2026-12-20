@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "고객 카드에서 자료 언어와 통화를 선택하면 가격이 그 통화로도 표시되고, 40만 달러 이상 매매 매물에는 \"튀르키예 시민권 취득 가능\" 배지가 붙습니다.",
  "doviz.anlik_kaynak": "실시간 환율 · {saat} · 추정",
  "doviz.yukleniyor": "환율 불러오는 중",
- "doviz.panel_notu": "출처: Binance(USD/TRY) 및 튀르키예 중앙은행 교차 환율 · 3초마다 업데이트 · 추정치입니다"
+ "doviz.panel_notu": "출처: Binance(USD/TRY), 교차 환율 튀르키예 중앙은행 · 한 바퀴마다 업데이트 · 추정치입니다"
 }

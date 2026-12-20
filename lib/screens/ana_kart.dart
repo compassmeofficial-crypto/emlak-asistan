@@ -234,8 +234,8 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Ana karttaki kayan döviz paneli: kurlar sağdan sola akar, her güncellemede yenilenir.
-/// Kur henüz yoksa "Kurlar yükleniyor" yazar. "Animasyonları azalt" açıksa akmaz.
+/// Ana karttaki kayan döviz paneli: kurlar sağdan girip solda kaybolur. Her tur başında kurlar
+/// yeniden çekilir, böylece her turda güncel değer akar. "Animasyonları azalt" açıksa akmaz.
 class KurPaneli extends StatefulWidget {
   const KurPaneli({super.key});
 
@@ -244,7 +244,7 @@ class KurPaneli extends StatefulWidget {
 }
 
 class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMixin {
-  static const _hiz = 35.0; // piksel/saniye
+  static const _hiz = 50.0; // piksel/saniye
   final _kaydirma = ScrollController();
   late final Ticker _ticker = createTicker(_akit);
   Duration _onceki = Duration.zero;
@@ -252,7 +252,16 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
   void _akit(Duration t) {
     final dt = (t - _onceki).inMicroseconds / 1e6;
     _onceki = t;
-    if (_kaydirma.hasClients) _kaydirma.jumpTo(_kaydirma.offset + _hiz * dt);
+    if (!_kaydirma.hasClients) return;
+    final p = _kaydirma.position;
+    final yeni = p.pixels + _hiz * dt;
+    if (yeni >= p.maxScrollExtent) {
+      // Tur bitti: başa dön ve kurları yenile.
+      _kaydirma.jumpTo(0);
+      Doviz.yenile();
+    } else {
+      _kaydirma.jumpTo(yeni);
+    }
   }
 
   @override
@@ -275,6 +284,7 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
+    const kalin = TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600);
     return Container(
       height: 44,
       padding: const EdgeInsets.only(left: 12),
@@ -287,51 +297,49 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
           const Icon(Icons.currency_exchange_rounded, color: _altinAcik, size: 20),
           const SizedBox(width: 10),
           Expanded(
-            child: ValueListenableBuilder<int>(
-              valueListenable: Doviz.surum,
-              builder: (context, _, __) {
-                final k = Doviz.kurlar;
-                final birimler = [for (final b in const ['USD', 'EUR', 'GBP', 'RUB']) if (k[b] != null) b];
-                if (birimler.isEmpty) {
-                  return Text(L.t('doviz.yukleniyor'),
-                      style: const TextStyle(color: Colors.white, fontSize: 14));
-                }
-                final f = NumberFormat('#,##0.00', L.intlYerel);
-                final ogeler = [
-                  for (final b in birimler) '${Doviz.simgeler[b]} $b  ${f.format(k[b]!)} ₺',
-                  Doviz.kurTarihi,
-                ];
-                return ShaderMask(
-                  // Kenarlarda yazı yumuşakça kaybolsun.
-                  shaderCallback: (r) => const LinearGradient(
-                    colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
-                    stops: [0, 0.06, 0.94, 1],
-                  ).createShader(r),
-                  blendMode: BlendMode.dstIn,
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: ListView.builder(
-                      controller: _kaydirma,
-                      scrollDirection: Axis.horizontal,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, i) {
-                        final o = ogeler[i % ogeler.length];
-                        final son = i % ogeler.length == ogeler.length - 1;
-                        return Center(
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 22),
-                            child: Text(o,
-                                style: son
-                                    ? const TextStyle(color: Color(0xFFB9C6DD), fontSize: 12)
-                                    : const TextStyle(
-                                        color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
-                          ),
-                        );
-                      },
+            child: LayoutBuilder(
+              builder: (context, c) => ValueListenableBuilder<int>(
+                valueListenable: Doviz.surum,
+                builder: (context, _, __) {
+                  final k = Doviz.kurlar;
+                  final f = NumberFormat('#,##0.00', L.intlYerel);
+                  final birimler = [for (final b in const ['USD', 'EUR', 'GBP', 'RUB']) if (k[b] != null) b];
+                  return ShaderMask(
+                    // Kenarlarda yazı yumuşakça kaybolsun.
+                    shaderCallback: (r) => const LinearGradient(
+                      colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+                      stops: [0, 0.06, 0.94, 1],
+                    ).createShader(r),
+                    blendMode: BlendMode.dstIn,
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: SingleChildScrollView(
+                        controller: _kaydirma,
+                        scrollDirection: Axis.horizontal,
+                        physics: const NeverScrollableScrollPhysics(),
+                        child: Row(
+                          children: [
+                            // Yazı sağ kenardan girer, sol kenardan tamamen çıkınca tur biter.
+                            SizedBox(width: c.maxWidth),
+                            if (birimler.isEmpty)
+                              Text(L.t('doviz.yukleniyor'), style: kalin)
+                            else ...[
+                              for (final b in birimler)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 24),
+                                  child: Text('${Doviz.simgeler[b]} $b  ${f.format(k[b]!)} ₺', style: kalin),
+                                ),
+                              Text(Doviz.kurTarihi,
+                                  style: const TextStyle(color: Color(0xFFB9C6DD), fontSize: 12)),
+                            ],
+                            SizedBox(width: c.maxWidth),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],
