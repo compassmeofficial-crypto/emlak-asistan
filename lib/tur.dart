@@ -238,7 +238,7 @@ class _TurKarti extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: Renk.yuzey, // koyu temada da yazılarla aynı temadan gelsin (beyaz kartta açık yazı okunmuyordu)
       elevation: 12,
       shadowColor: Colors.black54,
       borderRadius: BorderRadius.circular(20),

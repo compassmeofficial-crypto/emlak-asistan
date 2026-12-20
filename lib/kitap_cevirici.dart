@@ -278,7 +278,7 @@ class _Yaprak extends StatelessWidget {
     }
 
     final kivrim = cevrilen && !kivrilir ? 0.55 * kesir : 0.0;
-    final kararma = alttaki ? 0.35 * (1 - kesir) : 0.0;
+    final kararma = alttaki && zemin != null ? 0.35 * (1 - kesir) : 0.0;
     final golge = alttaki && !kivrimVar ? 0.45 * sin : 0.0;
     final golgeX = genislik * math.cos(aci);
 
@@ -373,7 +373,8 @@ class _KivrimRessami extends CustomPainter {
       return (f - (s - math.pi * r), 2 * r, math.pi);
     }
 
-    final arka = zemin == null ? null : Color.lerp(zemin, Colors.white, 0.45);
+    final koyu = zemin != null && zemin!.computeLuminance() < 0.3;
+    final arka = zemin == null ? null : Color.lerp(zemin, Colors.white, koyu ? 0.16 : 0.45);
     for (var i = 0; i < _sutun; i++) {
       final u0 = w * i / _sutun, u1 = w * (i + 1) / _sutun;
       final a = nokta(u0), b = nokta(u1);
@@ -388,6 +389,14 @@ class _KivrimRessami extends CustomPainter {
       final onYuz = th < math.pi / 2;
       if (onYuz) {
         final l = (1 - 0.42 * math.sin(th)).clamp(0.0, 1.0);
+        if (zemin != null) {
+          // Görüntü saydam alanlar içerir (filigran görünsün diye); altındaki sayfa sızmasın.
+          canvas.drawRect(
+              dst,
+              Paint()
+                ..isAntiAlias = false
+                ..color = Color.lerp(Colors.black, zemin, l)!);
+        }
         final p = Paint()
           ..isAntiAlias = false
           ..filterQuality = FilterQuality.low
