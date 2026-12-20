@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Notifications intelligentes",
  "tur_yeni2.bildirim_metin": "Vous êtes prévenu 7 jours avant la fin d'un mandat, et immédiatement quand des clients correspondent à un nouveau bien.",
  "tur_yeni2.gorsel_baslik": "Visuel à partager",
- "tur_yeni2.gorsel_metin": "Avec « Visuel à partager » dans le détail d'un bien, créez une story prête avec photo, prix et vos coordonnées."
+ "tur_yeni2.gorsel_metin": "Avec « Visuel à partager » dans le détail d'un bien, créez une story prête avec photo, prix et vos coordonnées.",
+ "doviz.baslik": "Prix en devise (acheteur étranger)",
+ "doviz.aciklama": "Le prix apparaît aussi dans cette devise dans les PDF, les textes d'annonce et les visuels à partager ; les biens à vendre à partir de 400 000 $ reçoivent un badge citoyenneté.",
+ "doviz.tl": "₺ uniquement",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Éligible à la citoyenneté turque",
+ "doviz.kur_notu": "Montant en devise approximatif, au taux de la CBRT du {tarih}. La citoyenneté exige un bien d'au moins 400 000 USD."
 }

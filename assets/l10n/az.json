@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Ağıllı bildirişlər",
  "tur_yeni2.bildirim_metin": "Səlahiyyəti bitəcək mülk üçün 7 gün əvvəl, yeni mülkə uyğun müştərilər üçün dərhal bildiriş gəlir.",
  "tur_yeni2.gorsel_baslik": "Paylaşım şəkli",
- "tur_yeni2.gorsel_metin": "Mülk detalındakı \"Paylaşım şəkli\" ilə şəkil, qiymət və əlaqə məlumatlı hazır hekayə şəkli yaradın."
+ "tur_yeni2.gorsel_metin": "Mülk detalındakı \"Paylaşım şəkli\" ilə şəkil, qiymət və əlaqə məlumatlı hazır hekayə şəkli yaradın.",
+ "doviz.baslik": "Valyuta ilə qiymət (xarici alıcı)",
+ "doviz.aciklama": "Qiymət PDF-də, elan mətnində və paylaşım şəklində bu valyuta ilə də yazılır; 400.000 $ və yuxarı satılıqlarda vətəndaşlıq nişanı çıxır.",
+ "doviz.tl": "Yalnız ₺",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Türkiyə vətəndaşlığına uyğundur",
+ "doviz.kur_notu": "Valyuta məbləği TCMB-nin {tarih} məzənnəsi ilə təxminidir. Vətəndaşlıq üçün ən azı 400.000 USD dəyərində daşınmaz əmlak tələb olunur."
 }

@@ -3,6 +3,7 @@ import 'filigran.dart';
 import 'kitap_cevirici.dart';
 import 'bildirim.dart';
 import 'kfe_yukle.dart';
+import 'doviz.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'yedek_uyari.dart';
 import 'screens/profile_screen.dart';
@@ -247,6 +248,7 @@ class _HomeShellState extends State<HomeShell> {
     if (!_kfeGuncellendi) {
       _kfeGuncellendi = true;
       unawaited(_kfeGuncelle());
+      unawaited(Doviz.baslat());
     }
   }
 

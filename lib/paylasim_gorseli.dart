@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'doviz.dart';
 import 'foto.dart';
 import 'ilan_metni.dart';
 import 'l10n.dart';
@@ -124,13 +125,36 @@ class PaylasimGorseli {
     etiket.paint(c, Offset(kenar + 28, 134));
 
     // Alt blok: önce yüksekliği bilinmediği için aşağıdan yukarı sabit bir başlangıç kullanılır.
-    var y = yukseklik - 760;
+    // Döviz satırı ve vatandaşlık rozeti varsa blok yukarıdan başlar ki alt kenara taşmasın.
+    final doviz = Doviz.karsilik(m.fiyat);
+    final rozetVar = doviz != null && Doviz.vatandasligaUygun(m.fiyat, m.islem);
+    var y = yukseklik - 760 - (doviz == null ? 0 : 70) - (rozetVar ? 80 : 0);
     y = _yaz(c, m.baslik, kenar, y, genis, boy: 66, kalin: true, serif: true);
     y += 14;
     y = _yaz(c, m.konum, kenar, y, genis, boy: 38, renk: const Color(0xFFD5DEEC), satir: 1);
     y += 28;
     y = _yaz(c, '${IlanMetni.tlMetin(m.fiyat)}${kiralik ? L.t('ortak.her_ay') : ''}', kenar, y, genis,
         boy: 92, kalin: true, renk: _altin, serif: true, satir: 1);
+    if (doviz != null) {
+      y += 4;
+      y = _yaz(c, doviz, kenar, y, genis, boy: 44, renk: const Color(0xFFF5DC9E), satir: 1);
+      if (rozetVar) {
+        y += 16;
+        final rozet = TextPainter(
+          text: TextSpan(
+            text: L.t('doviz.vatandaslik'),
+            style: const TextStyle(color: _lacivert, fontSize: 32, fontWeight: FontWeight.w700, fontFamily: 'DejaVu'),
+          ),
+          textDirection: L.yon,
+        )..layout(maxWidth: genis - 48);
+        c.drawRRect(
+            RRect.fromRectAndRadius(Rect.fromLTWH(kenar, y, rozet.width + 48, rozet.height + 20),
+                const Radius.circular(30)),
+            Paint()..color = _altin);
+        rozet.paint(c, Offset(kenar + 24, y + 10));
+        y += rozet.height + 20;
+      }
+    }
     y += 18;
     final olcu = <String>[
       if (m.m2 > 0) '${m.m2.toStringAsFixed(0)} m²',

@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Notifikasi pintar",
  "tur_yeni2.bildirim_metin": "Anda mendapat notifikasi 7 hari sebelum kuasa berakhir, dan langsung saat ada klien yang cocok dengan properti baru.",
  "tur_yeni2.gorsel_baslik": "Gambar untuk dibagikan",
- "tur_yeni2.gorsel_metin": "Gunakan \"Gambar untuk dibagikan\" di detail properti untuk membuat story siap pakai dengan foto, harga, dan kontak Anda."
+ "tur_yeni2.gorsel_metin": "Gunakan \"Gambar untuk dibagikan\" di detail properti untuk membuat story siap pakai dengan foto, harga, dan kontak Anda.",
+ "doviz.baslik": "Harga dalam valuta asing (pembeli asing)",
+ "doviz.aciklama": "Harga juga ditampilkan dalam mata uang ini di PDF, teks iklan, dan gambar untuk dibagikan; properti dijual mulai 400.000 $ mendapat lencana kewarganegaraan.",
+ "doviz.tl": "Hanya ₺",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Memenuhi syarat kewarganegaraan Turki",
+ "doviz.kur_notu": "Jumlah valuta perkiraan, dengan kurs Bank Sentral Turki tanggal {tarih}. Kewarganegaraan memerlukan properti senilai minimal USD 400.000."
 }

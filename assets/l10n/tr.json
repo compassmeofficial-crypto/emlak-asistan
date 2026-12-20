@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Akıllı bildirimler",
  "tur_yeni2.bildirim_metin": "Yetkisi bitecek mülk için 7 gün önce, yeni mülkü uyan müşteriler için hemen bildirim gelir.",
  "tur_yeni2.gorsel_baslik": "Paylaşım görseli",
- "tur_yeni2.gorsel_metin": "Mülk detayındaki \"Paylaşım görseli\" ile fotoğraf, fiyat ve iletişim bilgili hazır hikâye görseli oluştur."
+ "tur_yeni2.gorsel_metin": "Mülk detayındaki \"Paylaşım görseli\" ile fotoğraf, fiyat ve iletişim bilgili hazır hikâye görseli oluştur.",
+ "doviz.baslik": "Döviz fiyat (yabancı alıcı)",
+ "doviz.aciklama": "Fiyat PDF sunumda, ilan metninde ve paylaşım görselinde bu dövizle de yazılır; 400.000 $ ve üstü satılıklarda vatandaşlık rozeti çıkar.",
+ "doviz.tl": "Yalnızca ₺",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Türk vatandaşlığına uygun",
+ "doviz.kur_notu": "Döviz karşılığı TCMB {tarih} kuruyla yaklaşık hesaplanmıştır. Vatandaşlık için en az 400.000 USD değerinde gayrimenkul gerekir."
 }

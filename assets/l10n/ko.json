@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "스마트 알림",
  "tur_yeni2.bildirim_metin": "위임 만료 7일 전, 그리고 새 매물에 맞는 고객이 있으면 바로 알림이 옵니다.",
  "tur_yeni2.gorsel_baslik": "공유 이미지",
- "tur_yeni2.gorsel_metin": "매물 상세의 \"공유 이미지\"로 사진, 가격, 연락처가 들어간 스토리 이미지를 만드세요."
+ "tur_yeni2.gorsel_metin": "매물 상세의 \"공유 이미지\"로 사진, 가격, 연락처가 들어간 스토리 이미지를 만드세요.",
+ "doviz.baslik": "외화 가격(외국인 매수자)",
+ "doviz.aciklama": "PDF, 광고 문구, 공유 이미지에 이 통화로도 가격이 표시됩니다. 40만 달러 이상 매매 매물에는 시민권 배지가 붙습니다.",
+ "doviz.tl": "₺만",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "튀르키예 시민권 취득 가능",
+ "doviz.kur_notu": "외화 금액은 튀르키예 중앙은행 {tarih} 환율 기준 추정치입니다. 시민권에는 최소 40만 USD 가치의 부동산이 필요합니다."
 }

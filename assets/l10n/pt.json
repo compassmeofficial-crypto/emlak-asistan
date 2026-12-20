@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Notificações inteligentes",
  "tur_yeni2.bildirim_metin": "Recebe um aviso 7 dias antes do fim de um contrato e de imediato quando há clientes que correspondem a um novo imóvel.",
  "tur_yeni2.gorsel_baslik": "Imagem para partilhar",
- "tur_yeni2.gorsel_metin": "Use «Imagem para partilhar» nos detalhes do imóvel para criar uma story pronta com foto, preço e os seus contactos."
+ "tur_yeni2.gorsel_metin": "Use «Imagem para partilhar» nos detalhes do imóvel para criar uma story pronta com foto, preço e os seus contactos.",
+ "doviz.baslik": "Preço em moeda estrangeira (comprador estrangeiro)",
+ "doviz.aciklama": "O preço aparece também nesta moeda nos PDF, nos textos de anúncio e nas imagens para partilhar; imóveis à venda a partir de 400.000 $ recebem um selo de cidadania.",
+ "doviz.tl": "Apenas ₺",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Elegível para a cidadania turca",
+ "doviz.kur_notu": "Valor em moeda aproximado, à taxa do Banco Central da Turquia de {tarih}. A cidadania exige um imóvel de pelo menos 400.000 USD."
 }

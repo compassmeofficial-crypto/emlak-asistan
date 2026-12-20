@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Smart notifications",
  "tur_yeni2.bildirim_metin": "You get a notification 7 days before a listing agreement ends, and right away when clients match a new property.",
  "tur_yeni2.gorsel_baslik": "Share image",
- "tur_yeni2.gorsel_metin": "Use \"Share image\" in a property's details to create a ready story image with photo, price and your contact details."
+ "tur_yeni2.gorsel_metin": "Use \"Share image\" in a property's details to create a ready story image with photo, price and your contact details.",
+ "doviz.baslik": "Foreign currency price (foreign buyer)",
+ "doviz.aciklama": "The price also appears in this currency in PDF presentations, listing texts and share images; properties for sale at $400,000 or more get a citizenship badge.",
+ "doviz.tl": "₺ only",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Eligible for Turkish citizenship",
+ "doviz.kur_notu": "Currency amount is approximate, using the CBRT rate of {tarih}. Citizenship requires property worth at least USD 400,000."
 }

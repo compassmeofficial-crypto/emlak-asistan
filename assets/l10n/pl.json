@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Inteligentne powiadomienia",
  "tur_yeni2.bildirim_metin": "Dostajesz powiadomienie 7 dni przed końcem umowy i od razu, gdy klienci pasują do nowej oferty.",
  "tur_yeni2.gorsel_baslik": "Grafika do udostępnienia",
- "tur_yeni2.gorsel_metin": "Użyj „Grafika do udostępnienia” w szczegółach nieruchomości, aby stworzyć gotową relację ze zdjęciem, ceną i kontaktem."
+ "tur_yeni2.gorsel_metin": "Użyj „Grafika do udostępnienia” w szczegółach nieruchomości, aby stworzyć gotową relację ze zdjęciem, ceną i kontaktem.",
+ "doviz.baslik": "Cena w walucie (kupujący z zagranicy)",
+ "doviz.aciklama": "Cena pojawi się też w tej walucie w PDF, tekstach ogłoszeń i grafikach; oferty sprzedaży od 400 000 $ dostają odznakę obywatelstwa.",
+ "doviz.tl": "Tylko ₺",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Kwalifikuje się do obywatelstwa tureckiego",
+ "doviz.kur_notu": "Kwota w walucie przybliżona, po kursie banku centralnego Turcji z {tarih}. Obywatelstwo wymaga nieruchomości wartej co najmniej 400 000 USD."
 }

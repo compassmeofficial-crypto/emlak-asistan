@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models.dart';
 import '../valuation.dart';
 import 'pdf_imza.dart';
+import '../doviz.dart';
 
 class PdfService {
   static NumberFormat get _tl =>
@@ -134,6 +135,22 @@ class PdfService {
           if (mulk.fiyat > 0)
             pw.Text(_tl.format(mulk.fiyat),
                 style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
+          if (mulk.fiyat > 0 && Doviz.yabanciMod) ...[
+            pw.Text(Doviz.karsilik(mulk.fiyat) ?? '',
+                style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey800)),
+            if (Doviz.vatandasligaUygun(mulk.fiyat, mulk.islem))
+              pw.Container(
+                margin: const pw.EdgeInsets.only(top: 6),
+                padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: pw.BoxDecoration(
+                    color: PdfColor.fromInt(0xFFE9B94E), borderRadius: pw.BorderRadius.circular(10)),
+                child: pw.Text(L.t('doviz.vatandaslik'),
+                    style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+              ),
+            pw.SizedBox(height: 4),
+            pw.Text(L.t('doviz.kur_notu', {'tarih': Doviz.kurTarihi}),
+                style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
+          ],
           pw.SizedBox(height: 12),
           if (mulk.m2 > 0) _row(L.p('pdf_service.brut_alan'), '${mulk.m2.toStringAsFixed(0)} m²'),
           if (mulk.yapili) ...[

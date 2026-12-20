@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Notificaciones inteligentes",
  "tur_yeni2.bildirim_metin": "Recibes un aviso 7 días antes de que venza un encargo y al momento cuando hay clientes que encajan con un inmueble nuevo.",
  "tur_yeni2.gorsel_baslik": "Imagen para compartir",
- "tur_yeni2.gorsel_metin": "Con «Imagen para compartir» en el detalle del inmueble crea una historia lista con foto, precio y tus datos de contacto."
+ "tur_yeni2.gorsel_metin": "Con «Imagen para compartir» en el detalle del inmueble crea una historia lista con foto, precio y tus datos de contacto.",
+ "doviz.baslik": "Precio en divisa (comprador extranjero)",
+ "doviz.aciklama": "El precio también aparece en esta divisa en los PDF, los textos de anuncio y las imágenes para compartir; los inmuebles en venta desde 400.000 $ llevan una insignia de ciudadanía.",
+ "doviz.tl": "Solo ₺",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Apto para la ciudadanía turca",
+ "doviz.kur_notu": "Importe en divisa aproximado, al tipo del Banco Central de Turquía del {tarih}. La ciudadanía exige un inmueble de al menos 400.000 USD."
 }

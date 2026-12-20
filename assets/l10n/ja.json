@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "スマート通知",
  "tur_yeni2.bildirim_metin": "媒介契約終了の7日前と、新しい物件に合う顧客がいるときにすぐ通知が届きます。",
  "tur_yeni2.gorsel_baslik": "共有用画像",
- "tur_yeni2.gorsel_metin": "物件詳細の「共有用画像」で、写真・価格・連絡先入りのストーリー画像をすぐ作成できます。"
+ "tur_yeni2.gorsel_metin": "物件詳細の「共有用画像」で、写真・価格・連絡先入りのストーリー画像をすぐ作成できます。",
+ "doviz.baslik": "外貨建て価格（外国人購入者）",
+ "doviz.aciklama": "PDF・広告文・共有用画像に、この通貨での価格も表示されます。40万ドル以上の売り物件には国籍取得バッジが付きます。",
+ "doviz.tl": "₺ のみ",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "トルコ国籍取得の対象",
+ "doviz.kur_notu": "外貨額はトルコ中央銀行の {tarih} のレートによる概算です。国籍取得には40万米ドル以上の不動産が必要です。"
 }

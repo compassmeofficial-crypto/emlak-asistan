@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "智能通知",
  "tur_yeni2.bildirim_metin": "委托到期前 7 天，以及有客户匹配新房源时，会立即收到通知。",
  "tur_yeni2.gorsel_baslik": "分享图片",
- "tur_yeni2.gorsel_metin": "在房产详情中点“分享图片”，生成带照片、价格和联系方式的现成快拍图片。"
+ "tur_yeni2.gorsel_metin": "在房产详情中点“分享图片”，生成带照片、价格和联系方式的现成快拍图片。",
+ "doviz.baslik": "外币价格（外国买家）",
+ "doviz.aciklama": "PDF、房源文案和分享图片中也会显示该货币价格；售价 40 万美元及以上的房源会显示入籍标识。",
+ "doviz.tl": "仅 ₺",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "符合土耳其入籍条件",
+ "doviz.kur_notu": "外币金额按土耳其央行 {tarih} 汇率估算。入籍要求房产价值至少 40 万美元。"
 }

@@ -892,5 +892,11 @@
  "tur_yeni2.bildirim_baslik": "Intelligente Benachrichtigungen",
  "tur_yeni2.bildirim_metin": "Sie werden 7 Tage vor Auftragsende benachrichtigt – und sofort, wenn Kunden zu einem neuen Objekt passen.",
  "tur_yeni2.gorsel_baslik": "Teilen-Bild",
- "tur_yeni2.gorsel_metin": "Erstellen Sie in den Objektdetails mit „Teilen-Bild“ ein fertiges Story-Bild mit Foto, Preis und Kontaktdaten."
+ "tur_yeni2.gorsel_metin": "Erstellen Sie in den Objektdetails mit „Teilen-Bild“ ein fertiges Story-Bild mit Foto, Preis und Kontaktdaten.",
+ "doviz.baslik": "Preis in Fremdwährung (ausländische Käufer)",
+ "doviz.aciklama": "Der Preis erscheint in PDF-Präsentationen, Anzeigentexten und Teilen-Bildern auch in dieser Währung; Kaufobjekte ab 400.000 $ erhalten ein Staatsbürgerschafts-Abzeichen.",
+ "doviz.tl": "Nur ₺",
+ "doviz.yaklasik": "≈ {tutar}",
+ "doviz.vatandaslik": "Geeignet für die türkische Staatsbürgerschaft",
+ "doviz.kur_notu": "Fremdwährungsbetrag ungefähr, zum TCMB-Kurs vom {tarih}. Für die Staatsbürgerschaft ist eine Immobilie im Wert von mindestens 400.000 USD erforderlich."
 }
