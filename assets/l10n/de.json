@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Die Einnahmenübersicht unter Werkzeuge zeigt Ihre geschätzte Provision aus abgeschlossenen Geschäften für diesen Monat und dieses Jahr.",
  "kfe_guncel.guncellendi": "Häuserpreisindex aktualisiert: Daten für {donem} hinzugefügt.",
  "kfe_guncel.guncel": "Der Häuserpreisindex ist aktuell (neueste Daten: {donem}).",
- "kfe_guncel.hata": "Der Häuserpreisindex konnte nicht aktualisiert werden; prüfen Sie Ihre Internetverbindung. Gespeicherte Daten werden verwendet (neueste Daten: {donem})."
+ "kfe_guncel.hata": "Der Häuserpreisindex konnte nicht aktualisiert werden; prüfen Sie Ihre Internetverbindung. Gespeicherte Daten werden verwendet (neueste Daten: {donem}).",
+ "bildirim_ek.yetki_baslik": "Auftrag läuft ab",
+ "bildirim_ek.yetki_metin": "Der Auftrag für „{baslik}“ endet in {n} Tagen. Rufen Sie den Eigentümer zur Verlängerung an.",
+ "bildirim_ek.eslesme_baslik": "{n} Kunden passen zum neuen Objekt",
+ "bildirim_ek.eslesme_metin": "Kundenwünsche passen zu „{baslik}“. Tippen Sie, um die Treffer zu sehen.",
+ "takip.baslik": "Zeit anzurufen",
+ "takip.n_gun": "Seit {n} Tagen kein Kontakt",
+ "paylasim.gorsel": "Teilen-Bild"
 }

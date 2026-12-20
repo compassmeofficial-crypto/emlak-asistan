@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import '../adres.dart';
 import '../app_state.dart';
 import '../belgeler.dart';
+import '../paylasim_gorseli.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -608,6 +609,18 @@ class MulkDetailScreen extends StatelessWidget {
                 onPressed: () => _pdf(context, s, m),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: Text(L.t('portfolio.sunum_pdf_i')),
+              ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  try {
+                    await PaylasimGorseli.paylas(m,
+                        danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, yetkiNo: s.yetkiNo, imza: !s.isPro);
+                  } catch (e) {
+                    if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
+                  }
+                },
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: Text(L.t('paylasim.gorsel')),
               ),
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context,

@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "도구의 수입 요약에서 성사된 거래로 이번 달과 올해의 예상 수수료를 볼 수 있습니다.",
  "kfe_guncel.guncellendi": "주택 가격 지수가 업데이트되었습니다: {donem} 데이터가 추가되었습니다.",
  "kfe_guncel.guncel": "주택 가격 지수가 최신 상태입니다(최신 데이터: {donem}).",
- "kfe_guncel.hata": "주택 가격 지수를 업데이트하지 못했습니다. 인터넷 연결을 확인하세요. 저장된 데이터를 사용합니다(최신 데이터: {donem})."
+ "kfe_guncel.hata": "주택 가격 지수를 업데이트하지 못했습니다. 인터넷 연결을 확인하세요. 저장된 데이터를 사용합니다(최신 데이터: {donem}).",
+ "bildirim_ek.yetki_baslik": "중개 위임이 곧 만료됩니다",
+ "bildirim_ek.yetki_metin": "\"{baslik}\"의 위임 계약이 {n}일 후 만료됩니다. 갱신하려면 소유자에게 연락하세요.",
+ "bildirim_ek.eslesme_baslik": "새 매물에 맞는 고객 {n}명",
+ "bildirim_ek.eslesme_metin": "\"{baslik}\"에 맞는 요청을 가진 고객이 있습니다. 눌러서 일치 항목을 확인하세요.",
+ "takip.baslik": "연락할 때입니다",
+ "takip.n_gun": "{n}일째 연락 없음",
+ "paylasim.gorsel": "공유 이미지"
 }

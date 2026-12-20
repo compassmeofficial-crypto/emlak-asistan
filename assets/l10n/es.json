@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "El resumen de ingresos en Herramientas muestra tu comisión estimada de este mes y este año por operaciones cerradas.",
  "kfe_guncel.guncellendi": "Índice de precios de vivienda actualizado: datos de {donem} añadidos.",
  "kfe_guncel.guncel": "El índice de precios de vivienda está al día (últimos datos: {donem}).",
- "kfe_guncel.hata": "No se pudo actualizar el índice de precios de vivienda; revisa tu conexión a internet. Se usan los datos guardados (últimos datos: {donem})."
+ "kfe_guncel.hata": "No se pudo actualizar el índice de precios de vivienda; revisa tu conexión a internet. Se usan los datos guardados (últimos datos: {donem}).",
+ "bildirim_ek.yetki_baslik": "El encargo vence pronto",
+ "bildirim_ek.yetki_metin": "El encargo de «{baslik}» vence en {n} días. Llama al propietario para renovarlo.",
+ "bildirim_ek.eslesme_baslik": "{n} clientes encajan con el nuevo inmueble",
+ "bildirim_ek.eslesme_metin": "Hay clientes cuyas búsquedas encajan con «{baslik}». Toca para ver las coincidencias.",
+ "takip.baslik": "Hora de llamar",
+ "takip.n_gun": "{n} días sin contacto",
+ "paylasim.gorsel": "Imagen para compartir"
 }

@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Income summary in Tools shows your estimated commission this month and this year from closed deals.",
  "kfe_guncel.guncellendi": "House price index updated: {donem} data added.",
  "kfe_guncel.guncel": "House price index is up to date (latest data: {donem}).",
- "kfe_guncel.hata": "Could not update the house price index; check your internet connection. Using saved data (latest data: {donem})."
+ "kfe_guncel.hata": "Could not update the house price index; check your internet connection. Using saved data (latest data: {donem}).",
+ "bildirim_ek.yetki_baslik": "Listing agreement ending",
+ "bildirim_ek.yetki_metin": "The agreement for \"{baslik}\" ends in {n} days. Call the owner to renew.",
+ "bildirim_ek.eslesme_baslik": "{n} clients match the new property",
+ "bildirim_ek.eslesme_metin": "Clients' requests match \"{baslik}\". Tap to see the matches.",
+ "takip.baslik": "Time to call",
+ "takip.n_gun": "No contact for {n} days",
+ "paylasim.gorsel": "Share image"
 }

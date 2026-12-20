@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Alətlərdəki Gəlir xülasəsi bağlanan işlərdən bu ay və bu il qazandığınız təxmini komissiyanı göstərir.",
  "kfe_guncel.guncellendi": "Mənzil qiymət indeksi yeniləndi: {donem} məlumatı əlavə edildi.",
  "kfe_guncel.guncel": "Mənzil qiymət indeksi aktualdır (son məlumat: {donem}).",
- "kfe_guncel.hata": "Mənzil qiymət indeksi yenilənmədi, internet bağlantısını yoxlayın. Saxlanmış məlumat istifadə olunur (son məlumat: {donem})."
+ "kfe_guncel.hata": "Mənzil qiymət indeksi yenilənmədi, internet bağlantısını yoxlayın. Saxlanmış məlumat istifadə olunur (son məlumat: {donem}).",
+ "bildirim_ek.yetki_baslik": "Səlahiyyət müddəti bitir",
+ "bildirim_ek.yetki_metin": "\"{baslik}\" səlahiyyəti {n} gün sonra bitir. Yeniləmək üçün mülk sahibinə zəng edin.",
+ "bildirim_ek.eslesme_baslik": "{n} müştəriniz yeni mülkə uyğundur",
+ "bildirim_ek.eslesme_metin": "\"{baslik}\" tələblərinə uyğun müştərilər var. Uyğunluqları görmək üçün toxunun.",
+ "takip.baslik": "Zəng vaxtı",
+ "takip.n_gun": "{n} gündür əlaqə yoxdur",
+ "paylasim.gorsel": "Paylaşım şəkli"
 }

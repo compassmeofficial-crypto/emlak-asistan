@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Ringkasan pendapatan di Alat menampilkan perkiraan komisi Anda bulan ini dan tahun ini dari transaksi yang selesai.",
  "kfe_guncel.guncellendi": "Indeks harga rumah diperbarui: data {donem} ditambahkan.",
  "kfe_guncel.guncel": "Indeks harga rumah sudah terbaru (data terakhir: {donem}).",
- "kfe_guncel.hata": "Indeks harga rumah tidak dapat diperbarui; periksa koneksi internet Anda. Data tersimpan digunakan (data terakhir: {donem})."
+ "kfe_guncel.hata": "Indeks harga rumah tidak dapat diperbarui; periksa koneksi internet Anda. Data tersimpan digunakan (data terakhir: {donem}).",
+ "bildirim_ek.yetki_baslik": "Masa kuasa akan berakhir",
+ "bildirim_ek.yetki_metin": "Kuasa untuk \"{baslik}\" berakhir dalam {n} hari. Hubungi pemilik untuk memperpanjang.",
+ "bildirim_ek.eslesme_baslik": "{n} klien cocok dengan properti baru",
+ "bildirim_ek.eslesme_metin": "Ada klien yang permintaannya cocok dengan \"{baslik}\". Ketuk untuk melihat kecocokan.",
+ "takip.baslik": "Saatnya menelepon",
+ "takip.n_gun": "{n} hari tanpa kontak",
+ "paylasim.gorsel": "Gambar untuk dibagikan"
 }

@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "工具中的“收入概览”显示已成交业务本月和今年的预估佣金。",
  "kfe_guncel.guncellendi": "房价指数已更新：新增 {donem} 数据。",
  "kfe_guncel.guncel": "房价指数已是最新（最新数据：{donem}）。",
- "kfe_guncel.hata": "无法更新房价指数，请检查网络连接。正在使用已保存的数据（最新数据：{donem}）。"
+ "kfe_guncel.hata": "无法更新房价指数，请检查网络连接。正在使用已保存的数据（最新数据：{donem}）。",
+ "bildirim_ek.yetki_baslik": "委托即将到期",
+ "bildirim_ek.yetki_metin": "“{baslik}”的委托将在 {n} 天后到期。请联系业主续约。",
+ "bildirim_ek.eslesme_baslik": "{n} 位客户与新房源匹配",
+ "bildirim_ek.eslesme_metin": "有客户的需求与“{baslik}”匹配。点按查看匹配结果。",
+ "takip.baslik": "该打电话了",
+ "takip.n_gun": "已 {n} 天未联系",
+ "paylasim.gorsel": "分享图片"
 }

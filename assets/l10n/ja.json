@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "ツールの「収入の概要」では、成約した取引から今月と今年の推定手数料を確認できます。",
  "kfe_guncel.guncellendi": "住宅価格指数を更新しました：{donem}のデータを追加しました。",
  "kfe_guncel.guncel": "住宅価格指数は最新です（最新データ：{donem}）。",
- "kfe_guncel.hata": "住宅価格指数を更新できませんでした。インターネット接続を確認してください。保存済みのデータを使用しています（最新データ：{donem}）。"
+ "kfe_guncel.hata": "住宅価格指数を更新できませんでした。インターネット接続を確認してください。保存済みのデータを使用しています（最新データ：{donem}）。",
+ "bildirim_ek.yetki_baslik": "媒介契約の期限が近づいています",
+ "bildirim_ek.yetki_metin": "「{baslik}」の媒介契約はあと{n}日で終了します。更新のため所有者に連絡しましょう。",
+ "bildirim_ek.eslesme_baslik": "新しい物件に合う顧客が{n}人います",
+ "bildirim_ek.eslesme_metin": "「{baslik}」に条件が合う顧客がいます。タップして一致を確認してください。",
+ "takip.baslik": "連絡のタイミング",
+ "takip.n_gun": "{n}日間連絡なし",
+ "paylasim.gorsel": "共有用画像"
 }

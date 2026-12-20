@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Podsumowanie przychodów w Narzędziach pokazuje szacowaną prowizję z zamkniętych transakcji w tym miesiącu i roku.",
  "kfe_guncel.guncellendi": "Indeks cen mieszkań zaktualizowany: dodano dane za {donem}.",
  "kfe_guncel.guncel": "Indeks cen mieszkań jest aktualny (najnowsze dane: {donem}).",
- "kfe_guncel.hata": "Nie udało się zaktualizować indeksu cen mieszkań; sprawdź połączenie z internetem. Używane są zapisane dane (najnowsze dane: {donem})."
+ "kfe_guncel.hata": "Nie udało się zaktualizować indeksu cen mieszkań; sprawdź połączenie z internetem. Używane są zapisane dane (najnowsze dane: {donem}).",
+ "bildirim_ek.yetki_baslik": "Umowa wkrótce wygasa",
+ "bildirim_ek.yetki_metin": "Umowa dla „{baslik}” wygasa za {n} dni. Zadzwoń do właściciela, aby ją przedłużyć.",
+ "bildirim_ek.eslesme_baslik": "Klienci pasujący do nowej oferty: {n}",
+ "bildirim_ek.eslesme_metin": "Zapytania klientów pasują do „{baslik}”. Dotknij, aby zobaczyć dopasowania.",
+ "takip.baslik": "Czas zadzwonić",
+ "takip.n_gun": "Brak kontaktu od {n} dni",
+ "paylasim.gorsel": "Grafika do udostępnienia"
 }

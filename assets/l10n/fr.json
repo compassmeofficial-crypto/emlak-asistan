@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Le résumé des revenus dans Outils affiche vos commissions estimées de ce mois et de cette année sur les affaires conclues.",
  "kfe_guncel.guncellendi": "Indice des prix des logements mis à jour : données de {donem} ajoutées.",
  "kfe_guncel.guncel": "L'indice des prix des logements est à jour (dernières données : {donem}).",
- "kfe_guncel.hata": "Impossible de mettre à jour l'indice des prix des logements ; vérifiez votre connexion internet. Données enregistrées utilisées (dernières données : {donem})."
+ "kfe_guncel.hata": "Impossible de mettre à jour l'indice des prix des logements ; vérifiez votre connexion internet. Données enregistrées utilisées (dernières données : {donem}).",
+ "bildirim_ek.yetki_baslik": "Mandat bientôt échu",
+ "bildirim_ek.yetki_metin": "Le mandat de « {baslik} » prend fin dans {n} jours. Appelez le propriétaire pour le renouveler.",
+ "bildirim_ek.eslesme_baslik": "{n} clients correspondent au nouveau bien",
+ "bildirim_ek.eslesme_metin": "Des demandes de clients correspondent à « {baslik} ». Touchez pour voir les correspondances.",
+ "takip.baslik": "Il est temps d'appeler",
+ "takip.n_gun": "Aucun contact depuis {n} jours",
+ "paylasim.gorsel": "Visuel à partager"
 }

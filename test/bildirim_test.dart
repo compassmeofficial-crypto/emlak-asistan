@@ -57,4 +57,14 @@ void main() {
     expect(Bildirimler.etiket(60), contains('1'));
     expect(Bildirimler.etiket(1440), contains('1'));
   });
+
+  test('yetki bitişinden 7 gün önce sabah 10:00 haber verilir; kapanmış ya da geçmişte kalan atlanır', () {
+    final m = Mulk(id: 5, baslik: 'Daire', yetkiBitis: DateTime(2027, 1, 10));
+    final kapali = Mulk(id: 6, baslik: 'Satıldı', durum: 'satildi', yetkiBitis: DateTime(2027, 1, 10));
+    final yakin = Mulk(id: 7, baslik: 'Yakın', yetkiBitis: DateTime(2026, 12, 22));
+    final p = Bildirimler.plan([], [], 60, simdi, mulkler: [m, kapali, yakin]);
+    expect(p, hasLength(1));
+    expect(p.single.zaman, DateTime(2027, 1, 3, 10));
+    expect(p.single.govde, contains('Daire'));
+  });
 }

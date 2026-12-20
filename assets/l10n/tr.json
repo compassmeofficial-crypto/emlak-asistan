@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Araçlar'daki Gelir özeti, kapanan işlerinden bu ay ve bu yıl kazandığın tahmini komisyonu gösterir.",
  "kfe_guncel.guncellendi": "Konut fiyat endeksi güncellendi: {donem} verisi eklendi.",
  "kfe_guncel.guncel": "Konut fiyat endeksi güncel (son veri: {donem}).",
- "kfe_guncel.hata": "Konut fiyat endeksi güncellenemedi, internet bağlantısını kontrol edin. Kayıtlı veri kullanılıyor (son veri: {donem})."
+ "kfe_guncel.hata": "Konut fiyat endeksi güncellenemedi, internet bağlantısını kontrol edin. Kayıtlı veri kullanılıyor (son veri: {donem}).",
+ "bildirim_ek.yetki_baslik": "Yetki süresi bitiyor",
+ "bildirim_ek.yetki_metin": "\"{baslik}\" yetkisi {n} gün sonra bitiyor. Yenilemek için mülk sahibini ara.",
+ "bildirim_ek.eslesme_baslik": "{n} müşterin yeni mülke uyuyor",
+ "bildirim_ek.eslesme_metin": "\"{baslik}\" taleplerine uyan müşteriler var. Eşleşmeleri görmek için dokun.",
+ "takip.baslik": "Arama zamanı",
+ "takip.n_gun": "{n} gündür temas yok",
+ "paylasim.gorsel": "Paylaşım görseli"
 }

@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Il riepilogo entrate negli Strumenti mostra le provvigioni stimate di questo mese e di quest'anno dagli affari conclusi.",
  "kfe_guncel.guncellendi": "Indice dei prezzi delle abitazioni aggiornato: aggiunti i dati di {donem}.",
  "kfe_guncel.guncel": "L'indice dei prezzi delle abitazioni è aggiornato (ultimi dati: {donem}).",
- "kfe_guncel.hata": "Impossibile aggiornare l'indice dei prezzi delle abitazioni; controlla la connessione internet. Uso i dati salvati (ultimi dati: {donem})."
+ "kfe_guncel.hata": "Impossibile aggiornare l'indice dei prezzi delle abitazioni; controlla la connessione internet. Uso i dati salvati (ultimi dati: {donem}).",
+ "bildirim_ek.yetki_baslik": "Incarico in scadenza",
+ "bildirim_ek.yetki_metin": "L'incarico per «{baslik}» scade tra {n} giorni. Chiama il proprietario per rinnovarlo.",
+ "bildirim_ek.eslesme_baslik": "{n} clienti corrispondono al nuovo immobile",
+ "bildirim_ek.eslesme_metin": "Ci sono clienti le cui richieste corrispondono a «{baslik}». Tocca per vedere le corrispondenze.",
+ "takip.baslik": "È ora di chiamare",
+ "takip.n_gun": "Nessun contatto da {n} giorni",
+ "paylasim.gorsel": "Immagine da condividere"
 }

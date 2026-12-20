@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "O resumo de receitas em Ferramentas mostra a comissão estimada deste mês e deste ano nos negócios fechados.",
  "kfe_guncel.guncellendi": "Índice de preços da habitação atualizado: dados de {donem} adicionados.",
  "kfe_guncel.guncel": "O índice de preços da habitação está atualizado (últimos dados: {donem}).",
- "kfe_guncel.hata": "Não foi possível atualizar o índice de preços da habitação; verifique a ligação à internet. A usar os dados guardados (últimos dados: {donem})."
+ "kfe_guncel.hata": "Não foi possível atualizar o índice de preços da habitação; verifique a ligação à internet. A usar os dados guardados (últimos dados: {donem}).",
+ "bildirim_ek.yetki_baslik": "Contrato a terminar",
+ "bildirim_ek.yetki_metin": "O contrato de «{baslik}» termina dentro de {n} dias. Ligue ao proprietário para o renovar.",
+ "bildirim_ek.eslesme_baslik": "{n} clientes correspondem ao novo imóvel",
+ "bildirim_ek.eslesme_metin": "Há clientes cujos pedidos correspondem a «{baslik}». Toque para ver as correspondências.",
+ "takip.baslik": "Hora de ligar",
+ "takip.n_gun": "Sem contacto há {n} dias",
+ "paylasim.gorsel": "Imagem para partilhar"
 }

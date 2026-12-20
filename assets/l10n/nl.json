@@ -877,5 +877,12 @@
  "tur_yeni.gelir_metin": "Het inkomstenoverzicht onder Hulpmiddelen toont je geschatte courtage van deze maand en dit jaar uit afgesloten deals.",
  "kfe_guncel.guncellendi": "Woningprijsindex bijgewerkt: gegevens van {donem} toegevoegd.",
  "kfe_guncel.guncel": "De woningprijsindex is actueel (laatste gegevens: {donem}).",
- "kfe_guncel.hata": "De woningprijsindex kon niet worden bijgewerkt; controleer je internetverbinding. Opgeslagen gegevens worden gebruikt (laatste gegevens: {donem})."
+ "kfe_guncel.hata": "De woningprijsindex kon niet worden bijgewerkt; controleer je internetverbinding. Opgeslagen gegevens worden gebruikt (laatste gegevens: {donem}).",
+ "bildirim_ek.yetki_baslik": "Opdracht loopt af",
+ "bildirim_ek.yetki_metin": "De opdracht voor “{baslik}” loopt over {n} dagen af. Bel de eigenaar om te verlengen.",
+ "bildirim_ek.eslesme_baslik": "{n} klanten passen bij het nieuwe object",
+ "bildirim_ek.eslesme_metin": "Er zijn klanten wier wensen passen bij “{baslik}”. Tik om de matches te zien.",
+ "takip.baslik": "Tijd om te bellen",
+ "takip.n_gun": "{n} dagen geen contact",
+ "paylasim.gorsel": "Deelafbeelding"
 }
