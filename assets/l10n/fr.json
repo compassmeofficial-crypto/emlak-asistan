@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "À {saat}",
  "bildirim.kanal": "Rappels de rendez-vous",
  "plan.hatirla": "Me rappeler",
- "paywall.aboneligi_yonet": "Gérer l'abonnement"
+ "paywall.aboneligi_yonet": "Gérer l'abonnement",
+ "yedekuyari.ilk_baslik": "Où sont stockées vos photos et vidéos ?",
+ "yedekuyari.ilk_metin": "Les photos et vidéos prises dans l’application sont stockées uniquement sur votre téléphone et apparaissent aussi dans l’album « Compass Pro » de votre galerie. Aucune autorisation de l’appareil n’est nécessaire. Vos données ne nous parviennent pas et ne sont pas stockées chez nous. Elles peuvent être perdues si vous changez de téléphone ou supprimez l’application ; nous vous recommandons donc de faire des sauvegardes régulières.",
+ "yedekuyari.anladim": "Compris",
+ "yedekuyari.sor_baslik": "Voulez-vous faire une sauvegarde ?",
+ "yedekuyari.sor_metin": "Nous recommandons une sauvegarde pour protéger vos données. Ouvrir le menu de sauvegarde ?",
+ "yedekuyari.evet": "Oui",
+ "yedekuyari.hayir": "Non",
+ "yedekuyari.kapat": "Fermer"
 }

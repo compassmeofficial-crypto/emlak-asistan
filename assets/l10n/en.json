@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "At {saat}",
  "bildirim.kanal": "Appointment reminders",
  "plan.hatirla": "Remind me",
- "paywall.aboneligi_yonet": "Manage subscription"
+ "paywall.aboneligi_yonet": "Manage subscription",
+ "yedekuyari.ilk_baslik": "Where are your photos and videos stored?",
+ "yedekuyari.ilk_metin": "Photos and videos you take in the app are stored only on your phone, and also appear in the \"Compass Pro\" album in your gallery. No device permission is needed. Your data never reaches us and is not stored by us. It can be lost if you change phones or delete the app, so we recommend backing up regularly.",
+ "yedekuyari.anladim": "Got it",
+ "yedekuyari.sor_baslik": "Would you like to back up?",
+ "yedekuyari.sor_metin": "We recommend a backup to protect your data. Shall we open the backup menu?",
+ "yedekuyari.evet": "Yes",
+ "yedekuyari.hayir": "No",
+ "yedekuyari.kapat": "Close"
 }

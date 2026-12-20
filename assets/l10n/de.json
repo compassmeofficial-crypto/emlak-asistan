@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "Um {saat} Uhr",
  "bildirim.kanal": "Terminerinnerungen",
  "plan.hatirla": "Erinnern",
- "paywall.aboneligi_yonet": "Abo verwalten"
+ "paywall.aboneligi_yonet": "Abo verwalten",
+ "yedekuyari.ilk_baslik": "Wo werden Ihre Fotos und Videos gespeichert?",
+ "yedekuyari.ilk_metin": "Fotos und Videos, die Sie in der App aufnehmen, werden nur auf Ihrem Telefon gespeichert und erscheinen auch im Album „Compass Pro“ Ihrer Galerie. Dafür ist keine Geräteberechtigung nötig. Ihre Daten gelangen nicht zu uns und werden nicht von uns gespeichert. Bei einem Telefonwechsel oder wenn Sie die App löschen, können sie verloren gehen. Wir empfehlen daher regelmäßige Sicherungen.",
+ "yedekuyari.anladim": "Verstanden",
+ "yedekuyari.sor_baslik": "Möchten Sie eine Sicherung erstellen?",
+ "yedekuyari.sor_metin": "Wir empfehlen eine Sicherung, um Ihre Daten zu schützen. Sollen wir das Sicherungsmenü öffnen?",
+ "yedekuyari.evet": "Ja",
+ "yedekuyari.hayir": "Nein",
+ "yedekuyari.kapat": "Schließen"
 }

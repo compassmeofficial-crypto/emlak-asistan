@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "{saat}",
  "bildirim.kanal": "약속 알림",
  "plan.hatirla": "알림",
- "paywall.aboneligi_yonet": "구독 관리"
+ "paywall.aboneligi_yonet": "구독 관리",
+ "yedekuyari.ilk_baslik": "사진과 동영상은 어디에 저장되나요?",
+ "yedekuyari.ilk_metin": "앱에서 촬영한 사진과 동영상은 휴대폰에만 저장되며 갤러리의 \"Compass Pro\" 앨범에도 표시됩니다. 기기 권한은 필요하지 않습니다. 데이터는 저희에게 전송되지 않으며 저희가 저장하지도 않습니다. 휴대폰을 바꾸거나 앱을 삭제하면 사라질 수 있으니 정기적으로 백업하시길 권장합니다.",
+ "yedekuyari.anladim": "알겠습니다",
+ "yedekuyari.sor_baslik": "백업하시겠어요?",
+ "yedekuyari.sor_metin": "데이터를 보호하려면 백업을 권장합니다. 백업 메뉴를 열까요?",
+ "yedekuyari.evet": "예",
+ "yedekuyari.hayir": "아니요",
+ "yedekuyari.kapat": "닫기"
 }

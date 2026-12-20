@@ -17,7 +17,10 @@ import '../widgets.dart';
 import 'paywall.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.yedegeGit = false});
+
+  /// Açılışta yedek sorusuna "Evet" denince yedek bölümüne kaydırır.
+  final bool yedegeGit;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -28,9 +31,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _ofis = TextEditingController();
   final _tel = TextEditingController();
   bool _loaded = false;
+  final _kaydir = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.yedegeGit) {
+      // Yedek bölümü sayfanın alt kısmında; yerleşim oturunca oraya kaydır.
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        if (mounted && _kaydir.hasClients) {
+          await _kaydir.animateTo(_kaydir.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 500), curve: Curves.easeOut);
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
+    _kaydir.dispose();
     _ad.dispose();
     _ofis.dispose();
     _tel.dispose();
@@ -274,6 +294,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(L.t('profile.profil'))),
       body: ListView(
+        controller: _kaydir,
         padding: const EdgeInsets.all(16),
         children: [
           Card(

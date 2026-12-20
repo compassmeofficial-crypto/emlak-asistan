@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -62,7 +63,9 @@ class FotoDeposu {
       var uzanti = p.extension(x.path).toLowerCase();
       if (uzanti.isEmpty || uzanti.length > 5) uzanti = '.jpg';
       final ad = '${DateTime.now().microsecondsSinceEpoch}_${sayac++}$uzanti';
-      await File(x.path).copy(p.join(klasorYolu, ad));
+      final hedef = p.join(klasorYolu, ad);
+      await File(x.path).copy(hedef);
+      if (kamera) await _galeriyeKaydet(hedef, video: false);
       adlar.add(ad);
     }
     return adlar;
@@ -76,8 +79,22 @@ class FotoDeposu {
     var uzanti = p.extension(x.path).toLowerCase();
     if (uzanti.isEmpty || uzanti.length > 5) uzanti = '.mp4';
     final ad = 'video_${DateTime.now().microsecondsSinceEpoch}$uzanti';
-    await File(x.path).copy(p.join((await klasor()).path, ad));
+    final hedef = p.join((await klasor()).path, ad);
+    await File(x.path).copy(hedef);
+    if (kamera) await _galeriyeKaydet(hedef, video: true);
     return ad;
+  }
+
+  /// Kamerayla çekilen fotoğraf/video telefonun galerisinde de görünsün (Compass Pro albümü).
+  /// Başarısız olursa kayıt akışı bozulmaz; dosya yine uygulama klasöründe durur.
+  static Future<void> _galeriyeKaydet(String yol, {required bool video}) async {
+    try {
+      if (video) {
+        await Gal.putVideo(yol, album: 'Compass Pro');
+      } else {
+        await Gal.putImage(yol, album: 'Compass Pro');
+      }
+    } catch (_) {}
   }
 
   /// Dosya boyutu (bayt); dosya yoksa 0.

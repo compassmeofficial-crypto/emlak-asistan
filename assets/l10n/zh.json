@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "时间 {saat}",
  "bildirim.kanal": "预约提醒",
  "plan.hatirla": "提醒我",
- "paywall.aboneligi_yonet": "管理订阅"
+ "paywall.aboneligi_yonet": "管理订阅",
+ "yedekuyari.ilk_baslik": "您的照片和视频存放在哪里？",
+ "yedekuyari.ilk_metin": "您在应用中拍摄的照片和视频只保存在您的手机上，并会出现在相册的“Compass Pro”相簿中。无需任何设备权限。您的数据不会传给我们，我们也不会存储。换手机或删除应用后数据可能丢失，因此建议您定期备份。",
+ "yedekuyari.anladim": "知道了",
+ "yedekuyari.sor_baslik": "要进行备份吗？",
+ "yedekuyari.sor_metin": "建议备份以保护您的数据。现在打开备份菜单吗？",
+ "yedekuyari.evet": "是",
+ "yedekuyari.hayir": "否",
+ "yedekuyari.kapat": "关闭"
 }

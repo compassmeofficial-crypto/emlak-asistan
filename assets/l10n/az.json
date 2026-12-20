@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "Saat {saat}",
  "bildirim.kanal": "Görüş xatırlatmaları",
  "plan.hatirla": "Xatırlat",
- "paywall.aboneligi_yonet": "Abunəliyi idarə et"
+ "paywall.aboneligi_yonet": "Abunəliyi idarə et",
+ "yedekuyari.ilk_baslik": "Şəkil və videolarınız harada saxlanılır?",
+ "yedekuyari.ilk_metin": "Tətbiqdə çəkdiyiniz şəkil və videolar yalnız telefonunuzda saxlanılır və qalereyadakı «Compass Pro» albomunda da görünür. Bunun üçün cihaz icazəsi tələb olunmur. Məlumatlarınız bizə çatmır və bizdə saxlanılmır. Telefonu dəyişsəniz və ya tətbiqi silsəniz itə bilər, ona görə mütəmadi ehtiyat nüsxə almağı tövsiyə edirik.",
+ "yedekuyari.anladim": "Anladım",
+ "yedekuyari.sor_baslik": "Ehtiyat nüsxə almaq istəyirsiniz?",
+ "yedekuyari.sor_metin": "Məlumatlarınızı qorumaq üçün ehtiyat nüsxə tövsiyə edirik. Ehtiyat nüsxə menyusu açılsın?",
+ "yedekuyari.evet": "Bəli",
+ "yedekuyari.hayir": "Xeyr",
+ "yedekuyari.kapat": "Bağla"
 }

@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "Saat {saat}",
  "bildirim.kanal": "Randevu hatırlatmaları",
  "plan.hatirla": "Hatırlat",
- "paywall.aboneligi_yonet": "Aboneliği yönet"
+ "paywall.aboneligi_yonet": "Aboneliği yönet",
+ "yedekuyari.ilk_baslik": "Fotoğraf ve videolarınız nerede saklanır?",
+ "yedekuyari.ilk_metin": "Uygulamadan çektiğiniz fotoğraf ve videolar yalnızca telefonunuzda saklanır; galerinizde \"Compass Pro\" albümünde de görünür. Bunun için cihaz izni gerekmez. Verileriniz bize gelmez ve bizde saklanmaz. Telefonu değiştirirseniz ya da uygulamayı silerseniz kaybolabilir; bu yüzden düzenli yedek almanızı öneririz.",
+ "yedekuyari.anladim": "Anladım",
+ "yedekuyari.sor_baslik": "Yedek almak ister misiniz?",
+ "yedekuyari.sor_metin": "Verilerinizi korumak için yedek almanızı öneririz. Yedek menüsüne gidelim mi?",
+ "yedekuyari.evet": "Evet",
+ "yedekuyari.hayir": "Hayır",
+ "yedekuyari.kapat": "Kapat"
 }

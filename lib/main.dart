@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'filigran.dart';
 import 'kitap_cevirici.dart';
 import 'bildirim.dart';
+import 'yedek_uyari.dart';
+import 'screens/profile_screen.dart';
 import 'l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -214,6 +217,26 @@ class _HomeShellState extends State<HomeShell> {
     turIstegi.addListener(_turuBaslat);
     if (widget.turBaslat) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
+    }
+    unawaited(_acilisSorusu());
+  }
+
+  /// Karşılama/tur bittikten sonra: ilk açılışta saklama bilgisi, sonraki girişlerde yedek sorusu.
+  Future<void> _acilisSorusu() async {
+    for (var i = 0; i < 180 && mounted && (_turAcik || _acilisKapak); i++) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    final s = context.read<AppState>();
+    if (s.ayar['yedek_bilgi_goruldu'] != '1') {
+      await s.setAyar('yedek_bilgi_goruldu', '1');
+      if (mounted) await YedekUyari.bilgi(context);
+      return;
+    }
+    if (await YedekUyari.sor(context) && mounted) {
+      await Navigator.push(
+          context, MaterialPageRoute<void>(builder: (_) => const ProfileScreen(yedegeGit: true)));
     }
   }
 

@@ -1,40 +1,48 @@
-import 'l10n.dart';
 import 'package:flutter/material.dart';
 
-import 'theme.dart';
-import 'ui.dart';
+import 'l10n.dart';
 
-/// Bugün ekranının üstünde, yedek yoksa ya da eskiyse çıkan uyarı.
-class YedekUyarisi extends StatelessWidget {
-  const YedekUyarisi({super.key, required this.durum, required this.onYedekle});
+/// Açılışta gösterilen iki pencere: ilk açılışta saklama bilgisi, sonraki girişlerde yedek sorusu.
+class YedekUyari {
+  static Widget _baslik(BuildContext ctx, String metin) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: Text(metin)),
+          IconButton(
+            tooltip: L.t('yedekuyari.kapat'),
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+        ],
+      );
 
-  /// "Hiç yedek alınmadı" gibi kısa durum metni.
-  final String durum;
-  final VoidCallback onYedekle;
-
-  @override
-  Widget build(BuildContext context) => Kart(
-        color: Renk.kirmiziAcik,
-        onTap: onYedekle,
-        child: Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: Renk.kirmizi, size: 28),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(L.t('yedek_uyari.verileriniz_yalnizca_bu_telefonda'),
-                      style: TextStyle(fontWeight: FontWeight.w800, color: Renk.kirmizi)),
-                  const SizedBox(height: 2),
-                  Text(L.t('yedek_uyari.aciklama', {'durum': durum}),
-                      style: TextStyle(fontSize: 13, color: Renk.lacivert)),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(onPressed: onYedekle, child: Text(L.t('yedek_uyari.yedek_al'))),
+  /// İlk açılış: fotoğraf ve videoların nerede saklandığını anlatır.
+  static Future<void> bilgi(BuildContext context) => showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: _baslik(ctx, L.t('yedekuyari.ilk_baslik')),
+          content: SingleChildScrollView(child: Text(L.t('yedekuyari.ilk_metin'))),
+          actions: [
+            FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(L.t('yedekuyari.anladim'))),
           ],
         ),
       );
+
+  /// Her girişte: yedek almak ister misiniz? Yalnızca "Evet" true döner;
+  /// "Hayır", çarpı ya da pencerenin dışına dokunmak kapatır.
+  static Future<bool> sor(BuildContext context) async {
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: _baslik(ctx, L.t('yedekuyari.sor_baslik')),
+        content: Text(L.t('yedekuyari.sor_metin')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L.t('yedekuyari.hayir'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L.t('yedekuyari.evet'))),
+        ],
+      ),
+    );
+    return r ?? false;
+  }
 }
