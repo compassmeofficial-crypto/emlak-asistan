@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "Om {saat}",
  "bildirim.kanal": "Afspraakherinneringen",
  "plan.hatirla": "Herinner me",
- "paywall.aboneligi_yonet": "Abonnement beheren"
+ "paywall.aboneligi_yonet": "Abonnement beheren",
+ "yedekuyari.ilk_baslik": "Waar worden uw foto’s en video’s opgeslagen?",
+ "yedekuyari.ilk_metin": "Foto’s en video’s die u in de app maakt, worden alleen op uw telefoon opgeslagen en verschijnen ook in het album “Compass Pro” in uw galerij. Hiervoor is geen apparaatmachtiging nodig. Uw gegevens komen niet bij ons terecht en worden niet door ons opgeslagen. Ze kunnen verloren gaan als u van telefoon wisselt of de app verwijdert; wij raden daarom regelmatig een back-up aan.",
+ "yedekuyari.anladim": "Begrepen",
+ "yedekuyari.sor_baslik": "Wilt u een back-up maken?",
+ "yedekuyari.sor_metin": "Wij raden een back-up aan om uw gegevens te beschermen. Het back-upmenu openen?",
+ "yedekuyari.evet": "Ja",
+ "yedekuyari.hayir": "Nee",
+ "yedekuyari.kapat": "Sluiten"
 }

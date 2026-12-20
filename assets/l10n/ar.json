@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "في {saat}",
  "bildirim.kanal": "تذكيرات المواعيد",
  "plan.hatirla": "ذكّرني",
- "paywall.aboneligi_yonet": "إدارة الاشتراك"
+ "paywall.aboneligi_yonet": "إدارة الاشتراك",
+ "yedekuyari.ilk_baslik": "أين تُحفظ صورك ومقاطع الفيديو؟",
+ "yedekuyari.ilk_metin": "تُحفظ الصور ومقاطع الفيديو التي تلتقطها في التطبيق على هاتفك فقط، وتظهر أيضًا في ألبوم «Compass Pro» في المعرض. لا حاجة إلى أي إذن للجهاز. بياناتك لا تصل إلينا ولا نخزّنها. قد تضيع إذا غيّرت هاتفك أو حذفت التطبيق، لذا ننصحك بإنشاء نسخة احتياطية بانتظام.",
+ "yedekuyari.anladim": "فهمت",
+ "yedekuyari.sor_baslik": "هل تريد إنشاء نسخة احتياطية؟",
+ "yedekuyari.sor_metin": "ننصح بنسخة احتياطية لحماية بياناتك. هل نفتح قائمة النسخ الاحتياطي؟",
+ "yedekuyari.evet": "نعم",
+ "yedekuyari.hayir": "لا",
+ "yedekuyari.kapat": "إغلاق"
 }

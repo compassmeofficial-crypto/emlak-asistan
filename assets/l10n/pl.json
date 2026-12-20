@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "O {saat}",
  "bildirim.kanal": "Przypomnienia o spotkaniach",
  "plan.hatirla": "Przypomnij",
- "paywall.aboneligi_yonet": "Zarządzaj subskrypcją"
+ "paywall.aboneligi_yonet": "Zarządzaj subskrypcją",
+ "yedekuyari.ilk_baslik": "Gdzie są zapisywane Twoje zdjęcia i filmy?",
+ "yedekuyari.ilk_metin": "Zdjęcia i filmy zrobione w aplikacji są zapisywane tylko w Twoim telefonie i widać je też w albumie „Compass Pro” w galerii. Nie jest potrzebne żadne uprawnienie urządzenia. Twoje dane nie trafiają do nas i nie są przez nas przechowywane. Mogą zostać utracone po zmianie telefonu lub usunięciu aplikacji, dlatego zalecamy regularne kopie zapasowe.",
+ "yedekuyari.anladim": "Rozumiem",
+ "yedekuyari.sor_baslik": "Czy chcesz zrobić kopię zapasową?",
+ "yedekuyari.sor_metin": "Zalecamy kopię zapasową, aby chronić dane. Otworzyć menu kopii zapasowej?",
+ "yedekuyari.evet": "Tak",
+ "yedekuyari.hayir": "Nie",
+ "yedekuyari.kapat": "Zamknij"
 }

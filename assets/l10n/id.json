@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "Pukul {saat}",
  "bildirim.kanal": "Pengingat janji temu",
  "plan.hatirla": "Ingatkan",
- "paywall.aboneligi_yonet": "Kelola langganan"
+ "paywall.aboneligi_yonet": "Kelola langganan",
+ "yedekuyari.ilk_baslik": "Di mana foto dan video Anda disimpan?",
+ "yedekuyari.ilk_metin": "Foto dan video yang Anda ambil di aplikasi hanya disimpan di ponsel Anda dan juga muncul di album \"Compass Pro\" di galeri. Tidak perlu izin perangkat. Data Anda tidak sampai ke kami dan tidak kami simpan. Data bisa hilang jika Anda berganti ponsel atau menghapus aplikasi, jadi kami sarankan mencadangkan secara berkala.",
+ "yedekuyari.anladim": "Mengerti",
+ "yedekuyari.sor_baslik": "Ingin membuat cadangan?",
+ "yedekuyari.sor_metin": "Kami menyarankan cadangan untuk melindungi data Anda. Buka menu cadangan?",
+ "yedekuyari.evet": "Ya",
+ "yedekuyari.hayir": "Tidak",
+ "yedekuyari.kapat": "Tutup"
 }

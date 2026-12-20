@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "{saat}",
  "bildirim.kanal": "予定のリマインダー",
  "plan.hatirla": "通知",
- "paywall.aboneligi_yonet": "定期購入を管理"
+ "paywall.aboneligi_yonet": "定期購入を管理",
+ "yedekuyari.ilk_baslik": "写真と動画の保存場所",
+ "yedekuyari.ilk_metin": "アプリで撮影した写真と動画はお使いのスマートフォンにのみ保存され、ギャラリーの「Compass Pro」アルバムにも表示されます。端末の権限は必要ありません。データは当社に送信されず、当社に保存されることもありません。機種変更やアプリの削除で失われる可能性があるため、定期的なバックアップをおすすめします。",
+ "yedekuyari.anladim": "わかりました",
+ "yedekuyari.sor_baslik": "バックアップしますか？",
+ "yedekuyari.sor_metin": "データを守るためバックアップをおすすめします。バックアップメニューを開きますか？",
+ "yedekuyari.evet": "はい",
+ "yedekuyari.hayir": "いいえ",
+ "yedekuyari.kapat": "閉じる"
 }

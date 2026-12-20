@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "A las {saat}",
  "bildirim.kanal": "Recordatorios de citas",
  "plan.hatirla": "Recordarme",
- "paywall.aboneligi_yonet": "Administrar suscripción"
+ "paywall.aboneligi_yonet": "Administrar suscripción",
+ "yedekuyari.ilk_baslik": "¿Dónde se guardan sus fotos y vídeos?",
+ "yedekuyari.ilk_metin": "Las fotos y vídeos que haga en la app se guardan solo en su teléfono y también aparecen en el álbum «Compass Pro» de su galería. No se necesita ningún permiso del dispositivo. Sus datos no llegan a nosotros ni los almacenamos. Pueden perderse si cambia de teléfono o desinstala la app, por eso le recomendamos hacer copias de seguridad con regularidad.",
+ "yedekuyari.anladim": "Entendido",
+ "yedekuyari.sor_baslik": "¿Quiere hacer una copia de seguridad?",
+ "yedekuyari.sor_metin": "Le recomendamos una copia de seguridad para proteger sus datos. ¿Abrimos el menú de copia?",
+ "yedekuyari.evet": "Sí",
+ "yedekuyari.hayir": "No",
+ "yedekuyari.kapat": "Cerrar"
 }

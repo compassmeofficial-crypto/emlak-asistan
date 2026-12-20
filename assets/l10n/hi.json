@@ -793,5 +793,13 @@
  "bildirim.saat_gosterim": "समय {saat}",
  "bildirim.kanal": "अपॉइंटमेंट रिमाइंडर",
  "plan.hatirla": "याद दिलाएँ",
- "paywall.aboneligi_yonet": "सदस्यता प्रबंधित करें"
+ "paywall.aboneligi_yonet": "सदस्यता प्रबंधित करें",
+ "yedekuyari.ilk_baslik": "आपकी फ़ोटो और वीडियो कहाँ सहेजे जाते हैं?",
+ "yedekuyari.ilk_metin": "ऐप में ली गई फ़ोटो और वीडियो केवल आपके फ़ोन में सहेजे जाते हैं और गैलरी के \"Compass Pro\" एल्बम में भी दिखते हैं। इसके लिए किसी डिवाइस अनुमति की ज़रूरत नहीं है। आपका डेटा हमारे पास नहीं आता और हम उसे सहेजते नहीं। फ़ोन बदलने या ऐप हटाने पर वह खो सकता है, इसलिए नियमित बैकअप लेने की सलाह है।",
+ "yedekuyari.anladim": "समझ गया",
+ "yedekuyari.sor_baslik": "क्या आप बैकअप लेना चाहेंगे?",
+ "yedekuyari.sor_metin": "डेटा सुरक्षित रखने के लिए बैकअप की सलाह है। बैकअप मेनू खोलें?",
+ "yedekuyari.evet": "हाँ",
+ "yedekuyari.hayir": "नहीं",
+ "yedekuyari.kapat": "बंद करें"
 }
