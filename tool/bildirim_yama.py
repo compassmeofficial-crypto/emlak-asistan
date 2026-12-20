@@ -7,6 +7,9 @@ s = open(man, encoding='utf-8').read()
 for izin in ['POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'VIBRATE']:
     if izin not in s:
         s = s.replace('<application', f'<uses-permission android:name="android.permission.{izin}"/>\n    <application', 1)
+# Telefona otomatik yedek (CompassPro klasoru): Android 11+ icin tum dosyalara erisim, eski surumler icin klasik depolama.
+if 'MANAGE_EXTERNAL_STORAGE' not in s:
+    s = s.replace('<application', '<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>\n    <application', 1)
 open(man, 'w', encoding='utf-8').write(s)
 
 # Eklenti java.time icin core library desugaring ister.

@@ -793,5 +793,15 @@
  "bildirim.saat_gosterim": "Saat {saat}",
  "bildirim.kanal": "Görüş xatırlatmaları",
  "plan.hatirla": "Xatırlat",
- "paywall.aboneligi_yonet": "Abunəliyi idarə et"
+ "paywall.aboneligi_yonet": "Abunəliyi idarə et",
+ "depo.baslik": "Telefona avtomatik ehtiyat nüsxə",
+ "depo.neden": "Qeydləriniz, şəkillər və videolarınız telefondakı CompassPro qovluğuna ehtiyat nüsxə kimi yazılır. Tətbiqi silib yenidən quraşdırsanız da məlumatlar qayıdır. Bunun üçün Android «bütün fayllara giriş» icazəsi lazımdır, yalnız bu nüsxə üçün istifadə olunur.",
+ "depo.simdi_degil": "İndi yox",
+ "depo.izin_ver": "İcazə ver",
+ "depo.bulundu_baslik": "Telefonda ehtiyat nüsxə tapıldı",
+ "depo.bulundu_metni": "Bu telefonda əvvəl yaradılmış Compass Pro nüsxəsi var. Bərpa edilsin?",
+ "depo.geri_yukle": "Bərpa et",
+ "depo.geri_yuklendi": "Nüsxə bərpa edildi.",
+ "depo.durum_acik": "Açıq: məlumatlar telefona yazılır",
+ "depo.durum_kapali": "Bağlı: icazə üçün toxunun"
 }

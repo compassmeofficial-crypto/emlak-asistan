@@ -793,5 +793,15 @@
  "bildirim.saat_gosterim": "في {saat}",
  "bildirim.kanal": "تذكيرات المواعيد",
  "plan.hatirla": "ذكّرني",
- "paywall.aboneligi_yonet": "إدارة الاشتراك"
+ "paywall.aboneligi_yonet": "إدارة الاشتراك",
+ "depo.baslik": "نسخ احتياطي تلقائي على الهاتف",
+ "depo.neden": "تُحفظ سجلاتك وصورك وفيديوهاتك في مجلد CompassPro على هاتفك. تعود بياناتك حتى لو حذفت التطبيق وأعدت تثبيته. يتطلب ذلك إذن أندرويد «الوصول إلى كل الملفات» ويُستخدم لهذه النسخة فقط.",
+ "depo.simdi_degil": "ليس الآن",
+ "depo.izin_ver": "السماح",
+ "depo.bulundu_baslik": "تم العثور على نسخة احتياطية",
+ "depo.bulundu_metni": "توجد نسخة احتياطية سابقة من Compass Pro على هذا الهاتف. هل تريد استعادتها؟",
+ "depo.geri_yukle": "استعادة",
+ "depo.geri_yuklendi": "تمت استعادة النسخة.",
+ "depo.durum_acik": "مفعّل: تُحفظ البيانات على الهاتف",
+ "depo.durum_kapali": "متوقف: اضغط للسماح"
 }

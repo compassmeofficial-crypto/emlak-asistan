@@ -793,5 +793,15 @@
  "bildirim.saat_gosterim": "O {saat}",
  "bildirim.kanal": "Przypomnienia o spotkaniach",
  "plan.hatirla": "Przypomnij",
- "paywall.aboneligi_yonet": "Zarządzaj subskrypcją"
+ "paywall.aboneligi_yonet": "Zarządzaj subskrypcją",
+ "depo.baslik": "Automatyczna kopia na telefonie",
+ "depo.neden": "Rekordy, zdjęcia i filmy są zapisywane w folderze CompassPro na telefonie. Dane wrócą nawet po odinstalowaniu i ponownej instalacji aplikacji. Wymaga to uprawnienia Androida „dostęp do wszystkich plików”, używanego tylko do tej kopii.",
+ "depo.simdi_degil": "Nie teraz",
+ "depo.izin_ver": "Zezwól",
+ "depo.bulundu_baslik": "Znaleziono kopię na telefonie",
+ "depo.bulundu_metni": "Na tym telefonie jest wcześniejsza kopia Compass Pro. Przywrócić?",
+ "depo.geri_yukle": "Przywróć",
+ "depo.geri_yuklendi": "Kopię przywrócono.",
+ "depo.durum_acik": "Włączone: dane zapisywane na telefonie",
+ "depo.durum_kapali": "Wyłączone: dotknij, aby zezwolić"
 }

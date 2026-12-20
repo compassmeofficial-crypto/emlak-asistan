@@ -793,5 +793,15 @@
  "bildirim.saat_gosterim": "{saat}",
  "bildirim.kanal": "약속 알림",
  "plan.hatirla": "알림",
- "paywall.aboneligi_yonet": "구독 관리"
+ "paywall.aboneligi_yonet": "구독 관리",
+ "depo.baslik": "휴대폰 자동 백업",
+ "depo.neden": "기록, 사진, 동영상을 휴대폰의 CompassPro 폴더에 백업합니다. 앱을 삭제하고 다시 설치해도 데이터가 돌아옵니다. Android의 \"모든 파일 액세스\" 권한이 필요하며 이 백업에만 사용됩니다.",
+ "depo.simdi_degil": "나중에",
+ "depo.izin_ver": "허용",
+ "depo.bulundu_baslik": "휴대폰에서 백업을 찾았습니다",
+ "depo.bulundu_metni": "이 휴대폰에 이전에 만든 Compass Pro 백업이 있습니다. 복원할까요?",
+ "depo.geri_yukle": "복원",
+ "depo.geri_yuklendi": "백업을 복원했습니다.",
+ "depo.durum_acik": "켜짐: 데이터를 휴대폰에 백업 중",
+ "depo.durum_kapali": "꺼짐: 눌러서 허용"
 }

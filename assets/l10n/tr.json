@@ -793,5 +793,15 @@
  "bildirim.saat_gosterim": "Saat {saat}",
  "bildirim.kanal": "Randevu hatırlatmaları",
  "plan.hatirla": "Hatırlat",
- "paywall.aboneligi_yonet": "Aboneliği yönet"
+ "paywall.aboneligi_yonet": "Aboneliği yönet",
+ "depo.baslik": "Telefona otomatik yedek",
+ "depo.neden": "Kayıtlarınız, fotoğraflarınız ve videolarınız telefonunuzdaki CompassPro klasörüne yedeklensin. Uygulamayı silip yeniden kursanız bile verileriniz geri gelir. Bunun için Android \"tüm dosyalara erişim\" izni gerekir; izin yalnızca bu yedek için kullanılır.",
+ "depo.simdi_degil": "Şimdi değil",
+ "depo.izin_ver": "İzin ver",
+ "depo.bulundu_baslik": "Telefonda yedek bulundu",
+ "depo.bulundu_metni": "Bu telefonda daha önce alınmış bir Compass Pro yedeği var. Geri yüklensin mi?",
+ "depo.geri_yukle": "Geri yükle",
+ "depo.geri_yuklendi": "Yedek geri yüklendi.",
+ "depo.durum_acik": "Açık: veriler telefona yedekleniyor",
+ "depo.durum_kapali": "Kapalı: dokunup izin verin"
 }

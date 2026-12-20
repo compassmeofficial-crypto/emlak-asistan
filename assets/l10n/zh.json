@@ -793,5 +793,15 @@
  "bildirim.saat_gosterim": "时间 {saat}",
  "bildirim.kanal": "预约提醒",
  "plan.hatirla": "提醒我",
- "paywall.aboneligi_yonet": "管理订阅"
+ "paywall.aboneligi_yonet": "管理订阅",
+ "depo.baslik": "自动备份到手机",
+ "depo.neden": "您的记录、照片和视频会备份到手机上的 CompassPro 文件夹。即使卸载后重新安装应用，数据也能恢复。这需要 Android“所有文件访问”权限，仅用于此备份。",
+ "depo.simdi_degil": "暂不",
+ "depo.izin_ver": "允许",
+ "depo.bulundu_baslik": "在手机上找到备份",
+ "depo.bulundu_metni": "此手机上有之前创建的 Compass Pro 备份。要恢复吗？",
+ "depo.geri_yukle": "恢复",
+ "depo.geri_yuklendi": "备份已恢复。",
+ "depo.durum_acik": "已开启：数据备份到手机",
+ "depo.durum_kapali": "已关闭：点按以允许"
 }

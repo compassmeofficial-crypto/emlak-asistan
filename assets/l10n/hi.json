@@ -793,5 +793,15 @@
  "bildirim.saat_gosterim": "समय {saat}",
  "bildirim.kanal": "अपॉइंटमेंट रिमाइंडर",
  "plan.hatirla": "याद दिलाएँ",
- "paywall.aboneligi_yonet": "सदस्यता प्रबंधित करें"
+ "paywall.aboneligi_yonet": "सदस्यता प्रबंधित करें",
+ "depo.baslik": "फ़ोन पर ऑटो बैकअप",
+ "depo.neden": "आपके रिकॉर्ड, फ़ोटो और वीडियो फ़ोन के CompassPro फ़ोल्डर में बैकअप होंगे। ऐप हटाकर दोबारा इंस्टॉल करने पर भी डेटा वापस आ जाएगा। इसके लिए Android की \"सभी फ़ाइलों तक पहुँच\" अनुमति चाहिए, जो केवल इस बैकअप के लिए उपयोग होती है।",
+ "depo.simdi_degil": "अभी नहीं",
+ "depo.izin_ver": "अनुमति दें",
+ "depo.bulundu_baslik": "फ़ोन में बैकअप मिला",
+ "depo.bulundu_metni": "इस फ़ोन पर पहले का Compass Pro बैकअप मौजूद है। रीस्टोर करें?",
+ "depo.geri_yukle": "रीस्टोर करें",
+ "depo.geri_yuklendi": "बैकअप रीस्टोर हो गया।",
+ "depo.durum_acik": "चालू: डेटा फ़ोन पर बैकअप हो रहा है",
+ "depo.durum_kapali": "बंद: अनुमति देने के लिए टैप करें"
 }

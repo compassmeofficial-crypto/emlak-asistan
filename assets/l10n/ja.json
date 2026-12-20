@@ -793,5 +793,15 @@
  "bildirim.saat_gosterim": "{saat}",
  "bildirim.kanal": "予定のリマインダー",
  "plan.hatirla": "通知",
- "paywall.aboneligi_yonet": "定期購入を管理"
+ "paywall.aboneligi_yonet": "定期購入を管理",
+ "depo.baslik": "スマホへの自動バックアップ",
+ "depo.neden": "記録・写真・動画をスマホの CompassPro フォルダにバックアップします。アプリを削除して再インストールしてもデータが戻ります。Android の「すべてのファイルへのアクセス」権限が必要で、このバックアップにのみ使います。",
+ "depo.simdi_degil": "今はしない",
+ "depo.izin_ver": "許可",
+ "depo.bulundu_baslik": "スマホにバックアップが見つかりました",
+ "depo.bulundu_metni": "このスマホに以前の Compass Pro バックアップがあります。復元しますか？",
+ "depo.geri_yukle": "復元",
+ "depo.geri_yuklendi": "バックアップを復元しました。",
+ "depo.durum_acik": "オン：データをスマホにバックアップ中",
+ "depo.durum_kapali": "オフ：タップして許可"
 }
