@@ -866,5 +866,13 @@
  "gelir.bos": "Aún no hay operaciones con precio de cierre. Marca un inmueble como «Vendido» o «Alquilado» e introduce el precio de cierre.",
  "gelir.son_isler": "Últimas operaciones cerradas",
  "plan.takvime_ekle": "Añadir al calendario del teléfono",
- "profile.yetki_no": "N.º de certificado de agente inmobiliario"
+ "profile.yetki_no": "N.º de certificado de agente inmobiliario",
+ "tur_yeni.yetki_baslik": "Tu número de autorización",
+ "tur_yeni.yetki_metin": "Introduce en el perfil tu número de certificado de agente; aparece automáticamente en los PDF, los textos de anuncio y los documentos.",
+ "tur_yeni.takvim_baslik": "Añadir al calendario",
+ "tur_yeni.takvim_metin": "Abre una cita guardada y toca «Añadir al calendario del teléfono» para pasarla a tu calendario.",
+ "tur_yeni.belge_baslik": "Documentos y consulta catastral",
+ "tur_yeni.belge_metin": "En el detalle de un inmueble, rellena la hoja de visita y el contrato de encargo, haz que los firmen en pantalla y compártelos en PDF. Si pusiste manzana/parcela, la consulta TKGM se abre con un toque.",
+ "tur_yeni.gelir_baslik": "Resumen de ingresos",
+ "tur_yeni.gelir_metin": "El resumen de ingresos en Herramientas muestra tu comisión estimada de este mes y este año por operaciones cerradas."
 }

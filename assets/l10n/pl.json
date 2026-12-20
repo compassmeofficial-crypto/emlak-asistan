@@ -866,5 +866,13 @@
  "gelir.bos": "Brak transakcji z ceną zamknięcia. Oznacz nieruchomość jako „Sprzedana” lub „Wynajęta” i wpisz cenę zamknięcia.",
  "gelir.son_isler": "Ostatnio zamknięte",
  "plan.takvime_ekle": "Dodaj do kalendarza telefonu",
- "profile.yetki_no": "Nr licencji pośrednika nieruchomości"
+ "profile.yetki_no": "Nr licencji pośrednika nieruchomości",
+ "tur_yeni.yetki_baslik": "Twój numer licencji",
+ "tur_yeni.yetki_metin": "Wpisz w profilu numer licencji pośrednika; pojawi się automatycznie w PDF, tekstach ogłoszeń i dokumentach.",
+ "tur_yeni.takvim_baslik": "Dodaj do kalendarza",
+ "tur_yeni.takvim_metin": "Otwórz zapisane spotkanie i dotknij „Dodaj do kalendarza telefonu”, aby przenieść je do kalendarza.",
+ "tur_yeni.belge_baslik": "Dokumenty i wyszukiwanie działki",
+ "tur_yeni.belge_metin": "W szczegółach nieruchomości wypełnij protokół prezentacji i umowę pośrednictwa, poproś o podpis na ekranie i udostępnij jako PDF. Jeśli wpisałeś kwartał/działkę, wyszukiwarka TKGM otworzy się jednym dotknięciem.",
+ "tur_yeni.gelir_baslik": "Podsumowanie przychodów",
+ "tur_yeni.gelir_metin": "Podsumowanie przychodów w Narzędziach pokazuje szacowaną prowizję z zamkniętych transakcji w tym miesiącu i roku."
 }

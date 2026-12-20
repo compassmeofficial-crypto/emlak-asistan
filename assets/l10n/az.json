@@ -866,5 +866,13 @@
  "gelir.bos": "Hələ bağlanış qiyməti daxil edilmiş iş yoxdur. Əmlakı \"Satıldı\" və ya \"Kirayələndi\" edib bağlanış qiymətini daxil edin.",
  "gelir.son_isler": "Son bağlanan işlər",
  "plan.takvime_ekle": "Telefon təqviminə əlavə et",
- "profile.yetki_no": "Daşınmaz əmlak ticarəti səlahiyyət sənədi №"
+ "profile.yetki_no": "Daşınmaz əmlak ticarəti səlahiyyət sənədi №",
+ "tur_yeni.yetki_baslik": "Səlahiyyət sənədinizin nömrəsi",
+ "tur_yeni.yetki_metin": "Profildə daşınmaz əmlak ticarəti səlahiyyət sənədinin nömrəsini daxil edin; PDF-lərdə, elan mətnində və sənədlərdə avtomatik görünür.",
+ "tur_yeni.takvim_baslik": "Təqvimə əlavə et",
+ "tur_yeni.takvim_metin": "Qeydli görüşü açın və \"Telefon təqviminə əlavə et\" ilə bir toxunuşla telefon təqviminizə köçürün.",
+ "tur_yeni.belge_baslik": "Sənədlər və parsel sorğusu",
+ "tur_yeni.belge_metin": "Mülk detalında baxış aktı və səlahiyyət müqaviləsini doldurun, ekranda imzalatdırın, PDF kimi paylaşın. Ada/parsel daxil etmisinizsə, TKGM sorğusu bir toxunuşla açılır.",
+ "tur_yeni.gelir_baslik": "Gəlir xülasəsi",
+ "tur_yeni.gelir_metin": "Alətlərdəki Gəlir xülasəsi bağlanan işlərdən bu ay və bu il qazandığınız təxmini komissiyanı göstərir."
 }

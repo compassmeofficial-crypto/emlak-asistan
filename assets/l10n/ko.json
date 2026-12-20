@@ -866,5 +866,13 @@
  "gelir.bos": "성사 가격이 입력된 거래가 아직 없습니다. 매물을 \"매각됨\" 또는 \"임대됨\"으로 바꾸고 성사 가격을 입력하세요.",
  "gelir.son_isler": "최근 성사된 거래",
  "plan.takvime_ekle": "휴대폰 캘린더에 추가",
- "profile.yetki_no": "부동산 중개 등록 번호"
+ "profile.yetki_no": "부동산 중개 등록 번호",
+ "tur_yeni.yetki_baslik": "등록 번호",
+ "tur_yeni.yetki_metin": "프로필에 부동산 중개 등록 번호를 입력하면 PDF, 광고 문구, 문서에 자동으로 표시됩니다.",
+ "tur_yeni.takvim_baslik": "캘린더에 추가",
+ "tur_yeni.takvim_metin": "저장된 약속을 열고 \"휴대폰 캘린더에 추가\"를 누르면 캘린더로 옮길 수 있습니다.",
+ "tur_yeni.belge_baslik": "문서와 필지 조회",
+ "tur_yeni.belge_metin": "매물 상세에서 매물 안내 확인서와 중개 위임 계약서를 작성하고 화면에서 서명을 받아 PDF로 공유하세요. 블록/필지를 입력했다면 TKGM 필지 조회가 한 번에 열립니다.",
+ "tur_yeni.gelir_baslik": "수입 요약",
+ "tur_yeni.gelir_metin": "도구의 수입 요약에서 성사된 거래로 이번 달과 올해의 예상 수수료를 볼 수 있습니다."
 }

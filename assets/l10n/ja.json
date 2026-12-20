@@ -866,5 +866,13 @@
  "gelir.bos": "成約価格が入力された取引はまだありません。物件を「売却済み」または「賃貸済み」にして成約価格を入力してください。",
  "gelir.son_isler": "最近成約した取引",
  "plan.takvime_ekle": "スマホのカレンダーに追加",
- "profile.yetki_no": "宅地建物取引業 免許番号"
+ "profile.yetki_no": "宅地建物取引業 免許番号",
+ "tur_yeni.yetki_baslik": "免許番号",
+ "tur_yeni.yetki_metin": "プロフィールに宅地建物取引業の免許番号を入力すると、PDF、広告文、書類に自動で記載されます。",
+ "tur_yeni.takvim_baslik": "カレンダーに追加",
+ "tur_yeni.takvim_metin": "保存した予定を開き、「スマホのカレンダーに追加」をタップするとカレンダーに登録できます。",
+ "tur_yeni.belge_baslik": "書類と地番検索",
+ "tur_yeni.belge_metin": "物件の詳細で物件案内確認書と媒介契約書を入力し、画面上で署名してもらい、PDF で共有できます。街区/地番を入力していれば、ワンタップで TKGM の地番検索が開きます。",
+ "tur_yeni.gelir_baslik": "収入の概要",
+ "tur_yeni.gelir_metin": "ツールの「収入の概要」では、成約した取引から今月と今年の推定手数料を確認できます。"
 }

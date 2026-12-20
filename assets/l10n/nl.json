@@ -866,5 +866,13 @@
  "gelir.bos": "Nog geen deals met slotprijs. Zet een object op “Verkocht” of “Verhuurd” en vul de slotprijs in.",
  "gelir.son_isler": "Recent afgesloten",
  "plan.takvime_ekle": "Toevoegen aan telefoonagenda",
- "profile.yetki_no": "Nr. makelaarsvergunning"
+ "profile.yetki_no": "Nr. makelaarsvergunning",
+ "tur_yeni.yetki_baslik": "Je vergunningsnummer",
+ "tur_yeni.yetki_metin": "Vul in je profiel je makelaarsvergunningsnummer in; het verschijnt automatisch in pdf-presentaties, advertentieteksten en documenten.",
+ "tur_yeni.takvim_baslik": "Toevoegen aan agenda",
+ "tur_yeni.takvim_metin": "Open een opgeslagen afspraak en tik op “Toevoegen aan telefoonagenda” om hem in je agenda te zetten.",
+ "tur_yeni.belge_baslik": "Documenten en kadaster",
+ "tur_yeni.belge_metin": "Vul in de objectdetails het bezichtigingsbewijs en de opdrachtovereenkomst in, laat ze op het scherm ondertekenen en deel ze als pdf. Met blok/perceel open je de TKGM-zoeker met één tik.",
+ "tur_yeni.gelir_baslik": "Inkomstenoverzicht",
+ "tur_yeni.gelir_metin": "Het inkomstenoverzicht onder Hulpmiddelen toont je geschatte courtage van deze maand en dit jaar uit afgesloten deals."
 }

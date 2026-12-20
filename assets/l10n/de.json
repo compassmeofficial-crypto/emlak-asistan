@@ -866,5 +866,13 @@
  "gelir.bos": "Noch keine Geschäfte mit Abschlusspreis. Setzen Sie ein Objekt auf „Verkauft“ oder „Vermietet“ und geben Sie den Abschlusspreis ein.",
  "gelir.son_isler": "Zuletzt abgeschlossen",
  "plan.takvime_ekle": "Zum Telefonkalender hinzufügen",
- "profile.yetki_no": "Nr. der Immobilienmaklerzulassung"
+ "profile.yetki_no": "Nr. der Immobilienmaklerzulassung",
+ "tur_yeni.yetki_baslik": "Ihre Zulassungsnummer",
+ "tur_yeni.yetki_metin": "Geben Sie im Profil Ihre Maklerzulassungsnummer ein; sie erscheint automatisch in PDF-Präsentationen, Anzeigentexten und Dokumenten.",
+ "tur_yeni.takvim_baslik": "Zum Kalender hinzufügen",
+ "tur_yeni.takvim_metin": "Öffnen Sie einen gespeicherten Termin und tippen Sie auf „Zum Telefonkalender hinzufügen“, um ihn in Ihren Kalender zu übernehmen.",
+ "tur_yeni.belge_baslik": "Dokumente und Flurstücksabfrage",
+ "tur_yeni.belge_metin": "Füllen Sie in den Objektdetails Besichtigungsnachweis und Maklerauftrag aus, lassen Sie sie auf dem Bildschirm unterschreiben und teilen Sie sie als PDF. Mit Block/Flurstück öffnet sich die TKGM-Abfrage mit einem Tippen.",
+ "tur_yeni.gelir_baslik": "Einnahmenübersicht",
+ "tur_yeni.gelir_metin": "Die Einnahmenübersicht unter Werkzeuge zeigt Ihre geschätzte Provision aus abgeschlossenen Geschäften für diesen Monat und dieses Jahr."
 }

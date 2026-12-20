@@ -866,5 +866,13 @@
  "gelir.bos": "还没有填写成交价的业务。将房产标记为“已售”或“已租”并填写成交价。",
  "gelir.son_isler": "最近成交",
  "plan.takvime_ekle": "添加到手机日历",
- "profile.yetki_no": "房地产经纪执照编号"
+ "profile.yetki_no": "房地产经纪执照编号",
+ "tur_yeni.yetki_baslik": "你的执照编号",
+ "tur_yeni.yetki_metin": "在个人资料中填写房地产经纪执照编号，它会自动出现在 PDF、房源文案和文件中。",
+ "tur_yeni.takvim_baslik": "添加到日历",
+ "tur_yeni.takvim_metin": "打开已保存的预约，点按“添加到手机日历”即可放入你的日历。",
+ "tur_yeni.belge_baslik": "文件与地块查询",
+ "tur_yeni.belge_metin": "在房产详情中填写看房确认书和委托协议，在屏幕上签名并以 PDF 分享。若已填写街区/地块，一键即可打开 TKGM 地块查询。",
+ "tur_yeni.gelir_baslik": "收入概览",
+ "tur_yeni.gelir_metin": "工具中的“收入概览”显示已成交业务本月和今年的预估佣金。"
 }

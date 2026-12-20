@@ -866,5 +866,13 @@
  "gelir.bos": "Ainda não há negócios com preço de fecho. Marque um imóvel como «Vendido» ou «Arrendado» e indique o preço de fecho.",
  "gelir.son_isler": "Últimos negócios fechados",
  "plan.takvime_ekle": "Adicionar ao calendário do telemóvel",
- "profile.yetki_no": "N.º de licença de mediação imobiliária"
+ "profile.yetki_no": "N.º de licença de mediação imobiliária",
+ "tur_yeni.yetki_baslik": "O seu número de licença",
+ "tur_yeni.yetki_metin": "Indique no perfil o número da sua licença de mediação; aparece automaticamente nos PDF, nos textos de anúncio e nos documentos.",
+ "tur_yeni.takvim_baslik": "Adicionar ao calendário",
+ "tur_yeni.takvim_metin": "Abra um compromisso guardado e toque em «Adicionar ao calendário do telemóvel» para o enviar para o seu calendário.",
+ "tur_yeni.belge_baslik": "Documentos e consulta cadastral",
+ "tur_yeni.belge_metin": "Nos detalhes de um imóvel, preencha a ficha de visita e o contrato de mediação, peça a assinatura no ecrã e partilhe em PDF. Se indicou quarteirão/parcela, a consulta TKGM abre-se com um toque.",
+ "tur_yeni.gelir_baslik": "Resumo de receitas",
+ "tur_yeni.gelir_metin": "O resumo de receitas em Ferramentas mostra a comissão estimada deste mês e deste ano nos negócios fechados."
 }

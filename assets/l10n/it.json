@@ -866,5 +866,13 @@
  "gelir.bos": "Ancora nessun affare con prezzo di chiusura. Imposta un immobile su «Venduto» o «Affittato» e inserisci il prezzo di chiusura.",
  "gelir.son_isler": "Ultimi affari conclusi",
  "plan.takvime_ekle": "Aggiungi al calendario del telefono",
- "profile.yetki_no": "N. certificato di agente immobiliare"
+ "profile.yetki_no": "N. certificato di agente immobiliare",
+ "tur_yeni.yetki_baslik": "Il tuo numero di abilitazione",
+ "tur_yeni.yetki_metin": "Inserisci nel profilo il numero del certificato di agente; compare automaticamente nei PDF, nei testi degli annunci e nei documenti.",
+ "tur_yeni.takvim_baslik": "Aggiungi al calendario",
+ "tur_yeni.takvim_metin": "Apri un appuntamento salvato e tocca «Aggiungi al calendario del telefono» per inviarlo al tuo calendario.",
+ "tur_yeni.belge_baslik": "Documenti e visura catastale",
+ "tur_yeni.belge_metin": "Nei dettagli di un immobile compila foglio di visita e incarico, falli firmare sullo schermo e condividili in PDF. Se hai inserito isolato/particella, la consultazione TKGM si apre con un tocco.",
+ "tur_yeni.gelir_baslik": "Riepilogo entrate",
+ "tur_yeni.gelir_metin": "Il riepilogo entrate negli Strumenti mostra le provvigioni stimate di questo mese e di quest'anno dagli affari conclusi."
 }

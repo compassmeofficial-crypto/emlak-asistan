@@ -866,5 +866,13 @@
  "gelir.bos": "No deals with a closing price yet. Mark a property as \"Sold\" or \"Let\" and enter the closing price.",
  "gelir.son_isler": "Recently closed deals",
  "plan.takvime_ekle": "Add to phone calendar",
- "profile.yetki_no": "Real estate authorization certificate no."
+ "profile.yetki_no": "Real estate authorization certificate no.",
+ "tur_yeni.yetki_baslik": "Your authorization number",
+ "tur_yeni.yetki_metin": "Enter your real estate authorization certificate number in your profile; it appears automatically in PDF presentations, listing texts and documents.",
+ "tur_yeni.takvim_baslik": "Add to calendar",
+ "tur_yeni.takvim_metin": "Open a saved appointment and tap \"Add to phone calendar\" to send it to your phone's calendar.",
+ "tur_yeni.belge_baslik": "Documents and parcel lookup",
+ "tur_yeni.belge_metin": "In a property's details, fill in the viewing record and listing agreement, get them signed on screen and share them as PDF. If you entered block/parcel, TKGM parcel lookup opens with one tap.",
+ "tur_yeni.gelir_baslik": "Income summary",
+ "tur_yeni.gelir_metin": "Income summary in Tools shows your estimated commission this month and this year from closed deals."
 }

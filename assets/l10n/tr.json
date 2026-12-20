@@ -866,5 +866,13 @@
  "gelir.bos": "Henüz kapanış bedeli girilmiş iş yok. Mülkü \"Satıldı\" ya da \"Kiralandı\" yapıp kapanış bedelini girin.",
  "gelir.son_isler": "Son kapanan işler",
  "plan.takvime_ekle": "Telefon takvimine ekle",
- "profile.yetki_no": "Taşınmaz ticareti yetki belgesi no"
+ "profile.yetki_no": "Taşınmaz ticareti yetki belgesi no",
+ "tur_yeni.yetki_baslik": "Yetki belgesi numaran",
+ "tur_yeni.yetki_metin": "Profilde taşınmaz ticareti yetki belgesi numaranı gir; sunum PDF'lerinde, ilan metninde ve belgelerde otomatik çıkar.",
+ "tur_yeni.takvim_baslik": "Takvime ekle",
+ "tur_yeni.takvim_metin": "Kayıtlı bir randevuyu aç, \"Telefon takvimine ekle\" ile tek dokunuşta telefonunun takvimine aktar.",
+ "tur_yeni.belge_baslik": "Belgeler ve parsel sorgu",
+ "tur_yeni.belge_metin": "Mülk detayında yer gösterme belgesi ve yetki sözleşmesini doldur, ekranda imzalat, PDF olarak paylaş. Ada/parsel girdiysen TKGM parsel sorgu tek dokunuşla açılır.",
+ "tur_yeni.gelir_baslik": "Gelir özeti",
+ "tur_yeni.gelir_metin": "Araçlar'daki Gelir özeti, kapanan işlerinden bu ay ve bu yıl kazandığın tahmini komisyonu gösterir."
 }

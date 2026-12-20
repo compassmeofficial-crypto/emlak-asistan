@@ -866,5 +866,13 @@
  "gelir.bos": "Belum ada transaksi dengan harga akhir. Ubah properti menjadi \"Terjual\" atau \"Tersewa\" dan isi harga akhirnya.",
  "gelir.son_isler": "Transaksi terbaru",
  "plan.takvime_ekle": "Tambahkan ke kalender ponsel",
- "profile.yetki_no": "No. izin agen properti"
+ "profile.yetki_no": "No. izin agen properti",
+ "tur_yeni.yetki_baslik": "Nomor izin Anda",
+ "tur_yeni.yetki_metin": "Masukkan nomor izin agen properti Anda di profil; nomor itu otomatis muncul di PDF, teks iklan, dan dokumen.",
+ "tur_yeni.takvim_baslik": "Tambahkan ke kalender",
+ "tur_yeni.takvim_metin": "Buka janji temu tersimpan dan ketuk \"Tambahkan ke kalender ponsel\" untuk mengirimnya ke kalender Anda.",
+ "tur_yeni.belge_baslik": "Dokumen dan pencarian persil",
+ "tur_yeni.belge_metin": "Di detail properti, isi berita acara kunjungan dan perjanjian kuasa, minta tanda tangan di layar, lalu bagikan sebagai PDF. Jika blok/persil sudah diisi, pencarian TKGM terbuka dengan satu ketukan.",
+ "tur_yeni.gelir_baslik": "Ringkasan pendapatan",
+ "tur_yeni.gelir_metin": "Ringkasan pendapatan di Alat menampilkan perkiraan komisi Anda bulan ini dan tahun ini dari transaksi yang selesai."
 }
