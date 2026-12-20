@@ -9,28 +9,30 @@ import 'package:path_provider/path_provider.dart';
 import 'l10n.dart';
 
 /// Yabancı alıcı modu: fiyatın döviz karşılığı ve yatırımla vatandaşlık uygunluğu.
-/// Kurlar TCMB'nin herkese açık günlük kur dosyasından alınır (anahtar gerekmez) ve telefonda saklanır.
+/// Anlık kurlar Truncgil Finans'tan (yedek: Yahoo Finance) doğrudan TL olarak alınır; ikisine de
+/// ulaşılamazsa TCMB günlük kurları kullanılır. Hepsi anahtarsızdır, son kurlar telefonda saklanır.
 class Doviz {
   static const kurAdresi = 'https://www.tcmb.gov.tr/kurlar/today.xml';
 
-  /// Anlık dolar/TL: Binance'in herkese açık piyasa verisi (USDT/TRY, anahtar gerekmez).
-  /// Kripto paritesidir; piyasa kurundan biraz sapabilir, bu yüzden "yaklaşık" yazılır.
+  /// Anlık kurlar (TL karşılığı, serbest piyasa). Önce v4, olmazsa eski biçim denenir.
   static const anlikAdresleri = [
-    'https://data-api.binance.vision/api/v3/ticker/price?symbol=USDTTRY',
-    'https://api.binance.com/api/v3/ticker/price?symbol=USDTTRY',
+    'https://finans.truncgil.com/v4/today.json',
+    'https://finans.truncgil.com/today.json',
   ];
 
-  /// TCMB'ye ulaşılamazsa çapraz kurlar için yedek kaynak (günlük, anahtarsız).
+  /// Truncgil'e ulaşılamazsa anlık yedek: Yahoo Finance (USDTRY=X gibi).
+  static String yahooAdresi(String kod) =>
+      'https://query1.finance.yahoo.com/v8/finance/chart/${kod}TRY=X?interval=1m&range=1d';
+
+  /// TCMB'ye de ulaşılamazsa günlük yedek kaynak (anahtarsız).
   static const yedekAdres = 'https://open.er-api.com/v6/latest/USD';
 
   /// Kurlar her değiştiğinde artar; ekranlar bunu dinler.
   static final surum = ValueNotifier<int>(0);
 
-  /// TCMB günlük kurları (çapraz kur için); anlık dolar gelince diğerleri bu oranla ölçeklenir.
-  static Map<String, double> _tcmb = {};
   static DateTime? anlikZaman;
   static bool _cekiliyor = false;
-  static DateTime? _sonCaprazDeneme;
+  static DateTime? _sonGunlukDeneme;
 
   /// Seçilebilen para birimleri; TRY = yalnızca TL.
   static const birimler = ['TRY', 'USD', 'EUR', 'GBP', 'RUB'];
@@ -82,11 +84,8 @@ class Doviz {
         final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
         kurlar = (j['kurlar'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble()));
         kurTarihi = (j['tarih'] ?? '') as String;
-        _tcmb = Map.of(kurlar);
       }
     } catch (_) {}
-    surum.value++;
-    await _indir();
     surum.value++;
     await yenile();
   }
@@ -108,33 +107,40 @@ class Doviz {
     }
   }
 
-  /// Anlık dolar/TL'yi çeker; EUR, GBP, RUB çapraz oranla ölçeklenir. Ana karttaki kayan panel
-  /// her tur başında bunu çağırır. Uygulama arka plandaysa istek atılmaz; hata olursa son kurlar kalır.
+  /// Anlık kurları çeker: önce Truncgil, olmazsa Yahoo. Ana karttaki kayan panel her tur başında
+  /// bunu çağırır. Uygulama arka plandaysa istek atılmaz; hiçbiri olmazsa son kurlar kalır.
   static Future<void> yenile() async {
     if (kIsWeb || _cekiliyor) return;
     final durum = WidgetsBinding.instance.lifecycleState;
     if (durum != null && durum != AppLifecycleState.resumed) return;
     _cekiliyor = true;
     try {
-      // Çapraz kurlar hiç alınamadıysa dakikada bir yeniden denenir.
-      final simdi = DateTime.now();
-      if (_tcmb['USD'] == null &&
-          (_sonCaprazDeneme == null || simdi.difference(_sonCaprazDeneme!) > const Duration(minutes: 1))) {
-        await _indir();
-      }
+      var m = <String, double>{};
       for (final adres in anlikAdresleri) {
         final metin = await _getir(adres);
-        if (metin == null) continue;
+        if (metin != null) m = truncgilCoz(metin);
+        if (m['USD'] != null) break;
+      }
+      if (m['USD'] == null) {
+        final sonuc = await Future.wait([
+          for (final b in birimler.where((b) => b != 'TRY'))
+            _getir(yahooAdresi(b)).then((t) => MapEntry(b, t == null ? null : yahooCoz(t))),
+        ]);
+        m = {for (final e in sonuc) if (e.value != null) e.key: e.value!};
+      }
+      if (m['USD'] != null) {
+        kurlar = {...kurlar, ...m};
+        anlikZaman = DateTime.now();
+        kurTarihi = L.t('doviz.anlik_kaynak', {
+          'saat': '${anlikZaman!.hour.toString().padLeft(2, '0')}:${anlikZaman!.minute.toString().padLeft(2, '0')}:${anlikZaman!.second.toString().padLeft(2, '0')}',
+        });
         try {
-          final usd = double.tryParse('${(jsonDecode(metin) as Map)['price']}');
-          if (usd == null || usd <= 0) continue;
-          kurlar = _tcmb['USD'] == null ? {'USD': usd} : anlikKurlar(_tcmb, usd);
-          anlikZaman = DateTime.now();
-          kurTarihi = L.t('doviz.anlik_kaynak', {
-            'saat': '${anlikZaman!.hour.toString().padLeft(2, '0')}:${anlikZaman!.minute.toString().padLeft(2, '0')}:${anlikZaman!.second.toString().padLeft(2, '0')}',
-          });
-          break;
+          await (await _dosya('kurlar.json'))?.writeAsString(jsonEncode({'tarih': kurTarihi, 'kurlar': kurlar}));
         } catch (_) {}
+      } else if (kurlar['USD'] == null &&
+          (_sonGunlukDeneme == null ||
+              DateTime.now().difference(_sonGunlukDeneme!) > const Duration(minutes: 1))) {
+        await _indir(); // Anlık kaynaklar yoksa en azından günlük kur görünsün.
       }
     } finally {
       _cekiliyor = false;
@@ -142,17 +148,50 @@ class Doviz {
     }
   }
 
-  /// TCMB kurlarını anlık dolar kuruna göre ölçekler (EUR/USD gibi çapraz oranlar TCMB'den).
-  @visibleForTesting
-  static Map<String, double> anlikKurlar(Map<String, double> tcmb, double anlikUsd) {
-    final tcmbUsd = tcmb['USD']!;
-    return {for (final e in tcmb.entries) e.key: e.value / tcmbUsd * anlikUsd};
+  /// "1.234,56", "32,1234", "%0,12" ya da sayı biçimindeki değeri okur.
+  static double? _sayi(Object? v) {
+    if (v is num) return v.toDouble();
+    if (v is! String) return null;
+    var t = v.replaceAll(RegExp(r'[^0-9.,]'), '');
+    if (t.contains(',')) t = t.replaceAll('.', '').replaceAll(',', '.');
+    return double.tryParse(t);
   }
 
-  /// Günlük çapraz kurlar: önce TCMB, olmazsa yedek kaynak.
+  /// Truncgil JSON'undan "1 birim kaç TL" (satış) haritası çıkarır; eski ve v4 biçimini tanır.
+  @visibleForTesting
+  static Map<String, double> truncgilCoz(String metin) {
+    try {
+      final j = jsonDecode(metin) as Map<String, dynamic>;
+      final m = <String, double>{};
+      for (final b in birimler.where((b) => b != 'TRY')) {
+        final o = j[b];
+        if (o is! Map) continue;
+        final v = _sayi(o['Selling'] ?? o['Satış'] ?? o['satis'] ?? o['Buying'] ?? o['Alış']);
+        if (v != null && v > 0) m[b] = v;
+      }
+      return m;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Yahoo Finance chart JSON'undan son fiyatı okur.
+  @visibleForTesting
+  static double? yahooCoz(String metin) {
+    try {
+      final j = jsonDecode(metin) as Map<String, dynamic>;
+      final meta = (((j['chart'] as Map)['result'] as List).first as Map)['meta'] as Map;
+      final v = _sayi(meta['regularMarketPrice']);
+      return v != null && v > 0 ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Günlük kurlar (anlık kaynaklar yoksa): önce TCMB, olmazsa yedek kaynak.
   static Future<void> _indir() async {
     if (kIsWeb) return;
-    _sonCaprazDeneme = DateTime.now();
+    _sonGunlukDeneme = DateTime.now();
     var m = <String, double>{};
     var tarih = '';
     final xml = await _getir(kurAdresi);
@@ -173,7 +212,6 @@ class Doviz {
     if (m['USD'] == null) return;
     kurlar = m;
     kurTarihi = tarih;
-    _tcmb = Map.of(m);
     try {
       await (await _dosya('kurlar.json'))?.writeAsString(jsonEncode({'tarih': tarih, 'kurlar': m}));
     } catch (_) {}

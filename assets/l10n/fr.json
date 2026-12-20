@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "Choisissez la langue et la devise de présentation sur la fiche client ; le prix apparaît aussi dans cette devise, et les ventes au-delà de 400 000 $ reçoivent le badge « Éligible à la citoyenneté turque ».",
  "doviz.anlik_kaynak": "Taux en direct · {saat} · approximatif",
  "doviz.yukleniyor": "Chargement des taux",
- "doviz.panel_notu": "Source : Binance (USD/TRY), taux croisés Banque centrale turque · Mis à jour à chaque passage · Valeurs approximatives"
+ "doviz.panel_notu": "Source : taux du marché Truncgil Finans, secours Yahoo Finance · Mis à jour à chaque passage · Valeurs approximatives"
 }

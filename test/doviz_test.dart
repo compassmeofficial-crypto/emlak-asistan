@@ -36,10 +36,22 @@ void main() {
     Doviz.kurlar = {};
   });
 
-  test('anlık dolar kuru diğer kurları TCMB çapraz oranıyla ölçekler', () {
-    final k = Doviz.anlikKurlar({'USD': 40.0, 'EUR': 46.0}, 42.0);
-    expect(k['USD'], 42.0);
-    expect(k['EUR'], closeTo(48.3, 1e-9));
+  test('Truncgil JSON\'u (eski ve v4 biçimi) TL kuruna çevrilir', () {
+    final eski = Doviz.truncgilCoz(
+        '{"Update_Date":"2026-12-21 02:10:00","USD":{"Alış":"42,1000","Satış":"42,2500","Tür":"Döviz"},'
+        '"EUR":{"Alış":"49,10","Satış":"49,30"},"GBP":{"Satış":"56,40"},"RUB":{"Satış":"0,5300"}}');
+    expect(eski['USD'], 42.25);
+    expect(eski['EUR'], 49.3);
+    expect(eski['RUB'], 0.53);
+    final v4 = Doviz.truncgilCoz('{"USD":{"Type":"Currency","Buying":42.1,"Selling":42.25},"GBP":{"Selling":"1.056,40"}}');
+    expect(v4['USD'], 42.25);
+    expect(v4['GBP'], 1056.4);
+    expect(Doviz.truncgilCoz('bozuk'), isEmpty);
+  });
+
+  test('Yahoo chart JSON\'undan son fiyat okunur', () {
+    expect(Doviz.yahooCoz('{"chart":{"result":[{"meta":{"currency":"TRY","regularMarketPrice":42.31}}],"error":null}}'), 42.31);
+    expect(Doviz.yahooCoz('{"chart":{"result":null,"error":{"code":"Not Found"}}}'), isNull);
   });
 
   test('yedek kaynak JSON\'u TL karşılığına çevrilir', () {

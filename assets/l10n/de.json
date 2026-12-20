@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "Wählen Sie auf der Kundenkarte Präsentationssprache und Währung; der Preis erscheint auch in dieser Währung, Kaufobjekte über 400.000 $ erhalten das Abzeichen „Geeignet für die türkische Staatsbürgerschaft“.",
  "doviz.anlik_kaynak": "Live-Kurs · {saat} · ungefähr",
  "doviz.yukleniyor": "Kurse werden geladen",
- "doviz.panel_notu": "Quelle: Binance (USD/TRY), Kreuzkurse türkische Zentralbank · Bei jedem Durchlauf aktualisiert · Ungefähre Werte"
+ "doviz.panel_notu": "Quelle: Truncgil Finans Marktkurse, Ersatz Yahoo Finance · Bei jedem Durchlauf aktualisiert · Ungefähre Werte"
 }

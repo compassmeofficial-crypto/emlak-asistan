@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "在客户卡片中选择资料语言和货币；价格也会以该货币显示，售价超过 40 万美元的房源会显示“符合土耳其入籍条件”标识。",
  "doviz.anlik_kaynak": "实时汇率 · {saat} · 约值",
  "doviz.yukleniyor": "正在加载汇率",
- "doviz.panel_notu": "来源：Binance（USD/TRY），交叉汇率来自土耳其央行 · 每轮更新 · 数值为估算"
+ "doviz.panel_notu": "来源：Truncgil Finans 市场汇率，备用 Yahoo Finance · 每轮更新 · 数值为估算"
 }

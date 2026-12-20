@@ -895,5 +895,5 @@
  "tur10.yabanci_metin": "Müşteri kartında sunum dili ve dövizi seç; fiyat o dövizle de yazılır, 400.000 $ üstü satılıklarda \"Türk vatandaşlığına uygun\" rozeti çıkar.",
  "doviz.anlik_kaynak": "Anlık kur · {saat} · yaklaşık",
  "doviz.yukleniyor": "Kurlar yükleniyor",
- "doviz.panel_notu": "Kaynak: Binance (USD/TRY), çapraz kurlar TCMB · Her turda güncellenir · Değerler yaklaşıktır"
+ "doviz.panel_notu": "Kaynak: Truncgil Finans serbest piyasa kurları, yedek Yahoo Finance · Her turda güncellenir · Değerler yaklaşıktır"
 }
