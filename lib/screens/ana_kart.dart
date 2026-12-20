@@ -222,7 +222,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               L.t('doviz.panel_notu'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: ikinci.withValues(alpha: 0.6), fontSize: 10, height: 1.3),
+              style: TextStyle(color: _altin.withValues(alpha: 0.85), fontSize: 10, height: 1.3),
             ),
           ),
         ],
@@ -326,11 +326,18 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
                             else ...[
                               for (final b in birimler)
                                 Padding(
-                                  padding: const EdgeInsets.only(right: 24),
-                                  child: Text('${Doviz.simgeler[b]} $b  ${f.format(k[b]!)} ₺', style: kalin),
+                                  // Üst-alt pay: hapın parıltısı kesilmesin.
+                                  padding: const EdgeInsets.fromLTRB(0, 6, 12, 6),
+                                  child: _KurCipi(
+                                    kod: b,
+                                    deger: f.format(k[b]!),
+                                    yon: Doviz.oncekiKurlar[b] == null
+                                        ? 0
+                                        : (k[b]! - Doviz.oncekiKurlar[b]!).sign.toInt(),
+                                  ),
                                 ),
                               Text(Doviz.kurTarihi,
-                                  style: const TextStyle(color: Color(0xFFB9C6DD), fontSize: 12)),
+                                  style: const TextStyle(color: _altin, fontSize: 12, fontWeight: FontWeight.w600)),
                             ],
                             SizedBox(width: c.maxWidth),
                           ],
@@ -342,6 +349,59 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kayan paneldeki tek döviz: kendi renginde parlayan bir hap, simge dairesi, kod, değer ve
+/// son turdan bu yana yön oku.
+class _KurCipi extends StatelessWidget {
+  const _KurCipi({required this.kod, required this.deger, required this.yon});
+  final String kod, deger;
+  final int yon; // 1 arttı, -1 azaldı, 0 değişmedi
+
+  static const _renkler = {
+    'USD': Color(0xFF34D399), // zümrüt
+    'EUR': Color(0xFF60A5FA), // gök mavisi
+    'GBP': Color(0xFFC084FC), // ametist
+    'RUB': Color(0xFFFB7185), // mercan
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final r = _renkler[kod] ?? _altin;
+    return Container(
+      height: 32,
+      padding: const EdgeInsets.fromLTRB(4, 0, 12, 0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(colors: [r.withValues(alpha: 0.32), r.withValues(alpha: 0.10)]),
+        border: Border.all(color: r.withValues(alpha: 0.75)),
+        boxShadow: [BoxShadow(color: r.withValues(alpha: 0.35), blurRadius: 10)],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: r),
+            child: Text(Doviz.simgeler[kod] ?? '',
+                style: const TextStyle(color: Color(0xFF0B1F3A), fontSize: 13, fontWeight: FontWeight.w900)),
+          ),
+          const SizedBox(width: 7),
+          Text(kod, style: TextStyle(color: r, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+          const SizedBox(width: 7),
+          Text('$deger ₺',
+              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+          if (yon != 0) ...[
+            const SizedBox(width: 4),
+            Icon(yon > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded,
+                size: 20, color: yon > 0 ? const Color(0xFF4ADE80) : const Color(0xFFF87171)),
+          ],
         ],
       ),
     );
