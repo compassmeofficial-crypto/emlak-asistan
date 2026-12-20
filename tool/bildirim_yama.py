@@ -4,14 +4,9 @@ import re
 
 man = 'android/app/src/main/AndroidManifest.xml'
 s = open(man, encoding='utf-8').read()
-# CAMERA: fotograf/video cekimi icin. Cekilen dosyalar uygulamanin ozel klasorune (cihazda) kaydedilir,
-# bu yuzden ayrica depolama izni gerekmez (Android 10+ ozel klasor izinsizdir).
-for izin in ['POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'VIBRATE', 'CAMERA']:
+for izin in ['POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'VIBRATE']:
     if izin not in s:
         s = s.replace('<application', f'<uses-permission android:name="android.permission.{izin}"/>\n    <application', 1)
-if 'android.hardware.camera' not in s:
-    # Kamerasiz cihazlar Play'de elenmesin diye zorunlu degil.
-    s = s.replace('<application', '<uses-feature android:name="android.hardware.camera" android:required="false"/>\n    <application', 1)
 open(man, 'w', encoding='utf-8').write(s)
 
 # Eklenti java.time icin core library desugaring ister.
