@@ -18,6 +18,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Sabit surum: yeni Flutter surumu kodu habersiz bozmasin (Play derlemeleri tekrarlanabilir olsun).
+          flutter-version: 3.50.3
           cache: true
       - name: Web iskeleti
         run: |

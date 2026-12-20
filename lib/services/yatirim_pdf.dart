@@ -88,12 +88,13 @@ class YatirimPdf {
         ),
       );
 
-  static pw.Widget _alt(String danisman, String telefon) => pw.Padding(
+  static pw.Widget _alt(String danisman, String telefon, [String yetkiNo = '']) => pw.Padding(
         padding: const pw.EdgeInsets.only(top: 10),
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Text(danisman, style: _s(8, color: _soluk)),
+            pw.Text(yetkiNo.isEmpty ? danisman : '$danisman · ${L.p('belge.yetki_no_n', {'no': yetkiNo})}',
+                style: _s(8, color: _soluk)),
             pw.Text(telefon, style: _s(8, color: _soluk)),
           ],
         ),
@@ -165,6 +166,7 @@ class YatirimPdf {
     required String telefon,
     required DateTime tarih,
     bool imza = true,
+    String yetkiNo = '',
   }) async {
     await _yukle();
     final doc = pw.Document(
@@ -285,7 +287,7 @@ class YatirimPdf {
             pw.Text(mulk.notlar.trim(), style: _s(10.5)),
           ],
           pw.Spacer(),
-          _alt(danisman, telefon),
+          _alt(danisman, telefon, yetkiNo),
         ],
       ),
     ));
@@ -362,7 +364,7 @@ class YatirimPdf {
             ),
           ],
           pw.Spacer(),
-          _alt(danisman, telefon),
+          _alt(danisman, telefon, yetkiNo),
         ],
       ),
     ));

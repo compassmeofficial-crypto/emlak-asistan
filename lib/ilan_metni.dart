@@ -35,6 +35,7 @@ class IlanMetni {
     required String ofis,
     required String telefon,
     required bool imza,
+    String yetkiNo = '',
   }) {
     final kiralik = m.islem == 'kiralik';
     final satirlar = <String>[];
@@ -67,6 +68,7 @@ class IlanMetni {
         [danisman, ofis, telefon].where((e) => e.trim().isNotEmpty).join(' · ');
     final alt = <String>[
       if (iletisim.isNotEmpty) '📞 $iletisim',
+      if (yetkiNo.trim().isNotEmpty) '📄 ${L.t('belge.yetki_no_n', {'no': yetkiNo.trim()})}',
       if (imza) imzaMetni,
     ];
     if (alt.isNotEmpty) {

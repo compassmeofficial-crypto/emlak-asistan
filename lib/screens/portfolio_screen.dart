@@ -4,11 +4,13 @@ import '../filigran.dart';
 import '../foto.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../adres.dart';
 import '../app_state.dart';
+import '../belgeler.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -460,6 +462,7 @@ class MulkDetailScreen extends StatelessWidget {
         ofis: s.ofis,
         telefon: s.telefon,
         imza: !s.isPro,
+        yetkiNo: s.yetkiNo,
       );
       await PdfService.shareBytes(b, L.p('portfolio.sunum_baslik', {'baslik': m.baslik}), text: m.baslik);
       });
@@ -471,7 +474,7 @@ class MulkDetailScreen extends StatelessWidget {
   Future<void> _metin(BuildContext context, AppState s, Mulk m) async {
     try {
       final t = IlanMetni.olustur(m,
-          danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro);
+          danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro, yetkiNo: s.yetkiNo);
       await Share.share(t, subject: m.baslik);
     } catch (e) {
       if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
@@ -567,7 +570,7 @@ class MulkDetailScreen extends StatelessWidget {
                 m.toplamKat == null ? '${m.kat}' : '${m.kat} / ${m.toplamKat}'),
             KeyValue(L.t('portfolio.bina_yasi'), '${m.binaYasi}'),
             KeyValue(L.t('portfolio.asansor_otopark'),
-                '${m.asansor ? 'Var' : 'Yok'} / ${m.otopark ? 'Var' : 'Yok'}'),
+                '${m.asansor ? L.t('widgets.var') : L.t('widgets.yok')} / ${m.otopark ? L.t('widgets.var') : L.t('widgets.yok')}'),
           ],
           if (m.yetkiBitis != null) KeyValue(L.t('portfolio.yetki_bitisi'), fmtDate(m.yetkiBitis!)),
           if (owner != null)
@@ -606,6 +609,29 @@ class MulkDetailScreen extends StatelessWidget {
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: Text(L.t('portfolio.sunum_pdf_i')),
               ),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => BelgeEkrani(tur: BelgeTuru.yerGosterme, mulk: m))),
+                icon: const Icon(Icons.assignment_turned_in_outlined),
+                label: Text(L.t('belge.yer_gosterme')),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => BelgeEkrani(tur: BelgeTuru.yetkiSozlesmesi, mulk: m))),
+                icon: const Icon(Icons.handshake_outlined),
+                label: Text(L.t('belge.yetki_sozlesmesi')),
+              ),
+              if (m.ada.isNotEmpty || m.parsel.isNotEmpty)
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: '${m.ada}/${m.parsel}'));
+                    if (!context.mounted) return;
+                    snack(context, L.t('belge.parsel_kopyalandi', {'ada': m.ada, 'parsel': m.parsel}));
+                    await openUri(context, Uri.parse('https://parselsorgu.tkgm.gov.tr/'));
+                  },
+                  icon: const Icon(Icons.travel_explore_outlined),
+                  label: Text(L.t('belge.parsel_sorgu')),
+                ),
             ],
           ),
           SectionTitle(L.t('portfolio.eslesen_musteriler_n', {'n': matches.length})),

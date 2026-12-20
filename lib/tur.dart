@@ -126,23 +126,29 @@ class _TurKatmaniState extends State<TurKatmani> {
       final rect = _rect?.inflate(6);
       final kartGenislik = math.min(boy.width - 32, 380.0);
       final altta = rect != null && rect.center.dy > boy.height * 0.55;
-      final kart = _TurKarti(
-        adim: _adim,
-        index: _i,
-        toplam: widget.adimlar.length,
-        son: son,
-        onGec: widget.onBitir,
-        onOnceki: _i > 0 ? () => _adimaGec(_i - 1) : null,
-        onSonraki: () => son ? widget.onBitir() : _adimaGec(_i + 1),
+      void sonraki() => son ? widget.onBitir() : _adimaGec(_i + 1);
+      // Kartın boş yerine dokunmak da ileri götürür; kart üstündeki düğmeler kendi işini yapar.
+      final kart = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: sonraki,
+        child: _TurKarti(
+          adim: _adim,
+          index: _i,
+          toplam: widget.adimlar.length,
+          son: son,
+          onGec: widget.onBitir,
+          onOnceki: _i > 0 ? () => _adimaGec(_i - 1) : null,
+          onSonraki: sonraki,
+        ),
       );
       return Stack(
         key: const ValueKey('tur-katmani'),
         children: [
-          // Tıklamaları yutan, hedef çerçevesi olan perde.
+          // Alttaki ekrana dokunmayı engelleyen, hedef çerçevesi olan perde; ekranın her yerine dokunmak ileri götürür.
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () {},
+              onTap: sonraki,
               child: TweenAnimationBuilder<Rect?>(
                 // Tween'in hedefi null olamaz; hedefsiz adımda boş dikdörtgene
                 // gidilir ve delik hiç çizilmez.
@@ -410,8 +416,13 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
   @override
   Widget build(BuildContext context) {
     final son = _sayfa == _sayfalar.length - 1;
+    void ileri() => son ? Navigator.pop(context, KarsilamaSonucu.turuBaslat) : _git(_sayfa + 1);
     return Scaffold(
-      body: Container(
+      // Ekranın her yerine dokunmak ileri götürür (Geç ve Geri düğmeleri kendi işini yapar).
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: ileri,
+        child: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -474,9 +485,7 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                     const Spacer(),
                     FilledButton(
                       key: const ValueKey('karsilama-sonraki'),
-                      onPressed: () => son
-                          ? Navigator.pop(context, KarsilamaSonucu.turuBaslat)
-                          : _git(_sayfa + 1),
+                      onPressed: ileri,
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFFE9B94E),
                         foregroundColor: const Color(0xFF0B1F3A),
@@ -490,6 +499,7 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

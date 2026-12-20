@@ -56,12 +56,13 @@ class GunesZamani {
 }
 
 /// Saat kartının arka planı: gündüz parlak güneş ve bulutlar, gece yıldızlar ve dolunay.
-/// Güneş/ayın üzerine ortalanan logo emblemi: kartın sağ üstünde, profil düğmesinin altında.
-/// (Düğme 18..66 dp aralığında; emblem 73. dp'den başlar, çakışmaz.)
-const double kEmblemGenislik = 80;
-const double kEmblemYukseklik = 80 * 387 / 360; // assets/logo/amblem_ikon.png oranı
-const double kEmblemSagBosluk = 48; // merkezin kartın sağ kenarına uzaklığı
-const double kEmblemMerkezY = 118; // merkezin kartın üstünden uzaklığı
+/// Güneş/ayın üzerine ortalanan logo emblemi: kartın sağında, selam ve saatin yanındaki boş alanı doldurur.
+/// Sağ kenara uzaklığı içerik sol boşluğuyla aynıdır (20 dp); dikeyde kart üstü ile randevu satırı
+/// arasına ortalanır, randevu satırına ve kart kenarına taşmaz.
+const double kEmblemGenislik = 112;
+const double kEmblemYukseklik = kEmblemGenislik * 387 / 360; // assets/logo/amblem_ikon.png oranı
+const double kEmblemSagBosluk = 20 + kEmblemGenislik / 2; // merkezin kartın sağ kenarına uzaklığı
+const double kEmblemMerkezY = 82; // merkezin kartın üstünden uzaklığı
 
 Offset gokyuzuMerkez(Size s) => Offset(s.width - kEmblemSagBosluk, kEmblemMerkezY);
 

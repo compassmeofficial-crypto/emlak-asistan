@@ -208,26 +208,31 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   bool _turAcik = false;
   // İlk açılışta karşılama sayfaları gelene kadar ana ekran görünmesin.
-  late bool _acilisKapak = widget.turBaslat;
+  late bool _acilisKapak = widget.turBaslat && !_turBuOturumdaBitti;
+
+  // Dil değişince HomeShell yeniden kurulur; karşılama ve açılış sorusu aynı oturumda tekrar çıkmasın.
+  static bool _turBuOturumdaBitti = false;
+  static bool _acilisSorusuSoruldu = false;
   final _navAnahtari = GlobalKey(debugLabel: 'alt-menu');
 
   @override
   void initState() {
     super.initState();
     turIstegi.addListener(_turuBaslat);
-    if (widget.turBaslat) {
+    if (widget.turBaslat && !_turBuOturumdaBitti) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
     }
-    unawaited(_acilisSorusu());
+    if (!_acilisSorusuSoruldu) unawaited(_acilisSorusu());
   }
 
   /// Karşılama/tur bittikten sonra: ilk açılışta saklama bilgisi, sonraki girişlerde yedek sorusu.
   Future<void> _acilisSorusu() async {
-    for (var i = 0; i < 180 && mounted && (_turAcik || _acilisKapak); i++) {
+    while (mounted && (_turAcik || _acilisKapak)) {
       await Future<void>.delayed(const Duration(seconds: 1));
     }
     await Future<void>.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
+    if (!mounted || _acilisSorusuSoruldu) return;
+    _acilisSorusuSoruldu = true;
     final s = context.read<AppState>();
     if (s.ayar['yedek_bilgi_goruldu'] != '1') {
       await s.setAyar('yedek_bilgi_goruldu', '1');
@@ -270,6 +275,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _turuKapat() {
+    _turBuOturumdaBitti = true;
     setState(() {
       _turAcik = false;
       _index = 0;
@@ -310,6 +316,15 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 0,
         ),
         TurAdimi(
+          baslik: L.t('tur_yeni.yetki_baslik'),
+          aciklama: L.t('tur_yeni.yetki_metin'),
+          simge: Icons.badge_rounded,
+          renk: const Color(0xFF1D3B6E),
+          renk2: const Color(0xFF3A66B5),
+          hedef: (k) => anahtardanRect(turProfilAnahtari, k),
+          sekme: 0,
+        ),
+        TurAdimi(
           baslik: L.t('main.portfoyunun_ozeti'),
           aciklama: L.t('main.aktif_mulk_musteri_sayin_ve'),
           simge: Icons.insights_rounded,
@@ -328,9 +343,27 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 1,
         ),
         TurAdimi(
+          baslik: L.t('tur_yeni.takvim_baslik'),
+          aciklama: L.t('tur_yeni.takvim_metin'),
+          simge: Icons.event_available_rounded,
+          renk: _sekmeler[1].renk,
+          renk2: _sekmeler[1].renk2,
+          hedef: (k) => _navHedefi(k, 1),
+          sekme: 1,
+        ),
+        TurAdimi(
           baslik: L.t('main.portfoy'),
           aciklama: L.t('main.mulklerini_ekle_durumlarini_ve_yet'),
           simge: _sekmeler[2].simge,
+          renk: _sekmeler[2].renk,
+          renk2: _sekmeler[2].renk2,
+          hedef: (k) => _navHedefi(k, 2),
+          sekme: 2,
+        ),
+        TurAdimi(
+          baslik: L.t('tur_yeni.belge_baslik'),
+          aciklama: L.t('tur_yeni.belge_metin'),
+          simge: Icons.assignment_turned_in_rounded,
           renk: _sekmeler[2].renk,
           renk2: _sekmeler[2].renk2,
           hedef: (k) => _navHedefi(k, 2),
@@ -351,6 +384,15 @@ class _HomeShellState extends State<HomeShell> {
           simge: _sekmeler[4].simge,
           renk: _sekmeler[4].renk,
           renk2: _sekmeler[4].renk2,
+          hedef: (k) => _navHedefi(k, 4),
+          sekme: 4,
+        ),
+        TurAdimi(
+          baslik: L.t('tur_yeni.gelir_baslik'),
+          aciklama: L.t('tur_yeni.gelir_metin'),
+          simge: Icons.payments_rounded,
+          renk: const Color(0xFF1E9E5A),
+          renk2: const Color(0xFF4CD18A),
           hedef: (k) => _navHedefi(k, 4),
           sekme: 4,
         ),

@@ -54,6 +54,7 @@ class PdfService {
     ValuationResult? degerleme,
     List<String> resmiVeri = const [],
     bool imza = true,
+    String yetkiNo = '',
   }) async {
     final bytes = await propertyPdfBytes(
       mulk: mulk,
@@ -63,6 +64,7 @@ class PdfService {
       degerleme: degerleme,
       resmiVeri: resmiVeri,
       imza: imza,
+      yetkiNo: yetkiNo,
     );
     final dir = await getTemporaryDirectory();
     final file = File(
@@ -80,6 +82,7 @@ class PdfService {
     ValuationResult? degerleme,
     List<String> resmiVeri = const [],
     bool imza = true,
+    String yetkiNo = '',
   }) async {
     final doc = pw.Document(theme: await _theme());
     final turAd = mulkTurleri[mulk.tur] ?? mulk.tur;
@@ -113,6 +116,9 @@ class PdfService {
                         style: pw.TextStyle(
                             fontSize: 16, fontWeight: pw.FontWeight.bold)),
                     if (danisman.isNotEmpty) pw.Text(danisman),
+                    if (yetkiNo.isNotEmpty)
+                      pw.Text(L.p('belge.yetki_no_n', {'no': yetkiNo}),
+                          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
                   ],
                 ),
                 if (telefon.isNotEmpty) pw.Text(telefon),

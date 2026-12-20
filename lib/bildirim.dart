@@ -41,7 +41,7 @@ class Bildirimler {
     if (!desteklenir || _hazir) return;
     try {
       await _eklenti.initialize(const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('@drawable/ic_bildirim'),
       ));
       _hazir = true;
     } catch (e) {
