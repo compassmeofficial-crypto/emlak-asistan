@@ -20,7 +20,9 @@ class Bildirimler {
   /// Seçenekler dakika cinsindendir.
   static const secenekler = <int>[0, 15, 30, 60, 120, 1440];
   static const varsayilanDk = 60;
-  static const _kanal = 'randevu_v1';
+  // Ses kanala bağlıdır ve sonradan değişmez; ses değişince kanal kimliği de değişir.
+  static const _kanal = 'randevu_v2';
+  static const _eskiKanallar = ['randevu_v1'];
   static const _hatirlaticiIdBas = 1000000;
   static const _enFazla = 60;
 
@@ -44,6 +46,11 @@ class Bildirimler {
         android: AndroidInitializationSettings('@drawable/ic_bildirim'),
       ));
       _hazir = true;
+      final android = _eklenti.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      for (final k in _eskiKanallar) {
+        await android?.deleteNotificationChannel(k);
+      }
     } catch (e) {
       debugPrint('Bildirim başlatılamadı: $e');
     }
@@ -145,6 +152,8 @@ class Bildirimler {
           L.t('bildirim.kanal'),
           importance: Importance.high,
           priority: Priority.high,
+          sound: const RawResourceAndroidNotificationSound('compass_bildirim'),
+          playSound: true,
         ),
       );
       final android = _eklenti.resolvePlatformSpecificImplementation<
