@@ -894,5 +894,6 @@
  "tur10.yabanci_baslik": "Foreign buyer mode",
  "tur10.yabanci_metin": "Choose the presentation language and currency on the client card; the price is also shown in that currency, and sales above $400,000 get an \"Eligible for Turkish citizenship\" badge.",
  "doviz.anlik_kaynak": "Live rate · {saat} · approximate",
- "doviz.yukleniyor": "Loading rates"
+ "doviz.yukleniyor": "Loading rates",
+ "doviz.panel_notu": "Source: Binance (USD/TRY) and CBRT cross rates · Updated every 3 seconds · Values are approximate"
 }

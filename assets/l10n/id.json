@@ -894,5 +894,6 @@
  "tur10.yabanci_baslik": "Mode pembeli asing",
  "tur10.yabanci_metin": "Pilih bahasa dan mata uang presentasi di kartu klien; harga juga ditampilkan dalam mata uang itu, dan penjualan di atas 400.000 $ mendapat lencana \"Memenuhi syarat kewarganegaraan Turki\".",
  "doviz.anlik_kaynak": "Kurs langsung · {saat} · perkiraan",
- "doviz.yukleniyor": "Memuat kurs"
+ "doviz.yukleniyor": "Memuat kurs",
+ "doviz.panel_notu": "Sumber: Binance (USD/TRY) dan kurs silang Bank Sentral Turki · Diperbarui setiap 3 detik · Nilai perkiraan"
 }

@@ -215,6 +215,16 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
           ),
           const SizedBox(height: 14),
           const KurPaneli(),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              L.t('doviz.panel_notu'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: ikinci.withValues(alpha: 0.6), fontSize: 10, height: 1.3),
+            ),
+          ),
         ],
       ),
           ),
