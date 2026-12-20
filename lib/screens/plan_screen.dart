@@ -16,7 +16,12 @@ DateTime _gunBasi(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Randevuyu Google Takvim'e ekleme bağlantısı (izin gerektirmez; takvim uygulaması ya da tarayıcı açılır).
 Uri takvimBaglantisi(Randevu r) {
-  String z(DateTime d) => DateFormat("yyyyMMdd'T'HHmmss'Z'", 'en').format(d.toUtc());
+  // Yerel ayara bağlı biçimlendirici kullanılmaz (Arapça/Farsça rakam ya da eksik yerel veri sorun çıkarmasın).
+  String z(DateTime d) {
+    final u = d.toUtc();
+    String p(int n, [int w = 2]) => n.toString().padLeft(w, '0');
+    return '${p(u.year, 4)}${p(u.month)}${p(u.day)}T${p(u.hour)}${p(u.minute)}${p(u.second)}Z';
+  }
   return Uri.https('calendar.google.com', '/calendar/render', {
     'action': 'TEMPLATE',
     'text': r.gorunenBaslik,
