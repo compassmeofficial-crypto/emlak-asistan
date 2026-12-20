@@ -32,9 +32,16 @@ class KitapCevirici extends StatefulWidget {
 }
 
 class _KitapCeviriciState extends State<KitapCevirici> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController.unbounded(vsync: this, value: widget.index.toDouble());
-  late int _hedef = widget.index;
+  late final AnimationController _c;
+  late int _hedef;
+
+  @override
+  void initState() {
+    super.initState();
+    // late alan başlatıcıları ilk erişimde çalışır; didUpdateWidget'ta çok geç olurdu.
+    _c = AnimationController.unbounded(vsync: this, value: widget.index.toDouble());
+    _hedef = widget.index;
+  }
 
   @override
   void dispose() {
