@@ -115,7 +115,7 @@ void main() {
     test('başlık boşsa tür ve ilçeden üretilir', () {
       final m = daire()..baslik = '';
       final t = IlanMetni.olustur(m, danisman: '', ofis: '', telefon: '', imza: false);
-      expect(t.split('\n').first, '🏠 Satılık daire · Kadıköy');
+      expect(t.split('\n').first, '🏠 Satılık Daire · Kadıköy');
     });
   });
 }

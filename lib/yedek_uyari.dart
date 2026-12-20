@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
@@ -17,23 +18,22 @@ class YedekUyarisi extends StatelessWidget {
         onTap: onYedekle,
         child: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Renk.kirmizi, size: 28),
+            Icon(Icons.warning_amber_rounded, color: Renk.kirmizi, size: 28),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Verileriniz yalnızca bu telefonda',
+                  Text(L.t('yedek_uyari.verileriniz_yalnizca_bu_telefonda'),
                       style: TextStyle(fontWeight: FontWeight.w800, color: Renk.kirmizi)),
                   const SizedBox(height: 2),
-                  Text('$durum. Uygulamayı silerseniz ya da telefonu kaybederseniz '
-                      'mülk ve müşterileriniz gider. Yedek alın.',
-                      style: const TextStyle(fontSize: 13, color: Renk.lacivert)),
+                  Text(L.t('yedek_uyari.aciklama', {'durum': durum}),
+                      style: TextStyle(fontSize: 13, color: Renk.lacivert)),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            FilledButton(onPressed: onYedekle, child: const Text('Yedek al')),
+            FilledButton(onPressed: onYedekle, child: Text(L.t('yedek_uyari.yedek_al'))),
           ],
         ),
       );

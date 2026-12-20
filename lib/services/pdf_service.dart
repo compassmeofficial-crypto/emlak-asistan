@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -14,8 +15,8 @@ import '../valuation.dart';
 import 'pdf_imza.dart';
 
 class PdfService {
-  static final NumberFormat _tl =
-      NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0);
+  static NumberFormat get _tl =>
+      NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
 
   static String tl(double v) => _tl.format(v);
 
@@ -82,7 +83,7 @@ class PdfService {
   }) async {
     final doc = pw.Document(theme: await _theme());
     final turAd = mulkTurleri[mulk.tur] ?? mulk.tur;
-    final islemAd = mulk.islem == 'kiralik' ? 'Kiralık' : 'Satılık';
+    final islemAd = mulk.islem == 'kiralik' ? L.p('pdf_service.kiralik') : L.p('pdf_service.satilik');
     final imzaBlok = await PdfImza.blok(
       ucretsiz: imza,
       danisman: danisman,
@@ -108,7 +109,7 @@ class PdfService {
                 pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Text(ofis.isEmpty ? 'Gayrimenkul Danışmanı' : ofis,
+                    pw.Text(ofis.isEmpty ? L.p('pdf_service.gayrimenkul_danismani') : ofis,
                         style: pw.TextStyle(
                             fontSize: 16, fontWeight: pw.FontWeight.bold)),
                     if (danisman.isNotEmpty) pw.Text(danisman),
@@ -119,7 +120,7 @@ class PdfService {
             ),
           ),
           pw.SizedBox(height: 18),
-          pw.Text(mulk.baslik.isEmpty ? 'Mülk sunumu' : mulk.baslik,
+          pw.Text(mulk.baslik.isEmpty ? L.p('pdf_service.mulk_sunumu') : mulk.baslik,
               style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 4),
           pw.Text('$islemAd $turAd${mulk.konum.isEmpty ? '' : ' · ${mulk.konum}'}'),
@@ -128,45 +129,42 @@ class PdfService {
             pw.Text(_tl.format(mulk.fiyat),
                 style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 12),
-          if (mulk.m2 > 0) _row('Brüt alan', '${mulk.m2.toStringAsFixed(0)} m²'),
+          if (mulk.m2 > 0) _row(L.p('pdf_service.brut_alan'), '${mulk.m2.toStringAsFixed(0)} m²'),
           if (mulk.yapili) ...[
-            if (mulk.oda > 0) _row('Oda sayısı', '${mulk.oda}'),
-            _row('Bulunduğu kat',
+            if (mulk.oda > 0) _row(L.p('pdf_service.oda_sayisi'), '${mulk.oda}'),
+            _row(L.p('pdf_service.bulundugu_kat'),
                 mulk.toplamKat == null ? '${mulk.kat}' : '${mulk.kat} / ${mulk.toplamKat}'),
-            _row('Bina yaşı', '${mulk.binaYasi}'),
-            _row('Asansör', mulk.asansor ? 'Var' : 'Yok'),
-            _row('Otopark', mulk.otopark ? 'Var' : 'Yok'),
+            _row(L.p('pdf_service.bina_yasi'), '${mulk.binaYasi}'),
+            _row(L.p('pdf_service.asansor'), mulk.asansor ? L.p('pdf_service.var') : L.p('pdf_service.yok')),
+            _row(L.p('pdf_service.otopark'), mulk.otopark ? L.p('pdf_service.var') : L.p('pdf_service.yok')),
           ],
           if (mulk.ada.isNotEmpty || mulk.parsel.isNotEmpty)
-            _row('Ada / Parsel', '${mulk.ada} / ${mulk.parsel}'),
+            _row(L.p('pdf_service.ada_parsel'), '${mulk.ada} / ${mulk.parsel}'),
           if (mulk.notlar.trim().isNotEmpty) ...[
             pw.SizedBox(height: 10),
             pw.Text(mulk.notlar),
           ],
           if (degerleme != null && degerleme.ok) ...[
             pw.SizedBox(height: 18),
-            pw.Text('Değer aralığı',
+            pw.Text(L.p('pdf_service.deger_araligi'),
                 style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             pw.Text('${_round(degerleme.low)} - ${_round(degerleme.high)}',
                 style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-            pw.Text('Orta değer: ${_round(degerleme.mid)}   '
-                'Güven puanı: ${degerleme.confidence}/100   '
-                'Emsal sayısı: ${degerleme.usedCount}'),
+            pw.Text(L.p('pdf.deger_ozet', {'orta': _round(degerleme.mid), 'guven': degerleme.confidence, 'n': degerleme.usedCount})),
             pw.SizedBox(height: 6),
             for (final line in degerleme.explanation) pw.Bullet(text: line),
           ],
           if (resmiVeri.isNotEmpty) ...[
             pw.SizedBox(height: 18),
-            pw.Text('Resmî veriyle karşılaştırma',
+            pw.Text(L.p('pdf_service.resmi_veriyle_karsilastirma'),
                 style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             for (final line in resmiVeri) pw.Bullet(text: line),
           ],
           pw.SizedBox(height: 24),
           pw.Text(
-            'Bu belge bilgilendirme amaçlıdır; resmi değerleme raporu yerine geçmez. '
-            'Değerler danışmanın girdiği emsallere dayalı istatistiksel tahmindir.',
+            L.p('pdf_service.bu_belge_bilgilendirme_amaclidir_r'),
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
           ),
           imzaBlok,

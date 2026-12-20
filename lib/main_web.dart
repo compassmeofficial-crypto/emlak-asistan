@@ -11,13 +11,17 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'app_state.dart';
 import 'db.dart';
+import 'l10n.dart';
 import 'main.dart' show EmlakApp;
 import 'models.dart';
+import 'tema_modu.dart';
 import 'services/billing.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('tr_TR');
+  await L.baslat();
+  await TemaModu.baslat();
+  await initializeDateFormatting();
   databaseFactory = databaseFactoryFfiWebNoWebWorker;
   final db = await Db.open(path: inMemoryDatabasePath);
   final state = AppState(db);

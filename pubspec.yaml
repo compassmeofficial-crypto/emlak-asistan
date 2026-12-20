@@ -28,6 +28,8 @@ dependencies:
   in_app_purchase_android: any
   sqflite_common_ffi_web: ^0.4.3+1
   flutter_map: ^7.0.2
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.0
   latlong2: ^0.9.1
 
 dev_dependencies:
@@ -60,6 +62,7 @@ flutter:
     - assets/data/faiz.json
     - assets/data/adres.json
     - assets/data/sokak/
+    - assets/l10n/
     - assets/logo/amblem.png
     - assets/logo/amblem_ikon.png
     - assets/logo/amblem_kucuk.png

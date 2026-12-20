@@ -1,3 +1,5 @@
+import 'dil_menusu.dart';
+import '../l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -100,33 +102,33 @@ class _ValuationScreenState extends State<ValuationScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Emsal ekle'),
+          title: Text(L.t('valuation.emsal_ekle')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(height: 4),
-                textField(m2, 'Alan', suffix: 'm²', number: true),
-                textField(fiyat, 'Fiyat', suffix: '₺', number: true),
-                textField(km, 'Uzaklık', suffix: 'km', number: true),
-                textField(gun, 'Kaç gün önce satıldı/ilan verildi',
+                textField(m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), number: true),
+                textField(fiyat, L.t('valuation.fiyat'), suffix: '₺', number: true),
+                textField(km, L.t('valuation.uzaklik'), suffix: 'km', number: true),
+                textField(gun, L.t('valuation.kac_gun_once_satildi_ilan'),
                     keyboard: TextInputType.number),
                 Row(children: [
-                  Expanded(child: textField(yas, 'Bina yaşı', keyboard: TextInputType.number)),
+                  Expanded(child: textField(yas, L.t('valuation.bina_yasi'), keyboard: TextInputType.number)),
                   const SizedBox(width: 8),
                   Expanded(
-                      child: textField(kat, 'Kat',
+                      child: textField(kat, L.t('valuation.kat'),
                           keyboard: const TextInputType.numberWithOptions(signed: true))),
                   const SizedBox(width: 8),
-                  Expanded(child: textField(toplam, 'Toplam', keyboard: TextInputType.number)),
+                  Expanded(child: textField(toplam, L.t('valuation.toplam'), keyboard: TextInputType.number)),
                 ]),
                 ChipSelect(
-                    label: 'Asansör',
+                    label: L.t('valuation.asansor'),
                     options: triOptions,
                     value: asansor,
                     onChanged: (v) => setLocal(() => asansor = v)),
                 ChipSelect(
-                    label: 'Otopark',
+                    label: L.t('valuation.otopark'),
                     options: triOptions,
                     value: otopark,
                     onChanged: (v) => setLocal(() => otopark = v)),
@@ -138,13 +140,13 @@ class _ValuationScreenState extends State<ValuationScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Vazgeç')),
+                child: Text(L.t('valuation.vazgec'))),
             FilledButton(
               onPressed: () {
                 final a = parseNum(m2.text);
                 final p = parseNum(fiyat.text);
                 if (a == null || a <= 0 || p == null || p <= 0) {
-                  setLocal(() => err = 'Alan ve fiyat girilmeli.');
+                  setLocal(() => err = L.t('valuation.alan_ve_fiyat_girilmeli'));
                   return;
                 }
                 Navigator.pop(
@@ -162,7 +164,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
                   ),
                 );
               },
-              child: const Text('Ekle'),
+              child: Text(L.t('valuation.ekle')),
             ),
           ],
         ),
@@ -187,9 +189,8 @@ class _ValuationScreenState extends State<ValuationScreen> {
       snack(
           context,
           found.isEmpty
-              ? 'Uygun kapanmış iş yok. "Satıldı" veya "Kiralandı" durumundaki '
-                  'mülklere kapanış fiyatı girdikçe banka dolar.'
-              : 'Bankadaki emsallerin hepsi zaten listede.');
+              ? L.t('valuation.uygun_kapanmis_is_yok_satildi')
+              : L.t('valuation.bankadaki_emsallerin_hepsi_zaten_l'));
       return;
     }
     setState(() {
@@ -199,7 +200,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
       }
       _result = null;
     });
-    snack(context, '${bulunan.length} emsal bankadan eklendi.');
+    snack(context, L.t('valuation.n_emsal_banka', {'n': bulunan.length}));
   }
 
   Future<void> _csvYapistir() async {
@@ -207,25 +208,23 @@ class _ValuationScreenState extends State<ValuationScreen> {
     final text = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Emsalleri yapıştır'),
+        title: Text(L.t('valuation.emsalleri_yapistir')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Excel veya CSV\'den başlık satırıyla birlikte yapıştırın. '
-                'Sütunlar: alan, fiyat (zorunlu); uzaklık, gün, bina yaşı, kat, '
-                'toplam kat, asansör, otopark.',
+              Text(
+                L.t('valuation.excel_veya_csv_den_baslik'),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: c,
                 minLines: 6,
                 maxLines: 10,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   border: OutlineInputBorder(),
-                  hintText: 'alan;fiyat;uzaklık;gün\n100;5.000.000;0,5;30',
+                  hintText: L.t('valuation.alan_fiyat_uzaklik_gun_100'),
                 ),
               ),
             ],
@@ -233,10 +232,10 @@ class _ValuationScreenState extends State<ValuationScreen> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
+              onPressed: () => Navigator.pop(ctx), child: Text(L.t('valuation.vazgec'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, c.text),
-              child: const Text('İçe aktar')),
+              child: Text(L.t('valuation.ice_aktar'))),
         ],
       ),
     );
@@ -246,7 +245,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
       _comps.addAll(r.comps);
       if (r.comps.isNotEmpty) _result = null;
     });
-    final msg = StringBuffer('${r.comps.length} emsal eklendi.');
+    final msg = StringBuffer(L.t('valuation.n_emsal_eklendi', {'n': r.comps.length}));
     if (r.errors.isNotEmpty) msg.write(' ${r.errors.first}');
     snack(context, msg.toString());
   }
@@ -292,7 +291,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
       id: base?.id,
       ada: base?.ada ?? '',
       parsel: base?.parsel ?? '',
-      baslik: base?.baslik ?? 'Hızlı değerleme',
+      baslik: base?.baslik ?? L.t('valuation.hizli_degerleme'),
       tur: base?.tur ?? 'daire',
       islem: base?.islem ?? 'satilik',
       il: base?.il ?? '',
@@ -307,18 +306,18 @@ class _ValuationScreenState extends State<ValuationScreen> {
       otopark: sub.hasParking ?? false,
       fiyat: base?.fiyat ?? 0,
     );
+    if (await pdfDiliSor(context) == null || !mounted) return;
     try {
+      await L.pdfIcinCalistir(() async {
       final resmi = <String>[];
       try {
         final bf = await birimFiyatYukle();
         final d = devletTahmini(bf,
             il: temp.il, tur: temp.tur, islem: temp.islem, m2: temp.m2);
         if (d.tamam) {
-          resmi.add('${d.kaynak}: ${d.ilAdi}${d.turkiyeOrtalamasi ? ' (il verisi yok, Türkiye ortalaması)' : ''}, '
-              '${d.donem}: ${PdfService.tl(d.birim!)}/m²');
+          resmi.add(L.p('valuation.pdf_resmi_kaynak', {'kaynak': d.kaynak, 'il': d.ilAdi, 'not': d.turkiyeOrtalamasi ? L.p('valuation.pdf_il_verisi_yok') : '', 'donem': d.donem, 'birim': PdfService.tl(d.birim!)}));
           if (d.toplam != null) {
-            resmi.add('Bu alan için yaklaşık ${PdfService.tl(d.toplamDusuk!)} - ${PdfService.tl(d.toplamYuksek!)} '
-                '(il ortalaması ±%${(belirsizlik * 100).round()}, varsayımdır)');
+            resmi.add(L.p('valuation.pdf_bu_alan', {'alt': PdfService.tl(d.toplamDusuk!), 'ust': PdfService.tl(d.toplamYuksek!), 'yuzde': (belirsizlik * 100).round()}));
           }
         } else if (d.neden != null) {
           resmi.add(d.neden!);
@@ -333,9 +332,10 @@ class _ValuationScreenState extends State<ValuationScreen> {
         resmiVeri: resmi,
         imza: !s.isPro,
       );
-      await PdfService.shareBytes(bytes, 'Değerleme - ${temp.baslik}', text: temp.baslik);
+      await PdfService.shareBytes(bytes, L.p('valuation.pdf_baslik', {'baslik': temp.baslik}), text: temp.baslik);
+      });
     } catch (e) {
-      if (mounted) snack(context, 'PDF oluşturulamadı: $e');
+      if (mounted) snack(context, L.t('valuation.pdf_olusturulamadi', {'hata': e}));
     }
   }
 
@@ -344,41 +344,41 @@ class _ValuationScreenState extends State<ValuationScreen> {
     final r = _result;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.mulk == null ? 'Hızlı değerleme' : 'Değerle: ${widget.mulk!.baslik}',
+        title: Text(widget.mulk == null ? L.t('valuation.hizli_degerleme') : L.t('valuation.degerle_baslik', {'baslik': widget.mulk!.baslik}),
             overflow: TextOverflow.ellipsis),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('1. Değerlenecek mülk'),
+          Text(L.t('valuation.1_degerlenecek_mulk')),
           const SizedBox(height: 12),
-          textField(_m2, 'Alan', suffix: 'm²', number: true),
+          textField(_m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), number: true),
           Row(children: [
-            Expanded(child: textField(_yas, 'Bina yaşı', keyboard: TextInputType.number)),
+            Expanded(child: textField(_yas, L.t('valuation.bina_yasi'), keyboard: TextInputType.number)),
             const SizedBox(width: 8),
             Expanded(
-                child: textField(_kat, 'Kat',
+                child: textField(_kat, L.t('valuation.kat'),
                     keyboard: const TextInputType.numberWithOptions(signed: true))),
             const SizedBox(width: 8),
             Expanded(
-                child: textField(_toplamKat, 'Toplam kat', keyboard: TextInputType.number)),
+                child: textField(_toplamKat, L.t('valuation.toplam_kat'), keyboard: TextInputType.number)),
           ]),
           ChipSelect(
-              label: 'Asansör',
+              label: L.t('valuation.asansor'),
               options: triOptions,
               value: _asansor,
               onChanged: (v) => setState(() => _asansor = v)),
           ChipSelect(
-              label: 'Otopark',
+              label: L.t('valuation.otopark'),
               options: triOptions,
               value: _otopark,
               onChanged: (v) => setState(() => _otopark = v)),
           SectionTitle(
-            '2. Emsaller (${_comps.length}, en az ${ValuationEngine.minComps})',
+            L.t('valuation.emsaller_baslik', {'n': _comps.length, 'min': ValuationEngine.minComps}),
             trailing: TextButton.icon(
               onPressed: _addComp,
               icon: const Icon(Icons.add),
-              label: const Text('Emsal ekle'),
+              label: Text(L.t('valuation.emsal_ekle')),
             ),
           ),
           Wrap(
@@ -388,24 +388,22 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 OutlinedButton.icon(
                   onPressed: _bankadanGetir,
                   icon: const Icon(Icons.inventory_2_outlined),
-                  label: const Text('Bankadan getir'),
+                  label: Text(L.t('valuation.bankadan_getir')),
                 ),
               OutlinedButton.icon(
                 onPressed: _csvYapistir,
                 icon: const Icon(Icons.content_paste),
-                label: const Text('Excel/CSV yapıştır'),
+                label: Text(L.t('valuation.excel_csv_yapistir')),
               ),
             ],
           ),
           if (_comps.isEmpty)
-            const Text('Aynı bölgedeki benzer satış veya ilanları ekleyin. '
-                'Ne kadar yakın, yeni ve çok emsal girerseniz güven puanı o kadar yükselir.'),
+            Text(L.t('valuation.ayni_bolgedeki_benzer_satis_veya')),
           for (var i = 0; i < _comps.length; i++)
             Card(
               child: ListTile(
                 title: Text('${_comps[i].areaM2.toStringAsFixed(0)} m² · ${tl(_comps[i].price)}'),
-                subtitle: Text('${tl(_comps[i].unitPrice)}/m² · '
-                    '${_comps[i].distanceKm.toStringAsFixed(1)} km · ${_comps[i].ageDays} gün önce'
+                subtitle: Text(L.t('valuation.emsal_alt', {'birim': tl(_comps[i].unitPrice), 'km': _comps[i].distanceKm.toStringAsFixed(1), 'gun': _comps[i].ageDays}) +
                     '${_kaynak[_comps[i]] == null ? '' : '\n${_kaynak[_comps[i]]!.etiket}'}'),
                 trailing: IconButton(
                   icon: const Icon(Icons.close),
@@ -421,7 +419,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
           FilledButton.icon(
             onPressed: _busy ? null : _hesapla,
             icon: const Icon(Icons.analytics_outlined),
-            label: const Text('Değeri hesapla'),
+            label: Text(L.t('valuation.degeri_hesapla')),
           ),
           if (r != null) ...[
             const SizedBox(height: 16),
@@ -443,13 +441,13 @@ class _ValuationScreenState extends State<ValuationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Değer aralığı',
+                      Text(L.t('valuation.deger_araligi'),
                           style: Theme.of(context).textTheme.labelLarge),
                       Text('${tlRound(r.low)} - ${tlRound(r.high)}',
                           style: Theme.of(context).textTheme.headlineSmall),
-                      Text('Orta değer: ${tlRound(r.mid)}'),
+                      Text(L.t('valuation.orta_deger', {'tutar': tlRound(r.mid)})),
                       const SizedBox(height: 12),
-                      Text('Güven puanı: ${r.confidence}/100'),
+                      Text(L.t('valuation.guven_puani', {'n': r.confidence})),
                       const SizedBox(height: 4),
                       LinearProgressIndicator(value: r.confidence / 100),
                       const SizedBox(height: 12),
@@ -460,14 +458,14 @@ class _ValuationScreenState extends State<ValuationScreen> {
                         ),
                       const SizedBox(height: 8),
                       Text(
-                        'Bilgilendirme amaçlı istatistiksel tahmindir; resmi değerleme raporu değildir.',
+                        L.t('valuation.bilgilendirme_amacli_istatistiksel'),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: _pdf,
                         icon: const Icon(Icons.picture_as_pdf_outlined),
-                        label: const Text('PDF olarak paylaş'),
+                        label: Text(L.t('valuation.pdf_olarak_paylas')),
                       ),
                     ],
                   ),

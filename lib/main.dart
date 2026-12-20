@@ -1,4 +1,7 @@
 import 'filigran.dart';
+import 'kitap_cevirici.dart';
+import 'bildirim.dart';
+import 'l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -14,6 +17,7 @@ import 'screens/today_screen.dart';
 import 'tur.dart';
 import 'screens/tools_screen.dart';
 import 'services/billing.dart';
+import 'tema_modu.dart';
 import 'theme.dart';
 
 /// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
@@ -21,6 +25,9 @@ const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await L.baslat();
+  await TemaModu.baslat();
+  await Bildirimler.baslat();
   // Açılış animasyonu veritabanı yüklenmeden başlasın: önce ekranı çiz, veriyi arkada yükle.
   runApp(const _Baslat());
 }
@@ -35,21 +42,21 @@ class _Baslat extends StatefulWidget {
 class _BaslatState extends State<_Baslat> {
   bool _animBitti = false;
   late final Future<(AppState, BillingService)> _hazir = _yukle();
-  final _adim = ValueNotifier<String>('Başlıyor');
+  final _adim = ValueNotifier<String>(L.t('main.basliyor'));
 
   Future<T> _sureli<T>(String ad, Future<T> is_) {
     _adim.value = ad;
     return is_.timeout(const Duration(seconds: 20),
-        onTimeout: () => throw StateError('"$ad" adımı 20 sn içinde bitmedi'));
+        onTimeout: () => throw StateError(L.t('main.adim_bitmedi', {'ad': ad})));
   }
 
   Future<(AppState, BillingService)> _yukle() async {
     final veri = () async {
-      await _sureli('Tarih biçimleri', initializeDateFormatting('tr_TR'));
-      final db = await _sureli('Veritabanı açılıyor', Db.open());
+      await _sureli(L.t('main.tarih_bicimleri'), initializeDateFormatting());
+      final db = await _sureli(L.t('main.veritabani_aciliyor'), Db.open());
       final state = AppState(db);
-      await _sureli('Veriler okunuyor', state.load());
-      _adim.value = 'Satın alma servisi';
+      await _sureli(L.t('main.veriler_okunuyor'), state.load());
+      _adim.value = L.t('main.satin_alma_servisi');
       final billing = BillingService(onProChanged: state.setPro);
       billing.init(); // Ürünler arka planda yüklenir.
       return (state, billing);
@@ -80,7 +87,7 @@ class _BaslatState extends State<_Baslat> {
               body: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: SelectableText('Uygulama açılamadı (derleme $kSurum):\n${snap.error}'),
+                  child: SelectableText(L.t('main.acilamadi', {'surum': kSurum, 'hata': snap.error})),
                 ),
               ),
             ),
@@ -88,8 +95,17 @@ class _BaslatState extends State<_Baslat> {
         }
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          builder: altGuvenli,
+          builder: (c, child) => TemaKoprusu(builder: (_) => altGuvenli(c, child)),
           theme: tasarimTemasi(),
+          darkTheme: tasarimTemasi(koyu: true),
+          themeMode: TemaModu.themeMode,
+          locale: L.locale,
+          supportedLocales: [for (final d in kDiller) Locale(d.kod)],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: AcilisKapisi(
             onBitti: () {
               if (mounted) setState(() => _animBitti = true);
@@ -101,8 +117,8 @@ class _BaslatState extends State<_Baslat> {
                   const SizedBox(height: 16),
                   ValueListenableBuilder<String>(
                     valueListenable: _adim,
-                    builder: (_, v, __) => Text('$v…  (derleme $kSurum)',
-                        style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                    builder: (_, v, __) => Text('$v…  ($kSurum)',
+                        style: TextStyle(fontSize: 12, color: Renk.soluk)),
                   ),
                 ]),
               ),
@@ -149,21 +165,28 @@ class EmlakApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Compass Pro',
-      debugShowCheckedModeBanner: false,
-      builder: altGuvenli,
-      theme: tasarimTemasi(),
-      locale: const Locale('tr', 'TR'),
-      supportedLocales: const [Locale('tr', 'TR')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: acilis
-          ? AcilisKapisi(child: HomeShell(turBaslat: tur))
-          : HomeShell(turBaslat: tur),
+    return ListenableBuilder(
+      listenable: Listenable.merge([L.dil, TemaModu.ornek]),
+      builder: (context, _) => MaterialApp(
+        title: L.t('main.compass_pro'),
+        debugShowCheckedModeBanner: false,
+        // Dil değişince tüm ekranlar yeni metinlerle yeniden kurulsun diye anahtar dile bağlıdır.
+        builder: (c, child) => TemaKoprusu(
+            builder: (_) => KeyedSubtree(key: ValueKey(L.kod), child: altGuvenli(c, child))),
+        theme: tasarimTemasi(),
+        darkTheme: tasarimTemasi(koyu: true),
+        themeMode: TemaModu.themeMode,
+        locale: L.locale,
+        supportedLocales: [for (final d in kDiller) Locale(d.kod)],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: acilis
+            ? AcilisKapisi(child: HomeShell(turBaslat: tur))
+            : HomeShell(turBaslat: tur),
+      ),
     );
   }
 }
@@ -240,14 +263,14 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   List<TurAdimi> get _turAdimlari => [
-        const TurAdimi(
-          baslik: 'Compass Pro\'ya hoş geldin',
-          aciklama: 'Ana ekranı ve alt menüyü 1 dakikada birlikte gezelim. İstediğin an "Geç" diyebilirsin.',
+        TurAdimi(
+          baslik: L.t('main.compass_pro_ya_hos_geldin'),
+          aciklama: L.t('main.ana_ekrani_ve_alt_menuyu'),
           sekme: 0,
         ),
         TurAdimi(
-          baslik: 'Günün özeti',
-          aciklama: 'Saat, tarih ve sıradaki randevun tek kartta, her an gözünün önünde.',
+          baslik: L.t('main.gunun_ozeti'),
+          aciklama: L.t('main.saat_tarih_ve_siradaki_randevun'),
           simge: Icons.wb_sunny_rounded,
           renk: const Color(0xFFF2A516),
           renk2: const Color(0xFFFFD04A),
@@ -255,8 +278,8 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 0,
         ),
         TurAdimi(
-          baslik: 'Profil ve ayarlar',
-          aciklama: 'Ad ve ofis bilgilerini, PDF sunum başlığını ve veri kaynaklarını buradan yönet. Turu da buradan yeniden izleyebilirsin.',
+          baslik: L.t('main.profil_ve_ayarlar'),
+          aciklama: L.t('main.ad_ve_ofis_bilgilerini_pdf'),
           simge: Icons.person_rounded,
           renk: const Color(0xFF1D3B6E),
           renk2: const Color(0xFF3A66B5),
@@ -264,8 +287,8 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 0,
         ),
         TurAdimi(
-          baslik: 'Portföyünün özeti',
-          aciklama: 'Aktif mülk, müşteri sayın ve yetki süresi biten mülkler tek bakışta.',
+          baslik: L.t('main.portfoyunun_ozeti'),
+          aciklama: L.t('main.aktif_mulk_musteri_sayin_ve'),
           simge: Icons.insights_rounded,
           renk: const Color(0xFF0FA38A),
           renk2: const Color(0xFF3CD3B0),
@@ -273,8 +296,8 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 0,
         ),
         TurAdimi(
-          baslik: 'Ajanda',
-          aciklama: 'Randevularını günlük ve haftalık gör. Yana kaydırarak günler arasında geç, "Randevu" düğmesiyle yenisini ekle.',
+          baslik: L.t('main.ajanda'),
+          aciklama: L.t('main.randevularini_gunluk_ve_haftalik_g'),
           simge: _sekmeler[1].simge,
           renk: _sekmeler[1].renk,
           renk2: _sekmeler[1].renk2,
@@ -282,8 +305,8 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 1,
         ),
         TurAdimi(
-          baslik: 'Portföy',
-          aciklama: 'Mülklerini ekle, durumlarını ve yetki sürelerini takip et. Her mülk için uyan müşteri taleplerini gör.',
+          baslik: L.t('main.portfoy'),
+          aciklama: L.t('main.mulklerini_ekle_durumlarini_ve_yet'),
           simge: _sekmeler[2].simge,
           renk: _sekmeler[2].renk,
           renk2: _sekmeler[2].renk2,
@@ -291,8 +314,8 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 2,
         ),
         TurAdimi(
-          baslik: 'Müşteriler',
-          aciklama: 'Aday, alıcı ve satıcıları kaydet. Taleplerini gir, görüşmelerini not et, hatırlatıcı kur.',
+          baslik: L.t('main.musteriler'),
+          aciklama: L.t('main.aday_alici_ve_saticilari_kaydet'),
           simge: _sekmeler[3].simge,
           renk: _sekmeler[3].renk,
           renk2: _sekmeler[3].renk2,
@@ -300,17 +323,17 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 3,
         ),
         TurAdimi(
-          baslik: 'Araçlar',
-          aciklama: 'Hızlı değerleme, harita ve çevre analizi, konut fiyat trendi; kredi, tapu harcı ve komisyon hesaplayıcıları.',
+          baslik: L.t('main.araclar'),
+          aciklama: L.t('main.hizli_degerleme_harita_ve_cevre'),
           simge: _sekmeler[4].simge,
           renk: _sekmeler[4].renk,
           renk2: _sekmeler[4].renk2,
           hedef: (k) => _navHedefi(k, 4),
           sekme: 4,
         ),
-        const TurAdimi(
-          baslik: 'Hazırsın!',
-          aciklama: 'İlk mülkünü ya da müşterini ekleyerek başlayabilirsin. Turu istediğin zaman Profil ekranından tekrar açabilirsin.',
+        TurAdimi(
+          baslik: L.t('main.hazirsin'),
+          aciklama: L.t('main.ilk_mulkunu_ya_da_musterini'),
           sekme: 0,
         ),
       ];
@@ -326,14 +349,26 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final iskelet = Scaffold(
-      body: Filigran(
-        child: IndexedStack(
-          index: _index,
-          children: [
-            for (var i = 0; i < _pages.length; i++)
-              SekmeGorunurlugu(aktif: i == _index, child: _pages[i]),
-          ],
-        ),
+      body: KitapCevirici(
+        index: _index,
+        onChanged: (i) => setState(() => _index = i),
+        // Turda sekme geçişleri anında olsun, hedef kutuları animasyonla kaymasın.
+        kaydirma: !_turAcik,
+        animasyon: !_turAcik,
+        zemin: Renk.zemin,
+        children: [
+          for (var i = 0; i < _pages.length; i++)
+            // Logo ve boş-ekran yazısı her sayfanın kendi zeminindedir: sayfayla birlikte çevrilir,
+            // sekme değişince geç gelmez.
+            Filigran(
+              sayfaZemini: true,
+              child: SekmeGorunurlugu(
+                aktif: i == _index,
+                // Dil değişince const sayfalar eski metinle kalmasın.
+                child: KeyedSubtree(key: ValueKey('${L.kod}-$i'), child: _pages[i]),
+              ),
+            ),
+        ],
       ),
       bottomNavigationBar: MediaQuery(
         // Sistem yazı boyutu büyük olsa da sekme adları tek satırda kalsın.
@@ -385,12 +420,12 @@ class _Sekme {
 }
 
 /// Her sekmenin kendi rengi var: seçili değilken renkli dolu ikon, seçilince renkli gradyan kutu.
-const _sekmeler = [
-  _Sekme('Bugün', Icons.wb_sunny_rounded, Color(0xFFF2A516), Color(0xFFFFD04A)),
-  _Sekme('Ajanda', Icons.event_available_rounded, Color(0xFF2F7BEA), Color(0xFF5AA7FF)),
-  _Sekme('Portföy', Icons.apartment_rounded, Color(0xFF0FA38A), Color(0xFF3CD3B0)),
-  _Sekme('Müşteriler', Icons.groups_rounded, Color(0xFF7B5CE0), Color(0xFFA98BFF)),
-  _Sekme('Araçlar', Icons.calculate_rounded, Color(0xFFE8604C), Color(0xFFFF9A6B)),
+List<_Sekme> get _sekmeler => [
+  _Sekme(L.t('main.bugun'), Icons.wb_sunny_rounded, Color(0xFFF2A516), Color(0xFFFFD04A)),
+  _Sekme(L.t('main.ajanda'), Icons.event_available_rounded, Color(0xFF2F7BEA), Color(0xFF5AA7FF)),
+  _Sekme(L.t('main.portfoy'), Icons.apartment_rounded, Color(0xFF0FA38A), Color(0xFF3CD3B0)),
+  _Sekme(L.t('main.musteriler'), Icons.groups_rounded, Color(0xFF7B5CE0), Color(0xFFA98BFF)),
+  _Sekme(L.t('main.araclar'), Icons.calculate_rounded, Color(0xFFE8604C), Color(0xFFFF9A6B)),
 ];
 
 class _SecilmisSimge extends StatelessWidget {

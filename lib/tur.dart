@@ -1,7 +1,9 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'kitap_cevirici.dart';
 import 'theme.dart';
 
 /// Rehberli turun işaret ettiği öğelerin anahtarları. İlgili ekranlar bunları öğelerine takar.
@@ -181,7 +183,7 @@ class _PerdePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final tam = Offset.zero & size;
-    final perde = Paint()..color = Renk.lacivert.withValues(alpha: 0.82);
+    final perde = Paint()..color = const Color(0xFF0B1F3A).withValues(alpha: 0.82);
     if (delik == null || delik!.width < 2) {
       canvas.drawRect(tam, perde);
       return;
@@ -236,7 +238,7 @@ class _TurKarti extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: Renk.yuzey, // koyu temada da yazılarla aynı temadan gelsin (beyaz kartta açık yazı okunmuyordu)
       elevation: 12,
       shadowColor: Colors.black54,
       borderRadius: BorderRadius.circular(20),
@@ -254,7 +256,7 @@ class _TurKarti extends StatelessWidget {
                   child: Text(
                     adim.baslik,
                     key: const ValueKey('tur-baslik'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: Yazi.serif,
                       fontWeight: FontWeight.w700,
                       fontSize: 18,
@@ -267,7 +269,7 @@ class _TurKarti extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               adim.aciklama,
-              style: const TextStyle(fontSize: 14.5, height: 1.4, color: Renk.soluk),
+              style: TextStyle(fontSize: 14.5, height: 1.4, color: Renk.soluk),
             ),
             const SizedBox(height: 14),
             Row(
@@ -297,7 +299,7 @@ class _TurKarti extends StatelessWidget {
                       minimumSize: const Size(0, 40),
                     ),
                     onPressed: onGec,
-                    child: const Text('Geç'),
+                    child: Text(L.t('tur.gec')),
                   ),
                 const Spacer(),
                 if (onOnceki != null)
@@ -308,7 +310,7 @@ class _TurKarti extends StatelessWidget {
                       minimumSize: const Size(0, 40),
                     ),
                     onPressed: onOnceki,
-                    child: const Text('Önceki'),
+                    child: Text(L.t('tur.onceki')),
                   ),
                 const SizedBox(width: 8),
                 FilledButton(
@@ -318,7 +320,7 @@ class _TurKarti extends StatelessWidget {
                     minimumSize: const Size(0, 40),
                   ),
                   onPressed: onSonraki,
-                  child: Text(son ? 'Bitir' : 'Sonraki'),
+                  child: Text(son ? L.t('tur.bitir') : L.t('tur.sonraki')),
                 ),
               ],
             ),
@@ -376,24 +378,24 @@ class _Sayfa {
   final Color renk, renk2;
 }
 
-const _sayfalar = [
+List<_Sayfa> get _sayfalar => [
   _Sayfa(
-    'Compass Pro\'ya hoş geldin',
-    'Emlakçılar için değerleme, müşteri takibi ve ajandayı tek uygulamada topla.',
+    L.t('tur.compass_pro_ya_hos_geldin'),
+    L.t('tur.emlakcilar_icin_degerleme_musteri_'),
     [],
     Color(0xFFE9B94E),
     Color(0xFFFFD98A),
   ),
   _Sayfa(
-    'Mülk ve müşterini yönet',
-    'Mülklerini ve yetki sürelerini kaydet, müşteri taleplerini gir. Uygulama sana uyan eşleşmeleri kendisi bulur.',
+    L.t('tur.mulk_ve_musterini_yonet'),
+    L.t('tur.mulklerini_ve_yetki_surelerini_kay'),
     [Icons.apartment_rounded, Icons.groups_rounded, Icons.handshake_outlined],
     Color(0xFF0FA38A),
     Color(0xFF3CD3B0),
   ),
   _Sayfa(
-    'Değerle, planla, sun',
-    'Emsallerden hızlı değerleme, harita ve çevre analizi, kredi hesabı, yatırım sunumu ve randevu ajandası elinin altında.',
+    L.t('tur.degerle_planla_sun'),
+    L.t('tur.emsallerden_hizli_degerleme_harita'),
     [Icons.calculate_rounded, Icons.map_outlined, Icons.event_available_rounded],
     Color(0xFF2F7BEA),
     Color(0xFF5AA7FF),
@@ -401,17 +403,9 @@ const _sayfalar = [
 ];
 
 class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
-  final _kontrol = PageController();
   int _sayfa = 0;
 
-  @override
-  void dispose() {
-    _kontrol.dispose();
-    super.dispose();
-  }
-
-  void _git(int i) => _kontrol.animateToPage(i,
-      duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  void _git(int i) => setState(() => _sayfa = i);
 
   @override
   Widget build(BuildContext context) {
@@ -434,15 +428,17 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                   key: const ValueKey('karsilama-gec'),
                   onPressed: () => Navigator.pop(context, KarsilamaSonucu.atla),
                   style: TextButton.styleFrom(foregroundColor: Colors.white70),
-                  child: const Text('Geç'),
+                  child: Text(L.t('tur.gec')),
                 ),
               ),
               Expanded(
-                child: PageView.builder(
-                  controller: _kontrol,
-                  itemCount: _sayfalar.length,
-                  onPageChanged: (i) => setState(() => _sayfa = i),
-                  itemBuilder: (context, i) => _SayfaGorunumu(sayfa: _sayfalar[i], ilk: i == 0),
+                child: KitapCevirici(
+                  index: _sayfa,
+                  onChanged: _git,
+                  children: [
+                    for (var i = 0; i < _sayfalar.length; i++)
+                      _KitapYapragi(child: _SayfaGorunumu(sayfa: _sayfalar[i], ilk: i == 0)),
+                  ],
                 ),
               ),
               Row(
@@ -473,7 +469,7 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white38),
                         ),
-                        child: const Text('Geri'),
+                        child: Text(L.t('tur.geri')),
                       ),
                     const Spacer(),
                     FilledButton(
@@ -483,10 +479,10 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                           : _git(_sayfa + 1),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFFE9B94E),
-                        foregroundColor: Renk.lacivert,
+                        foregroundColor: const Color(0xFF0B1F3A),
                         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
                       ),
-                      child: Text(son ? 'Turu başlat' : 'Sonraki'),
+                      child: Text(son ? L.t('tur.turu_baslat') : L.t('tur.sonraki')),
                     ),
                   ],
                 ),
@@ -578,6 +574,31 @@ class _SimgeKumesi extends StatelessWidget {
         kutu(sayfa.simgeler[1], 70, const Alignment(-0.78, -0.55), 0.12),
         kutu(sayfa.simgeler[2], 70, const Alignment(0.78, 0.6), 0.12),
       ],
+    );
+  }
+}
+
+/// Karşılama sayfası: çevrilirken arkasını göstermesin diye opak, kenarı altın çizgili bir yaprak.
+class _KitapYapragi extends StatelessWidget {
+  const _KitapYapragi({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0x55E9B94E)),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF16356B), Color(0xFF0E2650)],
+          ),
+        ),
+        child: child,
+      ),
     );
   }
 }

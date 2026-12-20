@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import '../filigran.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
@@ -12,11 +13,11 @@ import '../widgets.dart';
 import 'paywall.dart';
 import 'portfolio_screen.dart';
 
-const _aktiviteTurleri = {
-  'arama': 'Arama',
-  'gosterim': 'Gösterim',
-  'teklif': 'Teklif',
-  'not': 'Not',
+Map<String, String> get _aktiviteTurleri => {
+  'arama': L.t('customers.arama'),
+  'gosterim': L.t('customers.gosterim'),
+  'teklif': L.t('customers.teklif'),
+  'not': L.t('customers.not'),
 };
 
 String _numText(double? v) => (v == null || v == 0)
@@ -45,18 +46,18 @@ class _CustomersScreenState extends State<CustomersScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Müşteriler')),
+      appBar: AppBar(title: Text(L.t('customers.musteriler'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => const MusteriFormScreen())),
         icon: const Icon(Icons.person_add_alt_1),
-        label: const Text('Müşteri ekle'),
+        label: Text(L.t('customers.musteri_ekle')),
       ),
       body: Column(
         children: [
-          const FotoBaslik(
+          FotoBaslik(
             foto: 'photo-1741156386380-0236c72eb6f9',
-            metin: 'Her görüşme, her randevu kayıt altında',
+            metin: L.t('customers.her_gorusme_her_randevu_kayit'),
             simge: Icons.groups_rounded,
             renk: Color(0xFF7B5CE0),
             renk2: Color(0xFFA98BFF),
@@ -64,9 +65,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: TextField(
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search),
-                hintText: 'Ad veya telefon ara',
+                hintText: L.t('customers.ad_veya_telefon_ara'),
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => setState(() => _query = v),
@@ -78,7 +79,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               children: [
-                for (final e in {'hepsi': 'Hepsi', ...asamalar}.entries)
+                for (final e in {'hepsi': L.t('customers.hepsi'), ...asamalar}.entries)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
@@ -92,7 +93,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
           ),
           Expanded(
             child: list.isEmpty
-                ? const BosEkran('Henüz müşteri yok.\nSağ alttaki düğmeyle ilk müşterini ekle.')
+                ? BosEkran(L.t('customers.henuz_musteri_yok_sag_alttaki'))
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                     itemCount: list.length,
@@ -119,7 +120,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                   Text(
                                       '${musteriTurleri[m.tur]}'
                                       '${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           color: Renk.soluk, fontSize: 13)),
                                 ],
                               ),
@@ -164,30 +165,30 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Aktivite ekle'),
+          title: Text(L.t('customers.aktivite_ekle')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ChipSelect(
-                  label: 'Tür',
+                  label: L.t('customers.tur'),
                   options: _aktiviteTurleri,
                   value: tur,
                   onChanged: (v) => setLocal(() => tur = v)),
               TextField(
                 controller: text,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                    labelText: 'Not', border: OutlineInputBorder()),
+                decoration: InputDecoration(
+                    labelText: L.t('customers.not'), border: OutlineInputBorder()),
               ),
             ],
           ),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Vazgeç')),
+                child: Text(L.t('customers.vazgec'))),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Ekle')),
+                child: Text(L.t('customers.ekle'))),
           ],
         ),
       ),
@@ -208,19 +209,19 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hatırlatıcı'),
+        title: Text(L.t('customers.hatirlatici')),
         content: TextField(
           controller: text,
-          decoration: const InputDecoration(
-              labelText: 'Ne yapılacak?', border: OutlineInputBorder()),
+          decoration: InputDecoration(
+              labelText: L.t('customers.ne_yapilacak'), border: OutlineInputBorder()),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Vazgeç')),
+              child: Text(L.t('customers.vazgec'))),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Devam')),
+              child: Text(L.t('customers.devam'))),
         ],
       ),
     );
@@ -248,7 +249,7 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
     final m = s.musteriById(widget.id);
     if (m == null) {
       return Scaffold(
-          appBar: AppBar(), body: const Center(child: Text('Kayıt bulunamadı.')));
+          appBar: AppBar(), body: Center(child: Text(L.t('customers.kayit_bulunamadi'))));
     }
     final talepler = s.taleplerOf(widget.id);
     final matches = s.eslesmelerMusteri(widget.id);
@@ -270,7 +271,7 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
               if (await confirm(
-                  context, 'Müşteri ve ona bağlı talep, not ve hatırlatıcılar silinsin mi?')) {
+                  context, L.t('customers.musteri_ve_ona_bagli_talep'))) {
                 await s.deleteMusteri(widget.id);
                 if (context.mounted) Navigator.pop(context);
               }
@@ -282,7 +283,7 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text('${musteriTurleri[m.tur]}${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}'),
-          if (m.kaynak.isNotEmpty) Text('Kaynak: ${m.kaynak}'),
+          if (m.kaynak.isNotEmpty) Text(L.t('customers.kaynak_deger', {'kaynak': m.kaynak})),
           if (m.notlar.trim().isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(m.notlar),
@@ -300,7 +301,7 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                               path: m.telefon.replaceAll(RegExp(r'[^\d+]'), '')))
                       : null,
                   icon: const Icon(Icons.call),
-                  label: const Text('Ara'),
+                  label: Text(L.t('customers.ara')),
                 ),
               ),
               const SizedBox(width: 8),
@@ -311,42 +312,42 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                           context, Uri.parse('https://wa.me/${waNumber(m.telefon)}'))
                       : null,
                   icon: const Icon(Icons.chat_outlined),
-                  label: const Text('WhatsApp'),
+                  label: Text(L.t('customers.whatsapp')),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           ChipSelect(
-            label: 'Aşama',
+            label: L.t('customers.asama'),
             options: asamalar,
             value: m.asama,
             onChanged: (v) => s.setAsama(m, v),
           ),
           SectionTitle(
-            'Talepler',
+            L.t('customers.talepler'),
             trailing: TextButton.icon(
               onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(
                       builder: (_) => TalepFormScreen(musteriId: widget.id))),
               icon: const Icon(Icons.add),
-              label: const Text('Ekle'),
+              label: Text(L.t('customers.ekle')),
             ),
           ),
           if (talepler.isEmpty)
-            const Text('Talep eklenirse uygun mülkler otomatik eşleşir.')
+            Text(L.t('customers.talep_eklenirse_uygun_mulkler_otom'))
           else
             for (final t in talepler)
               Card(
                 child: ListTile(
                   title: Text(
-                      '${t.islem == 'kiralik' ? 'Kiralık' : 'Satılık'} · '
-                      '${t.butceMax != null ? 'en çok ${tl(t.butceMax!)}' : 'bütçe belirtilmemiş'}'),
+                      '${L.t(t.islem == 'kiralik' ? 'ortak.kiralik' : 'ortak.satilik')} · '
+                      '${t.butceMax != null ? L.t('customers.en_cok_butce', {'tutar': tl(t.butceMax!)}) : L.t('customers.butce_belirtilmemis')}'),
                   subtitle: Text([
                     if (t.ilce.isNotEmpty) t.ilce,
-                    if (t.odaMin > 0) 'en az ${t.odaMin} oda',
-                    if (t.m2Min > 0) 'en az ${t.m2Min.toStringAsFixed(0)} m²',
+                    if (t.odaMin > 0) L.t('customers.en_az_oda_n', {'n': t.odaMin}),
+                    if (t.m2Min > 0) L.t('customers.en_az_m2_n', {'n': t.m2Min.toStringAsFixed(0)}),
                   ].join(' · ')),
                   onTap: () => Navigator.push(
                       context,
@@ -359,17 +360,17 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                   ),
                 ),
               ),
-          SectionTitle('Eşleşen mülkler (${matches.length})'),
+          SectionTitle(L.t('customers.eslesen_mulkler_n', {'n': matches.length})),
           if (matches.isEmpty)
-            const Text('Şu an uyan mülk yok.')
+            Text(L.t('customers.su_an_uyan_mulk_yok'))
           else
             for (final r in matches)
               Card(
                 child: ListTile(
                   title: Text(r.mulk.baslik),
                   subtitle: Text(
-                      '${r.exact ? '' : 'Yakın eşleşme · '}${tl(r.mulk.fiyat)} · ${r.reasons.join(', ')}'),
-                  trailing: Text('%${r.score}',
+                      '${r.exact ? '' : '${L.t('customers.yakin_eslesme')} · '}${tl(r.mulk.fiyat)} · ${r.reasons.join(L.t('ortak.virgul'))}'),
+                  trailing: Text(L.t('ortak.yuzde', {'n': r.score}),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.push(
                       context,
@@ -378,15 +379,15 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                 ),
               ),
           SectionTitle(
-            'Hatırlatıcılar',
+            L.t('customers.hatirlaticilar'),
             trailing: TextButton.icon(
               onPressed: () => _addHatirlatici(s),
               icon: const Icon(Icons.add_alarm),
-              label: const Text('Ekle'),
+              label: Text(L.t('customers.ekle')),
             ),
           ),
           if (hatirlaticilar.isEmpty)
-            const Text('Bekleyen hatırlatıcı yok.')
+            Text(L.t('customers.bekleyen_hatirlatici_yok'))
           else
             for (final h in hatirlaticilar)
               CheckboxListTile(
@@ -397,18 +398,18 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                 subtitle: Text(fmtDateTime(h.zaman)),
               ),
           SectionTitle(
-            'Geçmiş',
+            L.t('customers.gecmis'),
             trailing: TextButton.icon(
               onPressed: () => _addAktivite(s),
               icon: const Icon(Icons.add),
-              label: const Text('Not ekle'),
+              label: Text(L.t('customers.not_ekle')),
             ),
           ),
           FutureBuilder<List<Aktivite>>(
             future: _aktiviteler,
             builder: (context, snap) {
               final list = snap.data ?? const <Aktivite>[];
-              if (list.isEmpty) return const Text('Henüz kayıt yok.');
+              if (list.isEmpty) return Text(L.t('customers.henuz_kayit_yok'));
               return Column(
                 children: [
                   for (final a in list)
@@ -484,28 +485,28 @@ class _MusteriFormScreenState extends State<MusteriFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.musteri == null ? 'Yeni müşteri' : 'Müşteriyi düzenle'),
-        actions: [TextButton(onPressed: _save, child: const Text('Kaydet'))],
+        title: Text(widget.musteri == null ? L.t('customers.yeni_musteri') : L.t('customers.musteriyi_duzenle')),
+        actions: [TextButton(onPressed: _save, child: Text(L.t('customers.kaydet')))],
       ),
       body: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            textField(_ad, 'Ad soyad', required: true),
-            textField(_tel, 'Telefon', keyboard: TextInputType.phone),
+            textField(_ad, L.t('customers.ad_soyad'), required: true),
+            textField(_tel, L.t('customers.telefon'), keyboard: TextInputType.phone),
             ChipSelect(
-                label: 'Tür',
+                label: L.t('customers.tur'),
                 options: musteriTurleri,
                 value: _m.tur,
                 onChanged: (v) => setState(() => _m.tur = v)),
             ChipSelect(
-                label: 'Aşama',
+                label: L.t('customers.asama'),
                 options: asamalar,
                 value: _m.asama,
                 onChanged: (v) => setState(() => _m.asama = v)),
-            textField(_kaynak, 'Kaynak (ilan, tavsiye, tabela...)'),
-            textField(_notlar, 'Notlar', lines: 3),
+            textField(_kaynak, L.t('customers.kaynak_ilan_tavsiye_tabela')),
+            textField(_notlar, L.t('customers.notlar'), lines: 3),
           ],
         ),
       ),
@@ -557,7 +558,7 @@ class _TalepFormScreenState extends State<TalepFormScreen> {
     final bmin = parseNum(_min.text);
     final bmax = parseNum(_max.text);
     if (bmin != null && bmax != null && bmax > 0 && bmin > bmax) {
-      snack(context, 'En düşük bütçe, en yüksek bütçeden büyük olamaz.');
+      snack(context, L.t('customers.en_dusuk_butce_en_yuksek'));
       return;
     }
     _t
@@ -575,27 +576,27 @@ class _TalepFormScreenState extends State<TalepFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.talep == null ? 'Yeni talep' : 'Talebi düzenle'),
-        actions: [TextButton(onPressed: _save, child: const Text('Kaydet'))],
+        title: Text(widget.talep == null ? L.t('customers.yeni_talep') : L.t('customers.talebi_duzenle')),
+        actions: [TextButton(onPressed: _save, child: Text(L.t('customers.kaydet')))],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           ChipSelect(
-            label: 'İşlem',
-            options: const {'satilik': 'Satılık', 'kiralik': 'Kiralık'},
+            label: L.t('customers.islem'),
+            options: {'satilik': L.t('customers.satilik'), 'kiralik': L.t('customers.kiralik')},
             value: _t.islem,
             onChanged: (v) => setState(() => _t.islem = v),
           ),
-          textField(_min, 'En düşük bütçe', suffix: '₺', number: true),
-          textField(_max, 'En yüksek bütçe', suffix: '₺', number: true),
-          textField(_ilce, 'İlçe (boşsa fark etmez)'),
+          textField(_min, L.t('customers.en_dusuk_butce'), suffix: '₺', number: true),
+          textField(_max, L.t('customers.en_yuksek_butce'), suffix: '₺', number: true),
+          textField(_ilce, L.t('customers.ilce_bossa_fark_etmez')),
           Row(children: [
-            Expanded(child: textField(_oda, 'En az oda', keyboard: TextInputType.number)),
+            Expanded(child: textField(_oda, L.t('customers.en_az_oda'), keyboard: TextInputType.number)),
             const SizedBox(width: 12),
-            Expanded(child: textField(_m2, 'En az m²', number: true)),
+            Expanded(child: textField(_m2, L.t('customers.en_az_m2'), number: true)),
           ]),
-          textField(_notlar, 'Notlar', lines: 3),
+          textField(_notlar, L.t('customers.notlar'), lines: 3),
         ],
       ),
     );

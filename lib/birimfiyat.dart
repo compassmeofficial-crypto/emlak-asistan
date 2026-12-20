@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:convert';
 
 import 'matching.dart' show trNorm;
@@ -30,7 +31,7 @@ class BirimFiyatVeri {
   static BirimFiyatVeri coz(String metin) {
     final dynamic j = jsonDecode(metin);
     if (j is! Map || j['gruplar'] is! Map) {
-      throw const FormatException('Birim fiyat verisi beklenen biçimde değil');
+      throw FormatException(L.t('birimfiyat.birim_fiyat_verisi_beklenen_bicimd'));
     }
     final gruplar = <String, List<BirimSeri>>{};
     (j['gruplar'] as Map).forEach((g, l) {
@@ -94,23 +95,22 @@ DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required Stri
   final asilTur = tur;
   tur = anaTur(tur); // Villa, otel gibi türler en yakın veri grubuna bağlanır.
   if (tur == 'arsa') {
-    return const DevletTahmini(
-        neden: 'Arsa için TCMB\'nin yayımladığı bir fiyat serisi yok; '
-            'arsada yalnızca kendi kapanış emsallerinle kıyaslama yapabilirim.');
+    return DevletTahmini(
+        neden: L.t('birimfiyat.arsa_icin_tcmb_nin_yayimladigi'));
   }
   String grup;
   String etiket;
   if (tur == 'daire' && islem == 'satilik') {
     grup = 'bie_birimfiyat';
-    etiket = 'TCMB konut birim fiyatı (il ortalaması)';
+    etiket = L.t('birimfiyat.tcmb_konut_birim_fiyati_il');
   } else if (tur == 'daire') {
     grup = 'bie_bk';
-    etiket = 'TCMB konut birim kirası, aylık (il ortalaması)';
+    etiket = L.t('birimfiyat.tcmb_konut_birim_kirasi_aylik');
   } else if (tur == 'isyeri' && islem == 'satilik') {
     grup = 'bie_dbfy';
-    etiket = 'TCMB dükkan birim fiyatı (il ortalaması)';
+    etiket = L.t('birimfiyat.tcmb_dukkan_birim_fiyati_il');
   } else {
-    return const DevletTahmini(neden: 'Kiralık işyeri için TCMB serisi yok.');
+    return DevletTahmini(neden: L.t('birimfiyat.kiralik_isyeri_icin_tcmb_serisi'));
   }
   var s = v.seri(grup, il);
   var turkiye = false;
@@ -119,7 +119,7 @@ DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required Stri
     turkiye = true;
   }
   if (s == null || s.son == null) {
-    return const DevletTahmini(neden: 'Bu tür için veri bulunamadı.');
+    return DevletTahmini(neden: L.t('birimfiyat.bu_tur_icin_veri_bulunamadi'));
   }
   final b = s.son!.$2;
   final alan = m2 > 0 ? m2 : null;
@@ -133,8 +133,8 @@ DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required Stri
     donem: s.son!.$1,
     kaynak: asilTur == tur
         ? etiket
-        : '$etiket · ${mulkTurleri[asilTur] ?? asilTur} için yaklaşık (aynı gruptaki ortalama)',
-    ilAdi: turkiye ? 'Türkiye' : s.ilAdi,
+        : L.t('birimfiyat.yaklasik_tur', {'etiket': etiket, 'tur': mulkTurleri[asilTur] ?? asilTur}),
+    ilAdi: turkiye ? L.t('birimfiyat.turkiye') : s.ilAdi,
     turkiyeOrtalamasi: turkiye,
   );
 }

@@ -70,8 +70,8 @@ class FotoBaslik extends StatelessWidget {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      Renk.lacivert.withValues(alpha: 0.82),
-                      Renk.lacivert.withValues(alpha: 0.15),
+                      const Color(0xFF0B1F3A).withValues(alpha: 0.82),
+                      const Color(0xFF0B1F3A).withValues(alpha: 0.15),
                     ],
                   ),
                 ),

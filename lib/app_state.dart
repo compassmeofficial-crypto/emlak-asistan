@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'bildirim.dart';
+import 'l10n.dart';
 import 'package:flutter/foundation.dart';
 
 import 'db.dart';
@@ -47,6 +50,15 @@ class AppState extends ChangeNotifier {
         (await db.all('randevu', orderBy: 'baslangic')).map(Randevu.fromMap).toList();
     ayar = await db.readSettings();
     notifyListeners();
+    unawaited(Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk));
+  }
+
+  /// Randevudan kaç dakika önce bildirim gelsin (0 = kapalı).
+  int get hatirlatmaDk => int.tryParse(ayar['hatirlatma_dk'] ?? '') ?? Bildirimler.varsayilanDk;
+
+  Future<void> setHatirlatmaDk(int dk) async {
+    await setAyar('hatirlatma_dk', '$dk');
+    await Bildirimler.yenidenKur(randevular, hatirlaticilar, dk);
   }
 
   Mulk? mulkById(int? id) {
@@ -74,8 +86,7 @@ class AppState extends ChangeNotifier {
   Future<String?> saveMulk(Mulk m) async {
     if (m.id == null) {
       if (!isPro && mulkLimitiDoldu(mulkler)) {
-        return 'Ücretsiz planda en çok $freeMulkLimit mülk eklenebilir. '
-            'Sınırsız kayıt için Pro\'ya geçin.';
+        return L.t('app_state.mulk_limit', {'n': freeMulkLimit});
       }
       m.id = await db.insert('mulk', m.toMap());
     } else {
@@ -90,12 +101,7 @@ class AppState extends ChangeNotifier {
       for (final f in mulkById(id)?.fotolar ?? const <MedyaKaydi>[]) f.ad,
       for (final v in mulkById(id)?.videolar ?? const <MedyaKaydi>[]) v.ad,
     ];
-    await db.delete('mulk', id);
-    await db.db.delete('degerleme', where: 'mulk_id = ?', whereArgs: [id]);
-    await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [id]);
-    await db.db.delete('hatirlatici', where: 'mulk_id = ?', whereArgs: [id]);
-    await db.db.delete('aktivite', where: 'mulk_id = ?', whereArgs: [id]);
-    await db.db.update('randevu', {'mulk_id': null}, where: 'mulk_id = ?', whereArgs: [id]);
+    await db.mulkuSil(id);
     await FotoDeposu.silHepsini(silinecek);
     await load();
   }
@@ -105,8 +111,7 @@ class AppState extends ChangeNotifier {
   Future<String?> saveMusteri(Musteri m) async {
     if (m.id == null) {
       if (!isPro && musteriler.length >= freeMusteriLimit) {
-        return 'Ücretsiz planda en çok $freeMusteriLimit müşteri eklenebilir. '
-            'Sınırsız kayıt için Pro\'ya geçin.';
+        return L.t('app_state.musteri_limit', {'n': freeMusteriLimit});
       }
       m.id = await db.insert('musteri', m.toMap());
     } else {
@@ -117,14 +122,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> deleteMusteri(int id) async {
-    await db.delete('musteri', id);
-    for (final t in ['talep', 'aktivite', 'hatirlatici']) {
-      await db.db.delete(t, where: 'musteri_id = ?', whereArgs: [id]);
-    }
-    await db.db.update('mulk', {'sahip_musteri_id': null},
-        where: 'sahip_musteri_id = ?', whereArgs: [id]);
-    await db.db.update('randevu', {'musteri_id': null},
-        where: 'musteri_id = ?', whereArgs: [id]);
+    await db.musteriyiSil(id);
     await load();
   }
 
@@ -194,6 +192,13 @@ class AppState extends ChangeNotifier {
       await db.update('randevu', r.id!, r.toMap());
     }
     await load();
+    // İlk randevuda bildirim izni sorulur; sonra bir daha rahatsız edilmez.
+    if (ayar['bildirim_izin_soruldu'] != '1' && (r.hatirlatDk ?? hatirlatmaDk) > 0) {
+      await setAyar('bildirim_izin_soruldu', '1');
+      if (await Bildirimler.izinIste()) {
+        await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk);
+      }
+    }
   }
 
   Future<void> toggleRandevu(Randevu r) async {
@@ -249,8 +254,7 @@ class AppState extends ChangeNotifier {
     final sayac = int.tryParse(ayar[_degerlemeSayacAnahtari(now)] ?? '') ?? 0;
     final used = sayilan > sayac ? sayilan : sayac;
     if (used >= freeDegerlemeAylik) {
-      return 'Ücretsiz planda ayda $freeDegerlemeAylik değerleme yapılabilir. '
-          'Sınırsız değerleme için Pro\'ya geçin.';
+      return L.t('app_state.degerleme_limit', {'n': freeDegerlemeAylik});
     }
     return null;
   }

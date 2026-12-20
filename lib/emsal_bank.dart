@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 import 'matching.dart';
@@ -46,9 +47,9 @@ class BankComp {
   final bool usedListingPrice;
 
   String get etiket {
-    final parts = <String>['Kapanış bankası'];
-    if (usedListingPrice) parts.add('ilan fiyatı');
-    if (distanceEstimated) parts.add('tahmini mesafe');
+    final parts = <String>[L.t('emsal_bank.kapanis_bankasi')];
+    if (usedListingPrice) parts.add(L.t('emsal_bank.ilan_fiyati'));
+    if (distanceEstimated) parts.add(L.t('emsal_bank.tahmini_mesafe'));
     return parts.join(' · ');
   }
 }
@@ -169,6 +170,22 @@ class EmsalCsv {
     'toplam': 'toplam',
     'asansor': 'asansor',
     'otopark': 'otopark',
+    // İngilizce sütun adları (diğer dillerdeki örnekler bunları kullanır).
+    'area': 'alan',
+    'size': 'alan',
+    'sqm': 'alan',
+    'price': 'fiyat',
+    'amount': 'fiyat',
+    'distance': 'km',
+    'days': 'gun',
+    'age': 'yas',
+    'buildingage': 'yas',
+    'floor': 'kat',
+    'totalfloors': 'toplam',
+    'floors': 'toplam',
+    'elevator': 'asansor',
+    'lift': 'asansor',
+    'parking': 'otopark',
   };
 
   static String _key(String s) => trNorm(s)
@@ -194,8 +211,8 @@ class EmsalCsv {
   static bool? _bool(String raw) {
     final v = trNorm(raw);
     if (v.isEmpty || v == '?') return null;
-    if (const ['1', 'evet', 'var', 'true', 'e'].contains(v)) return true;
-    if (const ['0', 'hayir', 'yok', 'false', 'h'].contains(v)) return false;
+    if (const ['1', 'evet', 'var', 'true', 'e', 'yes', 'y'].contains(v)) return true;
+    if (const ['0', 'hayir', 'yok', 'false', 'h', 'no', 'n'].contains(v)) return false;
     return null;
   }
 
@@ -205,14 +222,14 @@ class EmsalCsv {
         .where((l) => l.trim().isNotEmpty)
         .toList();
     if (lines.length < 2) {
-      return const CsvResult([], ['En az bir başlık ve bir veri satırı gerekli.']);
+      return CsvResult([], [L.t('emsal_bank.en_az_bir_baslik_ve')]);
     }
     final head = lines.first;
     final sep = head.contains('\t') ? '\t' : (head.contains(';') ? ';' : ',');
     final cols = head.split(sep).map((c) => _alias[_key(c)]).toList();
     if (!cols.contains('alan') || !cols.contains('fiyat')) {
-      return const CsvResult(
-          [], ['Başlıkta "alan" ve "fiyat" sütunları bulunamadı.']);
+      return CsvResult(
+          [], [L.t('emsal_bank.baslikta_alan_ve_fiyat_sutunlari')]);
     }
 
     final comps = <EmsalVeri>[];
@@ -227,7 +244,7 @@ class EmsalCsv {
       final alan = _num(cell('alan'));
       final fiyat = _num(cell('fiyat'));
       if (alan == null || alan <= 0 || fiyat == null || fiyat <= 0) {
-        errors.add('Satır ${i + 1}: alan veya fiyat okunamadı.');
+        errors.add(L.t('emsal_bank.satir_okunamadi', {'n': i + 1}));
         continue;
       }
       comps.add(EmsalVeri(

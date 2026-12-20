@@ -1,18 +1,31 @@
 import 'package:flutter/material.dart';
 
-/// Tasarım dili: beyaz zemin, lacivert ana renk, seyrek kırmızı vurgu.
-/// Koyu tema yoktur. Fiyat ve başlıklarda serif yazı, geri kalanda sans.
+/// Tasarım dili: aydınlık temada beyaz zemin, lacivert ana renk, seyrek kırmızı vurgu; karanlık
+/// temada koyu lacivert-gri zemin. Renkler `koyu` bayrağına göre değişir (uygulama kökünde ayarlanır).
+/// Fiyat ve başlıklarda serif yazı, geri kalanda sans.
 class Renk {
-  static const lacivert = Color(0xFF0B1F3A);
-  static const lacivertOrta = Color(0xFF1D3B6E);
-  static const lacivertAcik = Color(0xFFE8EEF7);
-  static const kirmizi = Color(0xFFC8102E);
-  static const kirmiziAcik = Color(0xFFFCE9EC);
-  static const zemin = Color(0xFFF6F8FB);
-  static const yuzey = Colors.white;
-  static const cizgi = Color(0xFFE2E8F0);
-  static const soluk = Color(0xFF5B6B82);
-  static const notrAcik = Color(0xFFEEF1F5);
+  /// Karanlık tema etkin mi? MaterialApp oluşturulurken [TemaModu] tarafından ayarlanır.
+  static bool koyu = false;
+
+  static Color _s(int acik, int karanlik) => Color(koyu ? karanlik : acik);
+
+  /// Metin, simge ve çizgi olarak kullanılan ana renk (karanlıkta açık renk).
+  static Color get lacivert => _s(0xFF0B1F3A, 0xFFE8EEF7);
+
+  /// Marka dolgusu: üstüne beyaz yazı gelen düğme, kart ve seçili öğe zeminleri.
+  static Color get lacivertDolgu => _s(0xFF0B1F3A, 0xFF2D5599);
+  static Color get lacivertOrta => _s(0xFF1D3B6E, 0xFF3A66B5);
+  static Color get lacivertAcik => _s(0xFFE8EEF7, 0xFF1B2A44);
+  static Color get kirmizi => _s(0xFFC8102E, 0xFFE5384F);
+  static Color get kirmiziAcik => _s(0xFFFCE9EC, 0xFF3A1A22);
+  static Color get zemin => _s(0xFFF6F8FB, 0xFF0B1220);
+  static Color get yuzey => _s(0xFFFFFFFF, 0xFF152033);
+  static Color get cizgi => _s(0xFFE2E8F0, 0xFF2A3850);
+  static Color get soluk => _s(0xFF5B6B82, 0xFF9DABC0);
+  static Color get notrAcik => _s(0xFFEEF1F5, 0xFF1C283B);
+
+  /// Üzerinde beyaz yazı olan kırmızı dolgu (düğme, FAB).
+  static Color get kirmiziDolgu => _s(0xFFC8102E, 0xFFD62F46);
 }
 
 class Yazi {
@@ -20,13 +33,13 @@ class Yazi {
   static const serif = 'DejaVuSerif';
 
   /// Büyük fiyat ve rakamlar.
-  static const fiyat = TextStyle(
+  static TextStyle get fiyat => TextStyle(
       fontFamily: serif,
       fontWeight: FontWeight.w700,
       color: Renk.lacivert,
       height: 1.15);
 
-  static const baslik = TextStyle(
+  static TextStyle get baslik => TextStyle(
       fontFamily: serif,
       fontWeight: FontWeight.w700,
       color: Renk.lacivert,
@@ -34,20 +47,33 @@ class Yazi {
       height: 1.2);
 }
 
-ThemeData tasarimTemasi() {
-  const scheme = ColorScheme.light(
-    primary: Renk.lacivert,
-    onPrimary: Colors.white,
+/// [koyu] true ise karanlık tema üretir. Renk getter'ları [Renk.koyu] bayrağına baktığı için
+/// bayrak üretim süresince ayarlanır ve sonra eski değerine döndürülür.
+ThemeData tasarimTemasi({bool koyu = false}) {
+  final onceki = Renk.koyu;
+  Renk.koyu = koyu;
+  try {
+    return _tema(koyu);
+  } finally {
+    Renk.koyu = onceki;
+  }
+}
+
+ThemeData _tema(bool koyu) {
+  final scheme = ColorScheme(
+    brightness: koyu ? Brightness.dark : Brightness.light,
+    primary: koyu ? const Color(0xFF8FB0E8) : Renk.lacivert,
+    onPrimary: koyu ? const Color(0xFF0B1F3A) : Colors.white,
     primaryContainer: Renk.lacivertAcik,
     onPrimaryContainer: Renk.lacivert,
     secondary: Renk.kirmizi,
     onSecondary: Colors.white,
     secondaryContainer: Renk.kirmiziAcik,
-    onSecondaryContainer: Renk.kirmizi,
+    onSecondaryContainer: koyu ? const Color(0xFFFF8A9A) : Renk.kirmizi,
     error: Renk.kirmizi,
     onError: Colors.white,
     errorContainer: Renk.kirmiziAcik,
-    onErrorContainer: Renk.kirmizi,
+    onErrorContainer: koyu ? const Color(0xFFFF8A9A) : Renk.kirmizi,
     surface: Renk.yuzey,
     onSurface: Renk.lacivert,
     onSurfaceVariant: Renk.soluk,
@@ -61,8 +87,19 @@ ThemeData tasarimTemasi() {
     colorScheme: scheme,
     fontFamily: Yazi.sans,
     scaffoldBackgroundColor: Renk.zemin,
+    canvasColor: Renk.yuzey,
+    cardColor: Renk.yuzey,
+    dialogTheme: DialogThemeData(backgroundColor: Renk.yuzey, surfaceTintColor: Colors.transparent),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: Renk.yuzey, surfaceTintColor: Colors.transparent),
+    popupMenuTheme: PopupMenuThemeData(color: Renk.yuzey, surfaceTintColor: Colors.transparent),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((st) =>
+          st.contains(WidgetState.selected) ? Colors.white : (koyu ? const Color(0xFF9DABC0) : null)),
+      trackColor: WidgetStateProperty.resolveWith((st) =>
+          st.contains(WidgetState.selected) ? Renk.lacivertDolgu : (koyu ? const Color(0xFF2A3850) : null)),
+    ),
     dividerColor: Renk.cizgi,
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: Renk.zemin,
       foregroundColor: Renk.lacivert,
       elevation: 0,
@@ -74,7 +111,7 @@ ThemeData tasarimTemasi() {
           fontSize: 22,
           color: Renk.lacivert),
     ),
-    tabBarTheme: const TabBarThemeData(
+    tabBarTheme: TabBarThemeData(
       labelColor: Renk.lacivert,
       unselectedLabelColor: Renk.soluk,
       indicatorColor: Color(0xFFE9B94E),
@@ -98,7 +135,7 @@ ThemeData tasarimTemasi() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Renk.lacivert,
+        backgroundColor: Renk.lacivertDolgu,
         foregroundColor: Colors.white,
         minimumSize: const Size(0, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -108,28 +145,28 @@ ThemeData tasarimTemasi() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: Renk.lacivert,
-        side: const BorderSide(color: Renk.cizgi),
+        side: BorderSide(color: Renk.cizgi),
         minimumSize: const Size(0, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(fontFamily: Yazi.sans, fontWeight: FontWeight.w600),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: Renk.kirmizi,
+      backgroundColor: Renk.kirmiziDolgu,
       foregroundColor: Colors.white,
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Renk.yuzey,
-      selectedColor: Renk.lacivert,
-      labelStyle: const TextStyle(
+      selectedColor: Renk.lacivertDolgu,
+      labelStyle: TextStyle(
           fontFamily: Yazi.sans, color: Renk.lacivert, fontWeight: FontWeight.w600),
       secondaryLabelStyle:
           const TextStyle(
               fontFamily: Yazi.sans, color: Colors.white, fontWeight: FontWeight.w600),
       checkmarkColor: Colors.white,
-      side: const BorderSide(color: Renk.cizgi),
+      side: BorderSide(color: Renk.cizgi),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -137,24 +174,24 @@ ThemeData tasarimTemasi() {
       fillColor: Renk.yuzey,
       border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Renk.cizgi)),
+          borderSide: BorderSide(color: Renk.cizgi)),
       enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Renk.cizgi)),
+          borderSide: BorderSide(color: Renk.cizgi)),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Renk.lacivert, width: 1.6)),
+          borderSide: BorderSide(color: Renk.lacivert, width: 1.6)),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        selectedBackgroundColor: Renk.lacivert,
+        selectedBackgroundColor: Renk.lacivertDolgu,
         selectedForegroundColor: Colors.white,
         foregroundColor: Renk.lacivert,
-        side: const BorderSide(color: Renk.cizgi),
+        side: BorderSide(color: Renk.cizgi),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: Renk.lacivert,
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: koyu ? const Color(0xFF2A3850) : Renk.lacivertDolgu,
       contentTextStyle: TextStyle(color: Colors.white),
       behavior: SnackBarBehavior.floating,
     ),

@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,7 +12,7 @@ import '../ui.dart';
 import '../widgets.dart';
 
 String _yuzde(double d, {bool isaret = true}) =>
-    '${isaret && d >= 0 ? '+' : ''}${d.toStringAsFixed(1).replaceAll('.', ',')}%';
+    '${isaret && d >= 0 ? '+' : ''}${L.t('ortak.yuzde', {'n': L.sayi(d, 1)})}';
 
 /// Sapmayı 0-1 aralığında konuma çevirir; beş bölge eşit genişliktedir.
 double konumOrani(double sapma) {
@@ -60,7 +61,7 @@ class KonumSkalasi extends StatelessWidget {
           ),
           Positioned(
             left: x - 8, top: 0,
-            child: const Icon(Icons.arrow_drop_down, size: 22, color: Renk.lacivert),
+            child: Icon(Icons.arrow_drop_down, size: 22, color: Renk.lacivert),
           ),
           Positioned(
             left: x - 1.5, top: 12, width: 3, height: 14,
@@ -89,8 +90,8 @@ class FiyatKonumKarti extends StatelessWidget {
           margin: EdgeInsets.zero,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const Expanded(
-                  child: Text('Fiyat konumu',
+              Expanded(
+                  child: Text(L.t('fiyat_konum.fiyat_konumu'),
                       style: TextStyle(fontFamily: Yazi.serif, fontWeight: FontWeight.w700, fontSize: 17, color: Renk.lacivert))),
               if (k.seviye != null)
                 Hap(seviyeAdi(k.seviye!),
@@ -102,42 +103,40 @@ class FiyatKonumKarti extends StatelessWidget {
             ]),
             const SizedBox(height: 8),
             if (k.seviye == null)
-              Text(k.neden ?? '', style: const TextStyle(color: Renk.soluk, fontSize: 13, height: 1.4))
+              Text(k.neden ?? '', style: TextStyle(color: Renk.soluk, fontSize: 13, height: 1.4))
             else ...[
               Text(
-                  '${_yuzde(k.sapma!.abs() * 100, isaret: false)} '
-                  '${k.sapma! >= 0 ? 'üstünde' : 'altında'}',
+                  '${_yuzde(k.sapma!.abs() * 100, isaret: false)} ' +
+                  L.t(k.sapma! >= 0 ? 'fiyat_konum.ustunde' : 'fiyat_konum.altinda'),
                   style: Yazi.fiyat.copyWith(fontSize: 26)),
               const SizedBox(height: 4),
               KonumSkalasi(k.sapma!),
               const SizedBox(height: 4),
               Text(
-                  'İlan: ${tl(k.ilanBirim!)} / m² · Emsal medyanı: ${tl(k.medyanBirim!)} / m² '
-                  '(${k.emsalSayisi} kapanmış emsal)',
+                  L.t('fiyat_konum.ilan_emsal', {'ilan': tl(k.ilanBirim!), 'medyan': tl(k.medyanBirim!), 'n': k.emsalSayisi}),
                   style: const TextStyle(fontSize: 13, height: 1.4)),
               if (k.sapma!.abs() > 0.5) ...[
                 const SizedBox(height: 4),
-                const Text('Fark çok büyük: ilanın fiyatını, m² değerini ve işlem türünü (satılık/kiralık) kontrol edin.',
+                Text(L.t('fiyat_konum.fark_cok_buyuk_ilanin_fiyatini'),
                     style: TextStyle(color: Renk.kirmizi, fontSize: 12, height: 1.4)),
               ],
               const SizedBox(height: 4),
               Text(
                   k.endeksliDuzeltme
-                      ? 'Emsal tutarları, kapanış ayından bugüne ${k.bolgeAdi} konut fiyat endeksiyle taşındı.'
-                      : 'Bu türde TCMB endeksi uygulanmaz; emsaller son 1 yıl içindeki ham kapanış fiyatlarıdır.',
-                  style: const TextStyle(color: Renk.soluk, fontSize: 12, height: 1.4)),
+                      ? L.t('fiyat_konum.endeksle_tasindi', {'bolge': k.bolgeAdi})
+                      : L.t('fiyat_konum.bu_turde_tcmb_endeksi_uygulanmaz'),
+                  style: TextStyle(color: Renk.soluk, fontSize: 12, height: 1.4)),
             ],
             if (k.bolgeYillik != null) ...[
               const Divider(height: 22),
               Text(
-                  '${k.bolgeBulundu ? k.bolgeAdi : 'Türkiye geneli (il bölgesi bulunamadı)'} yıllık konut fiyat değişimi: '
-                  '${_yuzde(k.bolgeYillik!)}'
-                  '${k.bolgeBulundu && k.turkiyeYillik != null ? ' · Türkiye: ${_yuzde(k.turkiyeYillik!)}' : ''}',
+                  L.t('fiyat_konum.bolge_yillik', {'bolge': k.bolgeBulundu ? k.bolgeAdi : L.t('fiyat_konum.turkiye_geneli'), 'deger': _yuzde(k.bolgeYillik!)}) +
+                  (k.bolgeBulundu && k.turkiyeYillik != null ? L.t('fiyat_konum.turkiye_deger', {'deger': _yuzde(k.turkiyeYillik!)}) : ''),
                   style: const TextStyle(fontSize: 13, height: 1.4)),
             ],
             const SizedBox(height: 6),
-            const Text(
-                'Kaynak: TCMB KFE (nominal TL). Portföy kayıtlarına dayalı kıyaslamadır; ekspertiz veya yatırım tavsiyesi değildir.',
+            Text(
+                L.t('fiyat_konum.kaynak_tcmb_kfe_nominal_tl'),
                 style: TextStyle(color: Renk.soluk, fontSize: 11, height: 1.4)),
           ]),
         );

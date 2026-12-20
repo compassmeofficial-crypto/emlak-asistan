@@ -1,3 +1,5 @@
+import '../l10n.dart';
+import '../theme.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -22,7 +24,7 @@ class _Sonuc extends StatelessWidget {
 
 Widget _not(String metin) => Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Text(metin, style: const TextStyle(fontSize: 12.5, color: Colors.black54, height: 1.4)),
+      child: Text(metin, style: TextStyle(fontSize: 12.5, color: Renk.soluk, height: 1.4)),
     );
 
 /// Konut kredisi taksit hesabı. Faiz oranı her zaman kullanıcı tarafından değiştirilebilir;
@@ -69,7 +71,7 @@ class _KrediTabState extends State<KrediTab> {
     super.dispose();
   }
 
-  static String _bicim(double v) => v.toStringAsFixed(2).replaceAll('.', ',');
+  static String _bicim(double v) => L.sayi(v, 2);
 
   /// Kutudaki orana göre eşdeğer aylık oran (yüzde).
   double? _aylikOran() {
@@ -115,7 +117,7 @@ class _KrediTabState extends State<KrediTab> {
     final a = _aylikOran();
     final v = parseNum(_vade.text);
     if (t == null || a == null || v == null || v < 1) {
-      snack(context, 'Kredi tutarı, faiz oranı ve vadeyi girin.');
+      snack(context, L.t('calculators_ek.kredi_tutari_faiz_orani_ve'));
       return;
     }
     setState(() {
@@ -140,29 +142,26 @@ class _KrediTabState extends State<KrediTab> {
     return ListView(controller: _kaydir, padding: const EdgeInsets.all(16), children: [
       if (t != null)
         Card(
-          color: const Color(0xFFEAF1FB),
+          color: Renk.lacivertAcik,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(children: [
               Expanded(
                 child: Text(
-                    'TCMB referansı (${fmtDate(t.tarih)} haftası): yeni açılan konut kredilerinin '
-                    'ortalama faizi yıllık %${_bicim(t.yillikYuzde)} '
-                    '(aylık yaklaşık %${_bicim(t.aylikYaklasik)}). '
-                    'Bu yalnızca öneridir; aşağıdaki oranı istediğiniz gibi değiştirin.',
+                    L.t('calculators_ek.tcmb_referans', {'tarih': fmtDate(t.tarih), 'yillik': _bicim(t.yillikYuzde), 'aylik': _bicim(t.aylikYaklasik)}),
                     style: const TextStyle(fontSize: 12.5, height: 1.4)),
               ),
               TextButton(onPressed: _tcmbKullan, child: const Text('TCMB')),
             ]),
           ),
         ),
-      textField(_tutar, 'Kredi tutarı', suffix: '₺', number: true),
+      textField(_tutar, L.t('calculators_ek.kredi_tutari'), suffix: '₺', number: true),
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: SegmentedButton<bool>(
-          segments: const [
-            ButtonSegment(value: true, label: Text('Yıllık oran')),
-            ButtonSegment(value: false, label: Text('Aylık oran')),
+          segments: [
+            ButtonSegment(value: true, label: Text(L.t('calculators_ek.yillik_oran'))),
+            ButtonSegment(value: false, label: Text(L.t('calculators_ek.aylik_oran'))),
           ],
           selected: {_yillik},
           onSelectionChanged: (s) => _turDegistir(s.first),
@@ -170,13 +169,13 @@ class _KrediTabState extends State<KrediTab> {
       ),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         IconButton.outlined(
-          tooltip: 'Oranı 0,25 puan azalt',
+          tooltip: L.t('calculators_ek.orani_0_25_puan_azalt'),
           onPressed: () => _adim(-0.25),
           icon: const Icon(Icons.remove),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: textField(_faiz, _yillik ? 'Yıllık faiz oranı' : 'Aylık faiz oranı', suffix: '%', number: true,
+          child: textField(_faiz, _yillik ? L.t('calculators_ek.yillik_faiz_orani') : L.t('calculators_ek.aylik_faiz_orani'), suffix: '%', number: true,
               onChanged: (_) => setState(() {
                     _kullaniciDokundu = true;
                     _r = null;
@@ -184,7 +183,7 @@ class _KrediTabState extends State<KrediTab> {
         ),
         const SizedBox(width: 8),
         IconButton.outlined(
-          tooltip: 'Oranı 0,25 puan artır',
+          tooltip: L.t('calculators_ek.orani_0_25_puan_artir'),
           onPressed: () => _adim(0.25),
           icon: const Icon(Icons.add),
         ),
@@ -194,14 +193,14 @@ class _KrediTabState extends State<KrediTab> {
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
               _yillik
-                  ? 'Eşdeğer aylık oran: %${aylik.toStringAsFixed(3).replaceAll('.', ',')} (bileşik)'
-                  : 'Eşdeğer yıllık bileşik oran: %${_bicim(CalcEk.aylikdanYillik(aylik))}',
-              style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+                  ? L.t('calculators_ek.esdeger_aylik', {'n': L.sayi(aylik, 3)})
+                  : L.t('calculators_ek.esdeger_yillik', {'n': _bicim(CalcEk.aylikdanYillik(aylik))}),
+              style: TextStyle(fontSize: 12.5, color: Renk.soluk)),
         ),
       Wrap(spacing: 8, children: [
         for (final ay in const [60, 84, 120, 180, 240])
           ChoiceChip(
-            label: Text('$ay ay'),
+            label: Text(L.t('calculators_ek.n_ay', {'n': ay})),
             selected: vade != null && vade.round() == ay,
             onSelected: (_) => setState(() {
               _vade.text = '$ay';
@@ -210,21 +209,18 @@ class _KrediTabState extends State<KrediTab> {
           ),
       ]),
       const SizedBox(height: 8),
-      textField(_vade, 'Vade', suffix: 'ay', number: true),
-      FilledButton(onPressed: _hesapla, child: const Text('Hesapla')),
+      textField(_vade, L.t('calculators_ek.vade'), suffix: 'ay', number: true),
+      FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
       if (r != null && _kullanilanAylik != null) ...[
         _Sonuc([
-          MapEntry('Aylık taksit', tl(r.taksit)),
-          MapEntry('Toplam geri ödeme', tl(r.toplamOdeme)),
-          MapEntry('Toplam faiz', tl(r.toplamFaiz)),
+          MapEntry(L.t('calculators_ek.aylik_taksit'), tl(r.taksit)),
+          MapEntry(L.t('calculators_ek.toplam_geri_odeme'), tl(r.toplamOdeme)),
+          MapEntry(L.t('calculators_ek.toplam_faiz'), tl(r.toplamFaiz)),
         ]),
         if (tutar != null && vade != null)
           _Duyarlilik(tutar: tutar, vade: vade.round(), aylik: _kullanilanAylik!, yillik: _yillik),
       ],
-      _not('Eşit taksitli (anüite) hesaptır. Dosya masrafı, sigorta ve ekspertiz ücreti dahil değildir. '
-          'Yıllık oran bileşik kabul edilir ve aylığa (1+y)^(1/12)−1 ile çevrilir; bankanız farklı '
-          'hesaplıyorsa aylık oranı doğrudan girin. Faiz oranını bankadan öğrenin; bu bir teklif değildir. '
-          'Referans oran TCMB (EVDS) haftalık istatistiğidir.'),
+      _not(L.t('calculators_ek.esit_taksitli_anuite_hesaptir_dosy')),
     ]);
   }
 }
@@ -243,17 +239,17 @@ class _Duyarlilik extends StatelessWidget {
     final yilOran = CalcEk.aylikdanYillik(aylik);
     final dusuk = yillik ? CalcEk.yillikdenAylik(math.max(0.0, yilOran - 1)) : math.max(0.0, aylik - 0.1);
     final yuksek = yillik ? CalcEk.yillikdenAylik(yilOran + 1) : aylik + 0.1;
-    final etiket = yillik ? '1 puan' : '0,1 puan';
+    final etiket = yillik ? L.t('calculators_ek.1_puan') : L.t('calculators_ek.0_1_puan');
     final t0 = CalcEk.kredi(tutar, dusuk, vade).taksit;
     final t1 = CalcEk.kredi(tutar, yuksek, vade).taksit;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Oran değişirse', style: TextStyle(fontWeight: FontWeight.w600)),
+          Text(L.t('calculators_ek.oran_degisirse'), style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          KeyValue('Oran $etiket düşerse taksit', tl(t0)),
-          KeyValue('Oran $etiket artarsa taksit', tl(t1)),
+          KeyValue(L.t('calculators_ek.oran_duserse', {'etiket': etiket}), tl(t0)),
+          KeyValue(L.t('calculators_ek.oran_artarsa', {'etiket': etiket}), tl(t1)),
         ]),
       ),
     );
@@ -286,7 +282,7 @@ class _TapuTabState extends State<TapuTab> {
   void _hesapla() {
     final b = parseNum(_bedel.text);
     if (b == null) {
-      snack(context, 'Tapuda beyan edilen bedeli girin.');
+      snack(context, L.t('calculators_ek.tapuda_beyan_edilen_bedeli_girin'));
       return;
     }
     setState(() => _r = CalcEk.tapu(b,
@@ -300,28 +296,26 @@ class _TapuTabState extends State<TapuTab> {
   Widget build(BuildContext context) {
     final r = _r;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      textField(_bedel, 'Tapuda beyan edilen bedel', suffix: '₺', number: true),
+      textField(_bedel, L.t('calculators_ek.tapuda_beyan_edilen_bedel'), suffix: '₺', number: true),
       Row(children: [
-        Expanded(child: textField(_alici, 'Alıcı harç oranı', suffix: '%', number: true)),
+        Expanded(child: textField(_alici, L.t('calculators_ek.alici_harc_orani'), suffix: '%', number: true)),
         const SizedBox(width: 12),
-        Expanded(child: textField(_satici, 'Satıcı harç oranı', suffix: '%', number: true)),
+        Expanded(child: textField(_satici, L.t('calculators_ek.satici_harc_orani'), suffix: '%', number: true)),
       ]),
       Row(children: [
-        Expanded(child: textField(_aliciEk, 'Alıcı ek masraf', suffix: '₺', number: true)),
+        Expanded(child: textField(_aliciEk, L.t('calculators_ek.alici_ek_masraf'), suffix: '₺', number: true)),
         const SizedBox(width: 12),
-        Expanded(child: textField(_saticiEk, 'Satıcı ek masraf', suffix: '₺', number: true)),
+        Expanded(child: textField(_saticiEk, L.t('calculators_ek.satici_ek_masraf'), suffix: '₺', number: true)),
       ]),
-      FilledButton(onPressed: _hesapla, child: const Text('Hesapla')),
+      FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
       if (r != null)
         _Sonuc([
-          MapEntry('Alıcı harcı', tl(r.aliciHarc)),
-          MapEntry('Satıcı harcı', tl(r.saticiHarc)),
-          MapEntry('Alıcının toplam masrafı', tl(r.aliciToplam)),
-          MapEntry('Satıcının toplam masrafı', tl(r.saticiToplam)),
+          MapEntry(L.t('calculators_ek.alici_harci'), tl(r.aliciHarc)),
+          MapEntry(L.t('calculators_ek.satici_harci'), tl(r.saticiHarc)),
+          MapEntry(L.t('calculators_ek.alicinin_toplam_masrafi'), tl(r.aliciToplam)),
+          MapEntry(L.t('calculators_ek.saticinin_toplam_masrafi'), tl(r.saticiToplam)),
         ]),
-      _not('Harç oranları varsayılan %2 (alıcı) ve %2 (satıcı) olarak gelir; güncel mevzuatı ve '
-          'tapu müdürlüğünü doğrulayın. Ek masraf kutusuna döner sermaye, ekspertiz, DASK gibi '
-          'kalemleri toplayıp yazabilirsiniz.'),
+      _not(L.t('calculators_ek.harc_oranlari_varsayilan_2_alici')),
     ]);
   }
 }
@@ -361,7 +355,7 @@ class _AlanTabState extends State<AlanTab> {
       Row(children: [
         Expanded(
           flex: 3,
-          child: textField(_deger, 'Alan', number: true),
+          child: textField(_deger, L.t('calculators_ek.alan'), number: true),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -371,35 +365,34 @@ class _AlanTabState extends State<AlanTab> {
             child: DropdownButtonFormField<AlanBirimi>(
               value: _kaynak,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Birim', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: L.t('calculators_ek.birim'), border: OutlineInputBorder()),
               items: [for (final b in AlanBirimi.values) DropdownMenuItem(value: b, child: Text(b.ad))],
               onChanged: (v) => setState(() => _kaynak = v ?? _kaynak),
             ),
           ),
         ),
       ]),
-      FilledButton(onPressed: () => setState(() {}), child: const Text('Çevir')),
+      FilledButton(onPressed: () => setState(() {}), child: Text(L.t('calculators_ek.cevir'))),
       if (d != null)
         _Sonuc([
           for (final b in AlanBirimi.values)
             if (b != _kaynak) MapEntry(b.ad, _sayi(CalcEk.alanCevir(d, _kaynak, b))),
         ]),
       const SizedBox(height: 20),
-      const Text('Brüt ↔ net metrekare', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+      Text(L.t('calculators_ek.brut_net_metrekare'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
       const SizedBox(height: 8),
       Row(children: [
-        Expanded(child: textField(_brut, 'Brüt m²', suffix: 'm²', number: true)),
+        Expanded(child: textField(_brut, L.t('calculators_ek.brut_m2'), suffix: L.t('calculators_ek.m2'), number: true)),
         const SizedBox(width: 12),
-        Expanded(child: textField(_kayip, 'Kayıp oranı', suffix: '%', number: true)),
+        Expanded(child: textField(_kayip, L.t('calculators_ek.kayip_orani'), suffix: '%', number: true)),
       ]),
-      FilledButton(onPressed: () => setState(() {}), child: const Text('Net m² hesapla')),
+      FilledButton(onPressed: () => setState(() {}), child: Text(L.t('calculators_ek.net_m2_hesapla'))),
       if (brut != null)
         _Sonuc([
-          MapEntry('Net m²', _sayi(CalcEk.netM2(brut, kayip))),
-          MapEntry('Net m² (girdiyi net sayarsak, brüt)', _sayi(CalcEk.brutM2(brut, kayip))),
+          MapEntry(L.t('calculators_ek.net_m2'), _sayi(CalcEk.netM2(brut, kayip))),
+          MapEntry(L.t('calculators_ek.net_m2_girdiyi_net_sayarsak'), _sayi(CalcEk.brutM2(brut, kayip))),
         ]),
-      _not('1 dönüm = 1000 m² alınır; bazı yörelerde yöresel dönüm farklıdır. '
-          'Brüt-net kaybı yapıya göre değişir, %15 yalnızca başlangıç değeridir.'),
+      _not(L.t('calculators_ek.1_donum_1000_m2_alinir')),
     ]);
   }
 }
@@ -429,7 +422,7 @@ class _BirimFiyatTabState extends State<BirimFiyatTab> {
     final f = parseNum(_fiyat.text);
     final m = parseNum(_m2.text);
     if (f == null || m == null || m <= 0) {
-      snack(context, 'Fiyat ve metrekare girin.');
+      snack(context, L.t('calculators_ek.fiyat_ve_metrekare_girin'));
       return;
     }
     setState(() => _r = CalcEk.birimFiyat(f, m, pazarlikYuzde: parseNum(_pazarlik.text) ?? 0));
@@ -439,17 +432,17 @@ class _BirimFiyatTabState extends State<BirimFiyatTab> {
   Widget build(BuildContext context) {
     final r = _r;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      textField(_fiyat, 'İstenen fiyat', suffix: '₺', number: true),
-      textField(_m2, 'Metrekare', suffix: 'm²', number: true),
-      textField(_pazarlik, 'Pazarlık payı', suffix: '%', number: true),
-      FilledButton(onPressed: _hesapla, child: const Text('Hesapla')),
+      textField(_fiyat, L.t('calculators_ek.istenen_fiyat'), suffix: '₺', number: true),
+      textField(_m2, L.t('calculators_ek.metrekare'), suffix: L.t('calculators_ek.m2'), number: true),
+      textField(_pazarlik, L.t('calculators_ek.pazarlik_payi'), suffix: '%', number: true),
+      FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
       if (r != null)
         _Sonuc([
-          MapEntry('m² fiyatı', tl(r.m2Fiyat)),
-          MapEntry('Pazarlık sonrası fiyat', tl(r.pazarlikliFiyat)),
-          MapEntry('Pazarlık sonrası m² fiyatı', tl(r.pazarlikliM2)),
+          MapEntry(L.t('calculators_ek.m2_fiyati'), tl(r.m2Fiyat)),
+          MapEntry(L.t('calculators_ek.pazarlik_sonrasi_fiyat'), tl(r.pazarlikliFiyat)),
+          MapEntry(L.t('calculators_ek.pazarlik_sonrasi_m2_fiyati'), tl(r.pazarlikliM2)),
         ]),
-      _not('Alıcıya "bu fiyat m² başına şu eder" demek ve pazarlık payını hemen göstermek için.'),
+      _not(L.t('calculators_ek.aliciya_bu_fiyat_m2_basina')),
     ]);
   }
 }
@@ -477,7 +470,7 @@ class _KiraArtisTabState extends State<KiraArtisTab> {
     final k = parseNum(_kira.text);
     final o = parseNum(_oran.text);
     if (k == null || o == null) {
-      snack(context, 'Mevcut kira ve artış oranını girin.');
+      snack(context, L.t('calculators_ek.mevcut_kira_ve_artis_oranini'));
       return;
     }
     setState(() => _r = CalcEk.kiraArtis(k, o));
@@ -487,17 +480,16 @@ class _KiraArtisTabState extends State<KiraArtisTab> {
   Widget build(BuildContext context) {
     final r = _r;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      textField(_kira, 'Mevcut aylık kira', suffix: '₺', number: true),
-      textField(_oran, 'Artış oranı', suffix: '%', number: true),
-      FilledButton(onPressed: _hesapla, child: const Text('Hesapla')),
+      textField(_kira, L.t('calculators_ek.mevcut_aylik_kira'), suffix: '₺', number: true),
+      textField(_oran, L.t('calculators_ek.artis_orani'), suffix: '%', number: true),
+      FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
       if (r != null)
         _Sonuc([
-          MapEntry('Yeni kira', tl(r.yeniKira)),
-          MapEntry('Aylık artış', tl(r.fark)),
-          MapEntry('Yıllık fark', tl(r.yillikFark)),
+          MapEntry(L.t('calculators_ek.yeni_kira'), tl(r.yeniKira)),
+          MapEntry(L.t('calculators_ek.aylik_artis'), tl(r.fark)),
+          MapEntry(L.t('calculators_ek.yillik_fark'), tl(r.yillikFark)),
         ]),
-      _not('Artış oranını siz girersiniz. Konut kiralarında yasal üst sınır, TÜİK\'in açıkladığı '
-          '12 aylık TÜFE ortalamasıdır; güncel oranı TÜİK\'ten doğrulayın. Hukuki tavsiye değildir.'),
+      _not(L.t('calculators_ek.artis_oranini_siz_girersiniz_konut')),
     ]);
   }
 }

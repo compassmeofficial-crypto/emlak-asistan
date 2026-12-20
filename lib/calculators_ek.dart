@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 /// Emlakçının günlük işinde işine yarayan ek hesaplar. Hepsi saf fonksiyondur
@@ -32,13 +33,16 @@ class KiraArtisSonuc {
 }
 
 enum AlanBirimi {
-  m2('Metrekare (m²)', 1),
-  ar('Ar', 100),
-  donum('Dönüm / dekar', 1000),
-  hektar('Hektar', 10000);
+  m2('calculators_ek.metrekare_m2', 1),
+  ar('calculators_ek.ar', 100),
+  donum('calculators_ek.donum_dekar', 1000),
+  hektar('calculators_ek.hektar', 10000);
 
-  const AlanBirimi(this.ad, this.m2Karsiligi);
-  final String ad;
+  const AlanBirimi(this.anahtar, this.m2Karsiligi);
+  final String anahtar;
+
+  /// Görünen ad, seçili dilde.
+  String get ad => L.t(anahtar);
   final double m2Karsiligi;
 }
 

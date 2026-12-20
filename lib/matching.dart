@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'models.dart';
 
 /// Türkçe büyük/küçük harf farklarını yok sayan karşılaştırma anahtarı.
@@ -67,13 +68,13 @@ class Eslestirme {
         if (m.fiyat <= t.butceMax! * (1 + nearBudgetTolerance)) {
           exact = false;
           score += 20;
-          reasons.add('Bütçeyi en çok %10 aşıyor');
+          reasons.add(L.t('matching.butceyi_en_cok_10_asiyor'));
         } else {
           return null;
         }
       } else {
         score += 40;
-        reasons.add('Bütçeye uyuyor');
+        reasons.add(L.t('matching.butceye_uyuyor'));
       }
     }
 
@@ -81,21 +82,21 @@ class Eslestirme {
       maxScore += 25;
       if (trNorm(t.ilce) != trNorm(m.ilce)) return null;
       score += 25;
-      reasons.add('İlçe aynı (${m.ilce})');
+      reasons.add(L.t('matching.ilce_ayni', {'ilce': m.ilce}));
     }
 
     if (t.odaMin > 0) {
       maxScore += 20;
       if (m.oda < t.odaMin) return null;
       score += 20;
-      reasons.add('Oda sayısı yeterli');
+      reasons.add(L.t('matching.oda_sayisi_yeterli'));
     }
 
     if (t.m2Min > 0) {
       maxScore += 15;
       if (m.m2 < t.m2Min) return null;
       score += 15;
-      reasons.add('Metrekare yeterli');
+      reasons.add(L.t('matching.metrekare_yeterli'));
     }
 
     if (maxScore == 0) {
@@ -104,7 +105,7 @@ class Eslestirme {
         mulk: m,
         score: 50,
         exact: true,
-        reasons: const ['Talepte kriter belirtilmemiş'],
+        reasons: [L.t('matching.talepte_kriter_belirtilmemis')],
       );
     }
     return MatchResult(

@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -94,7 +95,7 @@ class BillingService extends ChangeNotifier {
       await _iap.buyNonConsumable(
           purchaseParam: PurchaseParam(productDetails: product));
     } catch (e) {
-      error = 'Satın alma başlatılamadı: $e';
+      error = L.t('billing.baslatilamadi', {'hata': e});
       notifyListeners();
     }
   }

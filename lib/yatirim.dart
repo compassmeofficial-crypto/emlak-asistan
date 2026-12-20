@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'dart:math' as math;
 
 import 'emsal_bank.dart';
@@ -86,11 +87,7 @@ class KiraGetirisi {
 class Yatirim {
   static const maxYil = 30;
 
-  static const yasalUyari =
-      'Bu sunum bilgilendirme amaçlıdır. Yatırım danışmanlığı, vergi veya hukuk '
-      'tavsiyesi ya da resmi değerleme (ekspertiz) raporu değildir. Senaryolar '
-      'danışmanın girdiği varsayımlara dayanır; gerçekleşeceği garanti edilmez. '
-      'Geçmiş performans gelecekteki sonucu göstermez.';
+  static String get yasalUyari => L.t('yatirim.bu_sunum_bilgilendirme_amaclidir_y');
 
   /// Birinci yılın kirası [YatirimGirdi.aylikKira]; sonraki yıllarda [Senaryo.kiraArtisYuzde]
   /// kadar artar. Gider sabit varsayılır. Değer her yıl bileşik artar.
@@ -156,16 +153,16 @@ class FiyatKonumu {
   String get metin {
     final f = farkYuzde;
     if (f == null) {
-      return 'Karşılaştırma için yeterli emsal yok ($emsalSayisi/$minEmsal).';
+      return L.t('yatirim.yeterli_emsal_yok', {'n': emsalSayisi, 'min': minEmsal});
     }
     final a = f.abs().round();
     if (f >= esikYuzde) {
-      return 'Birim fiyat, bölgedeki kapanmış emsallerin ortancasının %$a üstünde.';
+      return L.t('yatirim.ortancanin_ustunde', {'yuzde': L.t('ortak.yuzde', {'n': a})});
     }
     if (f <= -esikYuzde) {
-      return 'Birim fiyat, bölgedeki kapanmış emsallerin ortancasının %$a altında.';
+      return L.t('yatirim.ortancanin_altinda', {'yuzde': L.t('ortak.yuzde', {'n': a})});
     }
-    return 'Birim fiyat, bölgedeki kapanmış emsallerle uyumlu.';
+    return L.t('yatirim.birim_fiyat_bolgedeki_kapanmis_ems');
   }
 
   static FiyatKonumu hesapla(Mulk m, Iterable<Mulk> havuz, {DateTime? now}) {

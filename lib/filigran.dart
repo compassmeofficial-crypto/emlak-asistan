@@ -14,14 +14,37 @@ final ValueNotifier<List<String>> _bosMetinler = ValueNotifier<List<String>>(con
 /// Uygulama zemini: ortada, bütünüyle görünür, %20 opaklıkta logo. İçerik (kartlar, listeler) bu
 /// katmanın ÜSTÜNDE durur, yani yazılar filigranın altında kalmaz. Sekme sayfalarının zemini şeffaf
 /// yapılır ki logo kartların arasından görünsün; açılan alt sayfalar etkilenmez.
-class Filigran extends StatelessWidget {
-  const Filigran({super.key, required this.child});
+class Filigran extends StatefulWidget {
+  const Filigran({super.key, required this.child, this.sayfaZemini = false});
   final Widget child;
+
+  /// true: bu Filigran tek bir sayfaya aittir (kitap çevirme sırasında logo ve boş-ekran yazısı
+  /// sayfayla birlikte hareket eder). Sayfa görünür olmasa bile kendi yazısını gösterir.
+  final bool sayfaZemini;
+
+  @override
+  State<Filigran> createState() => _FiligranState();
+}
+
+class _FiligranState extends State<Filigran> {
+  // Yalnızca sayfa zemininde kendi yazı listesi vardır; aksi halde uygulama geneli kullanılır.
+  late final ValueNotifier<List<String>> _kendi = ValueNotifier<List<String>>(const []);
+
+  ValueNotifier<List<String>> get _liste => widget.sayfaZemini ? _kendi : _bosMetinler;
+
+  @override
+  void dispose() {
+    _kendi.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    return Stack(
+    return _BosMetinKapsami(
+      liste: _liste,
+      sayfaZemini: widget.sayfaZemini,
+      child: Stack(
       children: [
         Positioned.fill(
           child: ColoredBox(
@@ -48,17 +71,18 @@ class Filigran extends StatelessWidget {
                       SizedBox(
                         height: 88,
                         child: ValueListenableBuilder<List<String>>(
-                          valueListenable: _bosMetinler,
+                          valueListenable: _liste,
                           builder: (context, l, _) => AnimatedOpacity(
                             key: const ValueKey('bos-metin'),
                             opacity: l.isEmpty ? 0 : 1,
-                            duration: const Duration(milliseconds: 250),
+                            // Sayfa zemininde yazı anında gelir; sayfa çevrilirken gecikmesin.
+                            duration: widget.sayfaZemini ? Duration.zero : const Duration(milliseconds: 250),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 24),
                               child: Text(
                                 l.isEmpty ? '' : l.last,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(color: Renk.soluk, fontSize: 15, height: 1.3),
+                                style: TextStyle(color: Renk.soluk, fontSize: 15, height: 1.3),
                               ),
                             ),
                           ),
@@ -75,12 +99,25 @@ class Filigran extends StatelessWidget {
         Positioned.fill(
           child: Theme(
             data: tema.copyWith(scaffoldBackgroundColor: Colors.transparent),
-            child: child,
+            child: widget.child,
           ),
         ),
       ],
+    ),
     );
   }
+}
+
+/// BosEkran'ın yazısını hangi Filigran'a bildireceğini söyler.
+class _BosMetinKapsami extends InheritedWidget {
+  const _BosMetinKapsami({required this.liste, required this.sayfaZemini, required super.child});
+  final ValueNotifier<List<String>> liste;
+  final bool sayfaZemini;
+
+  static _BosMetinKapsami? of(BuildContext c) => c.getInheritedWidgetOfExactType<_BosMetinKapsami>();
+
+  @override
+  bool updateShouldNotify(_BosMetinKapsami eski) => eski.liste != liste || eski.sayfaZemini != sayfaZemini;
 }
 
 /// Sekmenin şu an seçili olup olmadığını alt widget'lara bildirir. IndexedStack görünmeyen
@@ -109,25 +146,35 @@ class BosEkran extends StatefulWidget {
 
 class _BosEkranState extends State<BosEkran> {
   String? _kayitli;
+  ValueNotifier<List<String>>? _liste; // yazıyı kaydettiğimiz liste (dispose'ta aynısından çıkarılır)
+  bool _sayfaZemini = false;
 
   void _kaydet(String? yeni) {
     final eski = _kayitli;
+    final liste = _liste ?? _bosMetinler;
     if (eski == yeni) return;
     _kayitli = yeni;
     // Build sırasında dinleyicileri tetiklememek için kare sonrasına ertele.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final l = List<String>.of(_bosMetinler.value);
+      final l = List<String>.of(liste.value);
       if (eski != null) l.remove(eski);
       if (yeni != null) l.add(yeni);
-      _bosMetinler.value = l;
+      // Filigran kaldırılmış olabilir (dispose edilmiş liste güncellenmez).
+      try {
+        liste.value = l;
+      } catch (_) {}
     });
   }
 
-  bool _gorunur(BuildContext c) => TickerMode.of(c) && SekmeGorunurlugu.of(c);
+  // Sayfa zemininde her sayfa kendi yazısını taşır; genel zeminde yalnızca seçili sekme sayılır.
+  bool _gorunur(BuildContext c) => _sayfaZemini || (TickerMode.of(c) && SekmeGorunurlugu.of(c));
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final kapsam = _BosMetinKapsami.of(context);
+    _liste = kapsam?.liste;
+    _sayfaZemini = kapsam?.sayfaZemini ?? false;
     // Yalnızca seçili sekmedeki boş ekranlar sayılır.
     _kaydet(_gorunur(context) ? widget.metin : null);
   }

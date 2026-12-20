@@ -10,14 +10,14 @@ class Kart extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(16),
     this.margin = const EdgeInsets.only(bottom: 10),
-    this.color = Renk.yuzey,
+    this.color,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +25,10 @@ class Kart extends StatelessWidget {
     return Padding(
       padding: margin,
       child: Material(
-        color: color,
+        color: color ?? Renk.yuzey,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: const BorderSide(color: Renk.cizgi),
+          side: BorderSide(color: Renk.cizgi),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -53,7 +53,7 @@ class Hap extends StatelessWidget {
     final (bg, fg) = switch (ton) {
       HapTonu.lacivert => (Renk.lacivertAcik, Renk.lacivert),
       HapTonu.kirmizi => (Renk.kirmiziAcik, Renk.kirmizi),
-      HapTonu.dolu => (Renk.kirmizi, Colors.white),
+      HapTonu.dolu => (Renk.kirmiziDolgu, Colors.white),
       HapTonu.notr => (Renk.notrAcik, Renk.soluk),
     };
     return Container(
@@ -86,7 +86,7 @@ class Avatar extends StatelessWidget {
       width: boyut,
       height: boyut,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
           color: Renk.lacivertAcik, shape: BoxShape.circle),
       child: Text(_harfler,
           style: TextStyle(
@@ -132,7 +132,7 @@ class Bolum extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(text,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: Yazi.serif,
                     fontWeight: FontWeight.w700,
                     fontSize: 17,

@@ -1,9 +1,10 @@
+import '../l10n.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../models.dart';
 import '../theme.dart';
@@ -91,9 +92,11 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
     final gun = DateTime(r.baslangic.year, r.baslangic.month, r.baslangic.day);
     final bugun = DateTime(_now.year, _now.month, _now.day);
     final fark = gun.difference(bugun).inDays;
-    final ne = fark == 0 ? 'Bugün $saat' : (fark == 1 ? 'Yarın $saat' : '${DateFormat('d MMM', 'tr_TR').format(r.baslangic)} $saat');
+    final ne = fark == 0
+        ? L.t('ana_kart.bugun_saat', {'saat': saat})
+        : (fark == 1 ? L.t('ana_kart.yarin_saat', {'saat': saat}) : '${DateFormat('d MMM', L.intlYerel).format(r.baslangic)} $saat');
     final devam = !r.baslangic.isAfter(_now);
-    return '${devam ? 'Şimdi' : ne} · ${r.gorunenBaslik}'
+    return '${devam ? L.t('ana_kart.simdi') : ne} · ${r.gorunenBaslik}'
         '${widget.siradakiMusteri == null ? '' : ' · ${widget.siradakiMusteri}'}';
   }
 
@@ -101,8 +104,8 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final hm = DateFormat('HH:mm').format(_now);
     final sn = DateFormat('ss').format(_now);
-    final tarih = DateFormat('EEEE, d MMMM y', 'tr_TR').format(_now);
-    final ad = widget.ad.isEmpty ? 'Hoş geldiniz' : widget.ad;
+    final tarih = DateFormat('EEEE, d MMMM y', L.intlYerel).format(_now);
+    final ad = widget.ad.isEmpty ? L.t('ana_kart.hos_geldiniz') : widget.ad;
     final r = widget.siradaki;
     final faz = GunesZamani.faz(_now);
     final ikinci = Color.lerp(const Color(0xFFB9C6DD), Colors.white, faz)!;
@@ -142,6 +145,20 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Profil düğmesi selamın soluna alındı: sağ üstteki güneş/emblem animasyonuyla çakışmasın.
+              if (widget.onProfil != null) ...[
+                IconButton(
+                  key: widget.profilAnahtari,
+                  tooltip: L.t('ana_kart.profil'),
+                  onPressed: widget.onProfil,
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.10),
+                    foregroundColor: _altinAcik,
+                  ),
+                  icon: const Icon(Icons.person_outline),
+                ),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,21 +177,17 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   ],
                 ),
               ),
-              if (widget.onProfil != null)
-                IconButton(
-                  key: widget.profilAnahtari,
-                  tooltip: 'Profil',
-                  onPressed: widget.onProfil,
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.10),
-                    foregroundColor: _altinAcik,
-                  ),
-                  icon: const Icon(Icons.person_outline),
-                ),
             ],
           ),
           const SizedBox(height: 14),
-          Row(
+          // Güneş ve emblem fiziksel olarak sağda durur; sağdan sola dillerde de saat solda kalır.
+          // Rakamlar her dilde soldan sağa okunur (Arapça/Farsça'da ":41" ters dönmesin).
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
@@ -196,6 +209,8 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                       height: 1,
                       color: Color.lerp(_altin, const Color(0xFFFFEFB8), faz))),
             ],
+          ),
+          ),
           ),
           const SizedBox(height: 8),
           Row(
@@ -234,7 +249,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      r == null ? 'Randevu yok' : _siradakiMetin(r),
+                      r == null ? L.t('ana_kart.randevu_yok') : _siradakiMetin(r),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontSize: 14),
