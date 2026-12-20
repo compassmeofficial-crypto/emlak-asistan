@@ -1,4 +1,5 @@
 import 'filigran.dart';
+import 'kitap_cevirici.dart';
 import 'bildirim.dart';
 import 'l10n.dart';
 import 'package:flutter/material.dart';
@@ -349,8 +350,12 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final iskelet = Scaffold(
       body: Filigran(
-        child: IndexedStack(
+        child: KitapCevirici(
           index: _index,
+          onChanged: (i) => setState(() => _index = i),
+          // Turda sekme geçişleri anında olsun, hedef kutuları animasyonla kaymasın.
+          kaydirma: !_turAcik,
+          animasyon: !_turAcik,
           children: [
             for (var i = 0; i < _pages.length; i++)
               SekmeGorunurlugu(

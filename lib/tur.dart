@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'kitap_cevirici.dart';
 import 'theme.dart';
 
 /// Rehberli turun işaret ettiği öğelerin anahtarları. İlgili ekranlar bunları öğelerine takar.
@@ -402,17 +403,9 @@ List<_Sayfa> get _sayfalar => [
 ];
 
 class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
-  final _kontrol = PageController();
   int _sayfa = 0;
 
-  @override
-  void dispose() {
-    _kontrol.dispose();
-    super.dispose();
-  }
-
-  void _git(int i) => _kontrol.animateToPage(i,
-      duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  void _git(int i) => setState(() => _sayfa = i);
 
   @override
   Widget build(BuildContext context) {
@@ -439,11 +432,13 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                 ),
               ),
               Expanded(
-                child: PageView.builder(
-                  controller: _kontrol,
-                  itemCount: _sayfalar.length,
-                  onPageChanged: (i) => setState(() => _sayfa = i),
-                  itemBuilder: (context, i) => _SayfaGorunumu(sayfa: _sayfalar[i], ilk: i == 0),
+                child: KitapCevirici(
+                  index: _sayfa,
+                  onChanged: _git,
+                  children: [
+                    for (var i = 0; i < _sayfalar.length; i++)
+                      _KitapYapragi(child: _SayfaGorunumu(sayfa: _sayfalar[i], ilk: i == 0)),
+                  ],
                 ),
               ),
               Row(
@@ -579,6 +574,31 @@ class _SimgeKumesi extends StatelessWidget {
         kutu(sayfa.simgeler[1], 70, const Alignment(-0.78, -0.55), 0.12),
         kutu(sayfa.simgeler[2], 70, const Alignment(0.78, 0.6), 0.12),
       ],
+    );
+  }
+}
+
+/// Karşılama sayfası: çevrilirken arkasını göstermesin diye opak, kenarı altın çizgili bir yaprak.
+class _KitapYapragi extends StatelessWidget {
+  const _KitapYapragi({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0x55E9B94E)),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF16356B), Color(0xFF0E2650)],
+          ),
+        ),
+        child: child,
+      ),
     );
   }
 }
