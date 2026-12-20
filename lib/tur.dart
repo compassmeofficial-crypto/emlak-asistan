@@ -394,14 +394,14 @@ List<_Sayfa> get _sayfalar => [
   ),
   _Sayfa(
     L.t('tur.mulk_ve_musterini_yonet'),
-    L.t('tur.mulklerini_ve_yetki_surelerini_kay'),
+    L.t('kars.mulk_metin'),
     [Icons.apartment_rounded, Icons.groups_rounded, Icons.handshake_outlined],
     Color(0xFF0FA38A),
     Color(0xFF3CD3B0),
   ),
   _Sayfa(
     L.t('tur.degerle_planla_sun'),
-    L.t('tur.emsallerden_hizli_degerleme_harita'),
+    L.t('kars.sun_metin'),
     [Icons.calculate_rounded, Icons.map_outlined, Icons.event_available_rounded],
     Color(0xFF2F7BEA),
     Color(0xFF5AA7FF),
@@ -412,6 +412,13 @@ List<_Sayfa> get _sayfalar => [
     [Icons.notifications_active_rounded, Icons.phone_callback_rounded, Icons.auto_awesome_rounded],
     Color(0xFF8E5CE0),
     Color(0xFFB892FF),
+  ),
+  _Sayfa(
+    L.t('kars.yabanci_baslik'),
+    L.t('kars.yabanci_metin'),
+    [Icons.public_rounded, Icons.translate_rounded, Icons.currency_exchange_rounded],
+    Color(0xFFE0457B),
+    Color(0xFFFF7FA8),
   ),
 ];
 
