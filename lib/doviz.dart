@@ -22,7 +22,7 @@ class Doviz {
   ];
 
   /// Uygulama açıkken anlık kur bu aralıkla yenilenir.
-  static const yenilemeAraligi = Duration(seconds: 60);
+  static const yenilemeAraligi = Duration(seconds: 3);
 
   /// Kurlar her değiştiğinde artar; ekranlar bunu dinler.
   static final surum = ValueNotifier<int>(0);
@@ -31,6 +31,7 @@ class Doviz {
   static Map<String, double> _tcmb = {};
   static DateTime? anlikZaman;
   static Timer? _zamanlayici;
+  static bool _cekiliyor = false;
 
   /// Seçilebilen para birimleri; TRY = yalnızca TL.
   static const birimler = ['TRY', 'USD', 'EUR', 'GBP', 'RUB'];
@@ -97,6 +98,9 @@ class Doviz {
     if (kIsWeb || _tcmb['USD'] == null) return;
     final durum = WidgetsBinding.instance.lifecycleState;
     if (durum != null && durum != AppLifecycleState.resumed) return;
+    if (_cekiliyor) return; // önceki istek bitmeden yenisi atılmaz
+    _cekiliyor = true;
+    try {
     for (final adres in anlikAdresleri) {
       final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
       try {
@@ -109,7 +113,7 @@ class Doviz {
         kurlar = anlikKurlar(_tcmb, usd);
         anlikZaman = DateTime.now();
         kurTarihi = L.t('doviz.anlik_kaynak', {
-          'saat': '${anlikZaman!.hour.toString().padLeft(2, '0')}:${anlikZaman!.minute.toString().padLeft(2, '0')}',
+          'saat': '${anlikZaman!.hour.toString().padLeft(2, '0')}:${anlikZaman!.minute.toString().padLeft(2, '0')}:${anlikZaman!.second.toString().padLeft(2, '0')}',
         });
         surum.value++;
         return;
@@ -118,6 +122,9 @@ class Doviz {
       } finally {
         istemci.close(force: true);
       }
+    }
+    } finally {
+      _cekiliyor = false;
     }
   }
 
