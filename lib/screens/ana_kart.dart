@@ -328,7 +328,8 @@ class _IsiltiPainter extends CustomPainter {
     // Halkanın sağ üstü (yaklaşık -50 derece).
     final r = size.width * _ParlakEmblem._halkaOrani;
     final m = Offset(size.width / 2 + r * math.cos(-0.87), size.height / 2 + r * math.sin(-0.87));
-    final u = 11.0 * s, k = 1.5 * s;
+    final o = size.width / 80; // parıltı emblem boyuyla orantılı
+    final u = 11.0 * s * o, k = 1.5 * s * o;
     final yol = Path()
       ..moveTo(m.dx, m.dy - u)
       ..quadraticBezierTo(m.dx + k, m.dy - k, m.dx + u, m.dy)
