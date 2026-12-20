@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "Zapytania klientów pasują do „{baslik}”. Dotknij, aby zobaczyć dopasowania.",
  "takip.baslik": "Czas zadzwonić",
  "takip.n_gun": "Brak kontaktu od {n} dni",
- "paylasim.gorsel": "Grafika do udostępnienia"
+ "paylasim.gorsel": "Grafika do udostępnienia",
+ "tur.akilli_baslik": "Przypomina, dopasowuje, udostępnia",
+ "tur.akilli_metin": "Przypomina 7 dni przed końcem umowy, powiadamia o klientach pasujących do nowej oferty i pokazuje klientów, do których dawno nie dzwoniłeś. Jednym dotknięciem tworzy grafikę do udostępnienia.",
+ "tur_yeni2.takip_baslik": "Czas zadzwonić",
+ "tur_yeni2.takip_metin": "Klienci bez kontaktu od 14 dni pojawiają się na ekranie Dziś; zadzwoń, zanim ostygną.",
+ "tur_yeni2.bildirim_baslik": "Inteligentne powiadomienia",
+ "tur_yeni2.bildirim_metin": "Dostajesz powiadomienie 7 dni przed końcem umowy i od razu, gdy klienci pasują do nowej oferty.",
+ "tur_yeni2.gorsel_baslik": "Grafika do udostępnienia",
+ "tur_yeni2.gorsel_metin": "Użyj „Grafika do udostępnienia” w szczegółach nieruchomości, aby stworzyć gotową relację ze zdjęciem, ceną i kontaktem."
 }

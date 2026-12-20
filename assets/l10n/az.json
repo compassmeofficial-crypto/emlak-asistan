@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "\"{baslik}\" tələblərinə uyğun müştərilər var. Uyğunluqları görmək üçün toxunun.",
  "takip.baslik": "Zəng vaxtı",
  "takip.n_gun": "{n} gündür əlaqə yoxdur",
- "paylasim.gorsel": "Paylaşım şəkli"
+ "paylasim.gorsel": "Paylaşım şəkli",
+ "tur.akilli_baslik": "Xatırladır, uyğunlaşdırır, paylaşır",
+ "tur.akilli_metin": "Səlahiyyəti bitəcək mülkü 7 gün əvvəl xatırladır, yeni mülkə uyğun müştəriləri bildirir, çoxdandır zəng etmədiyiniz müştəriləri göstərir. Bir toxunuşla mülkün paylaşım şəklini hazırlayır.",
+ "tur_yeni2.takip_baslik": "Zəng vaxtı",
+ "tur_yeni2.takip_metin": "14 gündür əlaqə saxlamadığınız müştərilər Bu gün ekranında görünür; soyumadan zəng edin.",
+ "tur_yeni2.bildirim_baslik": "Ağıllı bildirişlər",
+ "tur_yeni2.bildirim_metin": "Səlahiyyəti bitəcək mülk üçün 7 gün əvvəl, yeni mülkə uyğun müştərilər üçün dərhal bildiriş gəlir.",
+ "tur_yeni2.gorsel_baslik": "Paylaşım şəkli",
+ "tur_yeni2.gorsel_metin": "Mülk detalındakı \"Paylaşım şəkli\" ilə şəkil, qiymət və əlaqə məlumatlı hazır hekayə şəkli yaradın."
 }

@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "Er zijn klanten wier wensen passen bij “{baslik}”. Tik om de matches te zien.",
  "takip.baslik": "Tijd om te bellen",
  "takip.n_gun": "{n} dagen geen contact",
- "paylasim.gorsel": "Deelafbeelding"
+ "paylasim.gorsel": "Deelafbeelding",
+ "tur.akilli_baslik": "Herinnert, koppelt, deelt",
+ "tur.akilli_metin": "Herinnert je 7 dagen voordat een opdracht afloopt, meldt klanten die bij een nieuw object passen en toont klanten die je al lang niet hebt gebeld. Maakt met één tik een deelafbeelding van het object.",
+ "tur_yeni2.takip_baslik": "Tijd om te bellen",
+ "tur_yeni2.takip_metin": "Klanten zonder contact sinds 14 dagen staan op het scherm Vandaag; bel ze voordat ze afhaken.",
+ "tur_yeni2.bildirim_baslik": "Slimme meldingen",
+ "tur_yeni2.bildirim_metin": "Je krijgt een melding 7 dagen voordat een opdracht afloopt, en meteen als klanten bij een nieuw object passen.",
+ "tur_yeni2.gorsel_baslik": "Deelafbeelding",
+ "tur_yeni2.gorsel_metin": "Maak met “Deelafbeelding” in de objectdetails een kant-en-klare story met foto, prijs en je contactgegevens."
 }

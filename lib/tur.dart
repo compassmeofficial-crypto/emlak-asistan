@@ -406,6 +406,13 @@ List<_Sayfa> get _sayfalar => [
     Color(0xFF2F7BEA),
     Color(0xFF5AA7FF),
   ),
+  _Sayfa(
+    L.t('tur.akilli_baslik'),
+    L.t('tur.akilli_metin'),
+    [Icons.notifications_active_rounded, Icons.phone_callback_rounded, Icons.auto_awesome_rounded],
+    Color(0xFF8E5CE0),
+    Color(0xFFB892FF),
+  ),
 ];
 
 class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {

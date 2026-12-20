@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "Kundenwünsche passen zu „{baslik}“. Tippen Sie, um die Treffer zu sehen.",
  "takip.baslik": "Zeit anzurufen",
  "takip.n_gun": "Seit {n} Tagen kein Kontakt",
- "paylasim.gorsel": "Teilen-Bild"
+ "paylasim.gorsel": "Teilen-Bild",
+ "tur.akilli_baslik": "Erinnert, vergleicht, teilt",
+ "tur.akilli_metin": "Erinnert Sie 7 Tage vor Auftragsende, meldet Kunden, die zu einem neuen Objekt passen, und zeigt Kunden, die Sie länger nicht angerufen haben. Erstellt mit einem Tippen ein Teilen-Bild des Objekts.",
+ "tur_yeni2.takip_baslik": "Zeit anzurufen",
+ "tur_yeni2.takip_metin": "Kunden ohne Kontakt seit 14 Tagen erscheinen auf dem Heute-Bildschirm; rufen Sie an, bevor sie abspringen.",
+ "tur_yeni2.bildirim_baslik": "Intelligente Benachrichtigungen",
+ "tur_yeni2.bildirim_metin": "Sie werden 7 Tage vor Auftragsende benachrichtigt – und sofort, wenn Kunden zu einem neuen Objekt passen.",
+ "tur_yeni2.gorsel_baslik": "Teilen-Bild",
+ "tur_yeni2.gorsel_metin": "Erstellen Sie in den Objektdetails mit „Teilen-Bild“ ein fertiges Story-Bild mit Foto, Preis und Kontaktdaten."
 }

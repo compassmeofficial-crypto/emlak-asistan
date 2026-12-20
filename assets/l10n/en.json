@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "Clients' requests match \"{baslik}\". Tap to see the matches.",
  "takip.baslik": "Time to call",
  "takip.n_gun": "No contact for {n} days",
- "paylasim.gorsel": "Share image"
+ "paylasim.gorsel": "Share image",
+ "tur.akilli_baslik": "Reminds, matches, shares",
+ "tur.akilli_metin": "Reminds you 7 days before a listing agreement ends, notifies you of clients matching a new property and shows clients you haven't called in a while. Creates a share image of a property in one tap.",
+ "tur_yeni2.takip_baslik": "Time to call",
+ "tur_yeni2.takip_metin": "Clients you haven't contacted for 14 days are listed on the Today screen; call them before they go cold.",
+ "tur_yeni2.bildirim_baslik": "Smart notifications",
+ "tur_yeni2.bildirim_metin": "You get a notification 7 days before a listing agreement ends, and right away when clients match a new property.",
+ "tur_yeni2.gorsel_baslik": "Share image",
+ "tur_yeni2.gorsel_metin": "Use \"Share image\" in a property's details to create a ready story image with photo, price and your contact details."
 }

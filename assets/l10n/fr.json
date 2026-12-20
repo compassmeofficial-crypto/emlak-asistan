@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "Des demandes de clients correspondent à « {baslik} ». Touchez pour voir les correspondances.",
  "takip.baslik": "Il est temps d'appeler",
  "takip.n_gun": "Aucun contact depuis {n} jours",
- "paylasim.gorsel": "Visuel à partager"
+ "paylasim.gorsel": "Visuel à partager",
+ "tur.akilli_baslik": "Rappelle, rapproche, partage",
+ "tur.akilli_metin": "Vous rappelle 7 jours avant la fin d'un mandat, signale les clients correspondant à un nouveau bien et affiche ceux que vous n'avez pas appelés depuis longtemps. Crée en une touche un visuel à partager du bien.",
+ "tur_yeni2.takip_baslik": "Il est temps d'appeler",
+ "tur_yeni2.takip_metin": "Les clients sans contact depuis 14 jours apparaissent sur l'écran Aujourd'hui ; appelez-les avant qu'ils ne refroidissent.",
+ "tur_yeni2.bildirim_baslik": "Notifications intelligentes",
+ "tur_yeni2.bildirim_metin": "Vous êtes prévenu 7 jours avant la fin d'un mandat, et immédiatement quand des clients correspondent à un nouveau bien.",
+ "tur_yeni2.gorsel_baslik": "Visuel à partager",
+ "tur_yeni2.gorsel_metin": "Avec « Visuel à partager » dans le détail d'un bien, créez une story prête avec photo, prix et vos coordonnées."
 }

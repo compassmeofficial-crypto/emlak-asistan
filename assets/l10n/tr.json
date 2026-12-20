@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "\"{baslik}\" taleplerine uyan müşteriler var. Eşleşmeleri görmek için dokun.",
  "takip.baslik": "Arama zamanı",
  "takip.n_gun": "{n} gündür temas yok",
- "paylasim.gorsel": "Paylaşım görseli"
+ "paylasim.gorsel": "Paylaşım görseli",
+ "tur.akilli_baslik": "Hatırlatır, eşleştirir, paylaşır",
+ "tur.akilli_metin": "Yetkisi bitecek mülkü 7 gün önceden hatırlatır, yeni mülke uyan müşterileri bildirir, uzun süredir aramadığın müşterileri gösterir. Mülkün paylaşım görselini tek dokunuşla hazırlar.",
+ "tur_yeni2.takip_baslik": "Arama zamanı",
+ "tur_yeni2.takip_metin": "14 gündür görüşmediğin müşteriler Bugün ekranında listelenir; müşteri soğumadan ara.",
+ "tur_yeni2.bildirim_baslik": "Akıllı bildirimler",
+ "tur_yeni2.bildirim_metin": "Yetkisi bitecek mülk için 7 gün önce, yeni mülkü uyan müşteriler için hemen bildirim gelir.",
+ "tur_yeni2.gorsel_baslik": "Paylaşım görseli",
+ "tur_yeni2.gorsel_metin": "Mülk detayındaki \"Paylaşım görseli\" ile fotoğraf, fiyat ve iletişim bilgili hazır hikâye görseli oluştur."
 }

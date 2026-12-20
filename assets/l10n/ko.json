@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "\"{baslik}\"에 맞는 요청을 가진 고객이 있습니다. 눌러서 일치 항목을 확인하세요.",
  "takip.baslik": "연락할 때입니다",
  "takip.n_gun": "{n}일째 연락 없음",
- "paylasim.gorsel": "공유 이미지"
+ "paylasim.gorsel": "공유 이미지",
+ "tur.akilli_baslik": "알리고, 매칭하고, 공유합니다",
+ "tur.akilli_metin": "위임 만료 7일 전에 알려 주고, 새 매물에 맞는 고객을 알리며, 오래 연락하지 않은 고객을 보여 줍니다. 매물 공유 이미지도 한 번에 만듭니다.",
+ "tur_yeni2.takip_baslik": "연락할 때입니다",
+ "tur_yeni2.takip_metin": "14일 동안 연락하지 않은 고객이 오늘 화면에 표시됩니다. 관심이 식기 전에 연락하세요.",
+ "tur_yeni2.bildirim_baslik": "스마트 알림",
+ "tur_yeni2.bildirim_metin": "위임 만료 7일 전, 그리고 새 매물에 맞는 고객이 있으면 바로 알림이 옵니다.",
+ "tur_yeni2.gorsel_baslik": "공유 이미지",
+ "tur_yeni2.gorsel_metin": "매물 상세의 \"공유 이미지\"로 사진, 가격, 연락처가 들어간 스토리 이미지를 만드세요."
 }

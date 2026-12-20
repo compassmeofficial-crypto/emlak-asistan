@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "Ada klien yang permintaannya cocok dengan \"{baslik}\". Ketuk untuk melihat kecocokan.",
  "takip.baslik": "Saatnya menelepon",
  "takip.n_gun": "{n} hari tanpa kontak",
- "paylasim.gorsel": "Gambar untuk dibagikan"
+ "paylasim.gorsel": "Gambar untuk dibagikan",
+ "tur.akilli_baslik": "Mengingatkan, mencocokkan, membagikan",
+ "tur.akilli_metin": "Mengingatkan 7 hari sebelum kuasa berakhir, memberi tahu klien yang cocok dengan properti baru, dan menampilkan klien yang lama tidak Anda hubungi. Membuat gambar untuk dibagikan dengan satu ketukan.",
+ "tur_yeni2.takip_baslik": "Saatnya menelepon",
+ "tur_yeni2.takip_metin": "Klien yang 14 hari tidak dihubungi tampil di layar Hari ini; telepon sebelum minat mereka hilang.",
+ "tur_yeni2.bildirim_baslik": "Notifikasi pintar",
+ "tur_yeni2.bildirim_metin": "Anda mendapat notifikasi 7 hari sebelum kuasa berakhir, dan langsung saat ada klien yang cocok dengan properti baru.",
+ "tur_yeni2.gorsel_baslik": "Gambar untuk dibagikan",
+ "tur_yeni2.gorsel_metin": "Gunakan \"Gambar untuk dibagikan\" di detail properti untuk membuat story siap pakai dengan foto, harga, dan kontak Anda."
 }

@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "Ci sono clienti le cui richieste corrispondono a «{baslik}». Tocca per vedere le corrispondenze.",
  "takip.baslik": "È ora di chiamare",
  "takip.n_gun": "Nessun contatto da {n} giorni",
- "paylasim.gorsel": "Immagine da condividere"
+ "paylasim.gorsel": "Immagine da condividere",
+ "tur.akilli_baslik": "Ricorda, abbina, condivide",
+ "tur.akilli_metin": "Ti ricorda 7 giorni prima della scadenza di un incarico, ti avvisa dei clienti adatti a un nuovo immobile e ti mostra chi non chiami da tempo. Crea con un tocco un'immagine da condividere dell'immobile.",
+ "tur_yeni2.takip_baslik": "È ora di chiamare",
+ "tur_yeni2.takip_metin": "I clienti senza contatto da 14 giorni compaiono nella schermata Oggi; chiamali prima che si raffreddino.",
+ "tur_yeni2.bildirim_baslik": "Notifiche intelligenti",
+ "tur_yeni2.bildirim_metin": "Ricevi una notifica 7 giorni prima della scadenza di un incarico e subito quando dei clienti corrispondono a un nuovo immobile.",
+ "tur_yeni2.gorsel_baslik": "Immagine da condividere",
+ "tur_yeni2.gorsel_metin": "Con «Immagine da condividere» nei dettagli dell'immobile crea una storia pronta con foto, prezzo e i tuoi contatti."
 }

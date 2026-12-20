@@ -884,5 +884,13 @@
  "bildirim_ek.eslesme_metin": "「{baslik}」に条件が合う顧客がいます。タップして一致を確認してください。",
  "takip.baslik": "連絡のタイミング",
  "takip.n_gun": "{n}日間連絡なし",
- "paylasim.gorsel": "共有用画像"
+ "paylasim.gorsel": "共有用画像",
+ "tur.akilli_baslik": "リマインド・マッチ・共有",
+ "tur.akilli_metin": "媒介契約の終了7日前にお知らせし、新しい物件に合う顧客を通知し、しばらく連絡していない顧客を表示します。物件の共有用画像もワンタップで作成できます。",
+ "tur_yeni2.takip_baslik": "連絡のタイミング",
+ "tur_yeni2.takip_metin": "14日間連絡していない顧客が「今日」画面に表示されます。関心が薄れる前に連絡しましょう。",
+ "tur_yeni2.bildirim_baslik": "スマート通知",
+ "tur_yeni2.bildirim_metin": "媒介契約終了の7日前と、新しい物件に合う顧客がいるときにすぐ通知が届きます。",
+ "tur_yeni2.gorsel_baslik": "共有用画像",
+ "tur_yeni2.gorsel_metin": "物件詳細の「共有用画像」で、写真・価格・連絡先入りのストーリー画像をすぐ作成できます。"
 }
