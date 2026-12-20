@@ -893,5 +893,6 @@
  "tur10.araclar": "快速估价、地图与周边分析、房价走势、贷款、过户和佣金计算器，以及已成交业务的收入概览。",
  "tur10.yabanci_baslik": "外国买家模式",
  "tur10.yabanci_metin": "在客户卡片中选择资料语言和货币；价格也会以该货币显示，售价超过 40 万美元的房源会显示“符合土耳其入籍条件”标识。",
- "doviz.anlik_kaynak": "实时汇率 · {saat} · 约值"
+ "doviz.anlik_kaynak": "实时汇率 · {saat} · 约值",
+ "doviz.yukleniyor": "正在加载汇率"
 }

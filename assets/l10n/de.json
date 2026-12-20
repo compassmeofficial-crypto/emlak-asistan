@@ -893,5 +893,6 @@
  "tur10.araclar": "Schnelle Bewertung, Karte und Umgebungsanalyse, Häuserpreistrend, Kredit-, Grundbuch- und Provisionsrechner sowie eine Einnahmenübersicht aus abgeschlossenen Geschäften.",
  "tur10.yabanci_baslik": "Modus für ausländische Käufer",
  "tur10.yabanci_metin": "Wählen Sie auf der Kundenkarte Präsentationssprache und Währung; der Preis erscheint auch in dieser Währung, Kaufobjekte über 400.000 $ erhalten das Abzeichen „Geeignet für die türkische Staatsbürgerschaft“.",
- "doviz.anlik_kaynak": "Live-Kurs · {saat} · ungefähr"
+ "doviz.anlik_kaynak": "Live-Kurs · {saat} · ungefähr",
+ "doviz.yukleniyor": "Kurse werden geladen"
 }

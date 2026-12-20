@@ -893,5 +893,6 @@
  "tur10.araclar": "Stima rapida, mappa e analisi della zona, andamento dei prezzi, calcolatori di mutuo, spese notarili e provvigione, e riepilogo entrate dagli affari conclusi.",
  "tur10.yabanci_baslik": "Modalità acquirente straniero",
  "tur10.yabanci_metin": "Scegli lingua e valuta della presentazione nella scheda cliente; il prezzo compare anche in quella valuta e le vendite oltre 400.000 $ ricevono il badge «Idoneo alla cittadinanza turca».",
- "doviz.anlik_kaynak": "Cambio in tempo reale · {saat} · approssimativo"
+ "doviz.anlik_kaynak": "Cambio in tempo reale · {saat} · approssimativo",
+ "doviz.yukleniyor": "Caricamento dei cambi"
 }

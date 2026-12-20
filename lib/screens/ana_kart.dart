@@ -4,9 +4,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:intl/intl.dart' hide TextDirection;
 
-import '../models.dart';
+import '../doviz.dart';
 import '../theme.dart';
 import 'gokyuzu.dart';
 
@@ -24,26 +25,20 @@ DateTime _varsayilanSimdi() {
 }
 
 /// Bugün ekranının üstündeki karşılama kartı: selam, canlı saat (saniyeli),
-/// tarih ve sıradaki randevu. Saat yalnızca ekran açıkken, her saniye yenilenir.
+/// tarih ve kayan anlık döviz paneli. Saat yalnızca ekran açıkken, her saniye yenilenir.
 class AnaKart extends StatefulWidget {
   const AnaKart({
     super.key,
     required this.ad,
     required this.selam,
-    this.siradaki,
-    this.siradakiMusteri,
     this.onProfil,
-    this.onSiradaki,
     this.profilAnahtari,
     this.simdi = _varsayilanSimdi,
   });
 
   final String ad;
   final String selam;
-  final Randevu? siradaki;
-  final String? siradakiMusteri;
   final VoidCallback? onProfil;
-  final VoidCallback? onSiradaki;
 
   /// Rehberli turun profil düğmesini bulması için.
   final GlobalKey? profilAnahtari;
@@ -87,26 +82,12 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  String _siradakiMetin(Randevu r) {
-    final saat = DateFormat('HH:mm').format(r.baslangic);
-    final gun = DateTime(r.baslangic.year, r.baslangic.month, r.baslangic.day);
-    final bugun = DateTime(_now.year, _now.month, _now.day);
-    final fark = gun.difference(bugun).inDays;
-    final ne = fark == 0
-        ? L.t('ana_kart.bugun_saat', {'saat': saat})
-        : (fark == 1 ? L.t('ana_kart.yarin_saat', {'saat': saat}) : '${DateFormat('d MMM', L.intlYerel).format(r.baslangic)} $saat');
-    final devam = !r.baslangic.isAfter(_now);
-    return '${devam ? L.t('ana_kart.simdi') : ne} · ${r.gorunenBaslik}'
-        '${widget.siradakiMusteri == null ? '' : ' · ${widget.siradakiMusteri}'}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final hm = DateFormat('HH:mm').format(_now);
     final sn = DateFormat('ss').format(_now);
     final tarih = DateFormat('EEEE, d MMMM y', L.intlYerel).format(_now);
     final ad = widget.ad.isEmpty ? L.t('ana_kart.hos_geldiniz') : widget.ad;
-    final r = widget.siradaki;
     final faz = GunesZamani.faz(_now);
     final ikinci = Color.lerp(const Color(0xFFB9C6DD), Colors.white, faz)!;
     const golge = [Shadow(color: Color(0x88000000), blurRadius: 6)];
@@ -233,35 +214,115 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 14),
-          InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: widget.onSiradaki,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Icon(r?.turBilgi.simge ?? Icons.event_available_outlined,
-                      color: _altinAcik, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      r == null ? L.t('ana_kart.randevu_yok') : _siradakiMetin(r),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: ikinci),
-                ],
-              ),
-            ),
+          const KurPaneli(),
+        ],
+      ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Ana karttaki kayan döviz paneli: kurlar sağdan sola akar, her güncellemede yenilenir.
+/// Kur henüz yoksa "Kurlar yükleniyor" yazar. "Animasyonları azalt" açıksa akmaz.
+class KurPaneli extends StatefulWidget {
+  const KurPaneli({super.key});
+
+  @override
+  State<KurPaneli> createState() => _KurPaneliState();
+}
+
+class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMixin {
+  static const _hiz = 35.0; // piksel/saniye
+  final _kaydirma = ScrollController();
+  late final Ticker _ticker = createTicker(_akit);
+  Duration _onceki = Duration.zero;
+
+  void _akit(Duration t) {
+    final dt = (t - _onceki).inMicroseconds / 1e6;
+    _onceki = t;
+    if (_kaydirma.hasClients) _kaydirma.jumpTo(_kaydirma.offset + _hiz * dt);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _ticker.stop();
+    } else if (!_ticker.isActive) {
+      _onceki = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _kaydirma.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.currency_exchange_rounded, color: _altinAcik, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: ValueListenableBuilder<int>(
+              valueListenable: Doviz.surum,
+              builder: (context, _, __) {
+                final k = Doviz.kurlar;
+                final birimler = [for (final b in const ['USD', 'EUR', 'GBP', 'RUB']) if (k[b] != null) b];
+                if (birimler.isEmpty) {
+                  return Text(L.t('doviz.yukleniyor'),
+                      style: const TextStyle(color: Colors.white, fontSize: 14));
+                }
+                final f = NumberFormat('#,##0.00', L.intlYerel);
+                final ogeler = [
+                  for (final b in birimler) '${Doviz.simgeler[b]} $b  ${f.format(k[b]!)} ₺',
+                  Doviz.kurTarihi,
+                ];
+                return ShaderMask(
+                  // Kenarlarda yazı yumuşakça kaybolsun.
+                  shaderCallback: (r) => const LinearGradient(
+                    colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+                    stops: [0, 0.06, 0.94, 1],
+                  ).createShader(r),
+                  blendMode: BlendMode.dstIn,
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: ListView.builder(
+                      controller: _kaydirma,
+                      scrollDirection: Axis.horizontal,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, i) {
+                        final o = ogeler[i % ogeler.length];
+                        final son = i % ogeler.length == ogeler.length - 1;
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 22),
+                            child: Text(o,
+                                style: son
+                                    ? const TextStyle(color: Color(0xFFB9C6DD), fontSize: 12)
+                                    : const TextStyle(
+                                        color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),

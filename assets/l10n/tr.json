@@ -893,5 +893,6 @@
  "tur10.araclar": "Hızlı değerleme, harita ve çevre analizi, konut fiyat trendi, kredi, tapu ve komisyon hesapları ile kapanan işlerden gelir özeti.",
  "tur10.yabanci_baslik": "Yabancı alıcı modu",
  "tur10.yabanci_metin": "Müşteri kartında sunum dili ve dövizi seç; fiyat o dövizle de yazılır, 400.000 $ üstü satılıklarda \"Türk vatandaşlığına uygun\" rozeti çıkar.",
- "doviz.anlik_kaynak": "Anlık kur · {saat} · yaklaşık"
+ "doviz.anlik_kaynak": "Anlık kur · {saat} · yaklaşık",
+ "doviz.yukleniyor": "Kurlar yükleniyor"
 }

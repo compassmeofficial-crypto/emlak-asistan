@@ -893,5 +893,6 @@
  "tur10.araclar": "Szybka wycena, mapa i analiza okolicy, trend cen, kalkulatory kredytu, opłat i prowizji oraz podsumowanie przychodów z zamkniętych transakcji.",
  "tur10.yabanci_baslik": "Tryb kupującego z zagranicy",
  "tur10.yabanci_metin": "Na karcie klienta wybierz język i walutę prezentacji; cena pojawi się też w tej walucie, a oferty sprzedaży powyżej 400 000 $ dostaną odznakę „Kwalifikuje się do obywatelstwa tureckiego”.",
- "doviz.anlik_kaynak": "Kurs na żywo · {saat} · przybliżony"
+ "doviz.anlik_kaynak": "Kurs na żywo · {saat} · przybliżony",
+ "doviz.yukleniyor": "Wczytywanie kursów"
 }

@@ -893,5 +893,6 @@
  "tur10.araclar": "Avaliação rápida, mapa e análise da zona, tendência de preços, calculadoras de crédito, escritura e comissão, e resumo de receitas dos negócios fechados.",
  "tur10.yabanci_baslik": "Modo comprador estrangeiro",
  "tur10.yabanci_metin": "Escolha o idioma e a moeda da apresentação na ficha do cliente; o preço aparece também nessa moeda e as vendas acima de 400.000 $ recebem o selo «Elegível para a cidadania turca».",
- "doviz.anlik_kaynak": "Câmbio em tempo real · {saat} · aproximado"
+ "doviz.anlik_kaynak": "Câmbio em tempo real · {saat} · aproximado",
+ "doviz.yukleniyor": "A carregar câmbios"
 }

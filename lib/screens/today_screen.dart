@@ -1,8 +1,7 @@
 import '../l10n.dart';
 import '../tur.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show NumberFormat;
-import '../doviz.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
@@ -54,8 +53,9 @@ class TodayScreen extends StatelessWidget {
     final takip = s.takipEdilecekler(now);
 
     final siradaki = Randevu.siradaki(s.randevular, now);
-    // Üst karttaki sıradaki randevu aşağıdaki listede de görünsün diye bugünün randevuları da sayılır.
+    // Hatırlatıcılarda bugünün randevuları ve (bugün yoksa) sıradaki randevu görünür.
     final bugunRandevu = Randevu.bugunBekleyenler(s.randevular, now);
+    if (siradaki != null && !bugunRandevu.contains(siradaki)) bugunRandevu.add(siradaki);
     final bekleyen = due.length + bugunRandevu.length;
     final aktif = s.mulkler.where((m) => m.durum == 'aktif').length;
     final ad = s.adSoyad.trim();
@@ -73,15 +73,10 @@ class TodayScreen extends StatelessWidget {
               profilAnahtari: turProfilAnahtari,
               ad: ilkAd,
               selam: selam(now),
-              siradaki: siradaki,
-              siradakiMusteri: s.musteriById(siradaki?.musteriId)?.ad,
               onProfil: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
-              onSiradaki: () => Navigator.push(
-                  context, MaterialPageRoute(builder: (_) => const PlanScreen())),
               ),
             ),
-            const AnlikKurSeridi(),
             const SizedBox(height: 18),
             KeyedSubtree(
               key: turOzetAnahtari,
@@ -246,6 +241,15 @@ class _RandevuSatiri extends StatelessWidget {
     final t = r.turBilgi;
     final saat =
         '${r.baslangic.hour.toString().padLeft(2, '0')}:${r.baslangic.minute.toString().padLeft(2, '0')}';
+    final simdi = DateTime.now();
+    final fark = DateTime(r.baslangic.year, r.baslangic.month, r.baslangic.day)
+        .difference(DateTime(simdi.year, simdi.month, simdi.day))
+        .inDays;
+    final zaman = fark == 0
+        ? saat
+        : fark == 1
+            ? L.t('ana_kart.yarin_saat', {'saat': saat})
+            : '${DateFormat('d MMM', L.intlYerel).format(r.baslangic)} $saat';
     return Kart(
       padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
       child: CheckboxListTile(
@@ -254,7 +258,7 @@ class _RandevuSatiri extends StatelessWidget {
         activeColor: Renk.lacivertDolgu,
         value: r.yapildi,
         onChanged: (_) => onYapildi(),
-        title: Text('$saat · ${r.gorunenBaslik}',
+        title: Text('$zaman · ${r.gorunenBaslik}',
             style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text([
           if (r.baslik.trim().isNotEmpty) t.ad,
@@ -490,67 +494,6 @@ class _OzetState extends State<_Ozet> with SingleTickerProviderStateMixin {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Ana sayfada anlık döviz kurları (uygulama açıkken dakikada bir yenilenir). Kur yoksa görünmez.
-class AnlikKurSeridi extends StatelessWidget {
-  const AnlikKurSeridi({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<int>(
-      valueListenable: Doviz.surum,
-      builder: (context, _, __) {
-        final k = Doviz.kurlar;
-        if (k['USD'] == null) return const SizedBox.shrink();
-        String f(double v) => NumberFormat('#,##0.00', L.intlYerel).format(v);
-        return Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Kart(
-            margin: EdgeInsets.zero,
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Icon(Icons.currency_exchange_rounded, size: 16, color: Renk.soluk),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(Doviz.kurTarihi,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Renk.soluk, fontSize: 12)),
-                  ),
-                ]),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    for (final b in const ['USD', 'EUR', 'GBP', 'RUB'])
-                      if (k[b] != null)
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('${Doviz.simgeler[b]} $b',
-                                  style: TextStyle(color: Renk.soluk, fontSize: 12)),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.centerStart,
-                                child: Text('${f(k[b]!)} ₺',
-                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                              ),
-                            ],
-                          ),
-                        ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }

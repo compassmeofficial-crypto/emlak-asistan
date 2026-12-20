@@ -893,5 +893,6 @@
  "tur10.araclar": "Sürətli qiymətləndirmə, xəritə və ərazi təhlili, qiymət trendi, kredit, tapu və komissiya hesablamaları və bağlanan işlərdən gəlir xülasəsi.",
  "tur10.yabanci_baslik": "Xarici alıcı rejimi",
  "tur10.yabanci_metin": "Müştəri kartında təqdimat dilini və valyutanı seçin; qiymət həmin valyuta ilə də yazılır, 400.000 $-dan yuxarı satılıqlarda \"Türkiyə vətəndaşlığına uyğundur\" nişanı çıxır.",
- "doviz.anlik_kaynak": "Anlıq məzənnə · {saat} · təxmini"
+ "doviz.anlik_kaynak": "Anlıq məzənnə · {saat} · təxmini",
+ "doviz.yukleniyor": "Məzənnələr yüklənir"
 }

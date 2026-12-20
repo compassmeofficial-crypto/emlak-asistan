@@ -893,5 +893,6 @@
  "tur10.araclar": "빠른 평가, 지도와 주변 분석, 가격 추이, 대출·등기·수수료 계산기, 성사된 거래의 수입 요약.",
  "tur10.yabanci_baslik": "외국인 매수자 모드",
  "tur10.yabanci_metin": "고객 카드에서 자료 언어와 통화를 선택하면 가격이 그 통화로도 표시되고, 40만 달러 이상 매매 매물에는 \"튀르키예 시민권 취득 가능\" 배지가 붙습니다.",
- "doviz.anlik_kaynak": "실시간 환율 · {saat} · 추정"
+ "doviz.anlik_kaynak": "실시간 환율 · {saat} · 추정",
+ "doviz.yukleniyor": "환율 불러오는 중"
 }

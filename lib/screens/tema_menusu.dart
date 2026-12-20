@@ -14,12 +14,92 @@ class UstDugmeler extends StatelessWidget {
     return ListenableBuilder(
       listenable: TemaModu.ornek,
       builder: (context, _) => Row(
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
+          const Expanded(child: MarkaYazisi()),
+          const SizedBox(width: 8),
           const TemaDugmesi(),
           const SizedBox(width: 8),
           const DilDugmesi(),
         ],
+      ),
+    );
+  }
+}
+
+/// Üst sol köşedeki altın "COMPASS PRO by Raina Kara" yazısı; üzerinden ışık geçer.
+/// "Animasyonları azalt" açıksa durağandır.
+class MarkaYazisi extends StatefulWidget {
+  const MarkaYazisi({super.key});
+
+  @override
+  State<MarkaYazisi> createState() => _MarkaYazisiState();
+}
+
+class _MarkaYazisiState extends State<MarkaYazisi> with SingleTickerProviderStateMixin {
+  late final AnimationController _a =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _a.stop();
+    } else if (!_a.isAnimating) {
+      _a.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Compass Pro by Raina Kara',
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: _a,
+        builder: (context, child) {
+          // Işık bandı soldan sağa geçer, sonra kısa bir süre dinlenir.
+          final x = -1.0 + _a.value * 3.4;
+          return ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (r) => LinearGradient(
+              begin: Alignment(x - 0.6, -0.3),
+              end: Alignment(x + 0.6, 0.3),
+              colors: const [Color(0xFFB8862E), Color(0xFFD8AE55), Color(0xFFFFF6D6), Color(0xFFD8AE55), Color(0xFFB8862E)],
+              stops: const [0, 0.35, 0.5, 0.65, 1],
+              tileMode: TileMode.clamp,
+            ).createShader(r),
+            child: child,
+          );
+        },
+        child: const Directionality(
+          textDirection: TextDirection.ltr,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('COMPASS PRO',
+                    style: TextStyle(
+                        fontFamily: Yazi.serif,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 20,
+                        letterSpacing: 2,
+                        height: 1.1,
+                        color: Colors.white)),
+                Text('𝓫𝔂 𝓡𝓪𝓲𝓷𝓪 𝓚𝓪𝓻𝓪',
+                    style: TextStyle(fontSize: 14, height: 1.2, color: Colors.white)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
