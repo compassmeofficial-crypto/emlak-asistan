@@ -876,7 +876,7 @@
  "doviz.tl": "₺ uniquement",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Éligible à la citoyenneté turque",
- "doviz.kur_notu": "Montant en devise approximatif, au taux de la CBRT du {tarih}. La citoyenneté exige un bien d'au moins 400 000 USD.",
+ "doviz.kur_notu": "Montant en devise approximatif ({tarih}). La citoyenneté exige un bien d'au moins 400 000 USD.",
  "musteri_sunum.dil": "Langue de présentation",
  "musteri_sunum.doviz": "Devise de présentation",
  "musteri_sunum.otomatik": "Automatique",
@@ -892,5 +892,6 @@
  "tur10.musteri": "Enregistrez acheteurs et vendeurs, leurs demandes et rendez-vous. Quand un nouveau bien correspond à une demande, vous êtes notifié ; le bouton PDF à côté d'un bien correspondant prépare la présentation dans la langue du client.",
  "tur10.araclar": "Estimation rapide, carte et analyse du quartier, tendance des prix, calculs de crédit, frais d'acte et commission, et résumé des revenus des affaires conclues.",
  "tur10.yabanci_baslik": "Mode acheteur étranger",
- "tur10.yabanci_metin": "Choisissez la langue et la devise de présentation sur la fiche client ; le prix apparaît aussi dans cette devise, et les ventes au-delà de 400 000 $ reçoivent le badge « Éligible à la citoyenneté turque »."
+ "tur10.yabanci_metin": "Choisissez la langue et la devise de présentation sur la fiche client ; le prix apparaît aussi dans cette devise, et les ventes au-delà de 400 000 $ reçoivent le badge « Éligible à la citoyenneté turque ».",
+ "doviz.anlik_kaynak": "Taux en direct · {saat} · approximatif"
 }

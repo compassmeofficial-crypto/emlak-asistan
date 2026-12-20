@@ -876,7 +876,7 @@
  "doviz.tl": "Solo ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Apto para la ciudadanía turca",
- "doviz.kur_notu": "Importe en divisa aproximado, al tipo del Banco Central de Turquía del {tarih}. La ciudadanía exige un inmueble de al menos 400.000 USD.",
+ "doviz.kur_notu": "Importe en divisa aproximado ({tarih}). La ciudadanía exige un inmueble de al menos 400.000 USD.",
  "musteri_sunum.dil": "Idioma de presentación",
  "musteri_sunum.doviz": "Divisa de presentación",
  "musteri_sunum.otomatik": "Automático",
@@ -892,5 +892,6 @@
  "tur10.musteri": "Registra compradores y vendedores, sus búsquedas y reuniones. Si un inmueble nuevo encaja con una búsqueda, recibes un aviso; el botón PDF junto al inmueble coincidente prepara la presentación en el idioma del cliente.",
  "tur10.araclar": "Valoración rápida, mapa y análisis de la zona, tendencia de precios, calculadoras de hipoteca, escritura y comisión, y resumen de ingresos de operaciones cerradas.",
  "tur10.yabanci_baslik": "Modo comprador extranjero",
- "tur10.yabanci_metin": "Elige el idioma y la divisa de presentación en la ficha del cliente; el precio aparece también en esa divisa y las ventas de más de 400.000 $ llevan la insignia «Apto para la ciudadanía turca»."
+ "tur10.yabanci_metin": "Elige el idioma y la divisa de presentación en la ficha del cliente; el precio aparece también en esa divisa y las ventas de más de 400.000 $ llevan la insignia «Apto para la ciudadanía turca».",
+ "doviz.anlik_kaynak": "Cambio en directo · {saat} · aproximado"
 }

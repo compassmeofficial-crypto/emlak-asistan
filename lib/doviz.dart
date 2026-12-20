@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:flutter/foundation.dart' show ValueNotifier, kIsWeb, visibleForTesting;
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -11,6 +13,24 @@ import 'l10n.dart';
 /// Kurlar TCMB'nin herkese açık günlük kur dosyasından alınır (anahtar gerekmez) ve telefonda saklanır.
 class Doviz {
   static const kurAdresi = 'https://www.tcmb.gov.tr/kurlar/today.xml';
+
+  /// Anlık dolar/TL: Binance'in herkese açık piyasa verisi (USDT/TRY, anahtar gerekmez).
+  /// Kripto paritesidir; piyasa kurundan biraz sapabilir, bu yüzden "yaklaşık" yazılır.
+  static const anlikAdresleri = [
+    'https://data-api.binance.vision/api/v3/ticker/price?symbol=USDTTRY',
+    'https://api.binance.com/api/v3/ticker/price?symbol=USDTTRY',
+  ];
+
+  /// Uygulama açıkken anlık kur bu aralıkla yenilenir.
+  static const yenilemeAraligi = Duration(seconds: 60);
+
+  /// Kurlar her değiştiğinde artar; ekranlar bunu dinler.
+  static final surum = ValueNotifier<int>(0);
+
+  /// TCMB günlük kurları (çapraz kur için); anlık dolar gelince diğerleri bu oranla ölçeklenir.
+  static Map<String, double> _tcmb = {};
+  static DateTime? anlikZaman;
+  static Timer? _zamanlayici;
 
   /// Seçilebilen para birimleri; TRY = yalnızca TL.
   static const birimler = ['TRY', 'USD', 'EUR', 'GBP', 'RUB'];
@@ -61,10 +81,51 @@ class Doviz {
       if (f != null && await f.exists()) {
         final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
         kurlar = (j['kurlar'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble()));
-        kurTarihi = (j['tarih'] ?? '') as String;
+        kurTarihi = 'TCMB ${(j['tarih'] ?? '') as String}';
+        _tcmb = Map.of(kurlar);
       }
     } catch (_) {}
     await _indir();
+    surum.value++;
+    await _anlikYenile();
+    _zamanlayici ??= Timer.periodic(yenilemeAraligi, (_) => _anlikYenile());
+  }
+
+  /// Anlık dolar/TL'yi çeker; EUR, GBP, RUB TCMB çapraz oranıyla ölçeklenir.
+  /// Uygulama arka plandaysa istek atılmaz; hata olursa son kurlar kalır.
+  static Future<void> _anlikYenile() async {
+    if (kIsWeb || _tcmb['USD'] == null) return;
+    final durum = WidgetsBinding.instance.lifecycleState;
+    if (durum != null && durum != AppLifecycleState.resumed) return;
+    for (final adres in anlikAdresleri) {
+      final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+      try {
+        final istek = await istemci.getUrl(Uri.parse(adres));
+        final yanit = await istek.close().timeout(const Duration(seconds: 8));
+        if (yanit.statusCode != 200) continue;
+        final j = jsonDecode(await yanit.transform(utf8.decoder).join()) as Map<String, dynamic>;
+        final usd = double.tryParse('${j['price']}');
+        if (usd == null || usd <= 0) continue;
+        kurlar = anlikKurlar(_tcmb, usd);
+        anlikZaman = DateTime.now();
+        kurTarihi = L.t('doviz.anlik_kaynak', {
+          'saat': '${anlikZaman!.hour.toString().padLeft(2, '0')}:${anlikZaman!.minute.toString().padLeft(2, '0')}',
+        });
+        surum.value++;
+        return;
+      } catch (_) {
+        // Sıradaki adres denenir.
+      } finally {
+        istemci.close(force: true);
+      }
+    }
+  }
+
+  /// TCMB kurlarını anlık dolar kuruna göre ölçekler (EUR/USD gibi çapraz oranlar TCMB'den).
+  @visibleForTesting
+  static Map<String, double> anlikKurlar(Map<String, double> tcmb, double anlikUsd) {
+    final tcmbUsd = tcmb['USD']!;
+    return {for (final e in tcmb.entries) e.key: e.value / tcmbUsd * anlikUsd};
   }
 
   static Future<void> _indir() async {
@@ -77,7 +138,8 @@ class Doviz {
       final (m, tarih) = coz(await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 15)));
       if (m['USD'] == null) return;
       kurlar = m;
-      kurTarihi = tarih;
+      kurTarihi = 'TCMB $tarih';
+      _tcmb = Map.of(m);
       await (await _dosya('kurlar.json'))?.writeAsString(jsonEncode({'tarih': tarih, 'kurlar': m}));
     } catch (_) {
       // İnternet yoksa son kayıtlı kurlar kullanılır.

@@ -876,7 +876,7 @@
  "doviz.tl": "₺ only",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Eligible for Turkish citizenship",
- "doviz.kur_notu": "Currency amount is approximate, using the CBRT rate of {tarih}. Citizenship requires property worth at least USD 400,000.",
+ "doviz.kur_notu": "Currency amount is approximate ({tarih}). Citizenship requires property worth at least USD 400,000.",
  "musteri_sunum.dil": "Presentation language",
  "musteri_sunum.doviz": "Presentation currency",
  "musteri_sunum.otomatik": "Automatic",
@@ -892,5 +892,6 @@
  "tur10.musteri": "Record buyers and sellers, their requests and meetings. When a new property matches a request you get a notification; the PDF button next to a matching property prepares the presentation in the client's language.",
  "tur10.araclar": "Quick valuation, map and area analysis, house price trend, loan, title deed and commission calculators, plus an income summary from closed deals.",
  "tur10.yabanci_baslik": "Foreign buyer mode",
- "tur10.yabanci_metin": "Choose the presentation language and currency on the client card; the price is also shown in that currency, and sales above $400,000 get an \"Eligible for Turkish citizenship\" badge."
+ "tur10.yabanci_metin": "Choose the presentation language and currency on the client card; the price is also shown in that currency, and sales above $400,000 get an \"Eligible for Turkish citizenship\" badge.",
+ "doviz.anlik_kaynak": "Live rate · {saat} · approximate"
 }

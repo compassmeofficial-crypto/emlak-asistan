@@ -1,6 +1,8 @@
 import '../l10n.dart';
 import '../tur.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import '../doviz.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
@@ -79,6 +81,7 @@ class TodayScreen extends StatelessWidget {
                   context, MaterialPageRoute(builder: (_) => const PlanScreen())),
               ),
             ),
+            const AnlikKurSeridi(),
             const SizedBox(height: 18),
             KeyedSubtree(
               key: turOzetAnahtari,
@@ -487,6 +490,67 @@ class _OzetState extends State<_Ozet> with SingleTickerProviderStateMixin {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Ana sayfada anlık döviz kurları (uygulama açıkken dakikada bir yenilenir). Kur yoksa görünmez.
+class AnlikKurSeridi extends StatelessWidget {
+  const AnlikKurSeridi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: Doviz.surum,
+      builder: (context, _, __) {
+        final k = Doviz.kurlar;
+        if (k['USD'] == null) return const SizedBox.shrink();
+        String f(double v) => NumberFormat('#,##0.00', L.intlYerel).format(v);
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Kart(
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Icon(Icons.currency_exchange_rounded, size: 16, color: Renk.soluk),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(Doviz.kurTarihi,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Renk.soluk, fontSize: 12)),
+                  ),
+                ]),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    for (final b in const ['USD', 'EUR', 'GBP', 'RUB'])
+                      if (k[b] != null)
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('${Doviz.simgeler[b]} $b',
+                                  style: TextStyle(color: Renk.soluk, fontSize: 12)),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text('${f(k[b]!)} ₺',
+                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                              ),
+                            ],
+                          ),
+                        ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

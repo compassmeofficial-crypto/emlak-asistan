@@ -876,7 +876,7 @@
  "doviz.tl": "Yalnız ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Türkiyə vətəndaşlığına uyğundur",
- "doviz.kur_notu": "Valyuta məbləği TCMB-nin {tarih} məzənnəsi ilə təxminidir. Vətəndaşlıq üçün ən azı 400.000 USD dəyərində daşınmaz əmlak tələb olunur.",
+ "doviz.kur_notu": "Valyuta məbləği təxminidir ({tarih}). Vətəndaşlıq üçün ən azı 400.000 USD dəyərində daşınmaz əmlak tələb olunur.",
  "musteri_sunum.dil": "Təqdimat dili",
  "musteri_sunum.doviz": "Təqdimat valyutası",
  "musteri_sunum.otomatik": "Avtomatik",
@@ -892,5 +892,6 @@
  "tur10.musteri": "Alıcı və satıcıları, tələblərini və görüşlərini qeyd edin. Yeni mülk bir tələbə uyğun gələndə bildiriş gəlir; uyğun mülkün yanındakı PDF düyməsi təqdimatı müştərinin dilində hazırlayır.",
  "tur10.araclar": "Sürətli qiymətləndirmə, xəritə və ərazi təhlili, qiymət trendi, kredit, tapu və komissiya hesablamaları və bağlanan işlərdən gəlir xülasəsi.",
  "tur10.yabanci_baslik": "Xarici alıcı rejimi",
- "tur10.yabanci_metin": "Müştəri kartında təqdimat dilini və valyutanı seçin; qiymət həmin valyuta ilə də yazılır, 400.000 $-dan yuxarı satılıqlarda \"Türkiyə vətəndaşlığına uyğundur\" nişanı çıxır."
+ "tur10.yabanci_metin": "Müştəri kartında təqdimat dilini və valyutanı seçin; qiymət həmin valyuta ilə də yazılır, 400.000 $-dan yuxarı satılıqlarda \"Türkiyə vətəndaşlığına uyğundur\" nişanı çıxır.",
+ "doviz.anlik_kaynak": "Anlıq məzənnə · {saat} · təxmini"
 }

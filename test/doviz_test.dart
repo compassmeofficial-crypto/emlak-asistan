@@ -35,4 +35,10 @@ void main() {
     expect(Doviz.vatandasligaUygun(500000 * 42.5, 'kiralik'), isFalse);
     Doviz.kurlar = {};
   });
+
+  test('anlık dolar kuru diğer kurları TCMB çapraz oranıyla ölçekler', () {
+    final k = Doviz.anlikKurlar({'USD': 40.0, 'EUR': 46.0}, 42.0);
+    expect(k['USD'], 42.0);
+    expect(k['EUR'], closeTo(48.3, 1e-9));
+  });
 }

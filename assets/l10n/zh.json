@@ -876,7 +876,7 @@
  "doviz.tl": "仅 ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "符合土耳其入籍条件",
- "doviz.kur_notu": "外币金额按土耳其央行 {tarih} 汇率估算。入籍要求房产价值至少 40 万美元。",
+ "doviz.kur_notu": "外币金额为估算值（{tarih}）。入籍要求房产价值至少 40 万美元。",
  "musteri_sunum.dil": "资料语言",
  "musteri_sunum.doviz": "资料货币",
  "musteri_sunum.otomatik": "自动",
@@ -892,5 +892,6 @@
  "tur10.musteri": "记录买家和卖家、他们的需求和会面。新房源匹配需求时会收到通知；匹配房源旁的 PDF 按钮会以客户的语言生成资料。",
  "tur10.araclar": "快速估价、地图与周边分析、房价走势、贷款、过户和佣金计算器，以及已成交业务的收入概览。",
  "tur10.yabanci_baslik": "外国买家模式",
- "tur10.yabanci_metin": "在客户卡片中选择资料语言和货币；价格也会以该货币显示，售价超过 40 万美元的房源会显示“符合土耳其入籍条件”标识。"
+ "tur10.yabanci_metin": "在客户卡片中选择资料语言和货币；价格也会以该货币显示，售价超过 40 万美元的房源会显示“符合土耳其入籍条件”标识。",
+ "doviz.anlik_kaynak": "实时汇率 · {saat} · 约值"
 }

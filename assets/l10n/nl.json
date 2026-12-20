@@ -876,7 +876,7 @@
  "doviz.tl": "Alleen ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Geschikt voor Turks staatsburgerschap",
- "doviz.kur_notu": "Valutabedrag bij benadering, tegen de TCMB-koers van {tarih}. Voor staatsburgerschap is vastgoed van minimaal USD 400.000 nodig.",
+ "doviz.kur_notu": "Valutabedrag bij benadering ({tarih}). Voor staatsburgerschap is vastgoed van minimaal USD 400.000 nodig.",
  "musteri_sunum.dil": "Presentatietaal",
  "musteri_sunum.doviz": "Presentatievaluta",
  "musteri_sunum.otomatik": "Automatisch",
@@ -892,5 +892,6 @@
  "tur10.musteri": "Leg kopers en verkopers, hun wensen en gesprekken vast. Past een nieuw object bij een wens, dan krijg je een melding; de pdf-knop naast een passend object maakt de presentatie in de taal van de klant.",
  "tur10.araclar": "Snelle waardering, kaart en buurtanalyse, prijstrend, rekenhulpen voor hypotheek, kosten en courtage, en een inkomstenoverzicht van afgesloten deals.",
  "tur10.yabanci_baslik": "Modus buitenlandse koper",
- "tur10.yabanci_metin": "Kies op de klantkaart de presentatietaal en valuta; de prijs verschijnt ook in die valuta en verkoop boven $ 400.000 krijgt de badge “Geschikt voor Turks staatsburgerschap”."
+ "tur10.yabanci_metin": "Kies op de klantkaart de presentatietaal en valuta; de prijs verschijnt ook in die valuta en verkoop boven $ 400.000 krijgt de badge “Geschikt voor Turks staatsburgerschap”.",
+ "doviz.anlik_kaynak": "Live koers · {saat} · bij benadering"
 }

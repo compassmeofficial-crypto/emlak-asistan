@@ -876,7 +876,7 @@
  "doviz.tl": "Tylko ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Kwalifikuje się do obywatelstwa tureckiego",
- "doviz.kur_notu": "Kwota w walucie przybliżona, po kursie banku centralnego Turcji z {tarih}. Obywatelstwo wymaga nieruchomości wartej co najmniej 400 000 USD.",
+ "doviz.kur_notu": "Kwota w walucie przybliżona ({tarih}). Obywatelstwo wymaga nieruchomości wartej co najmniej 400 000 USD.",
  "musteri_sunum.dil": "Język prezentacji",
  "musteri_sunum.doviz": "Waluta prezentacji",
  "musteri_sunum.otomatik": "Automatycznie",
@@ -892,5 +892,6 @@
  "tur10.musteri": "Zapisuj kupujących i sprzedających, ich zapytania i spotkania. Gdy nowa oferta pasuje do zapytania, dostajesz powiadomienie; przycisk PDF obok pasującej oferty przygotuje prezentację w języku klienta.",
  "tur10.araclar": "Szybka wycena, mapa i analiza okolicy, trend cen, kalkulatory kredytu, opłat i prowizji oraz podsumowanie przychodów z zamkniętych transakcji.",
  "tur10.yabanci_baslik": "Tryb kupującego z zagranicy",
- "tur10.yabanci_metin": "Na karcie klienta wybierz język i walutę prezentacji; cena pojawi się też w tej walucie, a oferty sprzedaży powyżej 400 000 $ dostaną odznakę „Kwalifikuje się do obywatelstwa tureckiego”."
+ "tur10.yabanci_metin": "Na karcie klienta wybierz język i walutę prezentacji; cena pojawi się też w tej walucie, a oferty sprzedaży powyżej 400 000 $ dostaną odznakę „Kwalifikuje się do obywatelstwa tureckiego”.",
+ "doviz.anlik_kaynak": "Kurs na żywo · {saat} · przybliżony"
 }

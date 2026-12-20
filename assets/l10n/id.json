@@ -876,7 +876,7 @@
  "doviz.tl": "Hanya ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Memenuhi syarat kewarganegaraan Turki",
- "doviz.kur_notu": "Jumlah valuta perkiraan, dengan kurs Bank Sentral Turki tanggal {tarih}. Kewarganegaraan memerlukan properti senilai minimal USD 400.000.",
+ "doviz.kur_notu": "Jumlah valuta perkiraan ({tarih}). Kewarganegaraan memerlukan properti senilai minimal USD 400.000.",
  "musteri_sunum.dil": "Bahasa presentasi",
  "musteri_sunum.doviz": "Mata uang presentasi",
  "musteri_sunum.otomatik": "Otomatis",
@@ -892,5 +892,6 @@
  "tur10.musteri": "Catat pembeli dan penjual, permintaan, dan pertemuan mereka. Saat properti baru cocok dengan permintaan, notifikasi masuk; tombol PDF di samping properti yang cocok menyiapkan presentasi dalam bahasa klien.",
  "tur10.araclar": "Penilaian cepat, peta dan analisis lingkungan, tren harga, kalkulator KPR, akta, dan komisi, serta ringkasan pendapatan dari transaksi yang selesai.",
  "tur10.yabanci_baslik": "Mode pembeli asing",
- "tur10.yabanci_metin": "Pilih bahasa dan mata uang presentasi di kartu klien; harga juga ditampilkan dalam mata uang itu, dan penjualan di atas 400.000 $ mendapat lencana \"Memenuhi syarat kewarganegaraan Turki\"."
+ "tur10.yabanci_metin": "Pilih bahasa dan mata uang presentasi di kartu klien; harga juga ditampilkan dalam mata uang itu, dan penjualan di atas 400.000 $ mendapat lencana \"Memenuhi syarat kewarganegaraan Turki\".",
+ "doviz.anlik_kaynak": "Kurs langsung · {saat} · perkiraan"
 }
