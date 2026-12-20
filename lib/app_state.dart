@@ -200,6 +200,12 @@ class AppState extends ChangeNotifier {
         await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk);
       }
     }
+    // Tam dakika izni ayrıca bir kez sorulur (eski kurulumlarda da).
+    if (ayar['tam_alarm_soruldu'] != '1' && (r.hatirlatDk ?? hatirlatmaDk) > 0) {
+      await setAyar('tam_alarm_soruldu', '1');
+      await Bildirimler.tamZamanIzniIste();
+      await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk);
+    }
   }
 
   Future<void> toggleRandevu(Randevu r) async {

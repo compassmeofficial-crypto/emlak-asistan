@@ -63,6 +63,22 @@ class Bildirimler {
     }
   }
 
+  /// Tam dakika bildirim izni ("Alarmlar ve hatırlatıcılar"). Yoksa ayar sayfasını açar.
+  /// Verilmezse bildirimler yine kurulur, yalnızca Android birkaç dakika kaydırabilir.
+  static Future<void> tamZamanIzniIste() async {
+    if (!desteklenir) return;
+    try {
+      await baslat();
+      final android = _eklenti.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (android != null && await android.canScheduleExactNotifications() != true) {
+        await android.requestExactAlarmsPermission();
+      }
+    } catch (e) {
+      debugPrint('Tam zaman izni sorulamadı: $e');
+    }
+  }
+
   static Future<bool> izinVar() async {
     if (!desteklenir) return false;
     try {
@@ -131,6 +147,9 @@ class Bildirimler {
           priority: Priority.high,
         ),
       );
+      final android = _eklenti.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      final tam = await android?.canScheduleExactNotifications() ?? false;
       for (final b in plan(randevular, hatirlaticilar, onceDk, DateTime.now())) {
         await _eklenti.zonedSchedule(
           b.id,
@@ -139,7 +158,9 @@ class Bildirimler {
           // Tek seferlik bildirimde yalnızca an önemlidir; UTC'ye çevirmek saat dilimi verisi gerektirmez.
           tz.TZDateTime.from(b.zaman, tz.UTC),
           detay,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          // İzin varsa tam dakikasında; yoksa Android'in esnek zamanlamasıyla.
+          androidScheduleMode:
+              tam ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }
     } catch (e) {

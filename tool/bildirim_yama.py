@@ -4,9 +4,25 @@ import re
 
 man = 'android/app/src/main/AndroidManifest.xml'
 s = open(man, encoding='utf-8').read()
-for izin in ['POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'VIBRATE']:
+# SCHEDULE_EXACT_ALARM: randevu hatirlatmasi dakikasinda gelsin (kullanici izin verirse).
+for izin in ['POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'VIBRATE', 'SCHEDULE_EXACT_ALARM']:
     if izin not in s:
         s = s.replace('<application', f'<uses-permission android:name="android.permission.{izin}"/>\n    <application', 1)
+# Zamanlanmis bildirimleri tetikleyen alicilar (eklenti bunlari kendisi eklemez; yoksa bildirim hic calmaz).
+if 'ScheduledNotificationReceiver' not in s:
+    alicilar = '''
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+    </application>'''
+    assert s.count('</application>') == 1
+    s = s.replace('</application>', alicilar.lstrip('\n'), 1)
 open(man, 'w', encoding='utf-8').write(s)
 
 # Eklenti java.time icin core library desugaring ister.
