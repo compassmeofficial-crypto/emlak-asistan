@@ -781,5 +781,15 @@
  "tema.baslik": "Apariencia",
  "tema.sistem": "Ajuste del dispositivo",
  "tema.aydinlik": "Claro",
- "tema.karanlik": "Oscuro"
+ "tema.karanlik": "Oscuro",
+ "hatirlatici.baslik": "Recordatorios",
+ "hatirlatici.aciklama": "¿Con cuánta antelación quieres que te avisemos de una cita? Las notificaciones se programan en tu teléfono y llegan aunque la app esté cerrada.",
+ "hatirlatici.kapali": "Desactivado",
+ "hatirlatici.dk": "{n} min antes",
+ "hatirlatici.saat": "{n} h antes",
+ "hatirlatici.gun": "{n} d antes",
+ "hatirlatici.izin_yok": "Las notificaciones están bloqueadas. Actívalas en los ajustes del teléfono.",
+ "bildirim.baslik": "Recordatorio",
+ "bildirim.saat_gosterim": "A las {saat}",
+ "bildirim.kanal": "Recordatorios de citas"
 }

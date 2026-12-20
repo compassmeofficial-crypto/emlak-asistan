@@ -781,5 +781,15 @@
  "tema.baslik": "Görünüm",
  "tema.sistem": "Cihaz ayarı",
  "tema.aydinlik": "Aydınlık",
- "tema.karanlik": "Karanlık"
+ "tema.karanlik": "Karanlık",
+ "hatirlatici.baslik": "Hatırlatıcılar",
+ "hatirlatici.aciklama": "Randevudan ne kadar önce bildirim almak istersin? Bildirimler telefonda çalışır, uygulama kapalıyken de gelir.",
+ "hatirlatici.kapali": "Kapalı",
+ "hatirlatici.dk": "{n} dk önce",
+ "hatirlatici.saat": "{n} saat önce",
+ "hatirlatici.gun": "{n} gün önce",
+ "hatirlatici.izin_yok": "Bildirim izni kapalı. Telefon ayarlarından uygulama bildirimlerini aç.",
+ "bildirim.baslik": "Hatırlatma",
+ "bildirim.saat_gosterim": "Saat {saat}",
+ "bildirim.kanal": "Randevu hatırlatmaları"
 }

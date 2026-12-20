@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
+import '../bildirim.dart';
 import '../main.dart' show kSurum;
 import '../theme.dart';
 import '../ui.dart';
@@ -223,6 +224,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _hatirlatmaSec(BuildContext context) async {
+    final s = context.read<AppState>();
+    final secilen = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(L.t('hatirlatici.aciklama')),
+            ),
+            for (final dk in Bildirimler.secenekler)
+              ListTile(
+                leading: Icon(dk == s.hatirlatmaDk
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked),
+                title: Text(Bildirimler.etiket(dk)),
+                onTap: () => Navigator.pop(ctx, dk),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (secilen == null) return;
+    await s.setHatirlatmaDk(secilen);
+    if (secilen > 0 && !await Bildirimler.izinVar()) {
+      await Bildirimler.izinIste();
+      if (!await Bildirimler.izinVar() && context.mounted && Bildirimler.desteklenir) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(L.t('hatirlatici.izin_yok'))));
+      }
+    }
+    await s.setHatirlatmaDk(secilen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
@@ -249,6 +288,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   : FilledButton(
                       onPressed: () => showPaywall(context),
                       child: Text(L.t('profile.pro_ya_gec'))),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.notifications_active_outlined),
+              title: Text(L.t('hatirlatici.baslik')),
+              subtitle: Text(Bildirimler.etiket(s.hatirlatmaDk)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _hatirlatmaSec(context),
             ),
           ),
           SectionTitle(L.t('profile.sunum_bilgileri')),

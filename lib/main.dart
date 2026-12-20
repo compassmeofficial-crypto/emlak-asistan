@@ -1,4 +1,5 @@
 import 'filigran.dart';
+import 'bildirim.dart';
 import 'l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -25,6 +26,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await L.baslat();
   await TemaModu.baslat();
+  await Bildirimler.baslat();
   // Açılış animasyonu veritabanı yüklenmeden başlasın: önce ekranı çiz, veriyi arkada yükle.
   runApp(const _Baslat());
 }

@@ -781,5 +781,15 @@
  "tema.baslik": "Вигляд",
  "tema.sistem": "Як на пристрої",
  "tema.aydinlik": "Світла",
- "tema.karanlik": "Темна"
+ "tema.karanlik": "Темна",
+ "hatirlatici.baslik": "Нагадування",
+ "hatirlatici.aciklama": "За скільки часу до зустрічі надсилати сповіщення? Сповіщення плануються на телефоні й приходять, навіть коли застосунок закрито.",
+ "hatirlatici.kapali": "Вимкнено",
+ "hatirlatici.dk": "За {n} хв",
+ "hatirlatici.saat": "За {n} год",
+ "hatirlatici.gun": "За {n} дн.",
+ "hatirlatici.izin_yok": "Сповіщення заблоковано. Увімкни їх у налаштуваннях телефона.",
+ "bildirim.baslik": "Нагадування",
+ "bildirim.saat_gosterim": "О {saat}",
+ "bildirim.kanal": "Нагадування про зустрічі"
 }

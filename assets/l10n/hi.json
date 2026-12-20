@@ -781,5 +781,15 @@
  "tema.baslik": "दिखावट",
  "tema.sistem": "डिवाइस सेटिंग",
  "tema.aydinlik": "हल्का",
- "tema.karanlik": "गहरा"
+ "tema.karanlik": "गहरा",
+ "hatirlatici.baslik": "रिमाइंडर",
+ "hatirlatici.aciklama": "अपॉइंटमेंट से कितना पहले सूचना चाहिए? सूचनाएँ फ़ोन में शेड्यूल होती हैं और ऐप बंद होने पर भी आती हैं।",
+ "hatirlatici.kapali": "बंद",
+ "hatirlatici.dk": "{n} मिनट पहले",
+ "hatirlatici.saat": "{n} घंटे पहले",
+ "hatirlatici.gun": "{n} दिन पहले",
+ "hatirlatici.izin_yok": "सूचनाएँ बंद हैं। फ़ोन की सेटिंग में इन्हें चालू करें।",
+ "bildirim.baslik": "रिमाइंडर",
+ "bildirim.saat_gosterim": "समय {saat}",
+ "bildirim.kanal": "अपॉइंटमेंट रिमाइंडर"
 }

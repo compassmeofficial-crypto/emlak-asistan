@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'bildirim.dart';
 import 'l10n.dart';
 import 'package:flutter/foundation.dart';
 
@@ -48,6 +50,15 @@ class AppState extends ChangeNotifier {
         (await db.all('randevu', orderBy: 'baslangic')).map(Randevu.fromMap).toList();
     ayar = await db.readSettings();
     notifyListeners();
+    unawaited(Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk));
+  }
+
+  /// Randevudan kaç dakika önce bildirim gelsin (0 = kapalı).
+  int get hatirlatmaDk => int.tryParse(ayar['hatirlatma_dk'] ?? '') ?? Bildirimler.varsayilanDk;
+
+  Future<void> setHatirlatmaDk(int dk) async {
+    await setAyar('hatirlatma_dk', '$dk');
+    await Bildirimler.yenidenKur(randevular, hatirlaticilar, dk);
   }
 
   Mulk? mulkById(int? id) {
@@ -181,6 +192,13 @@ class AppState extends ChangeNotifier {
       await db.update('randevu', r.id!, r.toMap());
     }
     await load();
+    // İlk randevuda bildirim izni sorulur; sonra bir daha rahatsız edilmez.
+    if (ayar['bildirim_izin_soruldu'] != '1' && hatirlatmaDk > 0) {
+      await setAyar('bildirim_izin_soruldu', '1');
+      if (await Bildirimler.izinIste()) {
+        await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk);
+      }
+    }
   }
 
   Future<void> toggleRandevu(Randevu r) async {

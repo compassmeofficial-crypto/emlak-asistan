@@ -781,5 +781,15 @@
  "tema.baslik": "ظاهر",
  "tema.sistem": "تنظیم دستگاه",
  "tema.aydinlik": "روشن",
- "tema.karanlik": "تیره"
+ "tema.karanlik": "تیره",
+ "hatirlatici.baslik": "یادآوری‌ها",
+ "hatirlatici.aciklama": "چه مدت قبل از قرار می‌خواهی اعلان بگیری؟ اعلان‌ها روی گوشی زمان‌بندی می‌شوند و حتی وقتی برنامه بسته است می‌رسند.",
+ "hatirlatici.kapali": "خاموش",
+ "hatirlatici.dk": "{n} دقیقه قبل",
+ "hatirlatici.saat": "{n} ساعت قبل",
+ "hatirlatici.gun": "{n} روز قبل",
+ "hatirlatici.izin_yok": "اعلان‌ها مسدود است. آن‌ها را در تنظیمات گوشی روشن کن.",
+ "bildirim.baslik": "یادآوری",
+ "bildirim.saat_gosterim": "ساعت {saat}",
+ "bildirim.kanal": "یادآوری قرارها"
 }

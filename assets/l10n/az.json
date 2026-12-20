@@ -781,5 +781,15 @@
  "tema.baslik": "Görünüş",
  "tema.sistem": "Cihaz ayarı",
  "tema.aydinlik": "Açıq",
- "tema.karanlik": "Tünd"
+ "tema.karanlik": "Tünd",
+ "hatirlatici.baslik": "Xatırlatmalar",
+ "hatirlatici.aciklama": "Görüşdən nə qədər əvvəl bildiriş almaq istəyirsən? Bildirişlər telefonda planlaşdırılır və tətbiq bağlı olanda da gəlir.",
+ "hatirlatici.kapali": "Söndürülüb",
+ "hatirlatici.dk": "{n} dəq əvvəl",
+ "hatirlatici.saat": "{n} saat əvvəl",
+ "hatirlatici.gun": "{n} gün əvvəl",
+ "hatirlatici.izin_yok": "Bildirişlər bloklanıb. Telefon ayarlarından aç.",
+ "bildirim.baslik": "Xatırlatma",
+ "bildirim.saat_gosterim": "Saat {saat}",
+ "bildirim.kanal": "Görüş xatırlatmaları"
 }

@@ -781,5 +781,15 @@
  "tema.baslik": "Apparence",
  "tema.sistem": "Réglage de l'appareil",
  "tema.aydinlik": "Clair",
- "tema.karanlik": "Sombre"
+ "tema.karanlik": "Sombre",
+ "hatirlatici.baslik": "Rappels",
+ "hatirlatici.aciklama": "Combien de temps avant un rendez-vous veux-tu être prévenu ? Les notifications sont programmées sur ton téléphone et arrivent même quand l'application est fermée.",
+ "hatirlatici.kapali": "Désactivé",
+ "hatirlatici.dk": "{n} min avant",
+ "hatirlatici.saat": "{n} h avant",
+ "hatirlatici.gun": "{n} j avant",
+ "hatirlatici.izin_yok": "Les notifications sont bloquées. Active-les dans les réglages du téléphone.",
+ "bildirim.baslik": "Rappel",
+ "bildirim.saat_gosterim": "À {saat}",
+ "bildirim.kanal": "Rappels de rendez-vous"
 }

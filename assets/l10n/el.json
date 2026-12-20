@@ -781,5 +781,15 @@
  "tema.baslik": "Εμφάνιση",
  "tema.sistem": "Ρύθμιση συσκευής",
  "tema.aydinlik": "Φωτεινό",
- "tema.karanlik": "Σκούρο"
+ "tema.karanlik": "Σκούρο",
+ "hatirlatici.baslik": "Υπενθυμίσεις",
+ "hatirlatici.aciklama": "Πόσο νωρίς πριν από ένα ραντεβού θέλεις ειδοποίηση; Οι ειδοποιήσεις προγραμματίζονται στο τηλέφωνο και φτάνουν ακόμη και με κλειστή την εφαρμογή.",
+ "hatirlatici.kapali": "Ανενεργό",
+ "hatirlatici.dk": "{n} λεπτά πριν",
+ "hatirlatici.saat": "{n} ώρες πριν",
+ "hatirlatici.gun": "{n} ημέρες πριν",
+ "hatirlatici.izin_yok": "Οι ειδοποιήσεις είναι αποκλεισμένες. Ενεργοποίησέ τες στις ρυθμίσεις του τηλεφώνου.",
+ "bildirim.baslik": "Υπενθύμιση",
+ "bildirim.saat_gosterim": "Στις {saat}",
+ "bildirim.kanal": "Υπενθυμίσεις ραντεβού"
 }

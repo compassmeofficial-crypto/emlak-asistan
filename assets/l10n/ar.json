@@ -781,5 +781,15 @@
  "tema.baslik": "المظهر",
  "tema.sistem": "إعداد الجهاز",
  "tema.aydinlik": "فاتح",
- "tema.karanlik": "داكن"
+ "tema.karanlik": "داكن",
+ "hatirlatici.baslik": "التذكيرات",
+ "hatirlatici.aciklama": "قبل كم من الوقت تريد أن يصلك إشعار بالموعد؟ تُجدول الإشعارات على هاتفك وتصل حتى عندما يكون التطبيق مغلقًا.",
+ "hatirlatici.kapali": "متوقف",
+ "hatirlatici.dk": "قبل {n} دقيقة",
+ "hatirlatici.saat": "قبل {n} ساعة",
+ "hatirlatici.gun": "قبل {n} يوم",
+ "hatirlatici.izin_yok": "الإشعارات محظورة. فعّلها من إعدادات الهاتف.",
+ "bildirim.baslik": "تذكير",
+ "bildirim.saat_gosterim": "في {saat}",
+ "bildirim.kanal": "تذكيرات المواعيد"
 }

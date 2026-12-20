@@ -781,5 +781,15 @@
  "tema.baslik": "外観",
  "tema.sistem": "デバイスの設定",
  "tema.aydinlik": "ライト",
- "tema.karanlik": "ダーク"
+ "tema.karanlik": "ダーク",
+ "hatirlatici.baslik": "リマインダー",
+ "hatirlatici.aciklama": "予定の何分前に通知しますか？通知は端末内で予約され、アプリを閉じていても届きます。",
+ "hatirlatici.kapali": "オフ",
+ "hatirlatici.dk": "{n}分前",
+ "hatirlatici.saat": "{n}時間前",
+ "hatirlatici.gun": "{n}日前",
+ "hatirlatici.izin_yok": "通知がブロックされています。端末の設定でオンにしてください。",
+ "bildirim.baslik": "リマインダー",
+ "bildirim.saat_gosterim": "{saat}",
+ "bildirim.kanal": "予定のリマインダー"
 }

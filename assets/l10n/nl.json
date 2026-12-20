@@ -781,5 +781,15 @@
  "tema.baslik": "Weergave",
  "tema.sistem": "Apparaatinstelling",
  "tema.aydinlik": "Licht",
- "tema.karanlik": "Donker"
+ "tema.karanlik": "Donker",
+ "hatirlatici.baslik": "Herinneringen",
+ "hatirlatici.aciklama": "Hoe lang vóór een afspraak wil je een melding? Meldingen worden op je telefoon gepland en komen ook aan als de app gesloten is.",
+ "hatirlatici.kapali": "Uit",
+ "hatirlatici.dk": "{n} min ervoor",
+ "hatirlatici.saat": "{n} uur ervoor",
+ "hatirlatici.gun": "{n} dag ervoor",
+ "hatirlatici.izin_yok": "Meldingen zijn geblokkeerd. Zet ze aan in de telefooninstellingen.",
+ "bildirim.baslik": "Herinnering",
+ "bildirim.saat_gosterim": "Om {saat}",
+ "bildirim.kanal": "Afspraakherinneringen"
 }

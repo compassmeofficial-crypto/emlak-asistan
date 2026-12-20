@@ -781,5 +781,15 @@
  "tema.baslik": "Darstellung",
  "tema.sistem": "Geräteeinstellung",
  "tema.aydinlik": "Hell",
- "tema.karanlik": "Dunkel"
+ "tema.karanlik": "Dunkel",
+ "hatirlatici.baslik": "Erinnerungen",
+ "hatirlatici.aciklama": "Wie lange vor einem Termin möchtest du benachrichtigt werden? Die Benachrichtigungen laufen auf deinem Telefon und kommen auch bei geschlossener App.",
+ "hatirlatici.kapali": "Aus",
+ "hatirlatici.dk": "{n} Min. vorher",
+ "hatirlatici.saat": "{n} Std. vorher",
+ "hatirlatici.gun": "{n} Tg. vorher",
+ "hatirlatici.izin_yok": "Benachrichtigungen sind blockiert. Aktiviere sie in den Telefoneinstellungen.",
+ "bildirim.baslik": "Erinnerung",
+ "bildirim.saat_gosterim": "Um {saat} Uhr",
+ "bildirim.kanal": "Terminerinnerungen"
 }

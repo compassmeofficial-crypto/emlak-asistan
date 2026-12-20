@@ -781,5 +781,15 @@
  "tema.baslik": "Оформление",
  "tema.sistem": "Как на устройстве",
  "tema.aydinlik": "Светлая",
- "tema.karanlik": "Тёмная"
+ "tema.karanlik": "Тёмная",
+ "hatirlatici.baslik": "Напоминания",
+ "hatirlatici.aciklama": "За сколько времени до встречи присылать уведомление? Уведомления создаются на телефоне и приходят, даже если приложение закрыто.",
+ "hatirlatici.kapali": "Выключено",
+ "hatirlatici.dk": "За {n} мин",
+ "hatirlatici.saat": "За {n} ч",
+ "hatirlatici.gun": "За {n} дн.",
+ "hatirlatici.izin_yok": "Уведомления отключены. Включи их в настройках телефона.",
+ "bildirim.baslik": "Напоминание",
+ "bildirim.saat_gosterim": "В {saat}",
+ "bildirim.kanal": "Напоминания о встречах"
 }

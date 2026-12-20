@@ -781,5 +781,15 @@
  "tema.baslik": "Aparência",
  "tema.sistem": "Configuração do dispositivo",
  "tema.aydinlik": "Claro",
- "tema.karanlik": "Escuro"
+ "tema.karanlik": "Escuro",
+ "hatirlatici.baslik": "Lembretes",
+ "hatirlatici.aciklama": "Com quanta antecedência queres ser avisado de um compromisso? As notificações são agendadas no telemóvel e chegam mesmo com a app fechada.",
+ "hatirlatici.kapali": "Desligado",
+ "hatirlatici.dk": "{n} min antes",
+ "hatirlatici.saat": "{n} h antes",
+ "hatirlatici.gun": "{n} d antes",
+ "hatirlatici.izin_yok": "As notificações estão bloqueadas. Ativa-as nas definições do telemóvel.",
+ "bildirim.baslik": "Lembrete",
+ "bildirim.saat_gosterim": "Às {saat}",
+ "bildirim.kanal": "Lembretes de compromissos"
 }

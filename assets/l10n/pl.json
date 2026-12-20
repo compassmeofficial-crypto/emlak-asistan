@@ -781,5 +781,15 @@
  "tema.baslik": "Wygląd",
  "tema.sistem": "Ustawienie urządzenia",
  "tema.aydinlik": "Jasny",
- "tema.karanlik": "Ciemny"
+ "tema.karanlik": "Ciemny",
+ "hatirlatici.baslik": "Przypomnienia",
+ "hatirlatici.aciklama": "Ile czasu przed spotkaniem chcesz dostać powiadomienie? Powiadomienia są planowane w telefonie i przychodzą także przy zamkniętej aplikacji.",
+ "hatirlatici.kapali": "Wyłączone",
+ "hatirlatici.dk": "{n} min przed",
+ "hatirlatici.saat": "{n} godz. przed",
+ "hatirlatici.gun": "{n} dn. przed",
+ "hatirlatici.izin_yok": "Powiadomienia są zablokowane. Włącz je w ustawieniach telefonu.",
+ "bildirim.baslik": "Przypomnienie",
+ "bildirim.saat_gosterim": "O {saat}",
+ "bildirim.kanal": "Przypomnienia o spotkaniach"
 }
