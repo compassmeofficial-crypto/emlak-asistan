@@ -130,8 +130,8 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               ),
             ),
           ),
-          Positioned(
-            right: kEmblemSagBosluk - kEmblemGenislik / 2,
+          PositionedDirectional(
+            end: kEmblemSagBosluk - kEmblemGenislik / 2,
             top: kEmblemMerkezY - kEmblemYukseklik / 2,
             width: kEmblemGenislik,
             height: kEmblemYukseklik,
@@ -177,7 +177,11 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
+          // Rakamlar her dilde soldan sağa okunur (Arapça/Farsça'da ":41" ters dönmesin).
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
@@ -199,6 +203,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                       height: 1,
                       color: Color.lerp(_altin, const Color(0xFFFFEFB8), faz))),
             ],
+          ),
           ),
           const SizedBox(height: 8),
           Row(

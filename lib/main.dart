@@ -351,7 +351,11 @@ class _HomeShellState extends State<HomeShell> {
           index: _index,
           children: [
             for (var i = 0; i < _pages.length; i++)
-              SekmeGorunurlugu(aktif: i == _index, child: _pages[i]),
+              SekmeGorunurlugu(
+                aktif: i == _index,
+                // Dil değişince const sayfalar eski metinle kalmasın.
+                child: KeyedSubtree(key: ValueKey('${L.kod}-$i'), child: _pages[i]),
+              ),
           ],
         ),
       ),
