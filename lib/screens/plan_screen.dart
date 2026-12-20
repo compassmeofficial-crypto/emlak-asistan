@@ -56,14 +56,8 @@ class _PlanScreenState extends State<PlanScreen> {
         label: Text(L.t('plan.randevu')),
       ),
       body: SafeArea(
-        child: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onHorizontalDragEnd: (d) {
-            final v = d.primaryVelocity ?? 0;
-            if (v.abs() < 300) return;
-            _git(_gun.add(Duration(days: v < 0 ? 1 : -1)));
-          },
-          child: ListView(
+        // Yatay kaydırma sekme geçişine (kitap çevirme) ayrıldı; gün seçimi hücre ve oklarla yapılır.
+        child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
             children: [
               FotoBaslik(
@@ -129,7 +123,6 @@ class _PlanScreenState extends State<PlanScreen> {
               ],
             ],
           ),
-        ),
       ),
     );
   }
