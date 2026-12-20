@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "With your company details",
  "plan.sonraki_hafta": "Next week",
  "plan.sunum_pdf_ve_ilan_metni": "Presentation PDF and listing text",
- "plan.sure": "Duration",
+ "plan.sure": "Appointment length",
  "plan.suresi_gecti": "Overdue",
  "plan.tamamlandi": "Completed",
  "plan.yarin_ad": "Tomorrow · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Device setting",
  "tema.aydinlik": "Light",
  "tema.karanlik": "Dark",
- "hatirlatici.baslik": "Reminders",
+ "hatirlatici.baslik": "Default reminder",
  "hatirlatici.aciklama": "How long before an appointment should you be notified? Notifications are scheduled on your phone and arrive even when the app is closed.",
  "hatirlatici.kapali": "Off",
  "hatirlatici.dk": "{n} min before",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Notifications are blocked. Turn them on in your phone settings.",
  "bildirim.baslik": "Reminder",
  "bildirim.saat_gosterim": "At {saat}",
- "bildirim.kanal": "Appointment reminders"
+ "bildirim.kanal": "Appointment reminders",
+ "plan.hatirla": "Remind me"
 }

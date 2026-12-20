@@ -85,10 +85,12 @@ class Bildirimler {
   ) {
     final saat = DateFormat.Hm(L.intlYerel);
     final out = <PlanliBildirim>[];
-    if (onceDk > 0) {
+    {
       for (final r in randevular) {
         if (r.id == null || r.yapildi) continue;
-        final zaman = r.baslangic.subtract(Duration(minutes: onceDk));
+        final dk = r.hatirlatDk ?? onceDk;
+        if (dk <= 0) continue;
+        final zaman = r.baslangic.subtract(Duration(minutes: dk));
         if (!zaman.isAfter(simdi)) continue;
         final yer = r.yer.trim();
         final govde = L.t('bildirim.saat_gosterim', {'saat': saat.format(r.baslangic)}) +

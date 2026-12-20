@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "आपकी कंपनी की जानकारी के साथ",
  "plan.sonraki_hafta": "अगला सप्ताह",
  "plan.sunum_pdf_ve_ilan_metni": "प्रस्तुति PDF और विज्ञापन पाठ",
- "plan.sure": "अवधि",
+ "plan.sure": "अपॉइंटमेंट की अवधि",
  "plan.suresi_gecti": "देर हो चुकी",
  "plan.tamamlandi": "पूरा हुआ",
  "plan.yarin_ad": "कल · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "डिवाइस सेटिंग",
  "tema.aydinlik": "हल्का",
  "tema.karanlik": "गहरा",
- "hatirlatici.baslik": "रिमाइंडर",
+ "hatirlatici.baslik": "डिफ़ॉल्ट रिमाइंडर",
  "hatirlatici.aciklama": "अपॉइंटमेंट से कितना पहले सूचना चाहिए? सूचनाएँ फ़ोन में शेड्यूल होती हैं और ऐप बंद होने पर भी आती हैं।",
  "hatirlatici.kapali": "बंद",
  "hatirlatici.dk": "{n} मिनट पहले",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "सूचनाएँ बंद हैं। फ़ोन की सेटिंग में इन्हें चालू करें।",
  "bildirim.baslik": "रिमाइंडर",
  "bildirim.saat_gosterim": "समय {saat}",
- "bildirim.kanal": "अपॉइंटमेंट रिमाइंडर"
+ "bildirim.kanal": "अपॉइंटमेंट रिमाइंडर",
+ "plan.hatirla": "याद दिलाएँ"
 }

@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "Com os dados da sua empresa",
  "plan.sonraki_hafta": "Semana seguinte",
  "plan.sunum_pdf_ve_ilan_metni": "PDF de apresentação e texto do anúncio",
- "plan.sure": "Duração",
+ "plan.sure": "Duração do compromisso",
  "plan.suresi_gecti": "Atrasado",
  "plan.tamamlandi": "Concluído",
  "plan.yarin_ad": "Amanhã · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Configuração do dispositivo",
  "tema.aydinlik": "Claro",
  "tema.karanlik": "Escuro",
- "hatirlatici.baslik": "Lembretes",
+ "hatirlatici.baslik": "Lembrete predefinido",
  "hatirlatici.aciklama": "Com quanta antecedência queres ser avisado de um compromisso? As notificações são agendadas no telemóvel e chegam mesmo com a app fechada.",
  "hatirlatici.kapali": "Desligado",
  "hatirlatici.dk": "{n} min antes",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "As notificações estão bloqueadas. Ativa-as nas definições do telemóvel.",
  "bildirim.baslik": "Lembrete",
  "bildirim.saat_gosterim": "Às {saat}",
- "bildirim.kanal": "Lembretes de compromissos"
+ "bildirim.kanal": "Lembretes de compromissos",
+ "plan.hatirla": "Lembrar-me"
 }

@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "貴社の情報入り",
  "plan.sonraki_hafta": "次の週",
  "plan.sunum_pdf_ve_ilan_metni": "プレゼンテーションPDFと広告文",
- "plan.sure": "所要時間",
+ "plan.sure": "予定の長さ",
  "plan.suresi_gecti": "期限超過",
  "plan.tamamlandi": "完了",
  "plan.yarin_ad": "明日 · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "デバイスの設定",
  "tema.aydinlik": "ライト",
  "tema.karanlik": "ダーク",
- "hatirlatici.baslik": "リマインダー",
+ "hatirlatici.baslik": "通知の初期設定",
  "hatirlatici.aciklama": "予定の何分前に通知しますか？通知は端末内で予約され、アプリを閉じていても届きます。",
  "hatirlatici.kapali": "オフ",
  "hatirlatici.dk": "{n}分前",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "通知がブロックされています。端末の設定でオンにしてください。",
  "bildirim.baslik": "リマインダー",
  "bildirim.saat_gosterim": "{saat}",
- "bildirim.kanal": "予定のリマインダー"
+ "bildirim.kanal": "予定のリマインダー",
+ "plan.hatirla": "通知"
 }

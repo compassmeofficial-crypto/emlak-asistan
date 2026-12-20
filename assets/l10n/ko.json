@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "회사 정보 포함",
  "plan.sonraki_hafta": "다음 주",
  "plan.sunum_pdf_ve_ilan_metni": "프레젠테이션 PDF 및 광고 문구",
- "plan.sure": "소요 시간",
+ "plan.sure": "약속 시간",
  "plan.suresi_gecti": "기한 지남",
  "plan.tamamlandi": "완료",
  "plan.yarin_ad": "내일 · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "기기 설정",
  "tema.aydinlik": "라이트",
  "tema.karanlik": "다크",
- "hatirlatici.baslik": "알림",
+ "hatirlatici.baslik": "기본 알림",
  "hatirlatici.aciklama": "약속 전에 얼마나 일찍 알려 드릴까요? 알림은 휴대폰에 예약되며 앱이 꺼져 있어도 도착합니다.",
  "hatirlatici.kapali": "끔",
  "hatirlatici.dk": "{n}분 전",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "알림이 차단되어 있습니다. 휴대폰 설정에서 켜 주세요.",
  "bildirim.baslik": "알림",
  "bildirim.saat_gosterim": "{saat}",
- "bildirim.kanal": "약속 알림"
+ "bildirim.kanal": "약속 알림",
+ "plan.hatirla": "알림"
 }

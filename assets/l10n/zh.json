@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "带您公司的信息",
  "plan.sonraki_hafta": "下一周",
  "plan.sunum_pdf_ve_ilan_metni": "演示 PDF 与广告文案",
- "plan.sure": "时长",
+ "plan.sure": "预约时长",
  "plan.suresi_gecti": "已逾期",
  "plan.tamamlandi": "已完成",
  "plan.yarin_ad": "明天 · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "跟随设备",
  "tema.aydinlik": "浅色",
  "tema.karanlik": "深色",
- "hatirlatici.baslik": "提醒",
+ "hatirlatici.baslik": "默认提醒",
  "hatirlatici.aciklama": "预约前多久通知你？通知在手机上定时触发，即使应用已关闭也会收到。",
  "hatirlatici.kapali": "关闭",
  "hatirlatici.dk": "提前 {n} 分钟",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "通知已被禁用，请在手机设置中开启。",
  "bildirim.baslik": "提醒",
  "bildirim.saat_gosterim": "时间 {saat}",
- "bildirim.kanal": "预约提醒"
+ "bildirim.kanal": "预约提醒",
+ "plan.hatirla": "提醒我"
 }

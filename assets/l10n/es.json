@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "Con los datos de tu empresa",
  "plan.sonraki_hafta": "Semana siguiente",
  "plan.sunum_pdf_ve_ilan_metni": "PDF de presentación y texto del anuncio",
- "plan.sure": "Duración",
+ "plan.sure": "Duración de la cita",
  "plan.suresi_gecti": "Vencida",
  "plan.tamamlandi": "Completada",
  "plan.yarin_ad": "Mañana · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Ajuste del dispositivo",
  "tema.aydinlik": "Claro",
  "tema.karanlik": "Oscuro",
- "hatirlatici.baslik": "Recordatorios",
+ "hatirlatici.baslik": "Recordatorio predeterminado",
  "hatirlatici.aciklama": "¿Con cuánta antelación quieres que te avisemos de una cita? Las notificaciones se programan en tu teléfono y llegan aunque la app esté cerrada.",
  "hatirlatici.kapali": "Desactivado",
  "hatirlatici.dk": "{n} min antes",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Las notificaciones están bloqueadas. Actívalas en los ajustes del teléfono.",
  "bildirim.baslik": "Recordatorio",
  "bildirim.saat_gosterim": "A las {saat}",
- "bildirim.kanal": "Recordatorios de citas"
+ "bildirim.kanal": "Recordatorios de citas",
+ "plan.hatirla": "Recordarme"
 }

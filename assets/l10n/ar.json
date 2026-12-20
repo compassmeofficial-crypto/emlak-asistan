@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "ببيانات شركتك",
  "plan.sonraki_hafta": "الأسبوع التالي",
  "plan.sunum_pdf_ve_ilan_metni": "ملف PDF للعرض ونص الإعلان",
- "plan.sure": "المدة",
+ "plan.sure": "مدة الموعد",
  "plan.suresi_gecti": "متأخر",
  "plan.tamamlandi": "مكتمل",
  "plan.yarin_ad": "غدًا · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "إعداد الجهاز",
  "tema.aydinlik": "فاتح",
  "tema.karanlik": "داكن",
- "hatirlatici.baslik": "التذكيرات",
+ "hatirlatici.baslik": "التذكير الافتراضي",
  "hatirlatici.aciklama": "قبل كم من الوقت تريد أن يصلك إشعار بالموعد؟ تُجدول الإشعارات على هاتفك وتصل حتى عندما يكون التطبيق مغلقًا.",
  "hatirlatici.kapali": "متوقف",
  "hatirlatici.dk": "قبل {n} دقيقة",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "الإشعارات محظورة. فعّلها من إعدادات الهاتف.",
  "bildirim.baslik": "تذكير",
  "bildirim.saat_gosterim": "في {saat}",
- "bildirim.kanal": "تذكيرات المواعيد"
+ "bildirim.kanal": "تذكيرات المواعيد",
+ "plan.hatirla": "ذكّرني"
 }

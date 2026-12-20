@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "Şirkətinizin məlumatları ilə",
  "plan.sonraki_hafta": "Növbəti həftə",
  "plan.sunum_pdf_ve_ilan_metni": "Təqdimat PDF-i və elan mətni",
- "plan.sure": "Müddət",
+ "plan.sure": "Görüşün müddəti",
  "plan.suresi_gecti": "Gecikib",
  "plan.tamamlandi": "Tamamlandı",
  "plan.yarin_ad": "Sabah · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Cihaz ayarı",
  "tema.aydinlik": "Açıq",
  "tema.karanlik": "Tünd",
- "hatirlatici.baslik": "Xatırlatmalar",
+ "hatirlatici.baslik": "Defolt xatırlatma",
  "hatirlatici.aciklama": "Görüşdən nə qədər əvvəl bildiriş almaq istəyirsən? Bildirişlər telefonda planlaşdırılır və tətbiq bağlı olanda da gəlir.",
  "hatirlatici.kapali": "Söndürülüb",
  "hatirlatici.dk": "{n} dəq əvvəl",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Bildirişlər bloklanıb. Telefon ayarlarından aç.",
  "bildirim.baslik": "Xatırlatma",
  "bildirim.saat_gosterim": "Saat {saat}",
- "bildirim.kanal": "Görüş xatırlatmaları"
+ "bildirim.kanal": "Görüş xatırlatmaları",
+ "plan.hatirla": "Xatırlat"
 }

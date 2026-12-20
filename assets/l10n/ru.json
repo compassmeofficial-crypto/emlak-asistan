@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "С данными вашей компании",
  "plan.sonraki_hafta": "Следующая неделя",
  "plan.sunum_pdf_ve_ilan_metni": "PDF-презентация и текст объявления",
- "plan.sure": "Длительность",
+ "plan.sure": "Длительность встречи",
  "plan.suresi_gecti": "Просрочено",
  "plan.tamamlandi": "Завершено",
  "plan.yarin_ad": "Завтра · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Как на устройстве",
  "tema.aydinlik": "Светлая",
  "tema.karanlik": "Тёмная",
- "hatirlatici.baslik": "Напоминания",
+ "hatirlatici.baslik": "Напоминание по умолчанию",
  "hatirlatici.aciklama": "За сколько времени до встречи присылать уведомление? Уведомления создаются на телефоне и приходят, даже если приложение закрыто.",
  "hatirlatici.kapali": "Выключено",
  "hatirlatici.dk": "За {n} мин",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Уведомления отключены. Включи их в настройках телефона.",
  "bildirim.baslik": "Напоминание",
  "bildirim.saat_gosterim": "В {saat}",
- "bildirim.kanal": "Напоминания о встречах"
+ "bildirim.kanal": "Напоминания о встречах",
+ "plan.hatirla": "Напомнить"
 }

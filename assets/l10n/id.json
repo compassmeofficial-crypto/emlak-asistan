@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "Dengan informasi perusahaan Anda",
  "plan.sonraki_hafta": "Minggu depan",
  "plan.sunum_pdf_ve_ilan_metni": "PDF presentasi dan teks iklan",
- "plan.sure": "Durasi",
+ "plan.sure": "Durasi janji temu",
  "plan.suresi_gecti": "Terlambat",
  "plan.tamamlandi": "Selesai",
  "plan.yarin_ad": "Besok · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Pengaturan perangkat",
  "tema.aydinlik": "Terang",
  "tema.karanlik": "Gelap",
- "hatirlatici.baslik": "Pengingat",
+ "hatirlatici.baslik": "Pengingat default",
  "hatirlatici.aciklama": "Berapa lama sebelum janji temu kamu ingin diberi tahu? Notifikasi dijadwalkan di ponsel dan tetap muncul saat aplikasi tertutup.",
  "hatirlatici.kapali": "Mati",
  "hatirlatici.dk": "{n} mnt sebelumnya",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Notifikasi diblokir. Aktifkan di pengaturan ponsel.",
  "bildirim.baslik": "Pengingat",
  "bildirim.saat_gosterim": "Pukul {saat}",
- "bildirim.kanal": "Pengingat janji temu"
+ "bildirim.kanal": "Pengingat janji temu",
+ "plan.hatirla": "Ingatkan"
 }

@@ -9,7 +9,8 @@ class Db {
 CREATE TABLE randevu(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tur TEXT, baslik TEXT, baslangic TEXT NOT NULL, sure_dk INTEGER,
-  musteri_id INTEGER, mulk_id INTEGER, yer TEXT, notlar TEXT, yapildi INTEGER
+  musteri_id INTEGER, mulk_id INTEGER, yer TEXT, notlar TEXT, yapildi INTEGER,
+  hatirlat_dk INTEGER
 )''';
 
   /// Sık sorgulanan sütunlar için indeksler. `IF NOT EXISTS` olduğundan her açılışta güvenle
@@ -38,13 +39,14 @@ CREATE TABLE randevu(
     final dbPath = path ?? p.join(await getDatabasesPath(), 'emlak.db');
     final d = await openDatabase(
       dbPath,
-      version: 7,
+      version: 8,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_fiyat REAL');
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_tarih TEXT');
         }
         if (oldVersion < 3) {
+          // Yeni şema zaten hatirlat_dk içerir; 8. sürüm adımı yalnızca 3+ sürümlerden gelenlere uygulanır.
           await db.execute(_randevuTablosu);
         }
         if (oldVersion < 4) {
@@ -52,6 +54,10 @@ CREATE TABLE randevu(
         }
         if (oldVersion < 5) {
           await db.execute("ALTER TABLE mulk ADD COLUMN fotolar TEXT DEFAULT '[]'");
+        }
+        if (oldVersion >= 3 && oldVersion < 8) {
+          // 3. sürümden beri var olan randevu tablosuna randevu başına hatırlatma süresi eklenir.
+          await db.execute('ALTER TABLE randevu ADD COLUMN hatirlat_dk INTEGER');
         }
         if (oldVersion < 7) {
           await db.execute("ALTER TABLE mulk ADD COLUMN videolar TEXT DEFAULT '[]'");

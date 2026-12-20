@@ -38,6 +38,15 @@ void main() {
     expect(p.first.baslik, 'Ara');
   });
 
+  test('randevuya özel süre varsayılanı geçersiz kılar, 0 kapatır', () {
+    final t = DateTime(2026, 12, 22, 10, 0);
+    final ozel = r(1, t)..hatirlatDk = 1440;
+    final kapali = r(2, t)..hatirlatDk = 0;
+    final p = Bildirimler.plan([ozel, kapali], [], 60, simdi);
+    expect(p.length, 1);
+    expect(p.first.zaman, DateTime(2026, 12, 21, 10, 0));
+  });
+
   test('en fazla 60 bildirim', () {
     final liste = [for (var i = 1; i <= 100; i++) r(i, DateTime(2026, 12, 25).add(Duration(hours: i)))];
     expect(Bildirimler.plan(liste, [], 15, simdi).length, 60);

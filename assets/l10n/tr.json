@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "Şirket bilgilerinle",
  "plan.sonraki_hafta": "Sonraki hafta",
  "plan.sunum_pdf_ve_ilan_metni": "Sunum PDF ve ilan metni",
- "plan.sure": "Süre",
+ "plan.sure": "Randevu süresi",
  "plan.suresi_gecti": "Süresi geçti",
  "plan.tamamlandi": "Tamamlandı",
  "plan.yarin_ad": "Yarın · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Cihaz ayarı",
  "tema.aydinlik": "Aydınlık",
  "tema.karanlik": "Karanlık",
- "hatirlatici.baslik": "Hatırlatıcılar",
+ "hatirlatici.baslik": "Varsayılan hatırlatma",
  "hatirlatici.aciklama": "Randevudan ne kadar önce bildirim almak istersin? Bildirimler telefonda çalışır, uygulama kapalıyken de gelir.",
  "hatirlatici.kapali": "Kapalı",
  "hatirlatici.dk": "{n} dk önce",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Bildirim izni kapalı. Telefon ayarlarından uygulama bildirimlerini aç.",
  "bildirim.baslik": "Hatırlatma",
  "bildirim.saat_gosterim": "Saat {saat}",
- "bildirim.kanal": "Randevu hatırlatmaları"
+ "bildirim.kanal": "Randevu hatırlatmaları",
+ "plan.hatirla": "Hatırlat"
 }

@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "З даними вашої компанії",
  "plan.sonraki_hafta": "Наступний тиждень",
  "plan.sunum_pdf_ve_ilan_metni": "PDF-презентація та текст оголошення",
- "plan.sure": "Тривалість",
+ "plan.sure": "Тривалість зустрічі",
  "plan.suresi_gecti": "Прострочено",
  "plan.tamamlandi": "Завершено",
  "plan.yarin_ad": "Завтра · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Як на пристрої",
  "tema.aydinlik": "Світла",
  "tema.karanlik": "Темна",
- "hatirlatici.baslik": "Нагадування",
+ "hatirlatici.baslik": "Нагадування за замовчуванням",
  "hatirlatici.aciklama": "За скільки часу до зустрічі надсилати сповіщення? Сповіщення плануються на телефоні й приходять, навіть коли застосунок закрито.",
  "hatirlatici.kapali": "Вимкнено",
  "hatirlatici.dk": "За {n} хв",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Сповіщення заблоковано. Увімкни їх у налаштуваннях телефона.",
  "bildirim.baslik": "Нагадування",
  "bildirim.saat_gosterim": "О {saat}",
- "bildirim.kanal": "Нагадування про зустрічі"
+ "bildirim.kanal": "Нагадування про зустрічі",
+ "plan.hatirla": "Нагадати"
 }

@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "با اطلاعات شرکت شما",
  "plan.sonraki_hafta": "هفتهٔ بعد",
  "plan.sunum_pdf_ve_ilan_metni": "PDF ارائه و متن آگهی",
- "plan.sure": "مدت",
+ "plan.sure": "مدت قرار",
  "plan.suresi_gecti": "با تأخیر",
  "plan.tamamlandi": "تکمیل‌شده",
  "plan.yarin_ad": "فردا · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "تنظیم دستگاه",
  "tema.aydinlik": "روشن",
  "tema.karanlik": "تیره",
- "hatirlatici.baslik": "یادآوری‌ها",
+ "hatirlatici.baslik": "یادآوری پیش‌فرض",
  "hatirlatici.aciklama": "چه مدت قبل از قرار می‌خواهی اعلان بگیری؟ اعلان‌ها روی گوشی زمان‌بندی می‌شوند و حتی وقتی برنامه بسته است می‌رسند.",
  "hatirlatici.kapali": "خاموش",
  "hatirlatici.dk": "{n} دقیقه قبل",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "اعلان‌ها مسدود است. آن‌ها را در تنظیمات گوشی روشن کن.",
  "bildirim.baslik": "یادآوری",
  "bildirim.saat_gosterim": "ساعت {saat}",
- "bildirim.kanal": "یادآوری قرارها"
+ "bildirim.kanal": "یادآوری قرارها",
+ "plan.hatirla": "یادآوری"
 }

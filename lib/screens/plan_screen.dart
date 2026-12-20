@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
+import '../bildirim.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -342,6 +343,8 @@ class _RandevuFormuState extends State<RandevuFormu> {
   late int _sure = widget.mevcut?.sureDk ?? 60;
   late int? _musteri = widget.mevcut?.musteriId;
   late int? _mulk = widget.mevcut?.mulkId;
+  // Yeni randevuda Profil'deki varsayılan seçili gelir; kaydedilen değer randevuya özeldir.
+  late int _hatirla = widget.mevcut?.hatirlatDk ?? context.read<AppState>().hatirlatmaDk;
 
   static const _sureler = [15, 30, 45, 60, 90, 120, 180];
 
@@ -376,6 +379,7 @@ class _RandevuFormuState extends State<RandevuFormu> {
       ..baslik = _baslik.text.trim()
       ..baslangic = DateTime(_tarih.year, _tarih.month, _tarih.day, _saat.hour, _saat.minute)
       ..sureDk = _sure
+      ..hatirlatDk = _hatirla
       ..musteriId = _musteri
       ..mulkId = _mulk
       ..yer = _yer.text.trim()
@@ -452,6 +456,19 @@ class _RandevuFormuState extends State<RandevuFormu> {
                       child: Text(d < 60 ? L.t('plan.n_dk', {'n': d}) : (d % 60 == 0 ? L.t('plan.n_saat', {'n': d ~/ 60}) : L.t('plan.n_saat_dk', {'s': d ~/ 60, 'd': d % 60})))),
               ],
               onChanged: (v) => setState(() => _sure = v ?? 60),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              value: Bildirimler.secenekler.contains(_hatirla) ? _hatirla : Bildirimler.varsayilanDk,
+              decoration: InputDecoration(
+                  labelText: L.t('plan.hatirla'),
+                  prefixIcon: const Icon(Icons.notifications_active_outlined),
+                  border: const OutlineInputBorder()),
+              items: [
+                for (final dk in Bildirimler.secenekler)
+                  DropdownMenuItem(value: dk, child: Text(Bildirimler.etiket(dk))),
+              ],
+              onChanged: (v) => setState(() => _hatirla = v ?? Bildirimler.varsayilanDk),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int?>(

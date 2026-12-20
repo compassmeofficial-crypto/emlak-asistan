@@ -193,7 +193,7 @@ class AppState extends ChangeNotifier {
     }
     await load();
     // İlk randevuda bildirim izni sorulur; sonra bir daha rahatsız edilmez.
-    if (ayar['bildirim_izin_soruldu'] != '1' && hatirlatmaDk > 0) {
+    if (ayar['bildirim_izin_soruldu'] != '1' && (r.hatirlatDk ?? hatirlatmaDk) > 0) {
       await setAyar('bildirim_izin_soruldu', '1');
       if (await Bildirimler.izinIste()) {
         await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk);

@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "Mit Ihren Firmendaten",
  "plan.sonraki_hafta": "Nächste Woche",
  "plan.sunum_pdf_ve_ilan_metni": "Präsentations-PDF und Inseratstext",
- "plan.sure": "Dauer",
+ "plan.sure": "Termindauer",
  "plan.suresi_gecti": "Überfällig",
  "plan.tamamlandi": "Erledigt",
  "plan.yarin_ad": "Morgen · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Geräteeinstellung",
  "tema.aydinlik": "Hell",
  "tema.karanlik": "Dunkel",
- "hatirlatici.baslik": "Erinnerungen",
+ "hatirlatici.baslik": "Standard-Erinnerung",
  "hatirlatici.aciklama": "Wie lange vor einem Termin möchtest du benachrichtigt werden? Die Benachrichtigungen laufen auf deinem Telefon und kommen auch bei geschlossener App.",
  "hatirlatici.kapali": "Aus",
  "hatirlatici.dk": "{n} Min. vorher",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Benachrichtigungen sind blockiert. Aktiviere sie in den Telefoneinstellungen.",
  "bildirim.baslik": "Erinnerung",
  "bildirim.saat_gosterim": "Um {saat} Uhr",
- "bildirim.kanal": "Terminerinnerungen"
+ "bildirim.kanal": "Terminerinnerungen",
+ "plan.hatirla": "Erinnern"
 }

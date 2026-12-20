@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "Με τα στοιχεία της εταιρείας σας",
  "plan.sonraki_hafta": "Επόμενη εβδομάδα",
  "plan.sunum_pdf_ve_ilan_metni": "PDF παρουσίασης και κείμενο αγγελίας",
- "plan.sure": "Διάρκεια",
+ "plan.sure": "Διάρκεια ραντεβού",
  "plan.suresi_gecti": "Καθυστερημένο",
  "plan.tamamlandi": "Ολοκληρώθηκε",
  "plan.yarin_ad": "Αύριο · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Ρύθμιση συσκευής",
  "tema.aydinlik": "Φωτεινό",
  "tema.karanlik": "Σκούρο",
- "hatirlatici.baslik": "Υπενθυμίσεις",
+ "hatirlatici.baslik": "Προεπιλεγμένη υπενθύμιση",
  "hatirlatici.aciklama": "Πόσο νωρίς πριν από ένα ραντεβού θέλεις ειδοποίηση; Οι ειδοποιήσεις προγραμματίζονται στο τηλέφωνο και φτάνουν ακόμη και με κλειστή την εφαρμογή.",
  "hatirlatici.kapali": "Ανενεργό",
  "hatirlatici.dk": "{n} λεπτά πριν",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Οι ειδοποιήσεις είναι αποκλεισμένες. Ενεργοποίησέ τες στις ρυθμίσεις του τηλεφώνου.",
  "bildirim.baslik": "Υπενθύμιση",
  "bildirim.saat_gosterim": "Στις {saat}",
- "bildirim.kanal": "Υπενθυμίσεις ραντεβού"
+ "bildirim.kanal": "Υπενθυμίσεις ραντεβού",
+ "plan.hatirla": "Υπενθύμιση"
 }

@@ -448,6 +448,7 @@ class Randevu {
     this.yer = '',
     this.notlar = '',
     this.yapildi = false,
+    this.hatirlatDk,
   });
 
   int? id;
@@ -458,6 +459,9 @@ class Randevu {
   int? musteriId, mulkId;
   String yer, notlar;
   bool yapildi;
+
+  /// Başlangıçtan kaç dakika önce bildirim gelsin; 0 = kapalı, null = Profil'deki varsayılan.
+  int? hatirlatDk;
 
   DateTime get bitis => baslangic.add(Duration(minutes: sureDk));
   RandevuTuru get turBilgi => RandevuTuru.bul(tur);
@@ -476,6 +480,7 @@ class Randevu {
         'yer': yer,
         'notlar': notlar,
         'yapildi': _i(yapildi),
+        'hatirlat_dk': hatirlatDk,
       };
 
   factory Randevu.fromMap(Map<String, Object?> m) => Randevu(
@@ -489,6 +494,7 @@ class Randevu {
         yer: (m['yer'] as String?) ?? '',
         notlar: (m['notlar'] as String?) ?? '',
         yapildi: _b(m['yapildi']),
+        hatirlatDk: m['hatirlat_dk'] as int?,
       );
 
   static bool ayniGun(DateTime a, DateTime b) =>

@@ -420,7 +420,7 @@
  "plan.sirket_bilgilerinle": "Z danymi Twojej firmy",
  "plan.sonraki_hafta": "Następny tydzień",
  "plan.sunum_pdf_ve_ilan_metni": "PDF prezentacji i tekst ogłoszenia",
- "plan.sure": "Czas trwania",
+ "plan.sure": "Czas trwania spotkania",
  "plan.suresi_gecti": "Spóźnione",
  "plan.tamamlandi": "Ukończone",
  "plan.yarin_ad": "Jutro · {ad}",
@@ -782,7 +782,7 @@
  "tema.sistem": "Ustawienie urządzenia",
  "tema.aydinlik": "Jasny",
  "tema.karanlik": "Ciemny",
- "hatirlatici.baslik": "Przypomnienia",
+ "hatirlatici.baslik": "Domyślne przypomnienie",
  "hatirlatici.aciklama": "Ile czasu przed spotkaniem chcesz dostać powiadomienie? Powiadomienia są planowane w telefonie i przychodzą także przy zamkniętej aplikacji.",
  "hatirlatici.kapali": "Wyłączone",
  "hatirlatici.dk": "{n} min przed",
@@ -791,5 +791,6 @@
  "hatirlatici.izin_yok": "Powiadomienia są zablokowane. Włącz je w ustawieniach telefonu.",
  "bildirim.baslik": "Przypomnienie",
  "bildirim.saat_gosterim": "O {saat}",
- "bildirim.kanal": "Przypomnienia o spotkaniach"
+ "bildirim.kanal": "Przypomnienia o spotkaniach",
+ "plan.hatirla": "Przypomnij"
 }
