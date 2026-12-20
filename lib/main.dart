@@ -349,23 +349,26 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final iskelet = Scaffold(
-      body: Filigran(
-        child: KitapCevirici(
-          index: _index,
-          onChanged: (i) => setState(() => _index = i),
-          // Turda sekme geçişleri anında olsun, hedef kutuları animasyonla kaymasın.
-          kaydirma: !_turAcik,
-          animasyon: !_turAcik,
-          zemin: Renk.zemin,
-          children: [
-            for (var i = 0; i < _pages.length; i++)
-              SekmeGorunurlugu(
+      body: KitapCevirici(
+        index: _index,
+        onChanged: (i) => setState(() => _index = i),
+        // Turda sekme geçişleri anında olsun, hedef kutuları animasyonla kaymasın.
+        kaydirma: !_turAcik,
+        animasyon: !_turAcik,
+        zemin: Renk.zemin,
+        children: [
+          for (var i = 0; i < _pages.length; i++)
+            // Logo ve boş-ekran yazısı her sayfanın kendi zeminindedir: sayfayla birlikte çevrilir,
+            // sekme değişince geç gelmez.
+            Filigran(
+              sayfaZemini: true,
+              child: SekmeGorunurlugu(
                 aktif: i == _index,
                 // Dil değişince const sayfalar eski metinle kalmasın.
                 child: KeyedSubtree(key: ValueKey('${L.kod}-$i'), child: _pages[i]),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
       bottomNavigationBar: MediaQuery(
         // Sistem yazı boyutu büyük olsa da sekme adları tek satırda kalsın.

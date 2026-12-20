@@ -61,4 +61,29 @@ void main() {
     await tester.pump();
     expect(metinOpaklik(), 0);
   });
+
+  testWidgets('sayfa zemininde her sayfa kendi yazısını taşır (görünür olmasa da)', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Stack(children: [
+          Positioned.fill(
+            child: Filigran(
+              sayfaZemini: true,
+              child: SekmeGorunurlugu(aktif: false, child: const BosEkran('Arkadaki sayfa yazısı')),
+            ),
+          ),
+          Positioned.fill(
+            child: Filigran(
+              sayfaZemini: true,
+              child: SekmeGorunurlugu(aktif: true, child: const BosEkran('Öndeki sayfa yazısı')),
+            ),
+          ),
+        ]),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Arkadaki sayfa yazısı'), findsOneWidget);
+    expect(find.text('Öndeki sayfa yazısı'), findsOneWidget);
+  });
 }
