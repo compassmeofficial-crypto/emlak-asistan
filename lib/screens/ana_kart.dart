@@ -145,6 +145,20 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Profil düğmesi selamın soluna alındı: sağ üstteki güneş/emblem animasyonuyla çakışmasın.
+              if (widget.onProfil != null) ...[
+                IconButton(
+                  key: widget.profilAnahtari,
+                  tooltip: L.t('ana_kart.profil'),
+                  onPressed: widget.onProfil,
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.10),
+                    foregroundColor: _altinAcik,
+                  ),
+                  icon: const Icon(Icons.person_outline),
+                ),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,17 +177,6 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   ],
                 ),
               ),
-              if (widget.onProfil != null)
-                IconButton(
-                  key: widget.profilAnahtari,
-                  tooltip: L.t('ana_kart.profil'),
-                  onPressed: widget.onProfil,
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.10),
-                    foregroundColor: _altinAcik,
-                  ),
-                  icon: const Icon(Icons.person_outline),
-                ),
             ],
           ),
           const SizedBox(height: 14),
