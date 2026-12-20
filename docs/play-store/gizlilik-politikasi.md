@@ -10,7 +10,7 @@ Geliştirici / Developer: [RAINA KARA — ad soyad veya şirket unvanı yazılac
 
 **Verileriniz cihazınızda kalır.** Compass Pro; mülk, müşteri, randevu, değerleme, fotoğraf ve video kayıtlarınızı yalnızca telefonunuzda, uygulamanın kendi alanında saklar. Bu bilgiler bize veya üçüncü kişilere gönderilmez. Hesap açmanız gerekmez, biz kullanıcı hesabı veya kişisel veri tutmayız.
 
-**İzinler.** Uygulama bildirim izni ister (randevu hatırlatmaları için, telefonunuzda yerel olarak çalışır) ve internete erişir. Fotoğraf ve video çekimi telefonunuzun kamera uygulamasıyla yapılır; uygulama kamera, konum veya rehber izni istemez. Depolama için "tüm dosyalara erişim" izni yalnızca otomatik yedek içindir: kayıtlarınız, fotoğraflarınız ve videolarınız telefonunuzdaki CompassPro klasörüne yazılır, uygulama silinip yeniden kurulunca geri yüklenebilir. Bu dosyalar cihazınızdan çıkmaz.
+**İzinler.** Uygulama bildirim izni ister (randevu hatırlatmaları için, telefonunuzda yerel olarak çalışır) ve internete erişir. Fotoğraf ve video çekimi telefonunuzun kamera uygulamasıyla yapılır ve çekilenler telefonunuzun galerisinde "Compass Pro" albümüne de kaydedilir; uygulama kamera, konum veya rehber izni istemez. Depolama için "tüm dosyalara erişim" izni yalnızca otomatik yedek içindir: kayıtlarınız, fotoğraflarınız ve videolarınız telefonunuzdaki CompassPro klasörüne yazılır, uygulama silinip yeniden kurulunca geri yüklenebilir. Bu dosyalar cihazınızdan çıkmaz.
 
 **İnternet kullanımı.** Uygulama şu hizmetlerden içerik yükler: harita karoları (OpenStreetMap ve Esri World Imagery), sekme başlıklarındaki fotoğraflar (Unsplash). Bu hizmetler harita ve görsel isteği sırasında IP adresinizi görebilir; kendi gizlilik politikalarına tabidir. Uygulama bu isteklere kişisel verilerinizi eklemez.
 
@@ -28,7 +28,7 @@ Geliştirici / Developer: [RAINA KARA — ad soyad veya şirket unvanı yazılac
 
 **Your data stays on your device.** Compass Pro stores your properties, clients, appointments, valuations, photos and videos only on your phone, inside the app's own storage. This data is not sent to us or to third parties. No account is required and we do not hold user accounts or personal data.
 
-**Permissions.** The app asks for notification permission (for appointment reminders, scheduled locally on your phone) and uses the internet. Photos and videos are taken with your phone's camera app; the app does not request camera, location or contacts permissions. The "all files access" permission is used only for the automatic backup: your records, photos and videos are written to the CompassPro folder on your phone and can be restored after reinstalling. These files never leave your device.
+**Permissions.** The app asks for notification permission (for appointment reminders, scheduled locally on your phone) and uses the internet. Photos and videos are taken with your phone's camera app and are also saved to a "Compass Pro" album in your gallery; the app does not request camera, location or contacts permissions. The "all files access" permission is used only for the automatic backup: your records, photos and videos are written to the CompassPro folder on your phone and can be restored after reinstalling. These files never leave your device.
 
 **Internet use.** The app loads content from: map tiles (OpenStreetMap and Esri World Imagery) and header photos (Unsplash). These services may see your IP address when serving map and image requests and are governed by their own privacy policies. The app does not add your personal data to these requests.
 
