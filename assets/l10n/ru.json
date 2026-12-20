@@ -792,5 +792,6 @@
  "bildirim.baslik": "Напоминание",
  "bildirim.saat_gosterim": "В {saat}",
  "bildirim.kanal": "Напоминания о встречах",
- "plan.hatirla": "Напомнить"
+ "plan.hatirla": "Напомнить",
+ "paywall.aboneligi_yonet": "Управление подпиской"
 }

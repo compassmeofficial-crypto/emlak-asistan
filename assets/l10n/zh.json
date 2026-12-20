@@ -792,5 +792,6 @@
  "bildirim.baslik": "提醒",
  "bildirim.saat_gosterim": "时间 {saat}",
  "bildirim.kanal": "预约提醒",
- "plan.hatirla": "提醒我"
+ "plan.hatirla": "提醒我",
+ "paywall.aboneligi_yonet": "管理订阅"
 }

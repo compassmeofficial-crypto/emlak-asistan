@@ -792,5 +792,6 @@
  "bildirim.baslik": "알림",
  "bildirim.saat_gosterim": "{saat}",
  "bildirim.kanal": "약속 알림",
- "plan.hatirla": "알림"
+ "plan.hatirla": "알림",
+ "paywall.aboneligi_yonet": "구독 관리"
 }

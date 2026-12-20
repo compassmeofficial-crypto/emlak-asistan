@@ -792,5 +792,6 @@
  "bildirim.baslik": "Reminder",
  "bildirim.saat_gosterim": "At {saat}",
  "bildirim.kanal": "Appointment reminders",
- "plan.hatirla": "Remind me"
+ "plan.hatirla": "Remind me",
+ "paywall.aboneligi_yonet": "Manage subscription"
 }

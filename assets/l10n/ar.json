@@ -792,5 +792,6 @@
  "bildirim.baslik": "تذكير",
  "bildirim.saat_gosterim": "في {saat}",
  "bildirim.kanal": "تذكيرات المواعيد",
- "plan.hatirla": "ذكّرني"
+ "plan.hatirla": "ذكّرني",
+ "paywall.aboneligi_yonet": "إدارة الاشتراك"
 }

@@ -792,5 +792,6 @@
  "bildirim.baslik": "Lembrete",
  "bildirim.saat_gosterim": "Às {saat}",
  "bildirim.kanal": "Lembretes de compromissos",
- "plan.hatirla": "Lembrar-me"
+ "plan.hatirla": "Lembrar-me",
+ "paywall.aboneligi_yonet": "Gerenciar assinatura"
 }

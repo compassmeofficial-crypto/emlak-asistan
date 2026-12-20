@@ -792,5 +792,6 @@
  "bildirim.baslik": "Recordatorio",
  "bildirim.saat_gosterim": "A las {saat}",
  "bildirim.kanal": "Recordatorios de citas",
- "plan.hatirla": "Recordarme"
+ "plan.hatirla": "Recordarme",
+ "paywall.aboneligi_yonet": "Administrar suscripción"
 }

@@ -792,5 +792,6 @@
  "bildirim.baslik": "Нагадування",
  "bildirim.saat_gosterim": "О {saat}",
  "bildirim.kanal": "Нагадування про зустрічі",
- "plan.hatirla": "Нагадати"
+ "plan.hatirla": "Нагадати",
+ "paywall.aboneligi_yonet": "Керувати підпискою"
 }

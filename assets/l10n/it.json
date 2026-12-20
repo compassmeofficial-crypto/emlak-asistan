@@ -792,5 +792,6 @@
  "bildirim.baslik": "Promemoria",
  "bildirim.saat_gosterim": "Alle {saat}",
  "bildirim.kanal": "Promemoria appuntamenti",
- "plan.hatirla": "Ricordamelo"
+ "plan.hatirla": "Ricordamelo",
+ "paywall.aboneligi_yonet": "Gestisci abbonamento"
 }

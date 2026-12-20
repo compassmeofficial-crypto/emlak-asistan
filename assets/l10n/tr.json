@@ -792,5 +792,6 @@
  "bildirim.baslik": "Hatırlatma",
  "bildirim.saat_gosterim": "Saat {saat}",
  "bildirim.kanal": "Randevu hatırlatmaları",
- "plan.hatirla": "Hatırlat"
+ "plan.hatirla": "Hatırlat",
+ "paywall.aboneligi_yonet": "Aboneliği yönet"
 }

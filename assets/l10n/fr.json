@@ -792,5 +792,6 @@
  "bildirim.baslik": "Rappel",
  "bildirim.saat_gosterim": "À {saat}",
  "bildirim.kanal": "Rappels de rendez-vous",
- "plan.hatirla": "Me rappeler"
+ "plan.hatirla": "Me rappeler",
+ "paywall.aboneligi_yonet": "Gérer l'abonnement"
 }

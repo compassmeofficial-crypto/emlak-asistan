@@ -792,5 +792,6 @@
  "bildirim.baslik": "रिमाइंडर",
  "bildirim.saat_gosterim": "समय {saat}",
  "bildirim.kanal": "अपॉइंटमेंट रिमाइंडर",
- "plan.hatirla": "याद दिलाएँ"
+ "plan.hatirla": "याद दिलाएँ",
+ "paywall.aboneligi_yonet": "सदस्यता प्रबंधित करें"
 }

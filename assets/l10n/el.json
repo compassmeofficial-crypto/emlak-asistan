@@ -792,5 +792,6 @@
  "bildirim.baslik": "Υπενθύμιση",
  "bildirim.saat_gosterim": "Στις {saat}",
  "bildirim.kanal": "Υπενθυμίσεις ραντεβού",
- "plan.hatirla": "Υπενθύμιση"
+ "plan.hatirla": "Υπενθύμιση",
+ "paywall.aboneligi_yonet": "Διαχείριση συνδρομής"
 }

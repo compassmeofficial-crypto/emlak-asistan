@@ -792,5 +792,6 @@
  "bildirim.baslik": "Pengingat",
  "bildirim.saat_gosterim": "Pukul {saat}",
  "bildirim.kanal": "Pengingat janji temu",
- "plan.hatirla": "Ingatkan"
+ "plan.hatirla": "Ingatkan",
+ "paywall.aboneligi_yonet": "Kelola langganan"
 }

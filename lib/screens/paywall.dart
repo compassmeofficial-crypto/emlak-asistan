@@ -108,6 +108,15 @@ class _Paywall extends StatelessWidget {
                 child: Text(L.t('paywall.satin_alimlari_geri_yukle')),
               ),
             ),
+            Center(
+              child: TextButton(
+                onPressed: () => openUri(
+                    context,
+                    Uri.parse(
+                        'https://play.google.com/store/account/subscriptions?package=com.compasspro.app')),
+                child: Text(L.t('paywall.aboneligi_yonet')),
+              ),
+            ),
             const SizedBox(height: 4),
             Text(
               L.t('paywall.abonelik_google_play_hesabinizdan_'),

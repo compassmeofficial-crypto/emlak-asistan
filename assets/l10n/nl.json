@@ -792,5 +792,6 @@
  "bildirim.baslik": "Herinnering",
  "bildirim.saat_gosterim": "Om {saat}",
  "bildirim.kanal": "Afspraakherinneringen",
- "plan.hatirla": "Herinner me"
+ "plan.hatirla": "Herinner me",
+ "paywall.aboneligi_yonet": "Abonnement beheren"
 }

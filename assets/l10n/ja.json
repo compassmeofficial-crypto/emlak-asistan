@@ -792,5 +792,6 @@
  "bildirim.baslik": "リマインダー",
  "bildirim.saat_gosterim": "{saat}",
  "bildirim.kanal": "予定のリマインダー",
- "plan.hatirla": "通知"
+ "plan.hatirla": "通知",
+ "paywall.aboneligi_yonet": "定期購入を管理"
 }

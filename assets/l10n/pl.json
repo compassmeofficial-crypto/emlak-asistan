@@ -792,5 +792,6 @@
  "bildirim.baslik": "Przypomnienie",
  "bildirim.saat_gosterim": "O {saat}",
  "bildirim.kanal": "Przypomnienia o spotkaniach",
- "plan.hatirla": "Przypomnij"
+ "plan.hatirla": "Przypomnij",
+ "paywall.aboneligi_yonet": "Zarządzaj subskrypcją"
 }
