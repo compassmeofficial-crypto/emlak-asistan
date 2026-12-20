@@ -129,7 +129,7 @@ class _KitapCeviriciState extends State<KitapCevirici> with SingleTickerProvider
       await _gorselAl(ilk);
       if (!mounted || _hedef != hedef) return;
     }
-    final ms = (460 + 90 * math.min(fark, 3.0)) * 1.25;
+    final ms = (460 + 90 * math.min(fark, 3.0)) * 1.5625;
     _c.animateTo(hedef.toDouble(),
         duration: Duration(milliseconds: ms.round()), curve: Curves.easeInOutCubic);
   }
@@ -166,7 +166,7 @@ class _KitapCeviriciState extends State<KitapCevirici> with SingleTickerProvider
       _gorselleriBosalt();
     } else {
       _c.animateTo(h.toDouble(),
-          duration: Duration(milliseconds: ((300 + 260 * fark) * 1.25).round()), curve: Curves.easeOutCubic);
+          duration: Duration(milliseconds: ((300 + 260 * fark) * 1.5625).round()), curve: Curves.easeOutCubic);
     }
     if (h != widget.index) widget.onChanged(h);
   }
