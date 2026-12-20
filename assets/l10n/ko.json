@@ -568,7 +568,7 @@
  "today.saati_gecti": "시간이 지났습니다",
  "today.suresi_doldu": "만료됨",
  "today.yetki_suresi_dolacaklar": "곧 종료되는 계약",
- "today.yetkisi_biten": "계약이 만료되었습니다",
+ "today.yetkisi_biten": "만료 예정 계약",
  "tools.alan_ve_birim_fiyat": "면적과 제곱미터당 가격",
  "tools.alici_ve_satici_icin_harc": "매수인과 매도인의 부대비용 및 총비용",
  "tools.araclar": "도구",

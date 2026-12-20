@@ -208,26 +208,31 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   bool _turAcik = false;
   // İlk açılışta karşılama sayfaları gelene kadar ana ekran görünmesin.
-  late bool _acilisKapak = widget.turBaslat;
+  late bool _acilisKapak = widget.turBaslat && !_turBuOturumdaBitti;
+
+  // Dil değişince HomeShell yeniden kurulur; karşılama ve açılış sorusu aynı oturumda tekrar çıkmasın.
+  static bool _turBuOturumdaBitti = false;
+  static bool _acilisSorusuSoruldu = false;
   final _navAnahtari = GlobalKey(debugLabel: 'alt-menu');
 
   @override
   void initState() {
     super.initState();
     turIstegi.addListener(_turuBaslat);
-    if (widget.turBaslat) {
+    if (widget.turBaslat && !_turBuOturumdaBitti) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
     }
-    unawaited(_acilisSorusu());
+    if (!_acilisSorusuSoruldu) unawaited(_acilisSorusu());
   }
 
   /// Karşılama/tur bittikten sonra: ilk açılışta saklama bilgisi, sonraki girişlerde yedek sorusu.
   Future<void> _acilisSorusu() async {
-    for (var i = 0; i < 180 && mounted && (_turAcik || _acilisKapak); i++) {
+    while (mounted && (_turAcik || _acilisKapak)) {
       await Future<void>.delayed(const Duration(seconds: 1));
     }
     await Future<void>.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
+    if (!mounted || _acilisSorusuSoruldu) return;
+    _acilisSorusuSoruldu = true;
     final s = context.read<AppState>();
     if (s.ayar['yedek_bilgi_goruldu'] != '1') {
       await s.setAyar('yedek_bilgi_goruldu', '1');
@@ -270,6 +275,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _turuKapat() {
+    _turBuOturumdaBitti = true;
     setState(() {
       _turAcik = false;
       _index = 0;
