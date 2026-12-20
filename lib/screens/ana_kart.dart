@@ -9,6 +9,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../doviz.dart';
 import '../theme.dart';
+import '../widgets.dart' show openUri;
 import 'gokyuzu.dart';
 
 const _altinAcik = Color(0xFFFBE9B0);
@@ -291,7 +292,11 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     const kalin = TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600);
-    return Container(
+    // Dokununca kurların alındığı kaynak sitesi açılır.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => openUri(context, Uri.parse(Doviz.kaynakSitesi)),
+      child: Container(
       height: 44,
       padding: const EdgeInsets.only(left: 12),
       decoration: BoxDecoration(
@@ -352,6 +357,7 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
           ),
         ],
       ),
+    ),
     );
   }
 }

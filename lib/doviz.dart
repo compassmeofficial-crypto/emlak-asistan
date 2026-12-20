@@ -47,6 +47,9 @@ class Doviz {
   /// Bir önceki anlık güncellemedeki kurlar (paneldeki yön okları için).
   static Map<String, double> oncekiKurlar = {};
   static String kurTarihi = '';
+
+  /// Kurların en son alındığı kaynağın sitesi (paneline dokununca açılır).
+  static String kaynakSitesi = 'https://finans.truncgil.com/';
   static String secili = 'TRY';
 
   static bool get yabanciMod => secili != 'TRY' && kurlar[secili] != null;
@@ -122,7 +125,10 @@ class Doviz {
       for (final adres in anlikAdresleri) {
         final metin = await _getir(adres);
         if (metin != null) m = truncgilCoz(metin);
-        if (m['USD'] != null) break;
+        if (m['USD'] != null) {
+          kaynakSitesi = 'https://finans.truncgil.com/';
+          break;
+        }
       }
       if (m['USD'] == null) {
         final sonuc = await Future.wait([
@@ -130,6 +136,7 @@ class Doviz {
             _getir(yahooAdresi(b)).then((t) => MapEntry(b, t == null ? null : yahooCoz(t))),
         ]);
         m = {for (final e in sonuc) if (e.value != null) e.key: e.value!};
+        if (m['USD'] != null) kaynakSitesi = 'https://finance.yahoo.com/quote/USDTRY=X/';
       }
       if (m['USD'] != null) {
         if (anlikZaman != null) oncekiKurlar = Map.of(kurlar);
@@ -204,13 +211,17 @@ class Doviz {
       if (c.$1['USD'] != null) {
         m = c.$1;
         tarih = 'TCMB ${c.$2}';
+        kaynakSitesi = 'https://www.tcmb.gov.tr/kurlar/today.xml';
       }
     }
     if (m.isEmpty) {
       final j = await _getir(yedekAdres);
       if (j != null) {
         m = yedekCoz(j);
-        if (m.isNotEmpty) tarih = 'ExchangeRate-API';
+        if (m.isNotEmpty) {
+          tarih = 'ExchangeRate-API';
+          kaynakSitesi = 'https://www.exchangerate-api.com/';
+        }
       }
     }
     if (m['USD'] == null) return;
