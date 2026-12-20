@@ -14,6 +14,18 @@ import '../widgets.dart';
 
 DateTime _gunBasi(DateTime d) => DateTime(d.year, d.month, d.day);
 
+/// Randevuyu Google Takvim'e ekleme bağlantısı (izin gerektirmez; takvim uygulaması ya da tarayıcı açılır).
+Uri takvimBaglantisi(Randevu r) {
+  String z(DateTime d) => DateFormat("yyyyMMdd'T'HHmmss'Z'", 'en').format(d.toUtc());
+  return Uri.https('calendar.google.com', '/calendar/render', {
+    'action': 'TEMPLATE',
+    'text': r.gorunenBaslik,
+    'dates': '${z(r.baslangic)}/${z(r.bitis)}',
+    if (r.yer.trim().isNotEmpty) 'location': r.yer.trim(),
+    if (r.notlar.trim().isNotEmpty) 'details': r.notlar.trim(),
+  });
+}
+
 /// Ajanda: hafta şeridi + seçili günün zaman çizgisi.
 class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key});
@@ -490,6 +502,15 @@ class _RandevuFormuState extends State<RandevuFormu> {
             const SizedBox(height: 12),
             textField(_yer, L.t('plan.yer_adres_ofis_tapu_mudurlugu')),
             textField(_not, L.t('plan.not'), lines: 2),
+            if (!yeni)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => openUri(context, takvimBaglantisi(widget.mevcut!)),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: Text(L.t('plan.takvime_ekle')),
+                ),
+              ),
             Row(
               children: [
                 if (!yeni)

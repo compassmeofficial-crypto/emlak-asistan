@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'calculators_screen.dart';
+import 'gelir_screen.dart';
 import 'kfe_screen.dart';
 import 'map_screen.dart';
 import 'valuation_screen.dart';
@@ -64,6 +65,8 @@ class ToolsScreen extends StatelessWidget {
           arac(Icons.trending_up_rounded, L.t('tools.konut_fiyat_trendi'),
               L.t('tools.tcmb_konut_fiyat_endeksi_turkiye'),
               const KfeScreen(), Color(0xFF7B5CE0), Color(0xFFA98BFF)),
+          arac(Icons.payments_rounded, L.t('gelir.baslik'), L.t('gelir.aciklama_arac'),
+              const GelirScreen(), Color(0xFF1E9E5A), Color(0xFF4CD18A)),
           const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),

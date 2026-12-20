@@ -38,6 +38,7 @@ class AppState extends ChangeNotifier {
   String get adSoyad => ayar['ad'] ?? '';
   String get ofis => ayar['ofis'] ?? '';
   String get telefon => ayar['telefon'] ?? '';
+  String get yetkiNo => ayar['yetki_no'] ?? '';
 
   Future<void> load() async {
     mulkler = (await db.all('mulk', orderBy: 'id DESC')).map(Mulk.fromMap).toList();

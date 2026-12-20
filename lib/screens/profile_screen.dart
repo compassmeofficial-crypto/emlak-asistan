@@ -30,6 +30,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _ad = TextEditingController();
   final _ofis = TextEditingController();
   final _tel = TextEditingController();
+  final _yetkiNo = TextEditingController();
   bool _loaded = false;
   final _kaydir = ScrollController();
 
@@ -54,6 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _ad.dispose();
     _ofis.dispose();
     _tel.dispose();
+    _yetkiNo.dispose();
     super.dispose();
   }
 
@@ -61,6 +63,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await s.setAyar('ad', _ad.text.trim());
     await s.setAyar('ofis', _ofis.text.trim());
     await s.setAyar('telefon', _tel.text.trim());
+    await s.setAyar('yetki_no', _yetkiNo.text.trim());
     if (mounted) snack(context, L.t('profile.kaydedildi'));
   }
 
@@ -289,6 +292,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _ad.text = s.adSoyad;
       _ofis.text = s.ofis;
       _tel.text = s.telefon;
+      _yetkiNo.text = s.yetkiNo;
       _loaded = true;
     }
     return Scaffold(
@@ -346,6 +350,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           textField(_ad, L.t('profile.ad_soyad')),
           textField(_ofis, L.t('profile.ofis_adi')),
           textField(_tel, L.t('profile.telefon'), keyboard: TextInputType.phone),
+          textField(_yetkiNo, L.t('profile.yetki_no')),
           FilledButton(onPressed: () => _save(s), child: Text(L.t('profile.kaydet'))),
           SectionTitle(L.t('profile.veri_ve_yedek')),
           Kart(

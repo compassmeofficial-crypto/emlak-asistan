@@ -99,6 +99,7 @@ class _YatirimScreenState extends State<YatirimScreen> {
         telefon: s.telefon,
         tarih: DateTime.now(),
         imza: !s.isPro,
+        yetkiNo: s.yetkiNo,
       );
       final baslik = widget.mulk.baslik.trim().isEmpty ? L.p('yatirim.mulk') : widget.mulk.baslik;
       await PdfService.shareBytes(b, L.p('yatirim.sunum_baslik', {'baslik': baslik}), text: widget.mulk.baslik);

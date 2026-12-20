@@ -331,6 +331,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
         degerleme: r,
         resmiVeri: resmi,
         imza: !s.isPro,
+        yetkiNo: s.yetkiNo,
       );
       await PdfService.shareBytes(bytes, L.p('valuation.pdf_baslik', {'baslik': temp.baslik}), text: temp.baslik);
       });
