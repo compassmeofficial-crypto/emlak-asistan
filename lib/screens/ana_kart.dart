@@ -130,8 +130,8 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               ),
             ),
           ),
-          PositionedDirectional(
-            end: kEmblemSagBosluk - kEmblemGenislik / 2,
+          Positioned(
+            right: kEmblemSagBosluk - kEmblemGenislik / 2,
             top: kEmblemMerkezY - kEmblemYukseklik / 2,
             width: kEmblemGenislik,
             height: kEmblemYukseklik,
@@ -177,8 +177,11 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 14),
+          // Güneş ve emblem fiziksel olarak sağda durur; sağdan sola dillerde de saat solda kalır.
           // Rakamlar her dilde soldan sağa okunur (Arapça/Farsça'da ":41" ters dönmesin).
-          Directionality(
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Directionality(
             textDirection: TextDirection.ltr,
             child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -203,6 +206,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                       height: 1,
                       color: Color.lerp(_altin, const Color(0xFFFFEFB8), faz))),
             ],
+          ),
           ),
           ),
           const SizedBox(height: 8),
