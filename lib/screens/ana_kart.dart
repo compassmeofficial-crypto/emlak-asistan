@@ -249,19 +249,25 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
   late final Ticker _ticker = createTicker(_akit);
   Duration _onceki = Duration.zero;
 
+  int _sonTur = 0;
+  Duration _sonDeneme = Duration.zero;
+
   void _akit(Duration t) {
     final dt = (t - _onceki).inMicroseconds / 1e6;
     _onceki = t;
-    if (!_kaydirma.hasClients) return;
-    final p = _kaydirma.position;
-    final yeni = p.pixels + _hiz * dt;
-    if (yeni >= p.maxScrollExtent) {
-      // Tur bitti: başa dön ve kurları yenile.
-      _kaydirma.jumpTo(0);
+    // Kur hiç yoksa beş saniyede bir yeniden denenir.
+    if (Doviz.kurlar.isEmpty && t - _sonDeneme > const Duration(seconds: 5)) {
+      _sonDeneme = t;
       Doviz.yenile();
-    } else {
-      _kaydirma.jumpTo(yeni);
     }
+    if (_kaydirma.hasClients) _kaydirma.jumpTo(_kaydirma.offset + _hiz * dt);
+  }
+
+  /// Hapların yeni bir turu ekrana girmek üzereyken kurlar yenilenir.
+  void _turBasi(int i) {
+    if (i <= _sonTur) return;
+    _sonTur = i;
+    Future.microtask(Doviz.yenile);
   }
 
   @override
@@ -313,19 +319,19 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
                     blendMode: BlendMode.dstIn,
                     child: Directionality(
                       textDirection: TextDirection.ltr,
-                      child: SingleChildScrollView(
-                        controller: _kaydirma,
-                        scrollDirection: Axis.horizontal,
-                        physics: const NeverScrollableScrollPhysics(),
-                        child: Row(
-                          children: [
-                            // Yazı sağ kenardan girer, sol kenardan tamamen çıkınca tur biter.
-                            SizedBox(width: c.maxWidth),
-                            if (birimler.isEmpty)
-                              Text(L.t('doviz.yukleniyor'), style: kalin)
-                            else ...[
-                              for (final b in birimler)
-                                Padding(
+                      child: birimler.isEmpty
+                          ? Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(L.t('doviz.yukleniyor'), style: kalin))
+                          // Haplar art arda sonsuz akar; her tur başında kurlar yenilenir.
+                          : ListView.builder(
+                              controller: _kaydirma,
+                              scrollDirection: Axis.horizontal,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (context, i) {
+                                final b = birimler[i % birimler.length];
+                                if (i > 0 && i % birimler.length == 0) _turBasi(i);
+                                return Padding(
                                   // Üst-alt pay: hapın parıltısı kesilmesin.
                                   padding: const EdgeInsets.fromLTRB(0, 6, 12, 6),
                                   child: _KurCipi(
@@ -335,14 +341,9 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
                                         ? 0
                                         : (k[b]! - Doviz.oncekiKurlar[b]!).sign.toInt(),
                                   ),
-                                ),
-                              Text(Doviz.kurTarihi,
-                                  style: const TextStyle(color: _altin, fontSize: 12, fontWeight: FontWeight.w600)),
-                            ],
-                            SizedBox(width: c.maxWidth),
-                          ],
-                        ),
-                      ),
+                                );
+                              },
+                            ),
                     ),
                   );
                 },
