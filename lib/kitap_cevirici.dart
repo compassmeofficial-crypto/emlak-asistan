@@ -15,6 +15,7 @@ class KitapCevirici extends StatefulWidget {
     required this.onChanged,
     this.kaydirma = true,
     this.animasyon = true,
+    this.zemin,
   });
 
   final List<Widget> children;
@@ -26,6 +27,10 @@ class KitapCevirici extends StatefulWidget {
 
   /// Dışarıdan index değişince çevirme animasyonu oynasın mı.
   final bool animasyon;
+
+  /// Sayfalar saydamsa (arkada filigran varsa) çevrilirken alttakini göstermesin diye
+  /// hareket sırasında sayfaların arkasına bu renk konur.
+  final Color? zemin;
 
   @override
   State<KitapCevirici> createState() => _KitapCeviriciState();
@@ -122,6 +127,7 @@ class _KitapCeviriciState extends State<KitapCevirici> with SingleTickerProvider
                                 ? _Rol.cevrilen
                                 : (i == ust ? _Rol.alttaki : _Rol.duran),
                             kesir: kesir,
+                            zemin: widget.zemin,
                             child: widget.children[i],
                           ),
                         ),
@@ -141,12 +147,19 @@ enum _Rol { duran, cevrilen, alttaki }
 
 /// Her sayfanın sabit bir yapısı vardır (durumu kaybolmasın diye): dönüşüm + üç gölge katmanı.
 class _Yaprak extends StatelessWidget {
-  const _Yaprak({required this.genislik, required this.rol, required this.kesir, required this.child});
+  const _Yaprak({
+    required this.genislik,
+    required this.rol,
+    required this.kesir,
+    required this.child,
+    this.zemin,
+  });
 
   final double genislik;
   final _Rol rol;
   final double kesir; // 0 = alt sayfa tam yerinde, 1 = tamamen çevrildi
   final Widget child;
+  final Color? zemin;
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +193,10 @@ class _Yaprak extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          child,
+          ColoredBox(
+            color: (zemin ?? Colors.transparent).withValues(alpha: kesir > 0 ? 1 : 0),
+            child: child,
+          ),
           Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(

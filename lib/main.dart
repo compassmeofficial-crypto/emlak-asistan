@@ -356,6 +356,7 @@ class _HomeShellState extends State<HomeShell> {
           // Turda sekme geçişleri anında olsun, hedef kutuları animasyonla kaymasın.
           kaydirma: !_turAcik,
           animasyon: !_turAcik,
+          zemin: Renk.zemin,
           children: [
             for (var i = 0; i < _pages.length; i++)
               SekmeGorunurlugu(
