@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "文件与地块查询",
  "tur_yeni.belge_metin": "在房产详情中填写看房确认书和委托协议，在屏幕上签名并以 PDF 分享。若已填写街区/地块，一键即可打开 TKGM 地块查询。",
  "tur_yeni.gelir_baslik": "收入概览",
- "tur_yeni.gelir_metin": "工具中的“收入概览”显示已成交业务本月和今年的预估佣金。"
+ "tur_yeni.gelir_metin": "工具中的“收入概览”显示已成交业务本月和今年的预估佣金。",
+ "kfe_guncel.guncellendi": "房价指数已更新：新增 {donem} 数据。",
+ "kfe_guncel.guncel": "房价指数已是最新（最新数据：{donem}）。",
+ "kfe_guncel.hata": "无法更新房价指数，请检查网络连接。正在使用已保存的数据（最新数据：{donem}）。"
 }

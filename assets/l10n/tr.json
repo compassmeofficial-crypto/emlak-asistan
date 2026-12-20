@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Belgeler ve parsel sorgu",
  "tur_yeni.belge_metin": "Mülk detayında yer gösterme belgesi ve yetki sözleşmesini doldur, ekranda imzalat, PDF olarak paylaş. Ada/parsel girdiysen TKGM parsel sorgu tek dokunuşla açılır.",
  "tur_yeni.gelir_baslik": "Gelir özeti",
- "tur_yeni.gelir_metin": "Araçlar'daki Gelir özeti, kapanan işlerinden bu ay ve bu yıl kazandığın tahmini komisyonu gösterir."
+ "tur_yeni.gelir_metin": "Araçlar'daki Gelir özeti, kapanan işlerinden bu ay ve bu yıl kazandığın tahmini komisyonu gösterir.",
+ "kfe_guncel.guncellendi": "Konut fiyat endeksi güncellendi: {donem} verisi eklendi.",
+ "kfe_guncel.guncel": "Konut fiyat endeksi güncel (son veri: {donem}).",
+ "kfe_guncel.hata": "Konut fiyat endeksi güncellenemedi, internet bağlantısını kontrol edin. Kayıtlı veri kullanılıyor (son veri: {donem})."
 }

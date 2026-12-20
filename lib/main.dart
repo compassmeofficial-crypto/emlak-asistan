@@ -2,6 +2,8 @@ import 'dart:async';
 import 'filigran.dart';
 import 'kitap_cevirici.dart';
 import 'bildirim.dart';
+import 'kfe_yukle.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'yedek_uyari.dart';
 import 'screens/profile_screen.dart';
 import 'l10n.dart';
@@ -213,6 +215,25 @@ class _HomeShellState extends State<HomeShell> {
   // Dil değişince HomeShell yeniden kurulur; karşılama ve açılış sorusu aynı oturumda tekrar çıkmasın.
   static bool _turBuOturumdaBitti = false;
   static bool _acilisSorusuSoruldu = false;
+  static bool _kfeGuncellendi = false;
+
+  /// Her açılışta konut fiyat endeksini günceller; karşılama/tur bitince sonucu alttaki şeritte bildirir.
+  Future<void> _kfeGuncelle() async {
+    final r = await kfeGuncelle();
+    while (mounted && (_turAcik || _acilisKapak)) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    final son = r.son;
+    if (!mounted || son == null) return;
+    final donem = DateFormat('MMMM y', L.intlYerel).format(DateTime(son.yil, son.ay));
+    final metin = !r.basarili
+        ? L.t('kfe_guncel.hata', {'donem': donem})
+        : (r.yeniVeri
+            ? L.t('kfe_guncel.guncellendi', {'donem': donem})
+            : L.t('kfe_guncel.guncel', {'donem': donem}));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(metin), duration: const Duration(seconds: 4)));
+  }
   final _navAnahtari = GlobalKey(debugLabel: 'alt-menu');
 
   @override
@@ -223,6 +244,10 @@ class _HomeShellState extends State<HomeShell> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
     }
     if (!_acilisSorusuSoruldu) unawaited(_acilisSorusu());
+    if (!_kfeGuncellendi) {
+      _kfeGuncellendi = true;
+      unawaited(_kfeGuncelle());
+    }
   }
 
   /// Karşılama/tur bittikten sonra: ilk açılışta saklama bilgisi, sonraki girişlerde yedek sorusu.

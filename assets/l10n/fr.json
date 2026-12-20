@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Documents et recherche cadastrale",
  "tur_yeni.belge_metin": "Dans le détail d'un bien, remplissez le bon de visite et le mandat, faites-les signer à l'écran et partagez-les en PDF. Si l'îlot/parcelle est renseigné, la recherche TKGM s'ouvre d'une touche.",
  "tur_yeni.gelir_baslik": "Résumé des revenus",
- "tur_yeni.gelir_metin": "Le résumé des revenus dans Outils affiche vos commissions estimées de ce mois et de cette année sur les affaires conclues."
+ "tur_yeni.gelir_metin": "Le résumé des revenus dans Outils affiche vos commissions estimées de ce mois et de cette année sur les affaires conclues.",
+ "kfe_guncel.guncellendi": "Indice des prix des logements mis à jour : données de {donem} ajoutées.",
+ "kfe_guncel.guncel": "L'indice des prix des logements est à jour (dernières données : {donem}).",
+ "kfe_guncel.hata": "Impossible de mettre à jour l'indice des prix des logements ; vérifiez votre connexion internet. Données enregistrées utilisées (dernières données : {donem})."
 }

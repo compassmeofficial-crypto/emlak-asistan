@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Dokumen dan pencarian persil",
  "tur_yeni.belge_metin": "Di detail properti, isi berita acara kunjungan dan perjanjian kuasa, minta tanda tangan di layar, lalu bagikan sebagai PDF. Jika blok/persil sudah diisi, pencarian TKGM terbuka dengan satu ketukan.",
  "tur_yeni.gelir_baslik": "Ringkasan pendapatan",
- "tur_yeni.gelir_metin": "Ringkasan pendapatan di Alat menampilkan perkiraan komisi Anda bulan ini dan tahun ini dari transaksi yang selesai."
+ "tur_yeni.gelir_metin": "Ringkasan pendapatan di Alat menampilkan perkiraan komisi Anda bulan ini dan tahun ini dari transaksi yang selesai.",
+ "kfe_guncel.guncellendi": "Indeks harga rumah diperbarui: data {donem} ditambahkan.",
+ "kfe_guncel.guncel": "Indeks harga rumah sudah terbaru (data terakhir: {donem}).",
+ "kfe_guncel.hata": "Indeks harga rumah tidak dapat diperbarui; periksa koneksi internet Anda. Data tersimpan digunakan (data terakhir: {donem})."
 }

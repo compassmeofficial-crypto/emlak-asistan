@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Documenti e visura catastale",
  "tur_yeni.belge_metin": "Nei dettagli di un immobile compila foglio di visita e incarico, falli firmare sullo schermo e condividili in PDF. Se hai inserito isolato/particella, la consultazione TKGM si apre con un tocco.",
  "tur_yeni.gelir_baslik": "Riepilogo entrate",
- "tur_yeni.gelir_metin": "Il riepilogo entrate negli Strumenti mostra le provvigioni stimate di questo mese e di quest'anno dagli affari conclusi."
+ "tur_yeni.gelir_metin": "Il riepilogo entrate negli Strumenti mostra le provvigioni stimate di questo mese e di quest'anno dagli affari conclusi.",
+ "kfe_guncel.guncellendi": "Indice dei prezzi delle abitazioni aggiornato: aggiunti i dati di {donem}.",
+ "kfe_guncel.guncel": "L'indice dei prezzi delle abitazioni è aggiornato (ultimi dati: {donem}).",
+ "kfe_guncel.hata": "Impossibile aggiornare l'indice dei prezzi delle abitazioni; controlla la connessione internet. Uso i dati salvati (ultimi dati: {donem})."
 }

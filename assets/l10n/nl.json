@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Documenten en kadaster",
  "tur_yeni.belge_metin": "Vul in de objectdetails het bezichtigingsbewijs en de opdrachtovereenkomst in, laat ze op het scherm ondertekenen en deel ze als pdf. Met blok/perceel open je de TKGM-zoeker met één tik.",
  "tur_yeni.gelir_baslik": "Inkomstenoverzicht",
- "tur_yeni.gelir_metin": "Het inkomstenoverzicht onder Hulpmiddelen toont je geschatte courtage van deze maand en dit jaar uit afgesloten deals."
+ "tur_yeni.gelir_metin": "Het inkomstenoverzicht onder Hulpmiddelen toont je geschatte courtage van deze maand en dit jaar uit afgesloten deals.",
+ "kfe_guncel.guncellendi": "Woningprijsindex bijgewerkt: gegevens van {donem} toegevoegd.",
+ "kfe_guncel.guncel": "De woningprijsindex is actueel (laatste gegevens: {donem}).",
+ "kfe_guncel.hata": "De woningprijsindex kon niet worden bijgewerkt; controleer je internetverbinding. Opgeslagen gegevens worden gebruikt (laatste gegevens: {donem})."
 }

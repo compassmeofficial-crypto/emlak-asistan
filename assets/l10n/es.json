@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Documentos y consulta catastral",
  "tur_yeni.belge_metin": "En el detalle de un inmueble, rellena la hoja de visita y el contrato de encargo, haz que los firmen en pantalla y compártelos en PDF. Si pusiste manzana/parcela, la consulta TKGM se abre con un toque.",
  "tur_yeni.gelir_baslik": "Resumen de ingresos",
- "tur_yeni.gelir_metin": "El resumen de ingresos en Herramientas muestra tu comisión estimada de este mes y este año por operaciones cerradas."
+ "tur_yeni.gelir_metin": "El resumen de ingresos en Herramientas muestra tu comisión estimada de este mes y este año por operaciones cerradas.",
+ "kfe_guncel.guncellendi": "Índice de precios de vivienda actualizado: datos de {donem} añadidos.",
+ "kfe_guncel.guncel": "El índice de precios de vivienda está al día (últimos datos: {donem}).",
+ "kfe_guncel.hata": "No se pudo actualizar el índice de precios de vivienda; revisa tu conexión a internet. Se usan los datos guardados (últimos datos: {donem})."
 }

@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Sənədlər və parsel sorğusu",
  "tur_yeni.belge_metin": "Mülk detalında baxış aktı və səlahiyyət müqaviləsini doldurun, ekranda imzalatdırın, PDF kimi paylaşın. Ada/parsel daxil etmisinizsə, TKGM sorğusu bir toxunuşla açılır.",
  "tur_yeni.gelir_baslik": "Gəlir xülasəsi",
- "tur_yeni.gelir_metin": "Alətlərdəki Gəlir xülasəsi bağlanan işlərdən bu ay və bu il qazandığınız təxmini komissiyanı göstərir."
+ "tur_yeni.gelir_metin": "Alətlərdəki Gəlir xülasəsi bağlanan işlərdən bu ay və bu il qazandığınız təxmini komissiyanı göstərir.",
+ "kfe_guncel.guncellendi": "Mənzil qiymət indeksi yeniləndi: {donem} məlumatı əlavə edildi.",
+ "kfe_guncel.guncel": "Mənzil qiymət indeksi aktualdır (son məlumat: {donem}).",
+ "kfe_guncel.hata": "Mənzil qiymət indeksi yenilənmədi, internet bağlantısını yoxlayın. Saxlanmış məlumat istifadə olunur (son məlumat: {donem})."
 }

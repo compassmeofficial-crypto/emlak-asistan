@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Documentos e consulta cadastral",
  "tur_yeni.belge_metin": "Nos detalhes de um imóvel, preencha a ficha de visita e o contrato de mediação, peça a assinatura no ecrã e partilhe em PDF. Se indicou quarteirão/parcela, a consulta TKGM abre-se com um toque.",
  "tur_yeni.gelir_baslik": "Resumo de receitas",
- "tur_yeni.gelir_metin": "O resumo de receitas em Ferramentas mostra a comissão estimada deste mês e deste ano nos negócios fechados."
+ "tur_yeni.gelir_metin": "O resumo de receitas em Ferramentas mostra a comissão estimada deste mês e deste ano nos negócios fechados.",
+ "kfe_guncel.guncellendi": "Índice de preços da habitação atualizado: dados de {donem} adicionados.",
+ "kfe_guncel.guncel": "O índice de preços da habitação está atualizado (últimos dados: {donem}).",
+ "kfe_guncel.hata": "Não foi possível atualizar o índice de preços da habitação; verifique a ligação à internet. A usar os dados guardados (últimos dados: {donem})."
 }

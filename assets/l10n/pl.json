@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Dokumenty i wyszukiwanie działki",
  "tur_yeni.belge_metin": "W szczegółach nieruchomości wypełnij protokół prezentacji i umowę pośrednictwa, poproś o podpis na ekranie i udostępnij jako PDF. Jeśli wpisałeś kwartał/działkę, wyszukiwarka TKGM otworzy się jednym dotknięciem.",
  "tur_yeni.gelir_baslik": "Podsumowanie przychodów",
- "tur_yeni.gelir_metin": "Podsumowanie przychodów w Narzędziach pokazuje szacowaną prowizję z zamkniętych transakcji w tym miesiącu i roku."
+ "tur_yeni.gelir_metin": "Podsumowanie przychodów w Narzędziach pokazuje szacowaną prowizję z zamkniętych transakcji w tym miesiącu i roku.",
+ "kfe_guncel.guncellendi": "Indeks cen mieszkań zaktualizowany: dodano dane za {donem}.",
+ "kfe_guncel.guncel": "Indeks cen mieszkań jest aktualny (najnowsze dane: {donem}).",
+ "kfe_guncel.hata": "Nie udało się zaktualizować indeksu cen mieszkań; sprawdź połączenie z internetem. Używane są zapisane dane (najnowsze dane: {donem})."
 }

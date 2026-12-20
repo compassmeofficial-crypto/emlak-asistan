@@ -874,5 +874,8 @@
  "tur_yeni.belge_baslik": "Dokumente und Flurstücksabfrage",
  "tur_yeni.belge_metin": "Füllen Sie in den Objektdetails Besichtigungsnachweis und Maklerauftrag aus, lassen Sie sie auf dem Bildschirm unterschreiben und teilen Sie sie als PDF. Mit Block/Flurstück öffnet sich die TKGM-Abfrage mit einem Tippen.",
  "tur_yeni.gelir_baslik": "Einnahmenübersicht",
- "tur_yeni.gelir_metin": "Die Einnahmenübersicht unter Werkzeuge zeigt Ihre geschätzte Provision aus abgeschlossenen Geschäften für diesen Monat und dieses Jahr."
+ "tur_yeni.gelir_metin": "Die Einnahmenübersicht unter Werkzeuge zeigt Ihre geschätzte Provision aus abgeschlossenen Geschäften für diesen Monat und dieses Jahr.",
+ "kfe_guncel.guncellendi": "Häuserpreisindex aktualisiert: Daten für {donem} hinzugefügt.",
+ "kfe_guncel.guncel": "Der Häuserpreisindex ist aktuell (neueste Daten: {donem}).",
+ "kfe_guncel.hata": "Der Häuserpreisindex konnte nicht aktualisiert werden; prüfen Sie Ihre Internetverbindung. Gespeicherte Daten werden verwendet (neueste Daten: {donem})."
 }
