@@ -138,8 +138,6 @@ class Bildirimler {
           tz.TZDateTime.from(b.zaman, tz.UTC),
           detay,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
         );
       }
     } catch (e) {
