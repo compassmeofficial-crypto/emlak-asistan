@@ -322,7 +322,7 @@ List<Widget> _gostergeler(Mulk m, DateTime now) {
   ];
 }
 
-String _fiyatMetni(Mulk m) => '${tl(m.fiyat)}${m.islem == 'kiralik' ? ' / ay' : ''}';
+String _fiyatMetni(Mulk m) => '${tl(m.fiyat)}${m.islem == 'kiralik' ? L.t('ortak.her_ay') : ''}';
 
 /// Liste görünümü: solda küçük resim, sağda başlık, konum, fiyat. Bir ekrana 5-6 mülk sığar.
 class MulkSatiri extends StatelessWidget {
@@ -536,7 +536,7 @@ class MulkDetailScreen extends StatelessWidget {
                   Hap(_durumlar[m.durum] ?? m.durum, ton: HapTonu.lacivert),
                 ]),
                 const SizedBox(height: 14),
-                Text('${tl(m.fiyat)}${m.islem == 'kiralik' ? ' / ay' : ''}',
+                Text('${tl(m.fiyat)}${m.islem == 'kiralik' ? L.t('ortak.her_ay') : ''}',
                     style: Yazi.fiyat.copyWith(fontSize: 32, color: Colors.white)),
                 if (m.konum.isNotEmpty || m.m2 > 0) ...[
                   const SizedBox(height: 8),

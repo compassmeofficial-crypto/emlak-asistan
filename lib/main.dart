@@ -114,7 +114,7 @@ class _BaslatState extends State<_Baslat> {
                   const SizedBox(height: 16),
                   ValueListenableBuilder<String>(
                     valueListenable: _adim,
-                    builder: (_, v, __) => Text('$v…  (derleme $kSurum)',
+                    builder: (_, v, __) => Text('$v…  ($kSurum)',
                         style: TextStyle(fontSize: 12, color: Renk.soluk)),
                   ),
                 ]),
