@@ -898,5 +898,9 @@
  "doviz.tl": "Apenas ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Elegível para a cidadania turca",
- "doviz.kur_notu": "Valor em moeda aproximado, à taxa do Banco Central da Turquia de {tarih}. A cidadania exige um imóvel de pelo menos 400.000 USD."
+ "doviz.kur_notu": "Valor em moeda aproximado, à taxa do Banco Central da Turquia de {tarih}. A cidadania exige um imóvel de pelo menos 400.000 USD.",
+ "musteri_sunum.dil": "Idioma da apresentação",
+ "musteri_sunum.doviz": "Moeda da apresentação",
+ "musteri_sunum.otomatik": "Automático",
+ "musteri_sunum.gonder": "PDF de apresentação no idioma e moeda deste cliente"
 }

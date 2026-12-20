@@ -898,5 +898,9 @@
  "doviz.tl": "Yalnızca ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Türk vatandaşlığına uygun",
- "doviz.kur_notu": "Döviz karşılığı TCMB {tarih} kuruyla yaklaşık hesaplanmıştır. Vatandaşlık için en az 400.000 USD değerinde gayrimenkul gerekir."
+ "doviz.kur_notu": "Döviz karşılığı TCMB {tarih} kuruyla yaklaşık hesaplanmıştır. Vatandaşlık için en az 400.000 USD değerinde gayrimenkul gerekir.",
+ "musteri_sunum.dil": "Sunum dili",
+ "musteri_sunum.doviz": "Sunum dövizi",
+ "musteri_sunum.otomatik": "Otomatik",
+ "musteri_sunum.gonder": "Bu müşterinin dilinde ve dövizinde sunum PDF'i"
 }

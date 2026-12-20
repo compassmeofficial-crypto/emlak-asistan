@@ -898,5 +898,9 @@
  "doviz.tl": "₺ のみ",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "トルコ国籍取得の対象",
- "doviz.kur_notu": "外貨額はトルコ中央銀行の {tarih} のレートによる概算です。国籍取得には40万米ドル以上の不動産が必要です。"
+ "doviz.kur_notu": "外貨額はトルコ中央銀行の {tarih} のレートによる概算です。国籍取得には40万米ドル以上の不動産が必要です。",
+ "musteri_sunum.dil": "資料の言語",
+ "musteri_sunum.doviz": "資料の通貨",
+ "musteri_sunum.otomatik": "自動",
+ "musteri_sunum.gonder": "この顧客の言語と通貨で資料 PDF を作成"
 }

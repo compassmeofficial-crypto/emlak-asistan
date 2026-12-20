@@ -898,5 +898,9 @@
  "doviz.tl": "Hanya ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Memenuhi syarat kewarganegaraan Turki",
- "doviz.kur_notu": "Jumlah valuta perkiraan, dengan kurs Bank Sentral Turki tanggal {tarih}. Kewarganegaraan memerlukan properti senilai minimal USD 400.000."
+ "doviz.kur_notu": "Jumlah valuta perkiraan, dengan kurs Bank Sentral Turki tanggal {tarih}. Kewarganegaraan memerlukan properti senilai minimal USD 400.000.",
+ "musteri_sunum.dil": "Bahasa presentasi",
+ "musteri_sunum.doviz": "Mata uang presentasi",
+ "musteri_sunum.otomatik": "Otomatis",
+ "musteri_sunum.gonder": "PDF presentasi dalam bahasa dan mata uang klien ini"
 }

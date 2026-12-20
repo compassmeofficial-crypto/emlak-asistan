@@ -12,6 +12,7 @@ import '../adres.dart';
 import '../app_state.dart';
 import '../belgeler.dart';
 import '../paylasim_gorseli.dart';
+import '../musteri_sunum.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -657,8 +658,18 @@ class MulkDetailScreen extends StatelessWidget {
                   title: Text(s.musteriById(r.talep.musteriId)?.ad ?? '-'),
                   subtitle: Text(
                       '${r.exact ? '' : '${L.t('customers.yakin_eslesme')} · '}${r.reasons.join(L.t('ortak.virgul'))}'),
-                  trailing: Text('%${r.score}',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('%${r.score}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      if (s.musteriById(r.talep.musteriId) != null)
+                        IconButton(
+                          tooltip: L.t('musteri_sunum.gonder'),
+                          icon: const Icon(Icons.picture_as_pdf_outlined),
+                          onPressed: () => musteriyeSunum(context, s, m, s.musteriById(r.talep.musteriId)!),
+                        ),
+                    ],
+                  ),
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(

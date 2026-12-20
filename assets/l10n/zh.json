@@ -898,5 +898,9 @@
  "doviz.tl": "仅 ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "符合土耳其入籍条件",
- "doviz.kur_notu": "外币金额按土耳其央行 {tarih} 汇率估算。入籍要求房产价值至少 40 万美元。"
+ "doviz.kur_notu": "外币金额按土耳其央行 {tarih} 汇率估算。入籍要求房产价值至少 40 万美元。",
+ "musteri_sunum.dil": "资料语言",
+ "musteri_sunum.doviz": "资料货币",
+ "musteri_sunum.otomatik": "自动",
+ "musteri_sunum.gonder": "以该客户的语言和货币生成资料 PDF"
 }

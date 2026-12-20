@@ -898,5 +898,9 @@
  "doviz.tl": "₺ only",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Eligible for Turkish citizenship",
- "doviz.kur_notu": "Currency amount is approximate, using the CBRT rate of {tarih}. Citizenship requires property worth at least USD 400,000."
+ "doviz.kur_notu": "Currency amount is approximate, using the CBRT rate of {tarih}. Citizenship requires property worth at least USD 400,000.",
+ "musteri_sunum.dil": "Presentation language",
+ "musteri_sunum.doviz": "Presentation currency",
+ "musteri_sunum.otomatik": "Automatic",
+ "musteri_sunum.gonder": "Presentation PDF in this client's language and currency"
 }

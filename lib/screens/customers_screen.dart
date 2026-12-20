@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../app_state.dart';
 import '../matching.dart';
 import '../models.dart';
+import '../musteri_sunum.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
@@ -370,8 +371,18 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                   title: Text(r.mulk.baslik),
                   subtitle: Text(
                       '${r.exact ? '' : '${L.t('customers.yakin_eslesme')} · '}${tl(r.mulk.fiyat)} · ${r.reasons.join(L.t('ortak.virgul'))}'),
-                  trailing: Text(L.t('ortak.yuzde', {'n': r.score}),
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(L.t('ortak.yuzde', {'n': r.score}),
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      IconButton(
+                        tooltip: L.t('musteri_sunum.gonder'),
+                        icon: const Icon(Icons.picture_as_pdf_outlined),
+                        onPressed: () => musteriyeSunum(context, s, r.mulk, m),
+                      ),
+                    ],
+                  ),
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -505,6 +516,23 @@ class _MusteriFormScreenState extends State<MusteriFormScreen> {
                 options: asamalar,
                 value: _m.asama,
                 onChanged: (v) => setState(() => _m.asama = v)),
+            DropdownButtonFormField<String>(
+              key: ValueKey('dil-${_m.dil}'),
+              initialValue: sunumDilSecenekleri.containsKey(_m.dil) ? _m.dil : '',
+              decoration: InputDecoration(
+                  labelText: L.t('musteri_sunum.dil'), border: const OutlineInputBorder()),
+              items: [
+                for (final e in sunumDilSecenekleri.entries)
+                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+              ],
+              onChanged: (v) => setState(() => _m.dil = v ?? ''),
+            ),
+            const SizedBox(height: 12),
+            ChipSelect(
+                label: L.t('musteri_sunum.doviz'),
+                options: sunumDovizSecenekleri,
+                value: _m.doviz,
+                onChanged: (v) => setState(() => _m.doviz = v)),
             textField(_kaynak, L.t('customers.kaynak_ilan_tavsiye_tabela')),
             textField(_notlar, L.t('customers.notlar'), lines: 3),
           ],

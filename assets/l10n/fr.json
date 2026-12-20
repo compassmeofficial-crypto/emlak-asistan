@@ -898,5 +898,9 @@
  "doviz.tl": "₺ uniquement",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Éligible à la citoyenneté turque",
- "doviz.kur_notu": "Montant en devise approximatif, au taux de la CBRT du {tarih}. La citoyenneté exige un bien d'au moins 400 000 USD."
+ "doviz.kur_notu": "Montant en devise approximatif, au taux de la CBRT du {tarih}. La citoyenneté exige un bien d'au moins 400 000 USD.",
+ "musteri_sunum.dil": "Langue de présentation",
+ "musteri_sunum.doviz": "Devise de présentation",
+ "musteri_sunum.otomatik": "Automatique",
+ "musteri_sunum.gonder": "PDF de présentation dans la langue et la devise de ce client"
 }

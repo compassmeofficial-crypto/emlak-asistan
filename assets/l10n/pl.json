@@ -898,5 +898,9 @@
  "doviz.tl": "Tylko ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Kwalifikuje się do obywatelstwa tureckiego",
- "doviz.kur_notu": "Kwota w walucie przybliżona, po kursie banku centralnego Turcji z {tarih}. Obywatelstwo wymaga nieruchomości wartej co najmniej 400 000 USD."
+ "doviz.kur_notu": "Kwota w walucie przybliżona, po kursie banku centralnego Turcji z {tarih}. Obywatelstwo wymaga nieruchomości wartej co najmniej 400 000 USD.",
+ "musteri_sunum.dil": "Język prezentacji",
+ "musteri_sunum.doviz": "Waluta prezentacji",
+ "musteri_sunum.otomatik": "Automatycznie",
+ "musteri_sunum.gonder": "PDF prezentacji w języku i walucie tego klienta"
 }

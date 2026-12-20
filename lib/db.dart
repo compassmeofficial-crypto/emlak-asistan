@@ -39,7 +39,7 @@ CREATE TABLE randevu(
     final dbPath = path ?? p.join(await getDatabasesPath(), 'emlak.db');
     final d = await openDatabase(
       dbPath,
-      version: 8,
+      version: 9,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_fiyat REAL');
@@ -68,6 +68,11 @@ CREATE TABLE randevu(
                 "WHERE video IS NOT NULL AND video != ''");
           }
         }
+        if (oldVersion < 9) {
+          // Müşteriye özel sunum dili ve döviz (yabancı alıcı). Boş = varsayılan.
+          await db.execute("ALTER TABLE musteri ADD COLUMN dil TEXT DEFAULT ''");
+          await db.execute("ALTER TABLE musteri ADD COLUMN doviz TEXT DEFAULT ''");
+        }
       },
       onOpen: _indeksler,
       onCreate: (db, version) async {
@@ -85,7 +90,7 @@ CREATE TABLE mulk(
 CREATE TABLE musteri(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   ad TEXT NOT NULL, telefon TEXT, tur TEXT, asama TEXT, kaynak TEXT,
-  notlar TEXT, olusturma TEXT
+  notlar TEXT, olusturma TEXT, dil TEXT DEFAULT '', doviz TEXT DEFAULT ''
 )''');
         await db.execute('''
 CREATE TABLE talep(

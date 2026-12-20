@@ -898,5 +898,9 @@
  "doviz.tl": "Yalnız ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Türkiyə vətəndaşlığına uyğundur",
- "doviz.kur_notu": "Valyuta məbləği TCMB-nin {tarih} məzənnəsi ilə təxminidir. Vətəndaşlıq üçün ən azı 400.000 USD dəyərində daşınmaz əmlak tələb olunur."
+ "doviz.kur_notu": "Valyuta məbləği TCMB-nin {tarih} məzənnəsi ilə təxminidir. Vətəndaşlıq üçün ən azı 400.000 USD dəyərində daşınmaz əmlak tələb olunur.",
+ "musteri_sunum.dil": "Təqdimat dili",
+ "musteri_sunum.doviz": "Təqdimat valyutası",
+ "musteri_sunum.otomatik": "Avtomatik",
+ "musteri_sunum.gonder": "Bu müştərinin dilində və valyutasında təqdimat PDF-i"
 }

@@ -898,5 +898,9 @@
  "doviz.tl": "Alleen ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Geschikt voor Turks staatsburgerschap",
- "doviz.kur_notu": "Valutabedrag bij benadering, tegen de TCMB-koers van {tarih}. Voor staatsburgerschap is vastgoed van minimaal USD 400.000 nodig."
+ "doviz.kur_notu": "Valutabedrag bij benadering, tegen de TCMB-koers van {tarih}. Voor staatsburgerschap is vastgoed van minimaal USD 400.000 nodig.",
+ "musteri_sunum.dil": "Presentatietaal",
+ "musteri_sunum.doviz": "Presentatievaluta",
+ "musteri_sunum.otomatik": "Automatisch",
+ "musteri_sunum.gonder": "Presentatie-pdf in de taal en valuta van deze klant"
 }

@@ -898,5 +898,9 @@
  "doviz.tl": "Solo ₺",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "Apto para la ciudadanía turca",
- "doviz.kur_notu": "Importe en divisa aproximado, al tipo del Banco Central de Turquía del {tarih}. La ciudadanía exige un inmueble de al menos 400.000 USD."
+ "doviz.kur_notu": "Importe en divisa aproximado, al tipo del Banco Central de Turquía del {tarih}. La ciudadanía exige un inmueble de al menos 400.000 USD.",
+ "musteri_sunum.dil": "Idioma de presentación",
+ "musteri_sunum.doviz": "Divisa de presentación",
+ "musteri_sunum.otomatik": "Automático",
+ "musteri_sunum.gonder": "PDF de presentación en el idioma y la divisa de este cliente"
 }

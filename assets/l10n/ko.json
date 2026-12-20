@@ -898,5 +898,9 @@
  "doviz.tl": "₺만",
  "doviz.yaklasik": "≈ {tutar}",
  "doviz.vatandaslik": "튀르키예 시민권 취득 가능",
- "doviz.kur_notu": "외화 금액은 튀르키예 중앙은행 {tarih} 환율 기준 추정치입니다. 시민권에는 최소 40만 USD 가치의 부동산이 필요합니다."
+ "doviz.kur_notu": "외화 금액은 튀르키예 중앙은행 {tarih} 환율 기준 추정치입니다. 시민권에는 최소 40만 USD 가치의 부동산이 필요합니다.",
+ "musteri_sunum.dil": "자료 언어",
+ "musteri_sunum.doviz": "자료 통화",
+ "musteri_sunum.otomatik": "자동",
+ "musteri_sunum.gonder": "이 고객의 언어와 통화로 자료 PDF 만들기"
 }
