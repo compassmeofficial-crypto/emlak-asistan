@@ -1,4 +1,4 @@
-// Gerçek SQLite (ffi) ile veritabanı yükseltme testleri: eski sürümlerden 7. sürüme
+// Gerçek SQLite (ffi) ile veritabanı yükseltme testleri: eski sürümlerden 8. sürüme
 // geçişte tabloların, sütunların ve mevcut kayıtların korunduğu doğrulanır.
 import 'dart:convert';
 import 'dart:io';
@@ -77,9 +77,9 @@ void main() {
     if (await gecici.exists()) await gecici.delete(recursive: true);
   });
 
-  test('boş kurulum 7. sürümü tüm tablo ve sütunlarla oluşturur', () async {
+  test('boş kurulum 8. sürümü tüm tablo ve sütunlarla oluşturur', () async {
     final db = await Db.open(path: '${gecici.path}/yeni.db');
-    expect(await db.db.getVersion(), 7);
+    expect(await db.db.getVersion(), 8);
     final mulk = await _sutunlar(db.db, 'mulk');
     expect(mulk, containsAll(['kapanis_fiyat', 'kapanis_tarih', 'sokak', 'fotolar', 'videolar']));
     for (final t in ['musteri', 'talep', 'aktivite', 'hatirlatici', 'emsal', 'degerleme', 'randevu', 'ayar']) {
@@ -93,7 +93,7 @@ void main() {
   });
 
   for (var surum = 1; surum <= 6; surum++) {
-    test('$surum. sürümden 7. sürüme yükseltme kayıtları korur', () async {
+    test('$surum. sürümden 8. sürüme yükseltme kayıtları korur', () async {
       final yol = '${gecici.path}/v$surum.db';
       final eski = await databaseFactoryFfi.openDatabase(yol,
           options: OpenDatabaseOptions(version: surum, onCreate: (d, _) => _eskiSema(d, surum)));
@@ -119,10 +119,11 @@ void main() {
       await eski.close();
 
       final db = await Db.open(path: yol);
-      expect(await db.db.getVersion(), 7);
+      expect(await db.db.getVersion(), 8);
       expect(await _sutunlar(db.db, 'mulk'),
           containsAll(['kapanis_fiyat', 'kapanis_tarih', 'sokak', 'fotolar', 'videolar']));
       expect(await _sutunlar(db.db, 'randevu'), isNotEmpty);
+      expect(await _sutunlar(db.db, 'randevu'), contains('hatirlat_dk'));
 
       final m = Mulk.fromMap((await db.all('mulk')).single);
       expect(m.baslik, 'Kadıköy 2+1');
