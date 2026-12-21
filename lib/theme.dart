@@ -116,7 +116,6 @@ ThemeData _tema(bool koyu) {
       labelColor: const Color(0xFF0B1F3A),
       unselectedLabelColor: Renk.soluk,
       indicatorSize: TabBarIndicatorSize.tab,
-      indicatorPadding: const EdgeInsets.symmetric(vertical: 5),
       dividerColor: Colors.transparent,
       splashFactory: InkSparkle.splashFactory,
       overlayColor: WidgetStatePropertyAll(const Color(0xFFE9B94E).withValues(alpha: 0.10)),
