@@ -36,6 +36,7 @@ class AnaKart extends StatefulWidget {
     this.onProfil,
     this.profilAnahtari,
     this.profilFoto = '',
+    this.kurPaneli = true,
     this.simdi = _varsayilanSimdi,
   });
 
@@ -45,6 +46,9 @@ class AnaKart extends StatefulWidget {
 
   /// Profil resminin dosya adı; boşsa simge gösterilir.
   final String profilFoto;
+
+  /// Modül kapalıysa kayan kur paneli ve dipnotu gösterilmez.
+  final bool kurPaneli;
 
   /// Rehberli turun profil düğmesini bulması için.
   final GlobalKey? profilAnahtari;
@@ -218,6 +222,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 14),
+          if (widget.kurPaneli) ...[
           const KurPaneli(),
           const SizedBox(height: 6),
           Padding(
@@ -234,6 +239,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   shadows: [Shadow(color: Color(0xCC000000), blurRadius: 4)]),
             ),
           ),
+          ],
         ],
       ),
           ),

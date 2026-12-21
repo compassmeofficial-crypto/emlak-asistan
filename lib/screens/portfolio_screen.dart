@@ -631,8 +631,7 @@ class MulkDetailScreen extends StatelessWidget {
             const SizedBox(height: 14),
             FiyatKonumKarti(mulk: m),
           ],
-          DepremKarti(m),
-          CevreKarti(m),
+          if (s.modul('analiz')) ...[DepremKarti(m), CevreKarti(m)],
           SectionTitle(L.t('portfolio.son_degerlemeler')),
           FutureBuilder<List<DegerlemeKaydi>>(
             future: s.degerlemelerOf(id),
@@ -706,22 +705,26 @@ class MulkDetailScreen extends StatelessWidget {
                   icon: const Icon(Icons.qr_code_2_rounded),
                   label: Text(L.t('tabela.buton')),
                 ),
+              if (s.modul('belgeler'))
               OutlinedButton.icon(
                 onPressed: () => SahipRaporu.paylas(context, s, m),
                 icon: const Icon(Icons.summarize_outlined),
                 label: Text(L.t('rapor.buton')),
               ),
+              if (s.modul('belgeler'))
               OutlinedButton.icon(
                 onPressed: () => sozlesmeSec(context, m),
                 icon: const Icon(Icons.description_outlined),
                 label: Text(L.t('soz.sozlesmeler')),
               ),
+              if (s.modul('belgeler'))
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => BelgeEkrani(tur: BelgeTuru.yerGosterme, mulk: m))),
                 icon: const Icon(Icons.assignment_turned_in_outlined),
                 label: Text(L.t('belge.yer_gosterme')),
               ),
+              if (s.modul('belgeler'))
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => BelgeEkrani(tur: BelgeTuru.yetkiSozlesmesi, mulk: m))),

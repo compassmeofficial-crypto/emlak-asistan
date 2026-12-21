@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../geri_bildirim.dart';
+import '../hizli_islem.dart';
+import '../kisayollar.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -51,9 +53,10 @@ class TodayScreen extends StatelessWidget {
     }
     matches.sort((a, b) => b.value.compareTo(a.value));
 
-    final takip = s.takipEdilecekler(now);
-    final geriBekleyen = s.geriBildirimBekleyen(now);
-    final durgun = s.durgunMulkler(now);
+    final takip = s.modul('oneriler') ? s.takipEdilecekler(now) : const <Musteri>[];
+    final oneri = s.modul('oneriler');
+    final geriBekleyen = oneri ? s.geriBildirimBekleyen(now) : const <Randevu>[];
+    final durgun = oneri ? s.durgunMulkler(now) : const <Mulk>[];
 
     final siradaki = Randevu.siradaki(s.randevular, now);
     // Hatırlatıcılarda bugünün randevuları ve (bugün yoksa) sıradaki randevu görünür.
@@ -65,9 +68,11 @@ class TodayScreen extends StatelessWidget {
     final ilkAd = ad.isEmpty ? '' : ad.split(RegExp(r'\s+')).first;
 
     return Scaffold(
+      floatingActionButton: const HizliIslemDugmesi(),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          // Alt boşluk: hızlı işlem düğmesi son kartı örtmesin.
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
           children: [
             const UstDugmeler(),
             KeyedSubtree(
@@ -75,13 +80,15 @@ class TodayScreen extends StatelessWidget {
               child: AnaKart(
               profilAnahtari: turProfilAnahtari,
               profilFoto: s.ayar['profil_foto'] ?? '',
+              kurPaneli: s.modul('kur_paneli'),
               ad: ilkAd,
               selam: selam(now),
               onProfil: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
               ),
             ),
-            const SizedBox(height: 18),
+            const KisayolIzgarasi(),
+            const SizedBox(height: 8),
             KeyedSubtree(
               key: turOzetAnahtari,
               child: _Ozet(

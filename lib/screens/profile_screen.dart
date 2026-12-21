@@ -14,6 +14,7 @@ import '../theme.dart';
 import '../ui.dart';
 import '../yedek.dart';
 import '../disa_aktar.dart';
+import '../doviz.dart';
 import '../foto.dart';
 import '../profil_resmi.dart';
 import '../widgets.dart';
@@ -403,6 +404,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: () => _hatirlatmaSec(context),
             ),
           ),
+          SectionTitle(L.t('modul.baslik')),
+          Text(L.t('modul.aciklama'), style: TextStyle(color: Renk.soluk, fontSize: 12.5)),
+          for (final id in AppState.moduller)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: s.modul(id),
+              title: Text(L.t('modul.$id')),
+              subtitle: Text(L.t('modul.${id}_a'), style: const TextStyle(fontSize: 12.5)),
+              onChanged: (v) async {
+                await s.setModul(id, v);
+                if (id == 'yabanci' && !v) await Doviz.sec('TRY');
+              },
+            ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () {
