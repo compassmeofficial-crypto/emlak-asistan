@@ -10,6 +10,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../doviz.dart';
 import '../theme.dart';
 import '../widgets.dart' show openUri;
+import '../profil_resmi.dart';
 import 'gokyuzu.dart';
 
 const _altinAcik = Color(0xFFFBE9B0);
@@ -34,12 +35,16 @@ class AnaKart extends StatefulWidget {
     required this.selam,
     this.onProfil,
     this.profilAnahtari,
+    this.profilFoto = '',
     this.simdi = _varsayilanSimdi,
   });
 
   final String ad;
   final String selam;
   final VoidCallback? onProfil;
+
+  /// Profil resminin dosya adı; boşsa simge gösterilir.
+  final String profilFoto;
 
   /// Rehberli turun profil düğmesini bulması için.
   final GlobalKey? profilAnahtari;
@@ -125,21 +130,19 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Profil düğmesi selamın soluna alındı: sağ üstteki güneş/emblem animasyonuyla çakışmasın.
+              // Profil resmi (altın çerçeveli) selamın solunda; yazılar sağında kalır, resmi örtmez.
               if (widget.onProfil != null) ...[
-                IconButton(
+                Tooltip(
                   key: widget.profilAnahtari,
-                  tooltip: L.t('ana_kart.profil'),
-                  onPressed: widget.onProfil,
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.10),
-                    foregroundColor: _altinAcik,
+                  message: L.t('ana_kart.profil'),
+                  child: GestureDetector(
+                    onTap: widget.onProfil,
+                    child: ProfilResmi(ad: widget.profilFoto),
                   ),
-                  icon: const Icon(Icons.person_outline),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
               ],
               Expanded(
                 child: Column(
@@ -342,9 +345,7 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
                                   child: _KurCipi(
                                     kod: b,
                                     deger: f.format(k[b]!),
-                                    yon: Doviz.oncekiKurlar[b] == null
-                                        ? 0
-                                        : (k[b]! - Doviz.oncekiKurlar[b]!).sign.toInt(),
+                                    yon: Doviz.yonler[b] ?? 0,
                                   ),
                                 );
                               },
@@ -362,6 +363,70 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
   }
 }
 
+/// Yanıp sönen yükseliş (yeşil ▲) ya da düşüş (kırmızı ▼) oku.
+class YonOku extends StatefulWidget {
+  const YonOku(this.yon, {super.key, this.boyut = 20});
+  final int yon;
+  final double boyut;
+
+  @override
+  State<YonOku> createState() => _YonOkuState();
+}
+
+class _YonOkuState extends State<YonOku> with SingleTickerProviderStateMixin {
+  late final AnimationController _a =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _a.value = 1;
+    } else if (!_a.isAnimating) {
+      _a.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.yon == 0) return const SizedBox.shrink();
+    final r = widget.yon > 0 ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
+    return FadeTransition(
+      opacity: Tween(begin: 0.25, end: 1.0).animate(_a),
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [BoxShadow(color: r.withValues(alpha: 0.6), blurRadius: 8)],
+        ),
+        child: Icon(widget.yon > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded,
+            size: widget.boyut, color: r),
+      ),
+    );
+  }
+}
+
+/// Kur ve altın hapı renkleri (kayan panel ve Piyasa sekmesi).
+const kurRenkleri = {
+  'USD': Color(0xFF34D399), // zümrüt
+  'EUR': Color(0xFF60A5FA), // gök mavisi
+  'GBP': Color(0xFFC084FC), // ametist
+  'RUB': Color(0xFFFB7185), // mercan
+  'GRAM': Color(0xFFFACC15), // altın
+  'CEYREK': Color(0xFFF59E0B), // kehribar
+};
+
+String kurEtiketi(String kod) => switch (kod) {
+      'GRAM' => L.t('doviz.gram_altin'),
+      'CEYREK' => L.t('doviz.ceyrek_altin'),
+      _ => kod,
+    };
+
 /// Kayan paneldeki tek döviz: kendi renginde parlayan bir hap, simge dairesi, kod, değer ve
 /// son turdan bu yana yön oku.
 class _KurCipi extends StatelessWidget {
@@ -369,18 +434,11 @@ class _KurCipi extends StatelessWidget {
   final String kod, deger;
   final int yon; // 1 arttı, -1 azaldı, 0 değişmedi
 
-  static const _renkler = {
-    'USD': Color(0xFF34D399), // zümrüt
-    'EUR': Color(0xFF60A5FA), // gök mavisi
-    'GBP': Color(0xFFC084FC), // ametist
-    'RUB': Color(0xFFFB7185), // mercan
-    'GRAM': Color(0xFFFACC15), // altın
-    'CEYREK': Color(0xFFF59E0B), // kehribar
-  };
+
 
   @override
   Widget build(BuildContext context) {
-    final r = _renkler[kod] ?? _altin;
+    final r = kurRenkleri[kod] ?? _altin;
     return Container(
       height: 32,
       padding: const EdgeInsets.fromLTRB(4, 0, 12, 0),
@@ -402,20 +460,14 @@ class _KurCipi extends StatelessWidget {
                 style: const TextStyle(color: Color(0xFF0B1F3A), fontSize: 13, fontWeight: FontWeight.w900)),
           ),
           const SizedBox(width: 7),
-          Text(
-              switch (kod) {
-                'GRAM' => L.t('doviz.gram_altin'),
-                'CEYREK' => L.t('doviz.ceyrek_altin'),
-                _ => kod,
-              },
+          Text(kurEtiketi(kod),
               style: TextStyle(color: r, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
           const SizedBox(width: 7),
           Text('$deger ₺',
               style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
           if (yon != 0) ...[
             const SizedBox(width: 4),
-            Icon(yon > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded,
-                size: 20, color: yon > 0 ? const Color(0xFF4ADE80) : const Color(0xFFF87171)),
+            YonOku(yon),
           ],
         ],
       ),

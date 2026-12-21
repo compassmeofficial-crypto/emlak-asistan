@@ -92,7 +92,7 @@ class _BelgeEkraniState extends State<BelgeEkrani> {
   Future<void> _imzala(bool danisman) async {
     final b = await showDialog<Uint8List>(
       context: context,
-      builder: (_) => _ImzaPenceresi(
+      builder: (_) => ImzaPenceresi(
           baslik: danisman
               ? L.t('belge.imza_danisman')
               : (_yer ? L.t('belge.imza_musteri') : L.t('belge.imza_sahip'))),
@@ -224,15 +224,15 @@ class _BelgeEkraniState extends State<BelgeEkrani> {
 }
 
 /// Parmakla imza alanı; "Tamam" PNG baytlarını döner.
-class _ImzaPenceresi extends StatefulWidget {
-  const _ImzaPenceresi({required this.baslik});
+class ImzaPenceresi extends StatefulWidget {
+  const ImzaPenceresi({super.key, required this.baslik});
   final String baslik;
 
   @override
-  State<_ImzaPenceresi> createState() => _ImzaPenceresiState();
+  State<ImzaPenceresi> createState() => _ImzaPenceresiState();
 }
 
-class _ImzaPenceresiState extends State<_ImzaPenceresi> {
+class _ImzaPenceresiState extends State<ImzaPenceresi> {
   final _cizgiler = <List<Offset>>[];
   Size _boyut = Size.zero;
 

@@ -80,6 +80,9 @@ class Mulk {
     this.kapanisFiyat,
     this.kapanisTarih,
     DateTime? olusturma,
+    this.komisyonAnlasma,
+    this.komisyonTahsil = 0,
+    this.komisyonVade,
   })  : fotolar = fotolar ?? <MedyaKaydi>[],
         videolar = videolar ?? <MedyaKaydi>[],
         olusturma = olusturma ?? DateTime.now();
@@ -112,6 +115,12 @@ class Mulk {
   double? kapanisFiyat;
   DateTime? kapanisTarih;
   DateTime olusturma;
+
+  /// Tahsilat: anlaşılan komisyon (boşsa Gelir ayarlarından tahmin), tahsil edilen tutar ve
+  /// kalan ödemenin vadesi.
+  double? komisyonAnlasma;
+  double komisyonTahsil;
+  DateTime? komisyonVade;
 
   bool get kapandi => durum == 'satildi' || durum == 'kiralandi';
 
@@ -157,6 +166,9 @@ class Mulk {
         'kapanis_fiyat': kapanisFiyat,
         'kapanis_tarih': kapanisTarih?.toIso8601String(),
         'olusturma': olusturma.toIso8601String(),
+        'komisyon_anlasma': komisyonAnlasma,
+        'komisyon_tahsil': komisyonTahsil,
+        'komisyon_vade': komisyonVade?.toIso8601String(),
       };
 
   factory Mulk.fromMap(Map<String, Object?> m) => Mulk(
@@ -189,6 +201,9 @@ class Mulk {
         kapanisFiyat: (m['kapanis_fiyat'] as num?)?.toDouble(),
         kapanisTarih: _d(m['kapanis_tarih']),
         olusturma: _d(m['olusturma']),
+        komisyonAnlasma: (m['komisyon_anlasma'] as num?)?.toDouble(),
+        komisyonTahsil: _n(m['komisyon_tahsil']),
+        komisyonVade: _d(m['komisyon_vade']),
       );
 }
 
@@ -458,6 +473,8 @@ class Randevu {
     this.notlar = '',
     this.yapildi = false,
     this.hatirlatDk,
+    this.ilgi = '',
+    this.geriNot = '',
   });
 
   int? id;
@@ -471,6 +488,10 @@ class Randevu {
 
   /// Başlangıçtan kaç dakika önce bildirim gelsin; 0 = kapalı, null = Profil'deki varsayılan.
   int? hatirlatDk;
+
+  /// Gösterim sonrası müşterinin ilgisi: sicak, ilik, soguk; boş = henüz kaydedilmedi.
+  String ilgi;
+  String geriNot;
 
   DateTime get bitis => baslangic.add(Duration(minutes: sureDk));
   RandevuTuru get turBilgi => RandevuTuru.bul(tur);
@@ -490,6 +511,8 @@ class Randevu {
         'notlar': notlar,
         'yapildi': _i(yapildi),
         'hatirlat_dk': hatirlatDk,
+        'ilgi': ilgi,
+        'geri_not': geriNot,
       };
 
   factory Randevu.fromMap(Map<String, Object?> m) => Randevu(
@@ -504,6 +527,8 @@ class Randevu {
         notlar: (m['notlar'] as String?) ?? '',
         yapildi: _b(m['yapildi']),
         hatirlatDk: m['hatirlat_dk'] as int?,
+        ilgi: (m['ilgi'] as String?) ?? '',
+        geriNot: (m['geri_not'] as String?) ?? '',
       );
 
   static bool ayniGun(DateTime a, DateTime b) =>

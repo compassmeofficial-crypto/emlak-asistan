@@ -111,13 +111,33 @@ ThemeData _tema(bool koyu) {
           fontSize: 22,
           color: Renk.lacivert),
     ),
+    // Üst menüler: seçili sekmenin arkasında logo renginde parlayan altın hap.
     tabBarTheme: TabBarThemeData(
-      labelColor: Renk.lacivert,
+      labelColor: const Color(0xFF0B1F3A),
       unselectedLabelColor: Renk.soluk,
-      indicatorColor: Color(0xFFE9B94E),
-      labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-      unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+      indicatorSize: TabBarIndicatorSize.tab,
+      dividerColor: Colors.transparent,
+      splashFactory: InkSparkle.splashFactory,
+      overlayColor: WidgetStatePropertyAll(const Color(0xFFE9B94E).withValues(alpha: 0.10)),
+      indicator: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFE9A8), Color(0xFFE9B94E), Color(0xFFD39B2E)],
+        ),
+        boxShadow: [BoxShadow(color: const Color(0xFFE9B94E).withValues(alpha: 0.45), blurRadius: 10, offset: const Offset(0, 3))],
+      ),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+      labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
     ),
+    // Sayfa geçişleri: yumuşak belirme ve hafif yukarı kayma.
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: AltinSayfaGecisi(),
+      TargetPlatform.iOS: AltinSayfaGecisi(),
+    }),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: Color(0xFFE9B94E)),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Renk.yuzey,
       surfaceTintColor: Colors.transparent,
@@ -152,8 +172,8 @@ ThemeData _tema(bool koyu) {
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: Renk.kirmiziDolgu,
-      foregroundColor: Colors.white,
+      backgroundColor: const Color(0xFFE9B94E),
+      foregroundColor: const Color(0xFF0B1F3A),
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
@@ -194,6 +214,31 @@ ThemeData _tema(bool koyu) {
       backgroundColor: koyu ? const Color(0xFF2A3850) : Renk.lacivertDolgu,
       contentTextStyle: TextStyle(color: Colors.white),
       behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: Color(0x99E9B94E)),
+      ),
     ),
   );
+}
+
+/// Sayfa açılışı: yeni sayfa hafifçe aşağıdan belirir, alttaki sayfa biraz kararır.
+class AltinSayfaGecisi extends PageTransitionsBuilder {
+  const AltinSayfaGecisi();
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
+      Animation<double> secondaryAnimation, Widget child) {
+    final giris = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    return FadeTransition(
+      opacity: giris,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.04), end: Offset.zero).animate(giris),
+        child: FadeTransition(
+          opacity: Tween(begin: 1.0, end: 0.85).animate(secondaryAnimation),
+          child: child,
+        ),
+      ),
+    );
+  }
 }

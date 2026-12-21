@@ -72,9 +72,13 @@ void main() {
   testWidgets('Araçlar ekranında yeni hesaplayıcı kartları görünür', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: ToolsScreen()));
     await tester.pumpAndSettle();
+    expect(find.text('Piyasa'), findsOneWidget);
+    await tester.tap(find.text('Hesapla'));
+    await tester.pumpAndSettle();
     expect(find.text('Kredi ve taksit'), findsOneWidget);
+    expect(find.text('Kentsel dönüşüm'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Tüm hesaplayıcılar'), 200,
-        scrollable: find.byType(Scrollable).first);
+        scrollable: find.ancestor(of: find.text('Kredi ve taksit'), matching: find.byType(Scrollable)).first);
     expect(find.text('Tüm hesaplayıcılar'), findsOneWidget);
   });
 }

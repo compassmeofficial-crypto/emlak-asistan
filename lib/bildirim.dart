@@ -27,6 +27,8 @@ class Bildirimler {
   static const _yetkiIdBas = 2000000;
   static const _eslesmeIdBas = 3000000;
   static const _fiyatIdBas = 4000000;
+  static const _tahsilIdBas = 5000000;
+  static const _geriBildirimIdBas = 6000000;
 
   /// Yetki bitişinden kaç gün önce, saat kaçta haber verilir.
   static const yetkiOnceGun = 7;
@@ -151,6 +153,36 @@ class Bildirimler {
         zaman,
         L.t('bildirim_ek.yetki_baslik'),
         L.t('bildirim_ek.yetki_metin', {'baslik': m.baslik, 'n': yetkiOnceGun}),
+      ));
+    }
+    // Müşterili gösterim bitince (5 dk sonra) müşterinin ilgisini kaydetmek için hatırlatma.
+    for (final r in randevular) {
+      if (r.id == null || r.tur != 'gosterim' || r.musteriId == null || r.ilgi.isNotEmpty) continue;
+      final zaman = r.bitis.add(const Duration(minutes: 5));
+      if (!zaman.isAfter(simdi)) continue;
+      out.add(PlanliBildirim(
+        _geriBildirimIdBas + r.id!,
+        zaman,
+        L.t('gb.baslik'),
+        L.t('gb.bildirim_metin', {'baslik': r.gorunenBaslik}),
+      ));
+    }
+    // Komisyon alacağı: vade günü sabah haber verilir.
+    for (final m in mulkler) {
+      final v = m.komisyonVade;
+      if (m.id == null || v == null || m.komisyonAnlasma == null) continue;
+      final kalan = m.komisyonAnlasma! - m.komisyonTahsil;
+      if (kalan <= 0) continue;
+      final zaman = DateTime(v.year, v.month, v.day, yetkiSaat);
+      if (!zaman.isAfter(simdi)) continue;
+      out.add(PlanliBildirim(
+        _tahsilIdBas + m.id!,
+        zaman,
+        L.t('tahsil.bildirim_baslik'),
+        L.t('tahsil.bildirim_metin', {
+          'baslik': m.baslik,
+          'tutar': NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0).format(kalan),
+        }),
       ));
     }
     out.sort((a, b) => a.zaman.compareTo(b.zaman));

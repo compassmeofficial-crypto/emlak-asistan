@@ -11,6 +11,11 @@ import 'package:share_plus/share_plus.dart';
 import '../adres.dart';
 import '../app_state.dart';
 import '../belgeler.dart';
+import '../sahip_raporu.dart';
+import '../sozlesmeler.dart';
+import '../cevre_analizi.dart';
+import '../deprem.dart';
+import '../tabela.dart';
 import '../doviz.dart';
 import '../paylasim_gorseli.dart';
 import '../musteri_sunum.dart';
@@ -495,9 +500,17 @@ class MulkDetailScreen extends StatelessWidget {
     final matches = s.eslesmelerMulk(m);
     final owner = s.musteriById(m.sahipMusteriId);
 
-    return Scaffold(
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(m.baslik, overflow: TextOverflow.ellipsis),
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [Tab(icon: const Icon(Icons.home_rounded), child: Text(L.t('tab.genel'))), Tab(icon: const Icon(Icons.insights_rounded), child: Text(L.t('tab.analiz'))), Tab(icon: const Icon(Icons.handyman_rounded), child: Text(L.t('tab.islemler'))), Tab(icon: const Icon(Icons.groups_rounded), child: Text(L.t('tab.musteriler_n', {'n': matches.length})))],
+          ),
+
         actions: [
           IconButton(
             tooltip: L.t('portfolio.ilan_metnini_paylas_whatsapp'),
@@ -520,9 +533,8 @@ class MulkDetailScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: TabBarView(children: [
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             decoration: BoxDecoration(
@@ -591,14 +603,58 @@ class MulkDetailScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (m.durum == 'aktif' &&
+              DateTime.now().difference(m.olusturma).inDays >= AppState.durgunGun) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.6)),
+              ),
+              child: Row(children: [
+                const Icon(Icons.hourglass_bottom_rounded, color: Color(0xFFF59E0B)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    L.t('durgun.uyari', {'gun': DateTime.now().difference(m.olusturma).inDays}),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ]),
+            ),
+          ],
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           if (!m.kapandi) ...[
             const SizedBox(height: 14),
             FiyatKonumKarti(mulk: m),
           ],
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          DepremKarti(m),
+          CevreKarti(m),
+          SectionTitle(L.t('portfolio.son_degerlemeler')),
+          FutureBuilder<List<DegerlemeKaydi>>(
+            future: s.degerlemelerOf(id),
+            builder: (context, snap) {
+              final list = snap.data ?? const <DegerlemeKaydi>[];
+              if (list.isEmpty) return Text(L.t('portfolio.henuz_degerleme_yapilmadi'));
+              return Column(
+                children: [
+                  for (final d in list.take(3))
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('${tlRound(d.alt)} - ${tlRound(d.ust)}'),
+                      subtitle: Text(
+                          L.t('portfolio.tarih_guven', {'tarih': fmtDate(d.tarih), 'n': d.guven})),
+                    ),
+                ],
+              );
+            },
+          ),
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          IslemIzgarasi(
             children: [
               FilledButton.icon(
                 onPressed: () => Navigator.push(
@@ -644,6 +700,22 @@ class MulkDetailScreen extends StatelessWidget {
                 icon: const Icon(Icons.auto_awesome_outlined),
                 label: Text(L.t('paylasim.gorsel')),
               ),
+              if (!m.kapandi)
+                OutlinedButton.icon(
+                  onPressed: () => Tabela.paylas(context, s, m),
+                  icon: const Icon(Icons.qr_code_2_rounded),
+                  label: Text(L.t('tabela.buton')),
+                ),
+              OutlinedButton.icon(
+                onPressed: () => SahipRaporu.paylas(context, s, m),
+                icon: const Icon(Icons.summarize_outlined),
+                label: Text(L.t('rapor.buton')),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => sozlesmeSec(context, m),
+                icon: const Icon(Icons.description_outlined),
+                label: Text(L.t('soz.sozlesmeler')),
+              ),
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => BelgeEkrani(tur: BelgeTuru.yerGosterme, mulk: m))),
@@ -669,6 +741,8 @@ class MulkDetailScreen extends StatelessWidget {
                 ),
             ],
           ),
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           SectionTitle(L.t('portfolio.eslesen_musteriler_n', {'n': matches.length})),
           if (matches.isEmpty)
             Text(L.t('portfolio.bu_mulke_uyan_musteri_talebi'))
@@ -687,10 +761,27 @@ class MulkDetailScreen extends StatelessWidget {
                         IconButton(
                           tooltip: L.t('portfolio.whatsapp_gonder'),
                           icon: const Icon(Icons.chat_outlined, color: Color(0xFF25D366)),
-                          onPressed: () => openUri(
-                              context,
-                              Uri.parse('https://wa.me/${waNumber(s.musteriById(r.talep.musteriId)!.telefon)}'
-                                  '?text=${Uri.encodeComponent(IlanMetni.olustur(m, danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro, yetkiNo: s.yetkiNo))}')),
+                          onPressed: () async {
+                            // İlan metni müşterinin kayıtlı dilinde ve dövizinde gider.
+                            final k = s.musteriById(r.talep.musteriId)!;
+                            final eskiDoviz = Doviz.secili;
+                            if (Doviz.birimler.contains(k.doviz)) Doviz.secili = k.doviz;
+                            try {
+                              final metin = await L.dildeCalistir(
+                                  k.dil.isEmpty ? L.kod : k.dil,
+                                  () async => IlanMetni.olustur(m,
+                                      danisman: s.adSoyad,
+                                      ofis: s.ofis,
+                                      telefon: s.telefon,
+                                      imza: !s.isPro,
+                                      yetkiNo: s.yetkiNo));
+                              if (!context.mounted) return;
+                              await openUri(context,
+                                  Uri.parse('https://wa.me/${waNumber(k.telefon)}?text=${Uri.encodeComponent(metin)}'));
+                            } finally {
+                              Doviz.secili = eskiDoviz;
+                            }
+                          },
                         ),
                       if (s.musteriById(r.talep.musteriId) != null)
                         IconButton(
@@ -707,27 +798,9 @@ class MulkDetailScreen extends StatelessWidget {
                               MusteriDetailScreen(id: r.talep.musteriId))),
                 ),
               ),
-          SectionTitle(L.t('portfolio.son_degerlemeler')),
-          FutureBuilder<List<DegerlemeKaydi>>(
-            future: s.degerlemelerOf(id),
-            builder: (context, snap) {
-              final list = snap.data ?? const <DegerlemeKaydi>[];
-              if (list.isEmpty) return Text(L.t('portfolio.henuz_degerleme_yapilmadi'));
-              return Column(
-                children: [
-                  for (final d in list.take(3))
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('${tlRound(d.alt)} - ${tlRound(d.ust)}'),
-                      subtitle: Text(
-                          L.t('portfolio.tarih_guven', {'tarih': fmtDate(d.tarih), 'n': d.guven})),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
+        ]),
+      ]),
+    ),
     );
   }
 }

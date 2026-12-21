@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
+import '../geri_bildirim.dart';
 import '../matching.dart';
 import '../models.dart';
 import '../musteri_sunum.dart';
@@ -248,6 +249,10 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final m = s.musteriById(widget.id);
+    final gosterimler = [
+      for (final r in s.randevular)
+        if (r.musteriId == widget.id && r.tur == 'gosterim') r
+    ]..sort((a, b) => b.baslangic.compareTo(a.baslangic));
     if (m == null) {
       return Scaffold(
           appBar: AppBar(), body: Center(child: Text(L.t('customers.kayit_bulunamadi'))));
@@ -259,9 +264,17 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
         .toList();
     final hasPhone = m.telefon.trim().isNotEmpty;
 
-    return Scaffold(
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(m.ad, overflow: TextOverflow.ellipsis),
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [Tab(icon: const Icon(Icons.person_rounded), child: Text(L.t('tab.genel'))), Tab(icon: const Icon(Icons.join_inner_rounded), child: Text(L.t('tab.eslesen_n', {'n': matches.length}))), Tab(icon: const Icon(Icons.event_note_rounded), child: Text(L.t('tab.takip'))), Tab(icon: const Icon(Icons.history_rounded), child: Text(L.t('customers.gecmis')))],
+          ),
+
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
@@ -280,9 +293,8 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: TabBarView(children: [
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           Text('${musteriTurleri[m.tur]}${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}'),
           if (m.kaynak.isNotEmpty) Text(L.t('customers.kaynak_deger', {'kaynak': m.kaynak})),
           if (m.notlar.trim().isNotEmpty) ...[
@@ -361,6 +373,8 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                   ),
                 ),
               ),
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           SectionTitle(L.t('customers.eslesen_mulkler_n', {'n': matches.length})),
           if (matches.isEmpty)
             Text(L.t('customers.su_an_uyan_mulk_yok'))
@@ -389,6 +403,30 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                           builder: (_) => MulkDetailScreen(id: r.mulk.id!))),
                 ),
               ),
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          if (gosterimler.isNotEmpty) ...[
+            SectionTitle(L.t('gb.gosterimler_n', {'n': gosterimler.length})),
+            for (final r in gosterimler)
+              Card(
+                child: ListTile(
+                  title: Text(r.gorunenBaslik),
+                  subtitle: Text([
+                    fmtDateTime(r.baslangic),
+                    if (s.mulkById(r.mulkId) != null) s.mulkById(r.mulkId)!.baslik,
+                    if (r.geriNot.isNotEmpty) r.geriNot,
+                  ].join(' · ')),
+                  trailing: r.ilgi.isEmpty
+                      ? (r.bitis.isBefore(DateTime.now())
+                          ? TextButton(
+                              onPressed: () => geriBildirimSor(context, s, r),
+                              child: Text(L.t('profile.kaydet')))
+                          : null)
+                      : IlgiRozeti(r.ilgi),
+                  onTap: r.bitis.isBefore(DateTime.now()) ? () => geriBildirimSor(context, s, r) : null,
+                ),
+              ),
+          ],
           SectionTitle(
             L.t('customers.hatirlaticilar'),
             trailing: TextButton.icon(
@@ -408,6 +446,8 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                 title: Text(h.metin),
                 subtitle: Text(fmtDateTime(h.zaman)),
               ),
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           SectionTitle(
             L.t('customers.gecmis'),
             trailing: TextButton.icon(
@@ -435,8 +475,9 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
               );
             },
           ),
-        ],
-      ),
+        ]),
+      ]),
+    ),
     );
   }
 }

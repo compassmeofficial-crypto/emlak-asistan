@@ -13,6 +13,9 @@ import '../main.dart' show kSurum;
 import '../theme.dart';
 import '../ui.dart';
 import '../yedek.dart';
+import '../disa_aktar.dart';
+import '../foto.dart';
+import '../profil_resmi.dart';
 import '../widgets.dart';
 import 'paywall.dart';
 import 'dil_menusu.dart' show DovizSecici;
@@ -286,6 +289,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await s.setHatirlatmaDk(secilen);
   }
 
+  /// Galeriden profil resmi seçer; eskisini siler.
+  Future<void> _fotoSec(AppState s) async {
+    final adlar = await FotoDeposu.sec(kamera: false, kalan: 1);
+    if (adlar.isEmpty) return;
+    final eski = s.ayar['profil_foto'] ?? '';
+    await s.setAyar('profil_foto', adlar.first);
+    if (eski.isNotEmpty) await FotoDeposu.sil(eski);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
@@ -296,35 +308,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _yetkiNo.text = s.yetkiNo;
       _loaded = true;
     }
-    return Scaffold(
-      appBar: AppBar(title: Text(L.t('profile.profil'))),
-      body: ListView(
-        controller: _kaydir,
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: ListTile(
-              leading: Icon(s.isPro ? Icons.verified : Icons.workspace_premium_outlined),
-              title: Text(s.isPro ? L.t('profile.pro_aktif') : L.t('profile.ucretsiz_plan')),
-              subtitle: Text(s.isPro
-                  ? L.t('profile.tum_sinirlar_kaldirildi')
-                  : L.t('profile.ucretsiz_limitler', {'m': AppState.freeMulkLimit, 'c': AppState.freeMusteriLimit, 'd': AppState.freeDegerlemeAylik})),
-              trailing: s.isPro
-                  ? null
-                  : FilledButton(
-                      onPressed: () => showPaywall(context),
-                      child: Text(L.t('profile.pro_ya_gec'))),
-            ),
+    return DefaultTabController(
+      length: 3,
+      initialIndex: widget.yedegeGit ? 2 : 0,
+      child: Scaffold(
+      appBar: AppBar(
+        title: Text(L.t('profile.profil')),
+        bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [Tab(icon: const Icon(Icons.badge_rounded), child: Text(L.t('tab.bilgiler'))), Tab(icon: const Icon(Icons.tune_rounded), child: Text(L.t('tab.ayarlar'))), Tab(icon: const Icon(Icons.backup_rounded), child: Text(L.t('tab.veri')))],
           ),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.notifications_active_outlined),
-              title: Text(L.t('hatirlatici.baslik')),
-              subtitle: Text(Bildirimler.etiket(s.hatirlatmaDk)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _hatirlatmaSec(context),
+      ),
+      body: TabBarView(children: [
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          if (FotoDeposu.destekli)
+            Center(
+              child: Column(children: [
+                GestureDetector(
+                  onTap: () => _fotoSec(s),
+                  child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 104),
+                ),
+                const SizedBox(height: 8),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  TextButton.icon(
+                    onPressed: () => _fotoSec(s),
+                    icon: const Icon(Icons.photo_camera_back_outlined),
+                    label: Text(L.t('profil.foto_sec')),
+                  ),
+                  if ((s.ayar['profil_foto'] ?? '').isNotEmpty)
+                    TextButton.icon(
+                      onPressed: () async {
+                        final eski = s.ayar['profil_foto'] ?? '';
+                        await s.setAyar('profil_foto', '');
+                        if (eski.isNotEmpty) await FotoDeposu.sil(eski);
+                      },
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(L.t('profil.foto_kaldir')),
+                    ),
+                ]),
+              ]),
             ),
-          ),
           SectionTitle(L.t('profile.sunum_bilgileri')),
           Text(L.t('profile.pdf_sunumlarin_basliginda_gorunur')),
           const SizedBox(height: 8),
@@ -354,6 +378,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
           textField(_yetkiNo, L.t('profile.yetki_no')),
           const Padding(padding: EdgeInsets.only(bottom: 12), child: DovizSecici()),
           FilledButton(onPressed: () => _save(s), child: Text(L.t('profile.kaydet'))),
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          Card(
+            child: ListTile(
+              leading: Icon(s.isPro ? Icons.verified : Icons.workspace_premium_outlined),
+              title: Text(s.isPro ? L.t('profile.pro_aktif') : L.t('profile.ucretsiz_plan')),
+              subtitle: Text(s.isPro
+                  ? L.t('profile.tum_sinirlar_kaldirildi')
+                  : L.t('profile.ucretsiz_limitler', {'m': AppState.freeMulkLimit, 'c': AppState.freeMusteriLimit, 'd': AppState.freeDegerlemeAylik})),
+              trailing: s.isPro
+                  ? null
+                  : FilledButton(
+                      onPressed: () => showPaywall(context),
+                      child: Text(L.t('profile.pro_ya_gec'))),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.notifications_active_outlined),
+              title: Text(L.t('hatirlatici.baslik')),
+              subtitle: Text(Bildirimler.etiket(s.hatirlatmaDk)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _hatirlatmaSec(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.pop(context);
+              turIstegi.value++; // Ana kabuk dinler ve turu baştan başlatır.
+            },
+            icon: const Icon(Icons.tour_outlined),
+            label: Text(L.t('profile.turu_yeniden_goster')),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Text(L.t('profile.derleme', {'surum': kSurum}),
+                style: TextStyle(fontSize: 12, color: Renk.soluk)),
+          ),
+        ]),
+        ListView(controller: _kaydir, padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           SectionTitle(L.t('profile.veri_ve_yedek')),
           Kart(
             color: Renk.kirmiziAcik,
@@ -387,20 +452,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: () {
-              Navigator.pop(context);
-              turIstegi.value++; // Ana kabuk dinler ve turu baştan başlatır.
+            onPressed: () async {
+              try {
+                await DisaAktar.paylas(s);
+              } catch (e) {
+                if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
+              }
             },
-            icon: const Icon(Icons.tour_outlined),
-            label: Text(L.t('profile.turu_yeniden_goster')),
+            icon: const Icon(Icons.table_view_outlined),
+            label: Text(L.t('aktar.buton')),
           ),
-          const SizedBox(height: 16),
-          Center(
-            child: Text(L.t('profile.derleme', {'surum': kSurum}),
-                style: TextStyle(fontSize: 12, color: Renk.soluk)),
-          ),
-        ],
-      ),
+          Text(L.t('aktar.aciklama'), style: TextStyle(color: Renk.soluk, fontSize: 12)),
+        ]),
+      ]),
+    ),
     );
   }
 }
