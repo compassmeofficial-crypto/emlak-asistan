@@ -347,6 +347,7 @@ class _HomeShellState extends State<HomeShell> {
           hedef: (k) => anahtardanRect(turProfilAnahtari, k),
           sekme: 0,
           maddeler: [
+            (Icons.account_circle_outlined, L.t('f.foto')),
             (Icons.badge_outlined, L.t('f.bilgi')),
             (Icons.backup_outlined, L.t('f.yedek')),
             (Icons.table_view_outlined, L.t('aktar.buton')),
