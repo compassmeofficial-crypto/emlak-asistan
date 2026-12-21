@@ -215,11 +215,16 @@ class Musteri {
     this.asama = 'aday',
     this.kaynak = '',
     this.notlar = '',
+    this.dil = '',
+    this.doviz = '',
     DateTime? olusturma,
   }) : olusturma = olusturma ?? DateTime.now();
 
   int? id;
   String ad, telefon, tur, asama, kaynak, notlar;
+
+  /// Sunumların bu müşteriye hangi dilde ve dövizle hazırlanacağı (boş = varsayılan).
+  String dil, doviz;
   DateTime olusturma;
 
   Map<String, Object?> toMap() => {
@@ -230,6 +235,8 @@ class Musteri {
         'asama': asama,
         'kaynak': kaynak,
         'notlar': notlar,
+        'dil': dil,
+        'doviz': doviz,
         'olusturma': olusturma.toIso8601String(),
       };
 
@@ -241,6 +248,8 @@ class Musteri {
         asama: (m['asama'] as String?) ?? 'aday',
         kaynak: (m['kaynak'] as String?) ?? '',
         notlar: (m['notlar'] as String?) ?? '',
+        dil: (m['dil'] as String?) ?? '',
+        doviz: (m['doviz'] as String?) ?? '',
         olusturma: _d(m['olusturma']),
       );
 }

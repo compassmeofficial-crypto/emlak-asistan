@@ -1,3 +1,4 @@
+import 'doviz.dart';
 import 'l10n.dart';
 import 'models.dart';
 
@@ -49,6 +50,11 @@ class IlanMetni {
 
     if (m.konum.isNotEmpty) satirlar.add('📍 ${m.konum}');
     satirlar.add('💰 ${tlMetin(m.fiyat)}${kiralik ? L.t('ortak.her_ay') : ''}');
+    final doviz = Doviz.karsilik(m.fiyat);
+    if (doviz != null) {
+      satirlar.add('💱 $doviz');
+      if (Doviz.vatandasligaUygun(m.fiyat, m.islem)) satirlar.add('🛂 ${L.t('doviz.vatandaslik')}');
+    }
 
     final olcu = <String>['${m.m2.toStringAsFixed(0)} m²'];
     if (m.yapili && m.oda > 0) olcu.add(L.t('models.n_oda', {'n': m.oda}));

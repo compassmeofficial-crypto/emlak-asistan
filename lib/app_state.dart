@@ -2,6 +2,7 @@ import 'dart:async';
 import 'bildirim.dart';
 import 'l10n.dart';
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import 'db.dart';
 import 'foto.dart';
@@ -31,6 +32,42 @@ class AppState extends ChangeNotifier {
   List<Talep> talepler = [];
   List<Hatirlatici> hatirlaticilar = [];
   List<Randevu> randevular = [];
+
+  /// Müşteri kimliği -> son temas (aktivite, geçmiş randevu ya da kayıt tarihi).
+  Map<int, DateTime> sonTemas = {};
+
+  /// Bu kadar gündür temas olmayan açık müşteriler "Arama zamanı" listesine düşer.
+  static const takipGun = 14;
+
+  Map<int, DateTime> _sonTemasHesapla(List<Map<String, Object?>> aktiviteler) {
+    final now = DateTime.now();
+    final m = <int, DateTime>{for (final k in musteriler) if (k.id != null) k.id!: k.olusturma};
+    void guncelle(int? id, DateTime? t) {
+      if (id == null || t == null || !m.containsKey(id)) return;
+      if (t.isAfter(m[id]!) && !t.isAfter(now)) m[id] = t;
+    }
+    for (final a in aktiviteler) {
+      guncelle(a['musteri_id'] as int?, DateTime.tryParse('${a['tarih']}'));
+    }
+    for (final r in randevular) {
+      guncelle(r.musteriId, r.baslangic);
+    }
+    return m;
+  }
+
+  /// Uzun süredir aranmayan, işi kapanmamış müşteriler (en eskisi önce).
+  List<Musteri> takipEdilecekler(DateTime simdi) {
+    final l = [
+      for (final k in musteriler)
+        if (k.id != null &&
+            k.asama != 'kapanis' &&
+            k.asama != 'kayip' &&
+            simdi.difference(sonTemas[k.id] ?? k.olusturma).inDays >= takipGun)
+          k
+    ];
+    l.sort((a, b) => (sonTemas[a.id] ?? a.olusturma).compareTo(sonTemas[b.id] ?? b.olusturma));
+    return l;
+  }
   Map<String, String> ayar = {};
 
   bool get isPro => ayar['pro'] == '1';
@@ -50,8 +87,9 @@ class AppState extends ChangeNotifier {
     randevular =
         (await db.all('randevu', orderBy: 'baslangic')).map(Randevu.fromMap).toList();
     ayar = await db.readSettings();
+    sonTemas = _sonTemasHesapla(await db.all('aktivite'));
     notifyListeners();
-    unawaited(Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk));
+    unawaited(Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler));
   }
 
   /// Randevudan kaç dakika önce bildirim gelsin (0 = kapalı).
@@ -59,7 +97,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> setHatirlatmaDk(int dk) async {
     await setAyar('hatirlatma_dk', '$dk');
-    await Bildirimler.yenidenKur(randevular, hatirlaticilar, dk);
+    await Bildirimler.yenidenKur(randevular, hatirlaticilar, dk, mulkler: mulkler);
   }
 
   Mulk? mulkById(int? id) {
@@ -90,11 +128,23 @@ class AppState extends ChangeNotifier {
         return L.t('app_state.mulk_limit', {'n': freeMulkLimit});
       }
       m.id = await db.insert('mulk', m.toMap());
+      await load();
+      // Yeni mülke uyan müşteri talebi varsa telefona haber ver.
+      final n = eslesmelerMulk(m).where((r) => r.exact).length;
+      unawaited(Bildirimler.hemenEslesme(m.id!, n, m.baslik));
+      return null;
     } else {
+      final eskiFiyat = mulkById(m.id)?.fiyat;
       await db.update('mulk', m.id!, m.toMap());
+      await load();
+      // Fiyat düştüyse bu mülke uyan müşterisi olan danışmana haber ver.
+      if (eskiFiyat != null && m.fiyat > 0 && m.fiyat < eskiFiyat && m.durum == 'aktif') {
+        final n = eslesmelerMulk(m).where((r) => r.exact).length;
+        final f = NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+        unawaited(Bildirimler.fiyatDustu(m.id!, n, m.baslik, f.format(eskiFiyat), f.format(m.fiyat)));
+      }
+      return null;
     }
-    await load();
-    return null;
   }
 
   Future<void> deleteMulk(int id) async {
@@ -159,6 +209,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> addAktivite(Aktivite a) async {
     await db.insert('aktivite', a.toMap());
+    final id = a.musteriId;
+    if (id != null && (sonTemas[id] == null || a.tarih.isAfter(sonTemas[id]!))) sonTemas[id] = a.tarih;
     notifyListeners();
   }
 
@@ -197,8 +249,14 @@ class AppState extends ChangeNotifier {
     if (ayar['bildirim_izin_soruldu'] != '1' && (r.hatirlatDk ?? hatirlatmaDk) > 0) {
       await setAyar('bildirim_izin_soruldu', '1');
       if (await Bildirimler.izinIste()) {
-        await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk);
+        await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler);
       }
+    }
+    // Tam dakika izni ayrıca bir kez sorulur (eski kurulumlarda da).
+    if (ayar['tam_alarm_soruldu'] != '1' && (r.hatirlatDk ?? hatirlatmaDk) > 0) {
+      await setAyar('tam_alarm_soruldu', '1');
+      await Bildirimler.tamZamanIzniIste();
+      await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler);
     }
   }
 

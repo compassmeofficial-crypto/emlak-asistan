@@ -15,6 +15,7 @@ import '../ui.dart';
 import '../yedek.dart';
 import '../widgets.dart';
 import 'paywall.dart';
+import 'dil_menusu.dart' show DovizSecici;
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.yedegeGit = false});
@@ -351,6 +352,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           textField(_ofis, L.t('profile.ofis_adi')),
           textField(_tel, L.t('profile.telefon'), keyboard: TextInputType.phone),
           textField(_yetkiNo, L.t('profile.yetki_no')),
+          const Padding(padding: EdgeInsets.only(bottom: 12), child: DovizSecici()),
           FilledButton(onPressed: () => _save(s), child: Text(L.t('profile.kaydet'))),
           SectionTitle(L.t('profile.veri_ve_yedek')),
           Kart(

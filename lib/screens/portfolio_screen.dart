@@ -11,6 +11,9 @@ import 'package:share_plus/share_plus.dart';
 import '../adres.dart';
 import '../app_state.dart';
 import '../belgeler.dart';
+import '../doviz.dart';
+import '../paylasim_gorseli.dart';
+import '../musteri_sunum.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -541,6 +544,15 @@ class MulkDetailScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text('${tl(m.fiyat)}${m.islem == 'kiralik' ? L.t('ortak.her_ay') : ''}',
                     style: Yazi.fiyat.copyWith(fontSize: 32, color: Colors.white)),
+                if (m.islem != 'kiralik' && Doviz.altinKarsilik(m.fiyat) != null) ...[
+                  const SizedBox(height: 4),
+                  Row(children: [
+                    const Icon(Icons.workspace_premium_rounded, size: 16, color: Color(0xFFFACC15)),
+                    const SizedBox(width: 6),
+                    Text(Doviz.altinKarsilik(m.fiyat)!,
+                        style: const TextStyle(color: Color(0xFFFACC15), fontSize: 14, fontWeight: FontWeight.w700)),
+                  ]),
+                ],
                 if (m.konum.isNotEmpty || m.m2 > 0) ...[
                   const SizedBox(height: 8),
                   Text(
@@ -610,6 +622,29 @@ class MulkDetailScreen extends StatelessWidget {
                 label: Text(L.t('portfolio.sunum_pdf_i')),
               ),
               OutlinedButton.icon(
+                onPressed: () async {
+                  try {
+                    // Görselle birlikte ilan metni de gider (WhatsApp'ta tek mesaj).
+                    await PaylasimGorseli.paylas(m,
+                        danisman: s.adSoyad,
+                        ofis: s.ofis,
+                        telefon: s.telefon,
+                        yetkiNo: s.yetkiNo,
+                        imza: !s.isPro,
+                        metin: IlanMetni.olustur(m,
+                            danisman: s.adSoyad,
+                            ofis: s.ofis,
+                            telefon: s.telefon,
+                            imza: !s.isPro,
+                            yetkiNo: s.yetkiNo));
+                  } catch (e) {
+                    if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
+                  }
+                },
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: Text(L.t('paylasim.gorsel')),
+              ),
+              OutlinedButton.icon(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => BelgeEkrani(tur: BelgeTuru.yerGosterme, mulk: m))),
                 icon: const Icon(Icons.assignment_turned_in_outlined),
@@ -644,8 +679,27 @@ class MulkDetailScreen extends StatelessWidget {
                   title: Text(s.musteriById(r.talep.musteriId)?.ad ?? '-'),
                   subtitle: Text(
                       '${r.exact ? '' : '${L.t('customers.yakin_eslesme')} · '}${r.reasons.join(L.t('ortak.virgul'))}'),
-                  trailing: Text('%${r.score}',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('%${r.score}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      if ((s.musteriById(r.talep.musteriId)?.telefon ?? '').trim().isNotEmpty)
+                        IconButton(
+                          tooltip: L.t('portfolio.whatsapp_gonder'),
+                          icon: const Icon(Icons.chat_outlined, color: Color(0xFF25D366)),
+                          onPressed: () => openUri(
+                              context,
+                              Uri.parse('https://wa.me/${waNumber(s.musteriById(r.talep.musteriId)!.telefon)}'
+                                  '?text=${Uri.encodeComponent(IlanMetni.olustur(m, danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro, yetkiNo: s.yetkiNo))}')),
+                        ),
+                      if (s.musteriById(r.talep.musteriId) != null)
+                        IconButton(
+                          tooltip: L.t('musteri_sunum.gonder'),
+                          icon: const Icon(Icons.picture_as_pdf_outlined),
+                          onPressed: () => musteriyeSunum(context, s, m, s.musteriById(r.talep.musteriId)!),
+                        ),
+                    ],
+                  ),
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(

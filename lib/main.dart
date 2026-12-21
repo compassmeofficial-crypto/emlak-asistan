@@ -2,6 +2,9 @@ import 'dart:async';
 import 'filigran.dart';
 import 'kitap_cevirici.dart';
 import 'bildirim.dart';
+import 'kfe_yukle.dart';
+import 'doviz.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'yedek_uyari.dart';
 import 'screens/profile_screen.dart';
 import 'l10n.dart';
@@ -213,6 +216,25 @@ class _HomeShellState extends State<HomeShell> {
   // Dil değişince HomeShell yeniden kurulur; karşılama ve açılış sorusu aynı oturumda tekrar çıkmasın.
   static bool _turBuOturumdaBitti = false;
   static bool _acilisSorusuSoruldu = false;
+  static bool _kfeGuncellendi = false;
+
+  /// Her açılışta konut fiyat endeksini günceller; karşılama/tur bitince sonucu alttaki şeritte bildirir.
+  Future<void> _kfeGuncelle() async {
+    final r = await kfeGuncelle();
+    while (mounted && (_turAcik || _acilisKapak)) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    final son = r.son;
+    if (!mounted || son == null) return;
+    final donem = DateFormat('MMMM y', L.intlYerel).format(DateTime(son.yil, son.ay));
+    final metin = !r.basarili
+        ? L.t('kfe_guncel.hata', {'donem': donem})
+        : (r.yeniVeri
+            ? L.t('kfe_guncel.guncellendi', {'donem': donem})
+            : L.t('kfe_guncel.guncel', {'donem': donem}));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(metin), duration: const Duration(seconds: 4)));
+  }
   final _navAnahtari = GlobalKey(debugLabel: 'alt-menu');
 
   @override
@@ -223,6 +245,11 @@ class _HomeShellState extends State<HomeShell> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
     }
     if (!_acilisSorusuSoruldu) unawaited(_acilisSorusu());
+    if (!_kfeGuncellendi) {
+      _kfeGuncellendi = true;
+      unawaited(_kfeGuncelle());
+      unawaited(Doviz.baslat());
+    }
   }
 
   /// Karşılama/tur bittikten sonra: ilk açılışta saklama bilgisi, sonraki girişlerde yedek sorusu.
@@ -291,6 +318,7 @@ class _HomeShellState extends State<HomeShell> {
     return Rect.fromLTWH(r.left + w * sira, r.top, w, r.height).deflate(4);
   }
 
+  // 10 adım: her sekmenin adımı o sekmedeki yeni özellikleri de anlatır (tur uzayıp sıkmasın).
   List<TurAdimi> get _turAdimlari => [
         TurAdimi(
           baslik: L.t('main.compass_pro_ya_hos_geldin'),
@@ -308,7 +336,7 @@ class _HomeShellState extends State<HomeShell> {
         ),
         TurAdimi(
           baslik: L.t('main.profil_ve_ayarlar'),
-          aciklama: L.t('main.ad_ve_ofis_bilgilerini_pdf'),
+          aciklama: L.t('tur10.profil'),
           simge: Icons.person_rounded,
           renk: const Color(0xFF1D3B6E),
           renk2: const Color(0xFF3A66B5),
@@ -316,17 +344,8 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 0,
         ),
         TurAdimi(
-          baslik: L.t('tur_yeni.yetki_baslik'),
-          aciklama: L.t('tur_yeni.yetki_metin'),
-          simge: Icons.badge_rounded,
-          renk: const Color(0xFF1D3B6E),
-          renk2: const Color(0xFF3A66B5),
-          hedef: (k) => anahtardanRect(turProfilAnahtari, k),
-          sekme: 0,
-        ),
-        TurAdimi(
           baslik: L.t('main.portfoyunun_ozeti'),
-          aciklama: L.t('main.aktif_mulk_musteri_sayin_ve'),
+          aciklama: L.t('tur10.ozet'),
           simge: Icons.insights_rounded,
           renk: const Color(0xFF0FA38A),
           renk2: const Color(0xFF3CD3B0),
@@ -335,7 +354,7 @@ class _HomeShellState extends State<HomeShell> {
         ),
         TurAdimi(
           baslik: L.t('main.ajanda'),
-          aciklama: L.t('main.randevularini_gunluk_ve_haftalik_g'),
+          aciklama: L.t('tur10.ajanda'),
           simge: _sekmeler[1].simge,
           renk: _sekmeler[1].renk,
           renk2: _sekmeler[1].renk2,
@@ -343,17 +362,8 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 1,
         ),
         TurAdimi(
-          baslik: L.t('tur_yeni.takvim_baslik'),
-          aciklama: L.t('tur_yeni.takvim_metin'),
-          simge: Icons.event_available_rounded,
-          renk: _sekmeler[1].renk,
-          renk2: _sekmeler[1].renk2,
-          hedef: (k) => _navHedefi(k, 1),
-          sekme: 1,
-        ),
-        TurAdimi(
           baslik: L.t('main.portfoy'),
-          aciklama: L.t('main.mulklerini_ekle_durumlarini_ve_yet'),
+          aciklama: L.t('tur10.portfoy'),
           simge: _sekmeler[2].simge,
           renk: _sekmeler[2].renk,
           renk2: _sekmeler[2].renk2,
@@ -361,17 +371,8 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 2,
         ),
         TurAdimi(
-          baslik: L.t('tur_yeni.belge_baslik'),
-          aciklama: L.t('tur_yeni.belge_metin'),
-          simge: Icons.assignment_turned_in_rounded,
-          renk: _sekmeler[2].renk,
-          renk2: _sekmeler[2].renk2,
-          hedef: (k) => _navHedefi(k, 2),
-          sekme: 2,
-        ),
-        TurAdimi(
           baslik: L.t('main.musteriler'),
-          aciklama: L.t('main.aday_alici_ve_saticilari_kaydet'),
+          aciklama: L.t('tur10.musteri'),
           simge: _sekmeler[3].simge,
           renk: _sekmeler[3].renk,
           renk2: _sekmeler[3].renk2,
@@ -379,20 +380,20 @@ class _HomeShellState extends State<HomeShell> {
           sekme: 3,
         ),
         TurAdimi(
+          baslik: L.t('tur10.yabanci_baslik'),
+          aciklama: L.t('tur10.yabanci_metin'),
+          simge: Icons.public_rounded,
+          renk: const Color(0xFF8E5CE0),
+          renk2: const Color(0xFFB892FF),
+          hedef: (k) => _navHedefi(k, 3),
+          sekme: 3,
+        ),
+        TurAdimi(
           baslik: L.t('main.araclar'),
-          aciklama: L.t('main.hizli_degerleme_harita_ve_cevre'),
+          aciklama: L.t('tur10.araclar'),
           simge: _sekmeler[4].simge,
           renk: _sekmeler[4].renk,
           renk2: _sekmeler[4].renk2,
-          hedef: (k) => _navHedefi(k, 4),
-          sekme: 4,
-        ),
-        TurAdimi(
-          baslik: L.t('tur_yeni.gelir_baslik'),
-          aciklama: L.t('tur_yeni.gelir_metin'),
-          simge: Icons.payments_rounded,
-          renk: const Color(0xFF1E9E5A),
-          renk2: const Color(0xFF4CD18A),
           hedef: (k) => _navHedefi(k, 4),
           sekme: 4,
         ),

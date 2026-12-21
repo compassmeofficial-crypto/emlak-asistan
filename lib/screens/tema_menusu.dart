@@ -14,12 +14,109 @@ class UstDugmeler extends StatelessWidget {
     return ListenableBuilder(
       listenable: TemaModu.ornek,
       builder: (context, _) => Row(
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
+          const Expanded(child: MarkaYazisi()),
+          const SizedBox(width: 8),
           const TemaDugmesi(),
           const SizedBox(width: 8),
           const DilDugmesi(),
         ],
+      ),
+    );
+  }
+}
+
+/// Üst sol köşedeki altın "COMPASS PRO by Raina Kara" yazısı; üzerinden ışık geçer.
+/// "Animasyonları azalt" açıksa durağandır.
+class MarkaYazisi extends StatefulWidget {
+  const MarkaYazisi({super.key});
+
+  @override
+  State<MarkaYazisi> createState() => _MarkaYazisiState();
+}
+
+class _MarkaYazisiState extends State<MarkaYazisi> with SingleTickerProviderStateMixin {
+  late final AnimationController _a =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _a.stop();
+    } else if (!_a.isAnimating) {
+      _a.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  /// Açılış animasyonundaki "by Raina Kara" imzasının altını ve parıltısı.
+  static Widget _altin(String metin, TextStyle stil, double isik) {
+    final tp = TextPainter(text: TextSpan(text: metin, style: stil), textDirection: TextDirection.ltr)
+      ..layout();
+    final rect = Rect.fromLTWH(0, 0, tp.width, tp.height);
+    double k(double v) => v.clamp(0.0, 1.0);
+    return Stack(children: [
+      Text(metin,
+          style: stil.copyWith(
+            foreground: Paint()
+              ..shader = const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFFFE9A8), Color(0xFFE9B94E), Color(0xFFB98A2C), Color(0xFFF6D88A)],
+                stops: [0, 0.4, 0.75, 1],
+              ).createShader(rect),
+            shadows: const [
+              Shadow(color: Color(0xA6E9B94E), blurRadius: 10),
+              Shadow(color: Color(0x66FFD98A), blurRadius: 22),
+            ],
+          )),
+      if (isik > 0 && isik < 1)
+        Text(metin,
+            style: stil.copyWith(
+              foreground: Paint()
+                ..shader = LinearGradient(
+                  colors: const [Color(0x00FFFFFF), Color(0xCCFFFFFF), Color(0x00FFFFFF)],
+                  stops: [k(isik - 0.12), k(isik), k(isik + 0.12)],
+                ).createShader(rect),
+            )),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const ust = TextStyle(
+        fontFamily: Yazi.serif, fontWeight: FontWeight.w800, fontSize: 20, letterSpacing: 2, height: 1.1);
+    const alt = TextStyle(fontSize: 14, height: 1.2);
+    return Semantics(
+      label: 'Compass Pro by Raina Kara',
+      excludeSemantics: true,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: AnimatedBuilder(
+            animation: _a,
+            builder: (context, _) {
+              // Işık bandı soldan sağa geçer, sonra kısa bir süre dinlenir.
+              final isik = _a.value * 1.6 - 0.2;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _altin('COMPASS PRO', ust, isik),
+                  _altin('𝓫𝔂 𝓡𝓪𝓲𝓷𝓪 𝓚𝓪𝓻𝓪', alt, isik - 0.1),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }

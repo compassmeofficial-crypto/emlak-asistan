@@ -20,8 +20,17 @@ class Bildirimler {
   /// Seçenekler dakika cinsindendir.
   static const secenekler = <int>[0, 15, 30, 60, 120, 1440];
   static const varsayilanDk = 60;
-  static const _kanal = 'randevu_v1';
+  // Ses kanala bağlıdır ve sonradan değişmez; ses değişince kanal kimliği de değişir.
+  static const _kanal = 'randevu_v2';
+  static const _eskiKanallar = ['randevu_v1'];
   static const _hatirlaticiIdBas = 1000000;
+  static const _yetkiIdBas = 2000000;
+  static const _eslesmeIdBas = 3000000;
+  static const _fiyatIdBas = 4000000;
+
+  /// Yetki bitişinden kaç gün önce, saat kaçta haber verilir.
+  static const yetkiOnceGun = 7;
+  static const yetkiSaat = 10;
   static const _enFazla = 60;
 
   static final _eklenti = FlutterLocalNotificationsPlugin();
@@ -44,6 +53,11 @@ class Bildirimler {
         android: AndroidInitializationSettings('@drawable/ic_bildirim'),
       ));
       _hazir = true;
+      final android = _eklenti.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      for (final k in _eskiKanallar) {
+        await android?.deleteNotificationChannel(k);
+      }
     } catch (e) {
       debugPrint('Bildirim başlatılamadı: $e');
     }
@@ -60,6 +74,22 @@ class Bildirimler {
     } catch (e) {
       debugPrint('Bildirim izni sorulamadı: $e');
       return false;
+    }
+  }
+
+  /// Tam dakika bildirim izni ("Alarmlar ve hatırlatıcılar"). Yoksa ayar sayfasını açar.
+  /// Verilmezse bildirimler yine kurulur, yalnızca Android birkaç dakika kaydırabilir.
+  static Future<void> tamZamanIzniIste() async {
+    if (!desteklenir) return;
+    try {
+      await baslat();
+      final android = _eklenti.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (android != null && await android.canScheduleExactNotifications() != true) {
+        await android.requestExactAlarmsPermission();
+      }
+    } catch (e) {
+      debugPrint('Tam zaman izni sorulamadı: $e');
     }
   }
 
@@ -81,8 +111,9 @@ class Bildirimler {
     List<Randevu> randevular,
     List<Hatirlatici> hatirlaticilar,
     int onceDk,
-    DateTime simdi,
-  ) {
+    DateTime simdi, {
+    List<Mulk> mulkler = const [],
+  }) {
     final saat = DateFormat.Hm(L.intlYerel);
     final out = <PlanliBildirim>[];
     {
@@ -108,6 +139,20 @@ class Bildirimler {
         L.t('bildirim.saat_gosterim', {'saat': saat.format(h.zaman)}),
       ));
     }
+    // Yetki bitişi: kapanmamış mülkte bitişten 7 gün önce sabah haber verilir.
+    for (final m in mulkler) {
+      final b = m.yetkiBitis;
+      if (m.id == null || b == null || m.kapandi) continue;
+      final g = b.subtract(const Duration(days: yetkiOnceGun));
+      final zaman = DateTime(g.year, g.month, g.day, yetkiSaat);
+      if (!zaman.isAfter(simdi)) continue;
+      out.add(PlanliBildirim(
+        _yetkiIdBas + m.id!,
+        zaman,
+        L.t('bildirim_ek.yetki_baslik'),
+        L.t('bildirim_ek.yetki_metin', {'baslik': m.baslik, 'n': yetkiOnceGun}),
+      ));
+    }
     out.sort((a, b) => a.zaman.compareTo(b.zaman));
     return out.length > _enFazla ? out.sublist(0, _enFazla) : out;
   }
@@ -116,22 +161,22 @@ class Bildirimler {
   static Future<void> yenidenKur(
     List<Randevu> randevular,
     List<Hatirlatici> hatirlaticilar,
-    int onceDk,
-  ) async {
+    int onceDk, {
+    List<Mulk> mulkler = const [],
+  }) async {
     if (!desteklenir) return;
     try {
       await baslat();
       if (!_hazir) return;
-      await _eklenti.cancelAll();
-      final detay = NotificationDetails(
-        android: AndroidNotificationDetails(
-          _kanal,
-          L.t('bildirim.kanal'),
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-      );
-      for (final b in plan(randevular, hatirlaticilar, onceDk, DateTime.now())) {
+      // Yalnızca bekleyenler silinir; ekranda duran bildirimler (ör. eşleşme) kalır.
+      for (final p in await _eklenti.pendingNotificationRequests()) {
+        await _eklenti.cancel(p.id);
+      }
+      final detay = _detay();
+      final android = _eklenti.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      final tam = await android?.canScheduleExactNotifications() ?? false;
+      for (final b in plan(randevular, hatirlaticilar, onceDk, DateTime.now(), mulkler: mulkler)) {
         await _eklenti.zonedSchedule(
           b.id,
           b.baslik,
@@ -139,11 +184,58 @@ class Bildirimler {
           // Tek seferlik bildirimde yalnızca an önemlidir; UTC'ye çevirmek saat dilimi verisi gerektirmez.
           tz.TZDateTime.from(b.zaman, tz.UTC),
           detay,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          // İzin varsa tam dakikasında; yoksa Android'in esnek zamanlamasıyla.
+          androidScheduleMode:
+              tam ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }
     } catch (e) {
       debugPrint('Bildirimler kurulamadı: $e');
     }
   }
+
+  /// Hemen gösterilen bildirim (ör. yeni mülke uyan müşteriler). Hata verirse sessizce geçilir.
+  static Future<void> hemenEslesme(int mulkId, int n, String baslik) async {
+    if (!desteklenir || n <= 0) return;
+    try {
+      await baslat();
+      if (!_hazir) return;
+      await _eklenti.show(
+        _eslesmeIdBas + mulkId,
+        L.t('bildirim_ek.eslesme_baslik', {'n': n}),
+        L.t('bildirim_ek.eslesme_metin', {'baslik': baslik}),
+        _detay(),
+      );
+    } catch (e) {
+      debugPrint('Eşleşme bildirimi gösterilemedi: $e');
+    }
+  }
+
+  /// Fiyatı düşen mülk, aradığı mülke uyan müşterisi olan danışmana hemen bildirilir.
+  static Future<void> fiyatDustu(int mulkId, int n, String baslik, String eski, String yeni) async {
+    if (!desteklenir || n <= 0) return;
+    try {
+      await baslat();
+      if (!_hazir) return;
+      await _eklenti.show(
+        _fiyatIdBas + mulkId,
+        L.t('bildirim_ek.fiyat_baslik', {'baslik': baslik}),
+        L.t('bildirim_ek.fiyat_metin', {'eski': eski, 'yeni': yeni, 'n': n}),
+        _detay(),
+      );
+    } catch (e) {
+      debugPrint('Fiyat bildirimi gösterilemedi: $e');
+    }
+  }
+
+  static NotificationDetails _detay() => NotificationDetails(
+        android: AndroidNotificationDetails(
+          _kanal,
+          L.t('bildirim.kanal'),
+          importance: Importance.high,
+          priority: Priority.high,
+          sound: const RawResourceAndroidNotificationSound('compass_bildirim'),
+          playSound: true,
+        ),
+      );
 }

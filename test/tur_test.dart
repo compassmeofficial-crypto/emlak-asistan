@@ -134,7 +134,7 @@ void main() {
     expect(basildi, 0);
   });
 
-  testWidgets('karşılama: 3 sayfa, Sonraki ile ilerler, son sayfada Turu başlat döner', (tester) async {
+  testWidgets('karşılama: 5 sayfa, Sonraki ile ilerler, son sayfada Turu başlat döner', (tester) async {
     KarsilamaSonucu? sonuc;
     await tester.pumpWidget(MaterialApp(
       home: Builder(
@@ -162,6 +162,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('karsilama-sonraki')));
     await tester.pumpAndSettle();
     expect(find.text('Değerle, planla, sun'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('karsilama-sonraki')));
+    await tester.pumpAndSettle();
+    expect(find.text('Hatırlatır, eşleştirir, paylaşır'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('karsilama-sonraki')));
+    await tester.pumpAndSettle();
+    expect(find.text('Yabancı alıcıya hazır'), findsOneWidget);
     expect(find.text('Turu başlat'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('karsilama-sonraki')));

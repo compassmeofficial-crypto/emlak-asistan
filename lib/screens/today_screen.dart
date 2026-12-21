@@ -1,6 +1,7 @@
 import '../l10n.dart';
 import '../tur.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
@@ -49,9 +50,12 @@ class TodayScreen extends StatelessWidget {
     }
     matches.sort((a, b) => b.value.compareTo(a.value));
 
+    final takip = s.takipEdilecekler(now);
+
     final siradaki = Randevu.siradaki(s.randevular, now);
-    // Üst karttaki sıradaki randevu aşağıdaki listede de görünsün diye bugünün randevuları da sayılır.
+    // Hatırlatıcılarda bugünün randevuları ve (bugün yoksa) sıradaki randevu görünür.
     final bugunRandevu = Randevu.bugunBekleyenler(s.randevular, now);
+    if (siradaki != null && !bugunRandevu.contains(siradaki)) bugunRandevu.add(siradaki);
     final bekleyen = due.length + bugunRandevu.length;
     final aktif = s.mulkler.where((m) => m.durum == 'aktif').length;
     final ad = s.adSoyad.trim();
@@ -69,12 +73,8 @@ class TodayScreen extends StatelessWidget {
               profilAnahtari: turProfilAnahtari,
               ad: ilkAd,
               selam: selam(now),
-              siradaki: siradaki,
-              siradakiMusteri: s.musteriById(siradaki?.musteriId)?.ad,
               onProfil: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
-              onSiradaki: () => Navigator.push(
-                  context, MaterialPageRoute(builder: (_) => const PlanScreen())),
               ),
             ),
             const SizedBox(height: 18),
@@ -111,8 +111,8 @@ class TodayScreen extends StatelessWidget {
                     title: Text(h.metin,
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(
-                        '${s.musteriById(h.musteriId)?.ad ?? 'Genel'} · ${fmtDateTime(h.zaman)}'
-                        '${h.zaman.isBefore(now) ? ' · gecikti' : ''}'),
+                        '${s.musteriById(h.musteriId)?.ad ?? L.t('models.genel')} · ${fmtDateTime(h.zaman)}'
+                        '${h.zaman.isBefore(now) ? ' · ${L.t('plan.suresi_gecti')}' : ''}'),
                     secondary: h.musteriId == null
                         ? null
                         : IconButton(
@@ -125,6 +125,29 @@ class TodayScreen extends StatelessWidget {
                           ),
                   ),
                 ),
+            if (takip.isNotEmpty) ...[
+              Bolum(L.t('takip.baslik'), sayi: takip.length),
+              for (final k in takip.take(5))
+                Kart(
+                  onTap: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => MusteriDetailScreen(id: k.id!))),
+                  child: Row(
+                    children: [
+                      Icon(Icons.phone_callback_rounded, color: Renk.soluk),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(k.ad,
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                      ),
+                      Hap(
+                          L.t('takip.n_gun', {
+                            'n': now.difference(s.sonTemas[k.id] ?? k.olusturma).inDays,
+                          }),
+                          ton: HapTonu.kirmizi),
+                    ],
+                  ),
+                ),
+            ],
             Bolum(L.t('today.yetki_suresi_dolacaklar'), sayi: expiring.isEmpty ? null : expiring.length),
             if (expiring.isEmpty)
               _Bos(L.t('today.onumuzdeki_30_gunde_biten_yetki'))
@@ -218,6 +241,15 @@ class _RandevuSatiri extends StatelessWidget {
     final t = r.turBilgi;
     final saat =
         '${r.baslangic.hour.toString().padLeft(2, '0')}:${r.baslangic.minute.toString().padLeft(2, '0')}';
+    final simdi = DateTime.now();
+    final fark = DateTime(r.baslangic.year, r.baslangic.month, r.baslangic.day)
+        .difference(DateTime(simdi.year, simdi.month, simdi.day))
+        .inDays;
+    final zaman = fark == 0
+        ? saat
+        : fark == 1
+            ? L.t('ana_kart.yarin_saat', {'saat': saat})
+            : '${DateFormat('d MMM', L.intlYerel).format(r.baslangic)} $saat';
     return Kart(
       padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
       child: CheckboxListTile(
@@ -226,7 +258,7 @@ class _RandevuSatiri extends StatelessWidget {
         activeColor: Renk.lacivertDolgu,
         value: r.yapildi,
         onChanged: (_) => onYapildi(),
-        title: Text('$saat · ${r.gorunenBaslik}',
+        title: Text('$zaman · ${r.gorunenBaslik}',
             style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text([
           if (r.baslik.trim().isNotEmpty) t.ad,

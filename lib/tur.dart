@@ -394,17 +394,31 @@ List<_Sayfa> get _sayfalar => [
   ),
   _Sayfa(
     L.t('tur.mulk_ve_musterini_yonet'),
-    L.t('tur.mulklerini_ve_yetki_surelerini_kay'),
+    L.t('kars.mulk_metin'),
     [Icons.apartment_rounded, Icons.groups_rounded, Icons.handshake_outlined],
     Color(0xFF0FA38A),
     Color(0xFF3CD3B0),
   ),
   _Sayfa(
     L.t('tur.degerle_planla_sun'),
-    L.t('tur.emsallerden_hizli_degerleme_harita'),
+    L.t('kars.sun_metin'),
     [Icons.calculate_rounded, Icons.map_outlined, Icons.event_available_rounded],
     Color(0xFF2F7BEA),
     Color(0xFF5AA7FF),
+  ),
+  _Sayfa(
+    L.t('tur.akilli_baslik'),
+    L.t('tur.akilli_metin'),
+    [Icons.notifications_active_rounded, Icons.phone_callback_rounded, Icons.auto_awesome_rounded],
+    Color(0xFF8E5CE0),
+    Color(0xFFB892FF),
+  ),
+  _Sayfa(
+    L.t('kars.yabanci_baslik'),
+    L.t('kars.yabanci_metin'),
+    [Icons.public_rounded, Icons.translate_rounded, Icons.currency_exchange_rounded],
+    Color(0xFFE0457B),
+    Color(0xFFFF7FA8),
   ),
 ];
 
@@ -512,13 +526,20 @@ class _SayfaGorunumu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Küçük ekranda ya da uzun çeviride taşmasın: simge alanı yüksekliğe göre küçülür,
+    // yine sığmazsa tüm içerik orantılı ölçeklenir.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: LayoutBuilder(builder: (context, c) => Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            width: c.maxWidth,
+            child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: 220,
+            height: (c.maxHeight * 0.42).clamp(110.0, 220.0),
             child: ilk
                 ? Image.asset('assets/logo/amblem_ikon.png', fit: BoxFit.contain)
                 : _SimgeKumesi(sayfa: sayfa),
@@ -541,7 +562,10 @@ class _SayfaGorunumu extends StatelessWidget {
             style: const TextStyle(fontSize: 16, height: 1.45, color: Colors.white70),
           ),
         ],
-      ),
+            ),
+          ),
+        ),
+      )),
     );
   }
 }

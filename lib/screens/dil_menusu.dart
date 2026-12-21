@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../doviz.dart';
+
 import '../l10n.dart';
 import '../theme.dart';
 
@@ -262,6 +264,10 @@ Future<String?> pdfDiliSor(BuildContext context) async {
                   style: TextStyle(color: Renk.soluk, fontSize: 13, height: 1.4)),
             ),
           ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: DovizSecici(),
+          ),
           Expanded(
             child: ListView(
               controller: controller,
@@ -284,4 +290,41 @@ Future<String?> pdfDiliSor(BuildContext context) async {
   if (secilen == null) return null;
   await L.pdfSec(secilen);
   return secilen;
+}
+
+/// Yabancı alıcı modu: fiyatın hangi dövizle de gösterileceği (PDF, ilan metni, paylaşım görseli).
+class DovizSecici extends StatefulWidget {
+  const DovizSecici({super.key});
+
+  @override
+  State<DovizSecici> createState() => _DovizSeciciState();
+}
+
+class _DovizSeciciState extends State<DovizSecici> {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(L.t('doviz.baslik'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 2),
+        Text(L.t('doviz.aciklama'), style: TextStyle(color: Renk.soluk, fontSize: 12.5)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final k in Doviz.birimler)
+              ChoiceChip(
+                label: Text(k == 'TRY' ? L.t('doviz.tl') : '${Doviz.simgeler[k]} $k'),
+                selected: Doviz.secili == k,
+                onSelected: (_) async {
+                  await Doviz.sec(k);
+                  if (mounted) setState(() {});
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
