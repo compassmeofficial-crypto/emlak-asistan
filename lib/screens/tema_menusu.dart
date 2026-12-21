@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'arama_screen.dart';
+
 import '../l10n.dart';
 import '../tema_modu.dart';
 import '../theme.dart';
@@ -16,6 +18,23 @@ class UstDugmeler extends StatelessWidget {
       builder: (context, _) => Row(
         children: [
           const Expanded(child: MarkaYazisi()),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: L.t('arama.buton'),
+            child: Material(
+              color: Renk.lacivertAcik,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AramaScreen())),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Icon(Icons.search_rounded, size: 20, color: Renk.lacivert),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(width: 8),
           const TemaDugmesi(),
           const SizedBox(width: 8),

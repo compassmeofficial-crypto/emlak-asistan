@@ -383,4 +383,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> setPro(bool value) => setAyar('pro', value ? '1' : '0');
+
+  /// Profil > Ayarlar > Modüller: kapatılan bölümler ekrandan kalkar (varsayılan hepsi açık).
+  static const moduller = ['kur_paneli', 'oneriler', 'analiz', 'belgeler', 'yabanci', 'tahsilat'];
+  bool modul(String id) => ayar['modul_$id'] != '0';
+  Future<void> setModul(String id, bool acik) => setAyar('modul_$id', acik ? '1' : '0');
 }

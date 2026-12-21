@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../doviz.dart';
 
+import '../app_state.dart';
 import '../l10n.dart';
 import '../theme.dart';
 
@@ -303,6 +305,7 @@ class DovizSecici extends StatefulWidget {
 class _DovizSeciciState extends State<DovizSecici> {
   @override
   Widget build(BuildContext context) {
+    if (!context.watch<AppState>().modul('yabanci')) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

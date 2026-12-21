@@ -351,6 +351,7 @@ class _HomeShellState extends State<HomeShell> {
             (Icons.badge_outlined, L.t('f.bilgi')),
             (Icons.backup_outlined, L.t('f.yedek')),
             (Icons.table_view_outlined, L.t('aktar.buton')),
+            (Icons.toggle_on_outlined, L.t('f.modul')),
           ],
         ),
         TurAdimi(
@@ -362,6 +363,9 @@ class _HomeShellState extends State<HomeShell> {
           hedef: (k) => anahtardanRect(turOzetAnahtari, k),
           sekme: 0,
           maddeler: [
+            (Icons.bolt_rounded, L.t('f.hizli')),
+            (Icons.search_rounded, L.t('f.arama_genel')),
+            (Icons.apps_rounded, L.t('f.kisayol')),
             (Icons.notifications_active_outlined, L.t('f.hatirlatici')),
             (Icons.thumb_up_alt_outlined, L.t('f.geri')),
             (Icons.hourglass_bottom_rounded, L.t('f.durgun')),

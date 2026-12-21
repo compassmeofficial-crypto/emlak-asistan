@@ -166,7 +166,7 @@ class GelirScreen extends StatelessWidget {
             kutu(L.t('gelir.toplam'), isler),
           ]),
           const SizedBox(height: 8),
-          Row(children: [
+          if (s.modul('tahsilat')) Row(children: [
             tutarKutu(L.t('tahsil.tahsil_edilen'), tahsilToplam, const Color(0xFF16A34A)),
             const SizedBox(width: 8),
             tutarKutu(L.t('tahsil.alacak'), alacakToplam, const Color(0xFFDC2626)),
@@ -180,7 +180,7 @@ class GelirScreen extends StatelessWidget {
               () => sayiSor('gelir_kira_ay', L.t('gelir.kira_ay'), kiraAy)),
           ayar(L.t('gelir.taraf'), taraf == 2 ? L.t('gelir.iki_taraf') : L.t('gelir.tek_taraf'),
               () => s.setAyar('gelir_taraf', taraf == 2 ? '1' : '2')),
-          if (alacaklar.isNotEmpty) ...[
+          if (alacaklar.isNotEmpty && s.modul('tahsilat')) ...[
             SectionTitle(L.t('tahsil.alacaklar')),
             for (final m in alacaklar)
               ListTile(

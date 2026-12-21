@@ -36,6 +36,7 @@ class AnaKart extends StatefulWidget {
     this.onProfil,
     this.profilAnahtari,
     this.profilFoto = '',
+    this.kurPaneli = true,
     this.simdi = _varsayilanSimdi,
   });
 
@@ -45,6 +46,9 @@ class AnaKart extends StatefulWidget {
 
   /// Profil resminin dosya adı; boşsa simge gösterilir.
   final String profilFoto;
+
+  /// Modül kapalıysa kayan kur paneli ve dipnotu gösterilmez.
+  final bool kurPaneli;
 
   /// Rehberli turun profil düğmesini bulması için.
   final GlobalKey? profilAnahtari;
@@ -218,6 +222,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 14),
+          if (widget.kurPaneli) ...[
           const KurPaneli(),
           const SizedBox(height: 6),
           Padding(
@@ -226,9 +231,15 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               L.t('doviz.panel_notu'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: _altin.withValues(alpha: 0.85), fontSize: 10, height: 1.3),
+              style: const TextStyle(
+                  color: _altin,
+                  fontSize: 10,
+                  height: 1.3,
+                  fontWeight: FontWeight.w600,
+                  shadows: [Shadow(color: Color(0xCC000000), blurRadius: 4)]),
             ),
           ),
+          ],
         ],
       ),
           ),
@@ -303,8 +314,10 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
       height: 44,
       padding: const EdgeInsets.only(left: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        // Arka plan her zaman koyu lacivert: gündüz gökyüzünde de renkli haplar okunur.
+        color: const Color(0xE60B1F3A),
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _altin.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
