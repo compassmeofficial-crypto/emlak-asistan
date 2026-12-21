@@ -38,10 +38,14 @@ class TurAdimi {
     this.hedef,
     this.kaydir,
     this.sekme,
+    this.maddeler = const [],
   });
 
   final String baslik;
   final String aciklama;
+
+  /// Kartta açıklamanın altında simgeli kısa özellik satırları.
+  final List<(IconData, String)> maddeler;
 
   /// Null ise logo gösterilir (karşılama ve bitiş adımları).
   final IconData? simge;
@@ -128,10 +132,16 @@ class _TurKatmaniState extends State<TurKatmani> {
       final altta = rect != null && rect.center.dy > boy.height * 0.55;
       void sonraki() => son ? widget.onBitir() : _adimaGec(_i + 1);
       // Kartın boş yerine dokunmak da ileri götürür; kart üstündeki düğmeler kendi işini yapar.
+      // Kart, hedefin üstünde ya da altında kalan alana sığsın; sığmazsa açıklaması kayar.
+      final kartAlani = rect == null
+          ? boy.height - 48
+          : (altta ? rect.top - 14 - 24 : boy.height - rect.bottom - 14 - 24);
       final kart = GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: sonraki,
-        child: _TurKarti(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: math.max(kartAlani, 220.0)),
+          child: _TurKarti(
           adim: _adim,
           index: _i,
           toplam: widget.adimlar.length,
@@ -139,6 +149,7 @@ class _TurKatmaniState extends State<TurKatmani> {
           onGec: widget.onBitir,
           onOnceki: _i > 0 ? () => _adimaGec(_i - 1) : null,
           onSonraki: sonraki,
+        ),
         ),
       );
       return Stack(
@@ -273,9 +284,38 @@ class _TurKarti extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
-              adim.aciklama,
-              style: TextStyle(fontSize: 14.5, height: 1.4, color: Renk.soluk),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      adim.aciklama,
+                      style: TextStyle(fontSize: 14.5, height: 1.4, color: Renk.soluk),
+                    ),
+                    for (final (simge, metin) in adim.maddeler)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 7),
+                        child: Row(children: [
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: adim.renk.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(simge, size: 16, color: adim.renk),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(metin,
+                                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Renk.lacivert)),
+                          ),
+                        ]),
+                      ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 14),
             Row(
@@ -378,10 +418,13 @@ class KarsilamaSayfalari extends StatefulWidget {
 }
 
 class _Sayfa {
-  const _Sayfa(this.baslik, this.metin, this.simgeler, this.renk, this.renk2);
+  const _Sayfa(this.baslik, this.metin, this.simgeler, this.renk, this.renk2, [this.maddeler = const []]);
   final String baslik, metin;
   final List<IconData> simgeler; // [0] büyük, diğerleri etrafında küçük
   final Color renk, renk2;
+
+  /// Sayfanın altında özellik çipleri (simge, kısa ad).
+  final List<(IconData, String)> maddeler;
 }
 
 List<_Sayfa> get _sayfalar => [
@@ -394,24 +437,62 @@ List<_Sayfa> get _sayfalar => [
   ),
   _Sayfa(
     L.t('tur.mulk_ve_musterini_yonet'),
-    L.t('kars.mulk_metin'),
+    L.t('k11.mulk_metin'),
     [Icons.apartment_rounded, Icons.groups_rounded, Icons.handshake_outlined],
     Color(0xFF0FA38A),
     Color(0xFF3CD3B0),
+    [
+      (Icons.apartment_rounded, L.t('f.portfoy')),
+      (Icons.person_search_rounded, L.t('f.talep')),
+      (Icons.join_inner_rounded, L.t('f.eslesme')),
+      (Icons.description_outlined, L.t('f.soz')),
+      (Icons.thumb_up_alt_outlined, L.t('f.geri')),
+      (Icons.table_view_outlined, L.t('aktar.buton')),
+    ],
   ),
   _Sayfa(
     L.t('tur.degerle_planla_sun'),
-    L.t('kars.sun_metin'),
+    L.t('k11.sun_metin'),
     [Icons.calculate_rounded, Icons.map_outlined, Icons.event_available_rounded],
     Color(0xFF2F7BEA),
     Color(0xFF5AA7FF),
+    [
+      (Icons.analytics_outlined, L.t('f.degerleme')),
+      (Icons.radar_rounded, L.t('cevre.baslik')),
+      (Icons.verified_user_outlined, L.t('deprem.baslik')),
+      (Icons.picture_as_pdf_outlined, L.t('f.pdf')),
+      (Icons.route_rounded, L.t('f.rota')),
+      (Icons.summarize_outlined, L.t('rapor.buton')),
+    ],
   ),
   _Sayfa(
     L.t('tur.akilli_baslik'),
-    L.t('tur.akilli_metin'),
+    L.t('k11.akilli_metin'),
     [Icons.notifications_active_rounded, Icons.phone_callback_rounded, Icons.auto_awesome_rounded],
     Color(0xFF8E5CE0),
     Color(0xFFB892FF),
+    [
+      (Icons.alarm_rounded, L.t('f.yetki')),
+      (Icons.trending_down_rounded, L.t('f.fiyat')),
+      (Icons.phone_callback_outlined, L.t('f.arama')),
+      (Icons.payments_outlined, L.t('f.tahsil')),
+      (Icons.qr_code_2_rounded, L.t('tabela.buton')),
+      (Icons.auto_awesome_outlined, L.t('paylasim.gorsel')),
+    ],
+  ),
+  _Sayfa(
+    L.t('k11.piyasa_baslik'),
+    L.t('k11.piyasa_metin'),
+    [Icons.show_chart_rounded, Icons.currency_exchange_rounded, Icons.location_city_rounded],
+    Color(0xFFE8604C),
+    Color(0xFFFF9A6B),
+    [
+      (Icons.currency_exchange_rounded, L.t('f.kur')),
+      (Icons.trending_up_rounded, L.t('piyasa.kira_baslik')),
+      (Icons.location_city_rounded, L.t('donusum.baslik')),
+      (Icons.account_balance_outlined, L.t('f.faiz')),
+      (Icons.payments_rounded, L.t('gelir.baslik')),
+    ],
   ),
   _Sayfa(
     L.t('kars.yabanci_baslik'),
@@ -419,6 +500,12 @@ List<_Sayfa> get _sayfalar => [
     [Icons.public_rounded, Icons.translate_rounded, Icons.currency_exchange_rounded],
     Color(0xFFE0457B),
     Color(0xFFFF7FA8),
+    [
+      (Icons.translate_rounded, L.t('f.dil')),
+      (Icons.attach_money_rounded, L.t('f.doviz')),
+      (Icons.flag_outlined, L.t('f.vatandas')),
+      (Icons.chat_outlined, L.t('f.wa')),
+    ],
   ),
 ];
 
@@ -539,7 +626,7 @@ class _SayfaGorunumu extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: (c.maxHeight * 0.42).clamp(110.0, 220.0),
+            height: (c.maxHeight * (sayfa.maddeler.isEmpty ? 0.42 : 0.26)).clamp(90.0, 220.0),
             child: ilk
                 ? Image.asset('assets/logo/amblem_ikon.png', fit: BoxFit.contain)
                 : _SimgeKumesi(sayfa: sayfa),
@@ -561,6 +648,30 @@ class _SayfaGorunumu extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, height: 1.45, color: Colors.white70),
           ),
+          if (sayfa.maddeler.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (simge, ad) in sayfa.maddeler)
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      color: sayfa.renk.withValues(alpha: 0.18),
+                      border: Border.all(color: sayfa.renk2.withValues(alpha: 0.7)),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(simge, size: 16, color: sayfa.renk2),
+                      const SizedBox(width: 6),
+                      Text(ad, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                    ]),
+                  ),
+              ],
+            ),
+          ],
         ],
             ),
           ),

@@ -318,7 +318,7 @@ class _HomeShellState extends State<HomeShell> {
     return Rect.fromLTWH(r.left + w * sira, r.top, w, r.height).deflate(4);
   }
 
-  // 10 adım: her sekmenin adımı o sekmedeki yeni özellikleri de anlatır (tur uzayıp sıkmasın).
+  // 11 adım: her adım kısa bir cümle ve simgeli özellik satırlarıyla o bölümün tüm özelliklerini gösterir.
   List<TurAdimi> get _turAdimlari => [
         TurAdimi(
           baslik: L.t('main.compass_pro_ya_hos_geldin'),
@@ -327,57 +327,103 @@ class _HomeShellState extends State<HomeShell> {
         ),
         TurAdimi(
           baslik: L.t('main.gunun_ozeti'),
-          aciklama: L.t('main.saat_tarih_ve_siradaki_randevun'),
+          aciklama: L.t('t11.ozet_kart'),
           simge: Icons.wb_sunny_rounded,
           renk: const Color(0xFFF2A516),
           renk2: const Color(0xFFFFD04A),
           hedef: (k) => anahtardanRect(turKartAnahtari, k),
           sekme: 0,
+          maddeler: [
+            (Icons.currency_exchange_rounded, L.t('f.kur')),
+            (Icons.touch_app_rounded, L.t('f.kaynak')),
+          ],
         ),
         TurAdimi(
           baslik: L.t('main.profil_ve_ayarlar'),
-          aciklama: L.t('tur10.profil'),
+          aciklama: L.t('t11.profil'),
           simge: Icons.person_rounded,
           renk: const Color(0xFF1D3B6E),
           renk2: const Color(0xFF3A66B5),
           hedef: (k) => anahtardanRect(turProfilAnahtari, k),
           sekme: 0,
+          maddeler: [
+            (Icons.badge_outlined, L.t('f.bilgi')),
+            (Icons.backup_outlined, L.t('f.yedek')),
+            (Icons.table_view_outlined, L.t('aktar.buton')),
+          ],
         ),
         TurAdimi(
           baslik: L.t('main.portfoyunun_ozeti'),
-          aciklama: L.t('tur10.ozet'),
+          aciklama: L.t('t11.bugun'),
           simge: Icons.insights_rounded,
           renk: const Color(0xFF0FA38A),
           renk2: const Color(0xFF3CD3B0),
           hedef: (k) => anahtardanRect(turOzetAnahtari, k),
           sekme: 0,
+          maddeler: [
+            (Icons.notifications_active_outlined, L.t('f.hatirlatici')),
+            (Icons.thumb_up_alt_outlined, L.t('f.geri')),
+            (Icons.hourglass_bottom_rounded, L.t('f.durgun')),
+            (Icons.phone_callback_outlined, L.t('f.arama')),
+          ],
         ),
         TurAdimi(
           baslik: L.t('main.ajanda'),
-          aciklama: L.t('tur10.ajanda'),
+          aciklama: L.t('t11.ajanda'),
           simge: _sekmeler[1].simge,
           renk: _sekmeler[1].renk,
           renk2: _sekmeler[1].renk2,
           hedef: (k) => _navHedefi(k, 1),
           sekme: 1,
+          maddeler: [
+            (Icons.route_rounded, L.t('f.rota')),
+            (Icons.event_outlined, L.t('f.takvim')),
+            (Icons.thumb_up_alt_outlined, L.t('f.geri')),
+          ],
         ),
         TurAdimi(
           baslik: L.t('main.portfoy'),
-          aciklama: L.t('tur10.portfoy'),
+          aciklama: L.t('t11.portfoy'),
           simge: _sekmeler[2].simge,
           renk: _sekmeler[2].renk,
           renk2: _sekmeler[2].renk2,
           hedef: (k) => _navHedefi(k, 2),
           sekme: 2,
+          maddeler: [
+            (Icons.alarm_rounded, L.t('f.yetki')),
+            (Icons.trending_down_rounded, L.t('f.fiyat')),
+            (Icons.workspace_premium_outlined, L.t('f.altin')),
+          ],
+        ),
+        TurAdimi(
+          baslik: L.t('t11.detay_baslik'),
+          aciklama: L.t('t11.detay'),
+          simge: Icons.home_work_rounded,
+          renk: _sekmeler[2].renk,
+          renk2: _sekmeler[2].renk2,
+          hedef: (k) => _navHedefi(k, 2),
+          sekme: 2,
+          maddeler: [
+            (Icons.qr_code_2_rounded, L.t('tabela.buton')),
+            (Icons.description_outlined, L.t('f.soz')),
+            (Icons.summarize_outlined, L.t('rapor.buton')),
+            (Icons.verified_user_outlined, L.t('deprem.baslik')),
+            (Icons.radar_rounded, L.t('cevre.baslik')),
+          ],
         ),
         TurAdimi(
           baslik: L.t('main.musteriler'),
-          aciklama: L.t('tur10.musteri'),
+          aciklama: L.t('t11.musteri'),
           simge: _sekmeler[3].simge,
           renk: _sekmeler[3].renk,
           renk2: _sekmeler[3].renk2,
           hedef: (k) => _navHedefi(k, 3),
           sekme: 3,
+          maddeler: [
+            (Icons.chat_outlined, L.t('f.wa')),
+            (Icons.picture_as_pdf_outlined, L.t('f.pdf')),
+            (Icons.visibility_outlined, L.t('f.gosterim')),
+          ],
         ),
         TurAdimi(
           baslik: L.t('tur10.yabanci_baslik'),
@@ -387,15 +433,25 @@ class _HomeShellState extends State<HomeShell> {
           renk2: const Color(0xFFB892FF),
           hedef: (k) => _navHedefi(k, 3),
           sekme: 3,
+          maddeler: [
+            (Icons.translate_rounded, L.t('f.dil')),
+            (Icons.attach_money_rounded, L.t('f.doviz')),
+            (Icons.flag_outlined, L.t('f.vatandas')),
+          ],
         ),
         TurAdimi(
           baslik: L.t('main.araclar'),
-          aciklama: L.t('tur10.araclar'),
+          aciklama: L.t('t11.araclar'),
           simge: _sekmeler[4].simge,
           renk: _sekmeler[4].renk,
           renk2: _sekmeler[4].renk2,
           hedef: (k) => _navHedefi(k, 4),
           sekme: 4,
+          maddeler: [
+            (Icons.show_chart_rounded, L.t('f.piyasa')),
+            (Icons.calculate_rounded, L.t('f.hesapla')),
+            (Icons.directions_walk_rounded, L.t('f.saha')),
+          ],
         ),
         TurAdimi(
           baslik: L.t('main.hazirsin'),
