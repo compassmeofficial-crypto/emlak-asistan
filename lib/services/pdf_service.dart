@@ -13,6 +13,8 @@ import 'package:share_plus/share_plus.dart';
 import '../models.dart';
 import '../valuation.dart';
 import 'pdf_imza.dart';
+import '../cevre.dart';
+import '../deprem.dart';
 import '../doviz.dart';
 
 class PdfService {
@@ -154,6 +156,26 @@ class PdfService {
             pw.Text(L.t('doviz.kur_notu', {'tarih': Doviz.kurTarihi}),
                 style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
           ],
+          if (depremDonemi(mulk) != null)
+            pw.Container(
+              margin: const pw.EdgeInsets.only(top: 8),
+              padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: pw.BoxDecoration(
+                  color: PdfColor.fromInt(depremRenk[depremDonemi(mulk)!]!.toARGB32()),
+                  borderRadius: pw.BorderRadius.circular(8)),
+              child: pw.Text('${L.t('deprem.baslik')}: ${depremBaslik(depremDonemi(mulk)!)}',
+                  style: pw.TextStyle(fontSize: 10, color: PdfColors.white, fontWeight: pw.FontWeight.bold)),
+            ),
+          if (mulk.id != null && Cevre.onbellek[mulk.id!] != null)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(top: 6),
+              child: pw.Text(
+                  '${L.t('cevre.baslik')}: ${[
+                    for (final k in Cevre.kategoriler)
+                      '${Cevre.ad(k)} ${Cevre.onbellek[mulk.id!]![k]!.sayi}'
+                  ].join(' · ')}',
+                  style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey800)),
+            ),
           pw.SizedBox(height: 12),
           if (mulk.m2 > 0) _row(L.p('pdf_service.brut_alan'), '${mulk.m2.toStringAsFixed(0)} m²'),
           if (mulk.yapili) ...[

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
+import '../rota.dart';
 import '../bildirim.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -66,7 +67,13 @@ class _PlanScreenState extends State<PlanScreen> {
     final ay = DateFormat('MMMM y', L.intlYerel).format(_gun);
 
     return Scaffold(
-      appBar: AppBar(title: Text(L.t('plan.ajanda'))),
+      appBar: AppBar(title: Text(L.t('plan.ajanda')), actions: [
+        IconButton(
+          tooltip: L.t('rota.baslik'),
+          icon: const Icon(Icons.route_rounded),
+          onPressed: () => Rota.goster(context, s, _gun),
+        ),
+      ]),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _ekle(context),
         icon: const Icon(Icons.add),

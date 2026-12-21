@@ -61,6 +61,7 @@ flutter:
     - assets/data/birimfiyat.json
     - assets/data/ilce.json
     - assets/data/faiz.json
+    - assets/data/tufe.json
     - assets/data/adres.json
     - assets/data/sokak/
     - assets/l10n/

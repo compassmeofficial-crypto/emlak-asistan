@@ -13,6 +13,9 @@ import '../app_state.dart';
 import '../belgeler.dart';
 import '../sahip_raporu.dart';
 import '../sozlesmeler.dart';
+import '../cevre.dart';
+import '../deprem.dart';
+import '../tabela.dart';
 import '../doviz.dart';
 import '../paylasim_gorseli.dart';
 import '../musteri_sunum.dart';
@@ -619,6 +622,8 @@ class MulkDetailScreen extends StatelessWidget {
             const SizedBox(height: 14),
             FiyatKonumKarti(mulk: m),
           ],
+          DepremKarti(m),
+          CevreKarti(m),
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,
@@ -668,6 +673,12 @@ class MulkDetailScreen extends StatelessWidget {
                 icon: const Icon(Icons.auto_awesome_outlined),
                 label: Text(L.t('paylasim.gorsel')),
               ),
+              if (!m.kapandi)
+                OutlinedButton.icon(
+                  onPressed: () => Tabela.paylas(context, s, m),
+                  icon: const Icon(Icons.qr_code_2_rounded),
+                  label: Text(L.t('tabela.buton')),
+                ),
               OutlinedButton.icon(
                 onPressed: () => SahipRaporu.paylas(context, s, m),
                 icon: const Icon(Icons.summarize_outlined),
@@ -721,10 +732,27 @@ class MulkDetailScreen extends StatelessWidget {
                         IconButton(
                           tooltip: L.t('portfolio.whatsapp_gonder'),
                           icon: const Icon(Icons.chat_outlined, color: Color(0xFF25D366)),
-                          onPressed: () => openUri(
-                              context,
-                              Uri.parse('https://wa.me/${waNumber(s.musteriById(r.talep.musteriId)!.telefon)}'
-                                  '?text=${Uri.encodeComponent(IlanMetni.olustur(m, danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro, yetkiNo: s.yetkiNo))}')),
+                          onPressed: () async {
+                            // İlan metni müşterinin kayıtlı dilinde ve dövizinde gider.
+                            final k = s.musteriById(r.talep.musteriId)!;
+                            final eskiDoviz = Doviz.secili;
+                            if (Doviz.birimler.contains(k.doviz)) Doviz.secili = k.doviz;
+                            try {
+                              final metin = await L.dildeCalistir(
+                                  k.dil.isEmpty ? L.kod : k.dil,
+                                  () async => IlanMetni.olustur(m,
+                                      danisman: s.adSoyad,
+                                      ofis: s.ofis,
+                                      telefon: s.telefon,
+                                      imza: !s.isPro,
+                                      yetkiNo: s.yetkiNo));
+                              if (!context.mounted) return;
+                              await openUri(context,
+                                  Uri.parse('https://wa.me/${waNumber(k.telefon)}?text=${Uri.encodeComponent(metin)}'));
+                            } finally {
+                              Doviz.secili = eskiDoviz;
+                            }
+                          },
                         ),
                       if (s.musteriById(r.talep.musteriId) != null)
                         IconButton(

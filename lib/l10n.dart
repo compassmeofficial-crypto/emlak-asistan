@@ -172,6 +172,22 @@ class L extends ChangeNotifier {
     }
   }
 
+  /// [f] çalışırken `L.t` ve sayı/tarih biçimleri [kod] dilinde çalışır. PDF yazı tipi sınırı
+  /// olmadığı için 20 dilin hepsinde kullanılabilir (WhatsApp metni gibi düz yazılar için).
+  static Future<T> dildeCalistir<T>(String kod, Future<T> Function() f) async {
+    if (!destekliMi(kod)) return f();
+    if (dil._tr.isEmpty) dil._tr = await _oku('tr');
+    final eskiMetin = dil._pdfMetin, eskiKod = dil._pdfKod;
+    dil._pdfMetin = kod == dil._kod ? dil._gecerli : (kod == 'tr' ? dil._tr : await _oku(kod));
+    dil._pdfKod = kod;
+    try {
+      return await pdfIcinCalistir(f);
+    } finally {
+      dil._pdfMetin = eskiMetin;
+      dil._pdfKod = eskiKod;
+    }
+  }
+
   /// PDF içeriği için çeviri (seçili PDF dilinde).
   static String p(String anahtar, [Map<String, Object?>? a]) {
     var s = dil._pdfMetin[anahtar] ?? dil._tr[anahtar];

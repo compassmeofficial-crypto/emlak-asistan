@@ -362,6 +362,22 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
   }
 }
 
+/// Kur ve altın hapı renkleri (kayan panel ve Piyasa sekmesi).
+const kurRenkleri = {
+  'USD': Color(0xFF34D399), // zümrüt
+  'EUR': Color(0xFF60A5FA), // gök mavisi
+  'GBP': Color(0xFFC084FC), // ametist
+  'RUB': Color(0xFFFB7185), // mercan
+  'GRAM': Color(0xFFFACC15), // altın
+  'CEYREK': Color(0xFFF59E0B), // kehribar
+};
+
+String kurEtiketi(String kod) => switch (kod) {
+      'GRAM' => L.t('doviz.gram_altin'),
+      'CEYREK' => L.t('doviz.ceyrek_altin'),
+      _ => kod,
+    };
+
 /// Kayan paneldeki tek döviz: kendi renginde parlayan bir hap, simge dairesi, kod, değer ve
 /// son turdan bu yana yön oku.
 class _KurCipi extends StatelessWidget {
@@ -369,18 +385,11 @@ class _KurCipi extends StatelessWidget {
   final String kod, deger;
   final int yon; // 1 arttı, -1 azaldı, 0 değişmedi
 
-  static const _renkler = {
-    'USD': Color(0xFF34D399), // zümrüt
-    'EUR': Color(0xFF60A5FA), // gök mavisi
-    'GBP': Color(0xFFC084FC), // ametist
-    'RUB': Color(0xFFFB7185), // mercan
-    'GRAM': Color(0xFFFACC15), // altın
-    'CEYREK': Color(0xFFF59E0B), // kehribar
-  };
+
 
   @override
   Widget build(BuildContext context) {
-    final r = _renkler[kod] ?? _altin;
+    final r = kurRenkleri[kod] ?? _altin;
     return Container(
       height: 32,
       padding: const EdgeInsets.fromLTRB(4, 0, 12, 0),
@@ -402,12 +411,7 @@ class _KurCipi extends StatelessWidget {
                 style: const TextStyle(color: Color(0xFF0B1F3A), fontSize: 13, fontWeight: FontWeight.w900)),
           ),
           const SizedBox(width: 7),
-          Text(
-              switch (kod) {
-                'GRAM' => L.t('doviz.gram_altin'),
-                'CEYREK' => L.t('doviz.ceyrek_altin'),
-                _ => kod,
-              },
+          Text(kurEtiketi(kod),
               style: TextStyle(color: r, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
           const SizedBox(width: 7),
           Text('$deger ₺',

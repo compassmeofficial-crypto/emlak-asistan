@@ -1,0 +1,28 @@
+name: TUFE kira artis siniri guncelle
+
+# TÜİK enflasyonu her ayın 3-5'inde açıklar; 4'ü ve 6'sı sabah çalışır, yeni veri varsa kaydeder.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 8 4,6 * *'
+
+permissions:
+  contents: write
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Indir
+        env:
+          KEY: ${{ secrets.EVDS_API_KEY }}
+        run: python3 tool/tufe_guncelle.py
+      - name: Degisiklik varsa kaydet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/data/tufe.json
+          git commit -m "TUFE 12 aylik ortalama (TCMB EVDS) guncellendi" || echo "degisiklik yok"
+          git pull --rebase origin ${GITHUB_REF_NAME} || true
+          git push

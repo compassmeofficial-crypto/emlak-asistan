@@ -125,7 +125,8 @@ class Doviz {
   /// Anlık kurları çeker: önce Truncgil, olmazsa Yahoo. Ana karttaki kayan panel her tur başında
   /// bunu çağırır. Uygulama arka plandaysa istek atılmaz; hiçbiri olmazsa son kurlar kalır.
   static Future<void> yenile() async {
-    if (kIsWeb || _cekiliyor) return;
+    // Testlerde ağa çıkılmaz (bekleyen zamanlayıcı bırakmasın).
+    if (kIsWeb || _cekiliyor || Platform.environment.containsKey('FLUTTER_TEST')) return;
     final durum = WidgetsBinding.instance.lifecycleState;
     if (durum != null && durum != AppLifecycleState.resumed) return;
     _cekiliyor = true;

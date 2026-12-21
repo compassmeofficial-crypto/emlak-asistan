@@ -4,6 +4,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../tufe.dart';
+
 import '../calculators_ek.dart';
 import '../faiz.dart';
 import '../kfe_yukle.dart';
@@ -460,6 +462,16 @@ class _KiraArtisTabState extends State<KiraArtisTab> {
   KiraArtisSonuc? _r;
 
   @override
+  void initState() {
+    super.initState();
+    // Oran, yasal üst sınır olan TÜFE 12 aylık ortalamasıyla dolu gelir (değiştirilebilir).
+    Tufe.yukle().then((t) {
+      if (!mounted || t == null || _oran.text.isNotEmpty) return;
+      setState(() => _oran.text = L.sayi(t.oran, 2));
+    });
+  }
+
+  @override
   void dispose() {
     _kira.dispose();
     _oran.dispose();
@@ -489,6 +501,7 @@ class _KiraArtisTabState extends State<KiraArtisTab> {
           MapEntry(L.t('calculators_ek.aylik_artis'), tl(r.fark)),
           MapEntry(L.t('calculators_ek.yillik_fark'), tl(r.yillikFark)),
         ]),
+      if (Tufe.son != null) _not(L.t('piyasa.kira_not_hesap', {'n': L.sayi(Tufe.son!.oran, 2)})),
       _not(L.t('calculators_ek.artis_oranini_siz_girersiniz_konut')),
     ]);
   }

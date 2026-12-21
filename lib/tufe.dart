@@ -1,0 +1,65 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:path_provider/path_provider.dart';
+
+/// Kira artışının yasal üst sınırı: TÜFE'nin 12 aylık ortalamalara göre değişimi (TBK 344).
+/// Veri uygulamayla gelir; açılışta GitHub'daki güncel dosya indirilir (aylık iş akışı yeniler).
+class Tufe {
+  const Tufe({required this.ay, required this.oran});
+
+  /// Verinin ait olduğu ay (yyyy-aa); oran bir sonraki ay yenilenen sözleşmelere uygulanır.
+  final String ay;
+  final double oran;
+
+  static const adres =
+      'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/main/assets/data/tufe.json';
+
+  static Tufe? _son;
+  static Tufe? get son => _son;
+
+  @visibleForTesting
+  static Tufe? coz(String metin) {
+    try {
+      final j = jsonDecode(metin) as Map<String, dynamic>;
+      final ay = j['ay'] as String?;
+      final oran = (j['oran'] as num?)?.toDouble();
+      if (ay == null || oran == null || oran <= 0) return null;
+      return Tufe(ay: ay, oran: oran);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Uygulamadaki ve telefondaki kayıttan yenisini okur, sonra internetten günceller.
+  static Future<Tufe?> yukle() async {
+    _son ??= coz(await rootBundle.loadString('assets/data/tufe.json'));
+    if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return _son;
+    File? f;
+    try {
+      f = File('${(await getApplicationSupportDirectory()).path}/tufe.json');
+      if (await f.exists()) {
+        final y = coz(await f.readAsString());
+        if (y != null && (_son == null || y.ay.compareTo(_son!.ay) > 0)) _son = y;
+      }
+    } catch (_) {}
+    final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+    try {
+      final yanit = await (await istemci.getUrl(Uri.parse(adres))).close().timeout(const Duration(seconds: 8));
+      if (yanit.statusCode == 200) {
+        final metin = await yanit.transform(utf8.decoder).join();
+        final y = coz(metin);
+        if (y != null && (_son == null || y.ay.compareTo(_son!.ay) >= 0)) {
+          _son = y;
+          await f?.writeAsString(metin);
+        }
+      }
+    } catch (_) {
+    } finally {
+      istemci.close(force: true);
+    }
+    return _son;
+  }
+}
