@@ -193,10 +193,11 @@ class PaylasimGorseli {
     required String telefon,
     required String yetkiNo,
     required bool imza,
+    String? metin,
   }) async {
     final b = await olustur(m, danisman: danisman, ofis: ofis, telefon: telefon, yetkiNo: yetkiNo, imza: imza);
     final dosya = File('${(await getTemporaryDirectory()).path}/compass_pro_${m.id ?? 0}.png');
     await dosya.writeAsBytes(b);
-    await Share.shareXFiles([XFile(dosya.path, mimeType: 'image/png')], text: m.baslik);
+    await Share.shareXFiles([XFile(dosya.path, mimeType: 'image/png')], text: metin ?? m.baslik);
   }
 }

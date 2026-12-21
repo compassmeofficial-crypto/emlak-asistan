@@ -26,6 +26,7 @@ class Bildirimler {
   static const _hatirlaticiIdBas = 1000000;
   static const _yetkiIdBas = 2000000;
   static const _eslesmeIdBas = 3000000;
+  static const _fiyatIdBas = 4000000;
 
   /// Yetki bitişinden kaç gün önce, saat kaçta haber verilir.
   static const yetkiOnceGun = 7;
@@ -207,6 +208,23 @@ class Bildirimler {
       );
     } catch (e) {
       debugPrint('Eşleşme bildirimi gösterilemedi: $e');
+    }
+  }
+
+  /// Fiyatı düşen mülk, aradığı mülke uyan müşterisi olan danışmana hemen bildirilir.
+  static Future<void> fiyatDustu(int mulkId, int n, String baslik, String eski, String yeni) async {
+    if (!desteklenir || n <= 0) return;
+    try {
+      await baslat();
+      if (!_hazir) return;
+      await _eklenti.show(
+        _fiyatIdBas + mulkId,
+        L.t('bildirim_ek.fiyat_baslik', {'baslik': baslik}),
+        L.t('bildirim_ek.fiyat_metin', {'eski': eski, 'yeni': yeni, 'n': n}),
+        _detay(),
+      );
+    } catch (e) {
+      debugPrint('Fiyat bildirimi gösterilemedi: $e');
     }
   }
 

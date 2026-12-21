@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "ग्राहक कार्ड पर प्रस्तुति की भाषा और मुद्रा चुनें; कीमत उस मुद्रा में भी दिखेगी और 400,000 $ से ऊपर की बिक्री पर \"तुर्की नागरिकता के योग्य\" बैज मिलेगा।",
  "doviz.anlik_kaynak": "लाइव दर · {saat} · अनुमानित",
  "doviz.yukleniyor": "दरें लोड हो रही हैं",
- "doviz.panel_notu": "स्रोत: Truncgil Finans बाज़ार दरें, बैकअप Yahoo Finance · हर चक्र में अपडेट · मान अनुमानित हैं"
+ "doviz.panel_notu": "स्रोत: Truncgil Finans बाज़ार दरें, बैकअप Yahoo Finance · हर चक्र में अपडेट · मान अनुमानित हैं",
+ "doviz.gram_altin": "ग्राम सोना",
+ "doviz.ceyrek_altin": "चौथाई सोना",
+ "doviz.altin_karsilik": "≈ {gram} ग्राम सोना",
+ "bildirim_ek.fiyat_baslik": "कीमत घटी: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · आपके {n} ग्राहकों से मेल खाता है",
+ "portfolio.whatsapp_gonder": "WhatsApp पर लिस्टिंग भेजें"
 }

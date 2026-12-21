@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Escolha o idioma e a moeda da apresentação na ficha do cliente; o preço aparece também nessa moeda e as vendas acima de 400.000 $ recebem o selo «Elegível para a cidadania turca».",
  "doviz.anlik_kaynak": "Câmbio em tempo real · {saat} · aproximado",
  "doviz.yukleniyor": "A carregar câmbios",
- "doviz.panel_notu": "Fonte: câmbios de mercado da Truncgil Finans, alternativa Yahoo Finance · Atualizado a cada volta · Valores aproximados"
+ "doviz.panel_notu": "Fonte: câmbios de mercado da Truncgil Finans, alternativa Yahoo Finance · Atualizado a cada volta · Valores aproximados",
+ "doviz.gram_altin": "Grama de ouro",
+ "doviz.ceyrek_altin": "Quarto de ouro",
+ "doviz.altin_karsilik": "≈ {gram} gramas de ouro",
+ "bildirim_ek.fiyat_baslik": "Preço baixou: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · corresponde a {n} dos seus clientes",
+ "portfolio.whatsapp_gonder": "Enviar anúncio pelo WhatsApp"
 }

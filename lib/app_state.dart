@@ -2,6 +2,7 @@ import 'dart:async';
 import 'bildirim.dart';
 import 'l10n.dart';
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import 'db.dart';
 import 'foto.dart';
@@ -133,10 +134,17 @@ class AppState extends ChangeNotifier {
       unawaited(Bildirimler.hemenEslesme(m.id!, n, m.baslik));
       return null;
     } else {
+      final eskiFiyat = mulkById(m.id)?.fiyat;
       await db.update('mulk', m.id!, m.toMap());
+      await load();
+      // Fiyat düştüyse bu mülke uyan müşterisi olan danışmana haber ver.
+      if (eskiFiyat != null && m.fiyat > 0 && m.fiyat < eskiFiyat && m.durum == 'aktif') {
+        final n = eslesmelerMulk(m).where((r) => r.exact).length;
+        final f = NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+        unawaited(Bildirimler.fiyatDustu(m.id!, n, m.baslik, f.format(eskiFiyat), f.format(m.fiyat)));
+      }
+      return null;
     }
-    await load();
-    return null;
   }
 
   Future<void> deleteMulk(int id) async {

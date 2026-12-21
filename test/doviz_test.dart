@@ -61,4 +61,14 @@ void main() {
     expect(k['RUB'], closeTo(0.525, 1e-9));
     expect(Doviz.yedekCoz('bozuk'), isEmpty);
   });
+
+  test('Truncgil altın fiyatları (anahtar ya da ad ile) okunur', () {
+    final eski = Doviz.truncgilCoz(
+        '{"USD":{"Satış":"42,25"},"gram-altin":{"Alış":"5.990,10","Satış":"6.012,34"},"ceyrek-altin":{"Satış":"9.850,00"}}');
+    expect(eski['GRAM'], 6012.34);
+    expect(eski['CEYREK'], 9850.0);
+    final v4 = Doviz.truncgilCoz('{"USD":{"Selling":42.25},"XYZ":{"Name":"Gram Altın","Selling":6012.34}}');
+    expect(v4['GRAM'], 6012.34);
+    expect(v4['CEYREK'], isNull);
+  });
 }

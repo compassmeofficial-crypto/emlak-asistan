@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Kies op de klantkaart de presentatietaal en valuta; de prijs verschijnt ook in die valuta en verkoop boven $ 400.000 krijgt de badge “Geschikt voor Turks staatsburgerschap”.",
  "doviz.anlik_kaynak": "Live koers · {saat} · bij benadering",
  "doviz.yukleniyor": "Koersen laden",
- "doviz.panel_notu": "Bron: marktkoersen Truncgil Finans, reserve Yahoo Finance · Elke ronde bijgewerkt · Waarden bij benadering"
+ "doviz.panel_notu": "Bron: marktkoersen Truncgil Finans, reserve Yahoo Finance · Elke ronde bijgewerkt · Waarden bij benadering",
+ "doviz.gram_altin": "Gram goud",
+ "doviz.ceyrek_altin": "Kwart goud",
+ "doviz.altin_karsilik": "≈ {gram} gram goud",
+ "bildirim_ek.fiyat_baslik": "Prijs verlaagd: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · past bij {n} van je klanten",
+ "portfolio.whatsapp_gonder": "Advertentie via WhatsApp sturen"
 }

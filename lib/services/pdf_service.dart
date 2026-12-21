@@ -135,6 +135,9 @@ class PdfService {
           if (mulk.fiyat > 0)
             pw.Text(_tl.format(mulk.fiyat),
                 style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
+          if (mulk.islem != 'kiralik' && Doviz.altinKarsilik(mulk.fiyat) != null)
+            pw.Text(Doviz.altinKarsilik(mulk.fiyat)!,
+                style: pw.TextStyle(fontSize: 13, color: PdfColor.fromInt(0xFFB98A2C))),
           if (mulk.fiyat > 0 && Doviz.yabanciMod) ...[
             pw.Text(Doviz.karsilik(mulk.fiyat) ?? '',
                 style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey800)),

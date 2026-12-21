@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "고객 카드에서 자료 언어와 통화를 선택하면 가격이 그 통화로도 표시되고, 40만 달러 이상 매매 매물에는 \"튀르키예 시민권 취득 가능\" 배지가 붙습니다.",
  "doviz.anlik_kaynak": "실시간 환율 · {saat} · 추정",
  "doviz.yukleniyor": "환율 불러오는 중",
- "doviz.panel_notu": "출처: Truncgil Finans 시장 환율, 예비 Yahoo Finance · 한 바퀴마다 업데이트 · 추정치입니다"
+ "doviz.panel_notu": "출처: Truncgil Finans 시장 환율, 예비 Yahoo Finance · 한 바퀴마다 업데이트 · 추정치입니다",
+ "doviz.gram_altin": "금 1그램",
+ "doviz.ceyrek_altin": "쿼터 금화",
+ "doviz.altin_karsilik": "≈ 금 {gram}그램",
+ "bildirim_ek.fiyat_baslik": "가격 인하: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · 고객 {n}명과 일치",
+ "portfolio.whatsapp_gonder": "WhatsApp으로 매물 보내기"
 }

@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Müştəri kartında təqdimat dilini və valyutanı seçin; qiymət həmin valyuta ilə də yazılır, 400.000 $-dan yuxarı satılıqlarda \"Türkiyə vətəndaşlığına uyğundur\" nişanı çıxır.",
  "doviz.anlik_kaynak": "Anlıq məzənnə · {saat} · təxmini",
  "doviz.yukleniyor": "Məzənnələr yüklənir",
- "doviz.panel_notu": "Mənbə: Truncgil Finans bazar məzənnələri, ehtiyat Yahoo Finance · Hər dövrdə yenilənir · Dəyərlər təxminidir"
+ "doviz.panel_notu": "Mənbə: Truncgil Finans bazar məzənnələri, ehtiyat Yahoo Finance · Hər dövrdə yenilənir · Dəyərlər təxminidir",
+ "doviz.gram_altin": "Qram qızıl",
+ "doviz.ceyrek_altin": "Çərək qızıl",
+ "doviz.altin_karsilik": "≈ {gram} qram qızıl",
+ "bildirim_ek.fiyat_baslik": "Qiymət endi: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · {n} müştərinizə uyğundur",
+ "portfolio.whatsapp_gonder": "Elanı WhatsApp ilə göndərin"
 }

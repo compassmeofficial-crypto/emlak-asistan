@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Выберите язык и валюту презентации в карточке клиента; цена будет указана и в этой валюте, а объекты дороже 400 000 $ получат значок «Подходит для гражданства Турции».",
  "doviz.anlik_kaynak": "Текущий курс · {saat} · приблизительно",
  "doviz.yukleniyor": "Загрузка курсов",
- "doviz.panel_notu": "Источник: рыночные курсы Truncgil Finans, резерв Yahoo Finance · Обновляется на каждом круге · Значения приблизительные"
+ "doviz.panel_notu": "Источник: рыночные курсы Truncgil Finans, резерв Yahoo Finance · Обновляется на каждом круге · Значения приблизительные",
+ "doviz.gram_altin": "Грамм золота",
+ "doviz.ceyrek_altin": "Четверть золота",
+ "doviz.altin_karsilik": "≈ {gram} г золота",
+ "bildirim_ek.fiyat_baslik": "Цена снижена: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · подходит {n} вашим клиентам",
+ "portfolio.whatsapp_gonder": "Отправить объявление в WhatsApp"
 }

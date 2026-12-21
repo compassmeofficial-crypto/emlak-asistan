@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Choose the presentation language and currency on the client card; the price is also shown in that currency, and sales above $400,000 get an \"Eligible for Turkish citizenship\" badge.",
  "doviz.anlik_kaynak": "Live rate · {saat} · approximate",
  "doviz.yukleniyor": "Loading rates",
- "doviz.panel_notu": "Source: Truncgil Finans market rates, backup Yahoo Finance · Updated every loop · Values are approximate"
+ "doviz.panel_notu": "Source: Truncgil Finans market rates, backup Yahoo Finance · Updated every loop · Values are approximate",
+ "doviz.gram_altin": "Gram gold",
+ "doviz.ceyrek_altin": "Quarter gold",
+ "doviz.altin_karsilik": "≈ {gram} grams of gold",
+ "bildirim_ek.fiyat_baslik": "Price dropped: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · matches {n} of your clients",
+ "portfolio.whatsapp_gonder": "Send listing on WhatsApp"
 }

@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Scegli lingua e valuta della presentazione nella scheda cliente; il prezzo compare anche in quella valuta e le vendite oltre 400.000 $ ricevono il badge «Idoneo alla cittadinanza turca».",
  "doviz.anlik_kaynak": "Cambio in tempo reale · {saat} · approssimativo",
  "doviz.yukleniyor": "Caricamento dei cambi",
- "doviz.panel_notu": "Fonte: cambi di mercato Truncgil Finans, riserva Yahoo Finance · Aggiornato a ogni giro · Valori approssimativi"
+ "doviz.panel_notu": "Fonte: cambi di mercato Truncgil Finans, riserva Yahoo Finance · Aggiornato a ogni giro · Valori approssimativi",
+ "doviz.gram_altin": "Grammo d'oro",
+ "doviz.ceyrek_altin": "Quarto d'oro",
+ "doviz.altin_karsilik": "≈ {gram} grammi d'oro",
+ "bildirim_ek.fiyat_baslik": "Prezzo ridotto: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · adatto a {n} dei tuoi clienti",
+ "portfolio.whatsapp_gonder": "Invia l'annuncio su WhatsApp"
 }

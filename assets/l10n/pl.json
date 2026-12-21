@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Na karcie klienta wybierz język i walutę prezentacji; cena pojawi się też w tej walucie, a oferty sprzedaży powyżej 400 000 $ dostaną odznakę „Kwalifikuje się do obywatelstwa tureckiego”.",
  "doviz.anlik_kaynak": "Kurs na żywo · {saat} · przybliżony",
  "doviz.yukleniyor": "Wczytywanie kursów",
- "doviz.panel_notu": "Źródło: kursy rynkowe Truncgil Finans, zapas Yahoo Finance · Aktualizacja w każdym cyklu · Wartości przybliżone"
+ "doviz.panel_notu": "Źródło: kursy rynkowe Truncgil Finans, zapas Yahoo Finance · Aktualizacja w każdym cyklu · Wartości przybliżone",
+ "doviz.gram_altin": "Gram złota",
+ "doviz.ceyrek_altin": "Ćwierć złota",
+ "doviz.altin_karsilik": "≈ {gram} g złota",
+ "bildirim_ek.fiyat_baslik": "Cena spadła: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · pasuje do {n} Twoich klientów",
+ "portfolio.whatsapp_gonder": "Wyślij ogłoszenie przez WhatsApp"
 }

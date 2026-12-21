@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "顧客カードで資料の言語と通貨を選ぶと、価格がその通貨でも表示され、40万ドル以上の売り物件には「トルコ国籍取得の対象」バッジが付きます。",
  "doviz.anlik_kaynak": "リアルタイムレート · {saat} · 概算",
  "doviz.yukleniyor": "レートを読み込み中",
- "doviz.panel_notu": "出典：Truncgil Finansの市場レート、予備はYahoo Finance · 1周ごとに更新 · 概算値です"
+ "doviz.panel_notu": "出典：Truncgil Finansの市場レート、予備はYahoo Finance · 1周ごとに更新 · 概算値です",
+ "doviz.gram_altin": "金（1g）",
+ "doviz.ceyrek_altin": "クォーター金貨",
+ "doviz.altin_karsilik": "≈ 金{gram}グラム",
+ "bildirim_ek.fiyat_baslik": "値下げ：{baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · {n}人の顧客に一致",
+ "portfolio.whatsapp_gonder": "WhatsAppで物件情報を送信"
 }

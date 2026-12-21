@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Pilih bahasa dan mata uang presentasi di kartu klien; harga juga ditampilkan dalam mata uang itu, dan penjualan di atas 400.000 $ mendapat lencana \"Memenuhi syarat kewarganegaraan Turki\".",
  "doviz.anlik_kaynak": "Kurs langsung · {saat} · perkiraan",
  "doviz.yukleniyor": "Memuat kurs",
- "doviz.panel_notu": "Sumber: kurs pasar Truncgil Finans, cadangan Yahoo Finance · Diperbarui setiap putaran · Nilai perkiraan"
+ "doviz.panel_notu": "Sumber: kurs pasar Truncgil Finans, cadangan Yahoo Finance · Diperbarui setiap putaran · Nilai perkiraan",
+ "doviz.gram_altin": "Gram emas",
+ "doviz.ceyrek_altin": "Seperempat emas",
+ "doviz.altin_karsilik": "≈ {gram} gram emas",
+ "bildirim_ek.fiyat_baslik": "Harga turun: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · cocok untuk {n} klien Anda",
+ "portfolio.whatsapp_gonder": "Kirim iklan lewat WhatsApp"
 }

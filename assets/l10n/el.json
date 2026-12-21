@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "Επιλέξτε γλώσσα και νόμισμα παρουσίασης στην καρτέλα πελάτη· η τιμή εμφανίζεται και σε αυτό το νόμισμα και οι πωλήσεις άνω των 400.000 $ λαμβάνουν το σήμα «Κατάλληλο για τουρκική υπηκοότητα».",
  "doviz.anlik_kaynak": "Τρέχουσα ισοτιμία · {saat} · κατά προσέγγιση",
  "doviz.yukleniyor": "Φόρτωση ισοτιμιών",
- "doviz.panel_notu": "Πηγή: ισοτιμίες αγοράς Truncgil Finans, εφεδρική Yahoo Finance · Ενημέρωση σε κάθε κύκλο · Κατά προσέγγιση τιμές"
+ "doviz.panel_notu": "Πηγή: ισοτιμίες αγοράς Truncgil Finans, εφεδρική Yahoo Finance · Ενημέρωση σε κάθε κύκλο · Κατά προσέγγιση τιμές",
+ "doviz.gram_altin": "Γραμμάριο χρυσού",
+ "doviz.ceyrek_altin": "Τέταρτο χρυσού",
+ "doviz.altin_karsilik": "≈ {gram} γραμμάρια χρυσού",
+ "bildirim_ek.fiyat_baslik": "Μείωση τιμής: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} → {yeni} · ταιριάζει σε {n} πελάτες σας",
+ "portfolio.whatsapp_gonder": "Αποστολή αγγελίας μέσω WhatsApp"
 }

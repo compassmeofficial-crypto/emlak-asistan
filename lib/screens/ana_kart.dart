@@ -314,7 +314,7 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
                 builder: (context, _, __) {
                   final k = Doviz.kurlar;
                   final f = NumberFormat('#,##0.00', L.intlYerel);
-                  final birimler = [for (final b in const ['USD', 'EUR', 'GBP', 'RUB']) if (k[b] != null) b];
+                  final birimler = [for (final b in const ['USD', 'EUR', 'GBP', 'RUB', ...Doviz.altinlar]) if (k[b] != null) b];
                   return ShaderMask(
                     // Kenarlarda yazı yumuşakça kaybolsun.
                     shaderCallback: (r) => const LinearGradient(
@@ -374,6 +374,8 @@ class _KurCipi extends StatelessWidget {
     'EUR': Color(0xFF60A5FA), // gök mavisi
     'GBP': Color(0xFFC084FC), // ametist
     'RUB': Color(0xFFFB7185), // mercan
+    'GRAM': Color(0xFFFACC15), // altın
+    'CEYREK': Color(0xFFF59E0B), // kehribar
   };
 
   @override
@@ -396,11 +398,17 @@ class _KurCipi extends StatelessWidget {
             height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(shape: BoxShape.circle, color: r),
-            child: Text(Doviz.simgeler[kod] ?? '',
+            child: Text(Doviz.simgeler[kod] ?? 'Au',
                 style: const TextStyle(color: Color(0xFF0B1F3A), fontSize: 13, fontWeight: FontWeight.w900)),
           ),
           const SizedBox(width: 7),
-          Text(kod, style: TextStyle(color: r, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+          Text(
+              switch (kod) {
+                'GRAM' => L.t('doviz.gram_altin'),
+                'CEYREK' => L.t('doviz.ceyrek_altin'),
+                _ => kod,
+              },
+              style: TextStyle(color: r, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
           const SizedBox(width: 7),
           Text('$deger ₺',
               style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),

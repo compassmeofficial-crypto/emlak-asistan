@@ -38,6 +38,15 @@ class Doviz {
   static const birimler = ['TRY', 'USD', 'EUR', 'GBP', 'RUB'];
   static const simgeler = {'TRY': '₺', 'USD': '\$', 'EUR': '€', 'GBP': '£', 'RUB': '₽'};
 
+  /// Kayan panelde gösterilen altınlar (Truncgil'den, 1 adet/gram kaç TL). Kur haritasında bu
+  /// anahtarlarla durur; para birimi seçiminde yer almaz.
+  static const altinlar = ['GRAM', 'CEYREK'];
+  static const _altinAnahtarlari = {
+    'GRAM': ['gram-altin', 'GRA', 'GRAMALTIN', 'gram_altin'],
+    'CEYREK': ['ceyrek-altin', 'CEYREKALTIN', 'CEY', 'ceyrek_altin'],
+  };
+  static const _altinAdlari = {'GRAM': 'gram altın', 'CEYREK': 'çeyrek altın'};
+
   /// Yatırım yoluyla Türk vatandaşlığı için asgari gayrimenkul değeri (USD).
   static const vatandaslikEsigiUsd = 400000;
 
@@ -180,6 +189,20 @@ class Doviz {
         final v = _sayi(o['Selling'] ?? o['Satış'] ?? o['satis'] ?? o['Buying'] ?? o['Alış']);
         if (v != null && v > 0) m[b] = v;
       }
+      // Altın: önce bilinen anahtarlar, olmazsa "Name" alanı ("Gram Altın" gibi).
+      for (final a in altinlar) {
+        Object? o;
+        for (final k in _altinAnahtarlari[a]!) {
+          if (j[k] is Map) {
+            o = j[k];
+            break;
+          }
+        }
+        o ??= j.values.whereType<Map>().where((v) => '${v['Name'] ?? ''}'.toLowerCase() == _altinAdlari[a]).firstOrNull;
+        if (o is! Map) continue;
+        final v = _sayi(o['Selling'] ?? o['Satış'] ?? o['satis'] ?? o['Buying'] ?? o['Alış']);
+        if (v != null && v > 0) m[a] = v;
+      }
       return m;
     } catch (_) {
       return {};
@@ -255,6 +278,15 @@ class Doviz {
     try {
       await (await _dosya('doviz_secim.txt'))?.writeAsString(kod);
     } catch (_) {}
+  }
+
+  /// Satılık mülk fiyatının gram altın karşılığı ("≈ 1.250 gram altın"); gram fiyatı yoksa null.
+  static String? altinKarsilik(double tl) {
+    final gram = kurlar['GRAM'];
+    if (gram == null || gram <= 0 || tl <= 0) return null;
+    final g = tl / gram;
+    final v = g >= 1000 ? (g / 10).round() * 10 : g.round();
+    return L.t('doviz.altin_karsilik', {'gram': NumberFormat.decimalPattern(L.intlYerel).format(v)});
   }
 
   /// "≈ $122.000" biçiminde döviz karşılığı (bine yuvarlanır); yabancı mod kapalıysa null.

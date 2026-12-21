@@ -895,5 +895,11 @@
  "tur10.yabanci_metin": "اختر لغة العرض وعملته في بطاقة العميل؛ يظهر السعر أيضًا بتلك العملة، وتحصل العقارات المعروضة للبيع بأكثر من 400,000 $ على شارة «مؤهَّل للجنسية التركية».",
  "doviz.anlik_kaynak": "سعر لحظي · {saat} · تقريبي",
  "doviz.yukleniyor": "جارٍ تحميل الأسعار",
- "doviz.panel_notu": "المصدر: أسعار السوق من Truncgil Finans، والاحتياطي Yahoo Finance · يُحدَّث في كل دورة · القيم تقريبية"
+ "doviz.panel_notu": "المصدر: أسعار السوق من Truncgil Finans، والاحتياطي Yahoo Finance · يُحدَّث في كل دورة · القيم تقريبية",
+ "doviz.gram_altin": "غرام الذهب",
+ "doviz.ceyrek_altin": "ربع ذهب",
+ "doviz.altin_karsilik": "≈ {gram} غرام ذهب",
+ "bildirim_ek.fiyat_baslik": "انخفض السعر: {baslik}",
+ "bildirim_ek.fiyat_metin": "{eski} ← {yeni} · يناسب {n} من عملائك",
+ "portfolio.whatsapp_gonder": "إرسال الإعلان عبر واتساب"
 }
