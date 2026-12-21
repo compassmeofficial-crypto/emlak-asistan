@@ -14,6 +14,8 @@ import '../theme.dart';
 import '../ui.dart';
 import '../yedek.dart';
 import '../disa_aktar.dart';
+import '../foto.dart';
+import '../profil_resmi.dart';
 import '../widgets.dart';
 import 'paywall.dart';
 import 'dil_menusu.dart' show DovizSecici;
@@ -287,6 +289,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await s.setHatirlatmaDk(secilen);
   }
 
+  /// Galeriden profil resmi seçer; eskisini siler.
+  Future<void> _fotoSec(AppState s) async {
+    final adlar = await FotoDeposu.sec(kamera: false, kalan: 1);
+    if (adlar.isEmpty) return;
+    final eski = s.ayar['profil_foto'] ?? '';
+    await s.setAyar('profil_foto', adlar.first);
+    if (eski.isNotEmpty) await FotoDeposu.sil(eski);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
@@ -311,6 +322,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       body: TabBarView(children: [
         ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          if (FotoDeposu.destekli)
+            Center(
+              child: Column(children: [
+                GestureDetector(
+                  onTap: () => _fotoSec(s),
+                  child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 104),
+                ),
+                const SizedBox(height: 8),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  TextButton.icon(
+                    onPressed: () => _fotoSec(s),
+                    icon: const Icon(Icons.photo_camera_back_outlined),
+                    label: Text(L.t('profil.foto_sec')),
+                  ),
+                  if ((s.ayar['profil_foto'] ?? '').isNotEmpty)
+                    TextButton.icon(
+                      onPressed: () async {
+                        final eski = s.ayar['profil_foto'] ?? '';
+                        await s.setAyar('profil_foto', '');
+                        if (eski.isNotEmpty) await FotoDeposu.sil(eski);
+                      },
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(L.t('profil.foto_kaldir')),
+                    ),
+                ]),
+              ]),
+            ),
           SectionTitle(L.t('profile.sunum_bilgileri')),
           Text(L.t('profile.pdf_sunumlarin_basliginda_gorunur')),
           const SizedBox(height: 8),

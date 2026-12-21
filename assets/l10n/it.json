@@ -1081,5 +1081,7 @@
  "tab.takip": "Seguito",
  "tab.bilgiler": "Dati",
  "tab.ayarlar": "Impostazioni",
- "tab.veri": "Dati e backup"
+ "tab.veri": "Dati e backup",
+ "profil.foto_sec": "Scegli foto",
+ "profil.foto_kaldir": "Rimuovi"
 }

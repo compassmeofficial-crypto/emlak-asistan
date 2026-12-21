@@ -1081,5 +1081,7 @@
  "tab.takip": "跟进",
  "tab.bilgiler": "资料",
  "tab.ayarlar": "设置",
- "tab.veri": "数据与备份"
+ "tab.veri": "数据与备份",
+ "profil.foto_sec": "选择照片",
+ "profil.foto_kaldir": "移除"
 }

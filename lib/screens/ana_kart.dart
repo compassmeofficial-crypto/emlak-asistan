@@ -10,6 +10,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../doviz.dart';
 import '../theme.dart';
 import '../widgets.dart' show openUri;
+import '../profil_resmi.dart';
 import 'gokyuzu.dart';
 
 const _altinAcik = Color(0xFFFBE9B0);
@@ -34,12 +35,16 @@ class AnaKart extends StatefulWidget {
     required this.selam,
     this.onProfil,
     this.profilAnahtari,
+    this.profilFoto = '',
     this.simdi = _varsayilanSimdi,
   });
 
   final String ad;
   final String selam;
   final VoidCallback? onProfil;
+
+  /// Profil resminin dosya adı; boşsa simge gösterilir.
+  final String profilFoto;
 
   /// Rehberli turun profil düğmesini bulması için.
   final GlobalKey? profilAnahtari;
@@ -125,21 +130,19 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Profil düğmesi selamın soluna alındı: sağ üstteki güneş/emblem animasyonuyla çakışmasın.
+              // Profil resmi (altın çerçeveli) selamın solunda; yazılar sağında kalır, resmi örtmez.
               if (widget.onProfil != null) ...[
-                IconButton(
+                Tooltip(
                   key: widget.profilAnahtari,
-                  tooltip: L.t('ana_kart.profil'),
-                  onPressed: widget.onProfil,
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.10),
-                    foregroundColor: _altinAcik,
+                  message: L.t('ana_kart.profil'),
+                  child: GestureDetector(
+                    onTap: widget.onProfil,
+                    child: ProfilResmi(ad: widget.profilFoto),
                   ),
-                  icon: const Icon(Icons.person_outline),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
               ],
               Expanded(
                 child: Column(

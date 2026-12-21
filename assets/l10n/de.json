@@ -1081,5 +1081,7 @@
  "tab.takip": "Nachverfolgung",
  "tab.bilgiler": "Angaben",
  "tab.ayarlar": "Einstellungen",
- "tab.veri": "Daten & Sicherung"
+ "tab.veri": "Daten & Sicherung",
+ "profil.foto_sec": "Foto wählen",
+ "profil.foto_kaldir": "Entfernen"
 }

@@ -1081,5 +1081,7 @@
  "tab.takip": "Kontakt",
  "tab.bilgiler": "Dane",
  "tab.ayarlar": "Ustawienia",
- "tab.veri": "Dane i kopia"
+ "tab.veri": "Dane i kopia",
+ "profil.foto_sec": "Wybierz zdjęcie",
+ "profil.foto_kaldir": "Usuń"
 }

@@ -74,6 +74,7 @@ class TodayScreen extends StatelessWidget {
               key: turKartAnahtari,
               child: AnaKart(
               profilAnahtari: turProfilAnahtari,
+              profilFoto: s.ayar['profil_foto'] ?? '',
               ad: ilkAd,
               selam: selam(now),
               onProfil: () => Navigator.push(

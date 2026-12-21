@@ -1081,5 +1081,7 @@
  "tab.takip": "Супровід",
  "tab.bilgiler": "Дані",
  "tab.ayarlar": "Налаштування",
- "tab.veri": "Дані й копія"
+ "tab.veri": "Дані й копія",
+ "profil.foto_sec": "Вибрати фото",
+ "profil.foto_kaldir": "Видалити"
 }

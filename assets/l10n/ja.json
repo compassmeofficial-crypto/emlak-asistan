@@ -1081,5 +1081,7 @@
  "tab.takip": "フォロー",
  "tab.bilgiler": "情報",
  "tab.ayarlar": "設定",
- "tab.veri": "データとバックアップ"
+ "tab.veri": "データとバックアップ",
+ "profil.foto_sec": "写真を選択",
+ "profil.foto_kaldir": "削除"
 }

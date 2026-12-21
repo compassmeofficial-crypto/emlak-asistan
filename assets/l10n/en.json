@@ -1081,5 +1081,7 @@
  "tab.takip": "Follow-up",
  "tab.bilgiler": "Details",
  "tab.ayarlar": "Settings",
- "tab.veri": "Data & backup"
+ "tab.veri": "Data & backup",
+ "profil.foto_sec": "Choose photo",
+ "profil.foto_kaldir": "Remove"
 }

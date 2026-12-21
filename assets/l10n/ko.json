@@ -1081,5 +1081,7 @@
  "tab.takip": "관리",
  "tab.bilgiler": "정보",
  "tab.ayarlar": "설정",
- "tab.veri": "데이터 및 백업"
+ "tab.veri": "데이터 및 백업",
+ "profil.foto_sec": "사진 선택",
+ "profil.foto_kaldir": "삭제"
 }

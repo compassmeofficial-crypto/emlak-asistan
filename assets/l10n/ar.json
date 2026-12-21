@@ -1081,5 +1081,7 @@
  "tab.takip": "المتابعة",
  "tab.bilgiler": "البيانات",
  "tab.ayarlar": "الإعدادات",
- "tab.veri": "البيانات والنسخ"
+ "tab.veri": "البيانات والنسخ",
+ "profil.foto_sec": "اختر صورة",
+ "profil.foto_kaldir": "إزالة"
 }

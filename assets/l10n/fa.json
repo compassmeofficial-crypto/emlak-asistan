@@ -1081,5 +1081,7 @@
  "tab.takip": "پیگیری",
  "tab.bilgiler": "اطلاعات",
  "tab.ayarlar": "تنظیمات",
- "tab.veri": "داده و پشتیبان"
+ "tab.veri": "داده و پشتیبان",
+ "profil.foto_sec": "انتخاب عکس",
+ "profil.foto_kaldir": "حذف"
 }
