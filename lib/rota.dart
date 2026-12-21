@@ -1,8 +1,7 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
-import 'cevre.dart' show Cevre;
+import 'cevre_analizi.dart' show CevreAnalizi;
 import 'l10n.dart';
 import 'models.dart';
 import 'widgets.dart';
@@ -44,8 +43,8 @@ class Rota {
       var su = konumlu.removeAt(0);
       out.add(su);
       while (konumlu.isNotEmpty) {
-        konumlu.sort((a, b) => Cevre.mesafe(su.enlem!, su.boylam!, a.enlem!, a.boylam!)
-            .compareTo(Cevre.mesafe(su.enlem!, su.boylam!, b.enlem!, b.boylam!)));
+        konumlu.sort((a, b) => CevreAnalizi.mesafe(su.enlem!, su.boylam!, a.enlem!, a.boylam!)
+            .compareTo(CevreAnalizi.mesafe(su.enlem!, su.boylam!, b.enlem!, b.boylam!)));
         su = konumlu.removeAt(0);
         out.add(su);
       }

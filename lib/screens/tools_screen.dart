@@ -10,7 +10,6 @@ import '../theme.dart';
 import '../ui.dart';
 import 'calculators_screen.dart';
 import 'gelir_screen.dart';
-import 'kfe_screen.dart';
 import 'map_screen.dart';
 import 'valuation_screen.dart';
 import 'kentsel_donusum_screen.dart';

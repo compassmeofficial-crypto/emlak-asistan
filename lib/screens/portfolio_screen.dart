@@ -13,7 +13,7 @@ import '../app_state.dart';
 import '../belgeler.dart';
 import '../sahip_raporu.dart';
 import '../sozlesmeler.dart';
-import '../cevre.dart';
+import '../cevre_analizi.dart';
 import '../deprem.dart';
 import '../tabela.dart';
 import '../doviz.dart';

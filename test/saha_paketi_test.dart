@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-import 'package:emlak_asistan/cevre.dart';
+import 'package:emlak_asistan/cevre_analizi.dart';
 import 'package:emlak_asistan/deprem.dart';
 import 'package:emlak_asistan/kentsel_donusum.dart';
 import 'package:emlak_asistan/l10n.dart';
@@ -62,7 +62,7 @@ void main() {
         '{"type":"way","center":{"lat":41.005,"lon":29.0},"tags":{"amenity":"school"}},'
         '{"type":"node","lat":41.001,"lon":29.0,"tags":{"highway":"bus_stop"}},'
         '{"type":"node","lat":41.002,"lon":29.0,"tags":{"amenity":"bench"}}]}';
-    final r = Cevre.coz(j, 41.0, 29.0);
+    final r = CevreAnalizi.coz(j, 41.0, 29.0);
     expect(r['okul']!.sayi, 2);
     expect(r['okul']!.enYakin!.round(), closeTo(56, 2));
     expect(r['ulasim']!.sayi, 1);

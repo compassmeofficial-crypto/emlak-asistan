@@ -13,7 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models.dart';
 import '../valuation.dart';
 import 'pdf_imza.dart';
-import '../cevre.dart';
+import '../cevre_analizi.dart';
 import '../deprem.dart';
 import '../doviz.dart';
 
@@ -166,13 +166,13 @@ class PdfService {
               child: pw.Text('${L.t('deprem.baslik')}: ${depremBaslik(depremDonemi(mulk)!)}',
                   style: pw.TextStyle(fontSize: 10, color: PdfColors.white, fontWeight: pw.FontWeight.bold)),
             ),
-          if (mulk.id != null && Cevre.onbellek[mulk.id!] != null)
+          if (mulk.id != null && CevreAnalizi.onbellek[mulk.id!] != null)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 6),
               child: pw.Text(
                   '${L.t('cevre.baslik')}: ${[
-                    for (final k in Cevre.kategoriler)
-                      '${Cevre.ad(k)} ${Cevre.onbellek[mulk.id!]![k]!.sayi}'
+                    for (final k in CevreAnalizi.kategoriler)
+                      '${CevreAnalizi.ad(k)} ${CevreAnalizi.onbellek[mulk.id!]![k]!.sayi}'
                   ].join(' · ')}',
                   style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey800)),
             ),

@@ -1,0 +1,211 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'l10n.dart';
+import 'models.dart';
+
+/// Mülkün çevresi: OpenStreetMap (Overpass, anahtarsız) verisinden 1 km içindeki okul, hastane,
+/// eczane, market ve toplu taşıma noktalarının sayısı ve en yakınına uzaklık.
+class CevreAnalizi {
+  static const yaricap = 1000;
+  static const kategoriler = ['okul', 'saglik', 'eczane', 'market', 'ulasim'];
+  static const adresler = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+  ];
+
+  /// Mülk kimliğine göre son sonuçlar (PDF de buradan okur).
+  static final onbellek = <int, Map<String, CevreOgesi>>{};
+
+  static String sorgu(double enlem, double boylam) {
+    final a = 'around:$yaricap,$enlem,$boylam';
+    return '[out:json][timeout:25];('
+        'nwr["amenity"~"^(school|kindergarten|university|college)\$"]($a);'
+        'nwr["amenity"~"^(hospital|clinic|doctors)\$"]($a);'
+        'nwr["amenity"="pharmacy"]($a);'
+        'nwr["shop"~"^(supermarket|convenience)\$"]($a);'
+        'nwr["railway"~"^(station|subway_entrance|tram_stop)\$"]($a);'
+        'nwr["highway"="bus_stop"]($a);'
+        ');out center;';
+  }
+
+  static String? _kategori(Map t) {
+    final amenity = t['amenity'], shop = t['shop'], railway = t['railway'], highway = t['highway'];
+    if (const ['school', 'kindergarten', 'university', 'college'].contains(amenity)) return 'okul';
+    if (const ['hospital', 'clinic', 'doctors'].contains(amenity)) return 'saglik';
+    if (amenity == 'pharmacy') return 'eczane';
+    if (const ['supermarket', 'convenience'].contains(shop)) return 'market';
+    if (railway != null || highway == 'bus_stop') return 'ulasim';
+    return null;
+  }
+
+  static double mesafe(double e1, double b1, double e2, double b2) {
+    const r = 6371000.0;
+    double rad(double d) => d * math.pi / 180;
+    final de = rad(e2 - e1), db = rad(b2 - b1);
+    final h = math.pow(math.sin(de / 2), 2) + math.cos(rad(e1)) * math.cos(rad(e2)) * math.pow(math.sin(db / 2), 2);
+    return 2 * r * math.asin(math.sqrt(h));
+  }
+
+  @visibleForTesting
+  static Map<String, CevreOgesi> coz(String metin, double enlem, double boylam) {
+    final j = jsonDecode(metin) as Map<String, dynamic>;
+    final out = <String, CevreOgesi>{for (final k in kategoriler) k: const CevreOgesi(0, null)};
+    for (final e in (j['elements'] as List? ?? const [])) {
+      if (e is! Map) continue;
+      final k = _kategori((e['tags'] as Map?) ?? const {});
+      if (k == null) continue;
+      final lat = (e['lat'] ?? (e['center'] as Map?)?['lat']) as num?;
+      final lon = (e['lon'] ?? (e['center'] as Map?)?['lon']) as num?;
+      final d = lat == null || lon == null ? null : mesafe(enlem, boylam, lat.toDouble(), lon.toDouble());
+      final eski = out[k]!;
+      out[k] = CevreOgesi(eski.sayi + 1,
+          d == null ? eski.enYakin : (eski.enYakin == null ? d : math.min(eski.enYakin!, d)));
+    }
+    return out;
+  }
+
+  /// Sorgular; olmazsa null. Sonuç önbelleğe yazılır.
+  static Future<Map<String, CevreOgesi>?> analiz(Mulk m) async {
+    final e = m.enlem, b = m.boylam;
+    if (m.id == null || e == null || b == null) return null;
+    for (final adres in adresler) {
+      final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+      try {
+        final istek = await istemci.postUrl(Uri.parse(adres));
+        istek.headers.contentType = ContentType('application', 'x-www-form-urlencoded', charset: 'utf-8');
+        istek.headers.set(HttpHeaders.userAgentHeader, 'CompassPro (Android)');
+        istek.write('data=${Uri.encodeQueryComponent(sorgu(e, b))}');
+        final yanit = await istek.close().timeout(const Duration(seconds: 30));
+        if (yanit.statusCode != 200) continue;
+        final sonuc = coz(await yanit.transform(utf8.decoder).join(), e, b);
+        onbellek[m.id!] = sonuc;
+        return sonuc;
+      } catch (_) {
+        // Sıradaki sunucu denenir.
+      } finally {
+        istemci.close(force: true);
+      }
+    }
+    return null;
+  }
+
+  static String ad(String k) => L.t('cevre.$k');
+  static String mesafeMetni(double m) =>
+      m < 1000 ? L.t('cevre.metre', {'n': m.round()}) : L.t('cevre.km', {'n': L.sayi(m / 1000, 1)});
+}
+
+class CevreOgesi {
+  const CevreOgesi(this.sayi, this.enYakin);
+  final int sayi;
+  final double? enYakin;
+}
+
+const _simgeler = {
+  'okul': Icons.school_rounded,
+  'saglik': Icons.local_hospital_rounded,
+  'eczane': Icons.medication_rounded,
+  'market': Icons.shopping_cart_rounded,
+  'ulasim': Icons.directions_bus_rounded,
+};
+const _renkler = {
+  'okul': Color(0xFF2F7BEA),
+  'saglik': Color(0xFFDC2626),
+  'eczane': Color(0xFF16A34A),
+  'market': Color(0xFFF59E0B),
+  'ulasim': Color(0xFF7B5CE0),
+};
+
+/// Mülk detayındaki çevre analizi kartı.
+class CevreKarti extends StatefulWidget {
+  const CevreKarti(this.mulk, {super.key});
+  final Mulk mulk;
+
+  @override
+  State<CevreKarti> createState() => _CevreKartiState();
+}
+
+class _CevreKartiState extends State<CevreKarti> {
+  bool _yukleniyor = false;
+  bool _hata = false;
+
+  Future<void> _calistir() async {
+    setState(() {
+      _yukleniyor = true;
+      _hata = false;
+    });
+    final r = await CevreAnalizi.analiz(widget.mulk);
+    if (!mounted) return;
+    setState(() {
+      _yukleniyor = false;
+      _hata = r == null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.mulk;
+    final sonuc = m.id == null ? null : CevreAnalizi.onbellek[m.id!];
+    final konumYok = m.enlem == null || m.boylam == null;
+    return Card(
+      margin: const EdgeInsets.only(top: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.radar_rounded, color: Color(0xFF0FA38A)),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Text(L.t('cevre.baslik'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+            if (!konumYok)
+              _yukleniyor
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : TextButton(
+                      onPressed: _calistir,
+                      child: Text(sonuc == null ? L.t('cevre.analiz_et') : L.t('cevre.yenile'))),
+          ]),
+          if (konumYok)
+            Text(L.t('cevre.konum_yok'), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 13))
+          else if (_hata)
+            Text(L.t('cevre.hata'), style: const TextStyle(color: Color(0xFFDC2626), fontSize: 13))
+          else if (sonuc == null)
+            Text(L.t('cevre.aciklama'), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 13))
+          else ...[
+            const SizedBox(height: 6),
+            for (final k in CevreAnalizi.kategoriler)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(color: _renkler[k]!.withValues(alpha: 0.15), shape: BoxShape.circle),
+                    child: Icon(_simgeler[k], size: 18, color: _renkler[k]),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(CevreAnalizi.ad(k), style: const TextStyle(fontWeight: FontWeight.w600))),
+                  Text('${sonuc[k]!.sayi}', style: TextStyle(fontWeight: FontWeight.w800, color: _renkler[k])),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 92,
+                    child: Text(
+                      sonuc[k]!.enYakin == null
+                          ? '–'
+                          : L.t('cevre.en_yakin', {'m': CevreAnalizi.mesafeMetni(sonuc[k]!.enYakin!)}),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12),
+                    ),
+                  ),
+                ]),
+              ),
+            const SizedBox(height: 4),
+            Text(L.t('cevre.kaynak'), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 11)),
+          ],
+        ]),
+      ),
+    );
+  }
+}
