@@ -7,8 +7,9 @@ import json, os, urllib.request, datetime
 
 B = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
 H = {"key": os.environ["KEY"]}
-KODLAR = ["TP.FG.J0"]
-GRUPLAR = ["bie_tukfiy5", "bie_tukfiy4", "bie_tufe1yi"]
+# 2026'dan itibaren TÜİK 2025=100 bazına geçti; eski TP.FG.J0 arşivde kaldı.
+KODLAR = ["TP.TUKFIY2025.GENEL", "TP.GENENDEKS.T1", "TP.FG.J0"]
+GRUPLAR = ["bie_tukfiy2025", "bie_tukfiy2003"]
 
 
 def get(p):
