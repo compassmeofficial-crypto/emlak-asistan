@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'theme.dart';
+import 'ui.dart' show AltinCizgi;
 
 NumberFormat? _tlBicim;
 String? _tlYerel;
@@ -178,7 +179,7 @@ class SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
       child: Row(
         children: [
-          Container(width: 4, height: 18, color: Renk.kirmizi),
+          const SizedBox(width: 4, height: 18, child: AltinCizgi()),
           const SizedBox(width: 10),
           Expanded(
             child: Text(text,

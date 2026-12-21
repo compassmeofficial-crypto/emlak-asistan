@@ -10,7 +10,7 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../tufe.dart';
 import '../widgets.dart';
-import 'ana_kart.dart' show kurRenkleri, kurEtiketi;
+import 'ana_kart.dart' show YonOku, kurRenkleri, kurEtiketi;
 import 'kfe_screen.dart';
 
 /// Araçlar > Piyasa: canlı kur ve altın kartları, yasal kira artışı sınırı, konut kredisi faizi
@@ -87,7 +87,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
                     _KurKarti(
                       kod: b,
                       deger: f.format(k[b]!),
-                      yon: Doviz.oncekiKurlar[b] == null ? 0 : (k[b]! - Doviz.oncekiKurlar[b]!).sign.toInt(),
+                      yon: Doviz.yonler[b] ?? 0,
                     ),
                 ],
               ),
@@ -164,14 +164,75 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
   }
 }
 
-class _KurKarti extends StatelessWidget {
+class _KurKarti extends StatefulWidget {
   const _KurKarti({required this.kod, required this.deger, required this.yon});
   final String kod, deger;
   final int yon;
 
   @override
+  State<_KurKarti> createState() => _KurKartiState();
+}
+
+class _KurKartiState extends State<_KurKarti> with SingleTickerProviderStateMixin {
+  // Kartın üzerinden birkaç saniyede bir ışık süzülür; kartlar sırayla parlasın diye koda göre gecikir.
+  late final AnimationController _isik =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _isik.stop();
+    } else if (!_isik.isAnimating) {
+      _isik.value = (widget.kod.hashCode % 7) / 7;
+      _isik.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _isik.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final kod = widget.kod, deger = widget.deger, yon = widget.yon;
     final r = kurRenkleri[kod] ?? const Color(0xFFD8AE55);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: Stack(children: [
+        Positioned.fill(child: _icerik(kod, deger, yon, r)),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: _isik,
+              builder: (context, _) {
+                // Işık bandı sürenin ilk %35'inde soldan sağa geçer, kalan sürede bekler.
+                final t = (_isik.value / 0.35).clamp(0.0, 1.0);
+                if (t >= 1) return const SizedBox.shrink();
+                return FractionalTranslation(
+                  translation: Offset(-1 + 2.2 * t, 0),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.22), Colors.white.withValues(alpha: 0)],
+                        stops: const [0.3, 0.5, 0.7],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _icerik(String kod, String deger, int yon, Color r) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -199,9 +260,7 @@ class _KurKarti extends StatelessWidget {
             child: Text(kurEtiketi(kod),
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: r, fontWeight: FontWeight.w800)),
           ),
-          if (yon != 0)
-            Icon(yon > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded,
-                color: yon > 0 ? const Color(0xFF4ADE80) : const Color(0xFFF87171), size: 26),
+          YonOku(yon, boyut: 30),
         ]),
         FittedBox(
           fit: BoxFit.scaleDown,

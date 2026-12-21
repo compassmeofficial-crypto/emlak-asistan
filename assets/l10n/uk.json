@@ -1072,5 +1072,14 @@
  "f.eslesme": "Автопідбір",
  "f.degerleme": "Швидка оцінка",
  "f.tahsil": "Облік оплат",
- "f.faiz": "Ставка іпотеки"
+ "f.faiz": "Ставка іпотеки",
+ "tab.genel": "Огляд",
+ "tab.analiz": "Аналіз",
+ "tab.islemler": "Дії",
+ "tab.musteriler_n": "Клієнти ({n})",
+ "tab.eslesen_n": "Збіги ({n})",
+ "tab.takip": "Супровід",
+ "tab.bilgiler": "Дані",
+ "tab.ayarlar": "Налаштування",
+ "tab.veri": "Дані й копія"
 }

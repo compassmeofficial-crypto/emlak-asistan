@@ -1072,5 +1072,14 @@
  "f.eslesme": "Abbinamento automatico",
  "f.degerleme": "Valutazione rapida",
  "f.tahsil": "Monitoraggio incassi",
- "f.faiz": "Tasso mutui"
+ "f.faiz": "Tasso mutui",
+ "tab.genel": "Panoramica",
+ "tab.analiz": "Analisi",
+ "tab.islemler": "Azioni",
+ "tab.musteriler_n": "Clienti ({n})",
+ "tab.eslesen_n": "Corrispondenze ({n})",
+ "tab.takip": "Seguito",
+ "tab.bilgiler": "Dati",
+ "tab.ayarlar": "Impostazioni",
+ "tab.veri": "Dati e backup"
 }

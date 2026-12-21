@@ -53,8 +53,12 @@ class Doviz {
   /// 1 birim dövizin TL karşılığı (TCMB döviz satış).
   static Map<String, double> kurlar = {};
 
-  /// Bir önceki anlık güncellemedeki kurlar (paneldeki yön okları için).
+  /// Bir önceki anlık güncellemedeki kurlar.
   static Map<String, double> oncekiKurlar = {};
+
+  /// Her kurun son değişim yönü (1 yükseldi, -1 düştü). Değer değişmedikçe korunur; oklar
+  /// böylece sürekli görünür ve yanıp söner.
+  static final yonler = <String, int>{};
   static String kurTarihi = '';
 
   /// Kurların en son alındığı kaynağın sitesi (paneline dokununca açılır).
@@ -150,6 +154,10 @@ class Doviz {
       }
       if (m['USD'] != null) {
         if (anlikZaman != null) oncekiKurlar = Map.of(kurlar);
+        for (final e in m.entries) {
+          final eski = kurlar[e.key];
+          if (eski != null && e.value != eski) yonler[e.key] = e.value > eski ? 1 : -1;
+        }
         kurlar = {...kurlar, ...m};
         anlikZaman = DateTime.now();
         kurTarihi = L.t('doviz.anlik_kaynak', {

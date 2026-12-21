@@ -1072,5 +1072,14 @@
  "f.eslesme": "Avtomatik uyğunlaşma",
  "f.degerleme": "Sürətli qiymətləndirmə",
  "f.tahsil": "Ödəniş izləmə",
- "f.faiz": "Kredit faizi"
+ "f.faiz": "Kredit faizi",
+ "tab.genel": "Ümumi",
+ "tab.analiz": "Analiz",
+ "tab.islemler": "Əməliyyatlar",
+ "tab.musteriler_n": "Müştərilər ({n})",
+ "tab.eslesen_n": "Uyğunlar ({n})",
+ "tab.takip": "İzləmə",
+ "tab.bilgiler": "Məlumatlar",
+ "tab.ayarlar": "Ayarlar",
+ "tab.veri": "Məlumat və ehtiyat"
 }

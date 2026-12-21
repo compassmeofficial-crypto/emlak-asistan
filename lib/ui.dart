@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
-/// Beyaz, ince çizgili, gölgesiz kart. Dokunulabilirse mürekkep efekti verir.
-class Kart extends StatelessWidget {
+/// Marka altını: logo ve vurgular.
+const kAltin = Color(0xFFE9B94E);
+const kAltinAcik = Color(0xFFFFD98A);
+
+/// Beyaz, ince çizgili kart. İlk görünüşte yumuşakça belirip yukarı kayar; dokunulabilirse
+/// basılınca hafifçe küçülür ve altın mürekkep efekti verir.
+class Kart extends StatefulWidget {
   const Kart({
     super.key,
     required this.child,
@@ -20,23 +25,96 @@ class Kart extends StatelessWidget {
   final Color? color;
 
   @override
+  State<Kart> createState() => _KartState();
+}
+
+class _KartState extends State<Kart> {
+  bool _basili = false;
+
+  @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(16);
-    return Padding(
-      padding: margin,
-      child: Material(
-        color: color ?? Renk.yuzey,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: Renk.cizgi),
+    final animasyon = !MediaQuery.of(context).disableAnimations;
+    Widget kart = Material(
+      color: widget.color ?? Renk.yuzey,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: _basili ? kAltin.withValues(alpha: 0.8) : Renk.cizgi),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: widget.onTap,
+        onHighlightChanged: widget.onTap == null ? null : (v) => setState(() => _basili = v),
+        splashColor: kAltin.withValues(alpha: 0.18),
+        highlightColor: kAltin.withValues(alpha: 0.06),
+        child: Padding(padding: widget.padding, child: widget.child),
+      ),
+    );
+    if (widget.onTap != null) {
+      kart = AnimatedScale(
+        scale: _basili ? 0.98 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: kart,
+      );
+    }
+    if (animasyon) {
+      kart = TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+        builder: (context, t, c) => Opacity(
+          opacity: t,
+          child: Transform.translate(offset: Offset(0, 14 * (1 - t)), child: c),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
+        child: kart,
+      );
+    }
+    return Padding(padding: widget.margin, child: kart);
+  }
+}
+
+/// Bölüm başlığının solundaki altın çizgi: açılınca aşağıdan yukarı dolar.
+class AltinCizgi extends StatelessWidget {
+  const AltinCizgi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: MediaQuery.of(context).disableAnimations ? 1 : 0, end: 1),
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeOutBack,
+      builder: (context, t, _) => Container(
+        width: 4,
+        height: 18 * t.clamp(0.0, 1.2),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(2),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [kAltinAcik, kAltin, Color(0xFFB98A2C)],
+          ),
+          boxShadow: [BoxShadow(color: kAltin.withValues(alpha: 0.5), blurRadius: 6)],
         ),
       ),
     );
+  }
+}
+
+/// İşlem düğmelerini iki sütunlu düzgün bir ızgarada dizer.
+class IslemIzgarasi extends StatelessWidget {
+  const IslemIzgarasi({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final w = (c.maxWidth - 10) / 2;
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [for (final b in children) SizedBox(width: w, child: b)],
+      );
+    });
   }
 }
 
@@ -128,7 +206,7 @@ class Bolum extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
       child: Row(
         children: [
-          Container(width: 4, height: 18, color: Renk.kirmizi),
+          const SizedBox(width: 4, height: 18, child: AltinCizgi()),
           const SizedBox(width: 10),
           Expanded(
             child: Text(text,

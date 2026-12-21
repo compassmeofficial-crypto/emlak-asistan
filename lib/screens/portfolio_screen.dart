@@ -500,9 +500,17 @@ class MulkDetailScreen extends StatelessWidget {
     final matches = s.eslesmelerMulk(m);
     final owner = s.musteriById(m.sahipMusteriId);
 
-    return Scaffold(
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(m.baslik, overflow: TextOverflow.ellipsis),
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [Tab(icon: const Icon(Icons.home_rounded), child: Text(L.t('tab.genel'))), Tab(icon: const Icon(Icons.insights_rounded), child: Text(L.t('tab.analiz'))), Tab(icon: const Icon(Icons.handyman_rounded), child: Text(L.t('tab.islemler'))), Tab(icon: const Icon(Icons.groups_rounded), child: Text(L.t('tab.musteriler_n', {'n': matches.length})))],
+          ),
+
         actions: [
           IconButton(
             tooltip: L.t('portfolio.ilan_metnini_paylas_whatsapp'),
@@ -525,9 +533,8 @@ class MulkDetailScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: TabBarView(children: [
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             decoration: BoxDecoration(
@@ -618,16 +625,36 @@ class MulkDetailScreen extends StatelessWidget {
               ]),
             ),
           ],
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           if (!m.kapandi) ...[
             const SizedBox(height: 14),
             FiyatKonumKarti(mulk: m),
           ],
           DepremKarti(m),
           CevreKarti(m),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          SectionTitle(L.t('portfolio.son_degerlemeler')),
+          FutureBuilder<List<DegerlemeKaydi>>(
+            future: s.degerlemelerOf(id),
+            builder: (context, snap) {
+              final list = snap.data ?? const <DegerlemeKaydi>[];
+              if (list.isEmpty) return Text(L.t('portfolio.henuz_degerleme_yapilmadi'));
+              return Column(
+                children: [
+                  for (final d in list.take(3))
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('${tlRound(d.alt)} - ${tlRound(d.ust)}'),
+                      subtitle: Text(
+                          L.t('portfolio.tarih_guven', {'tarih': fmtDate(d.tarih), 'n': d.guven})),
+                    ),
+                ],
+              );
+            },
+          ),
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          IslemIzgarasi(
             children: [
               FilledButton.icon(
                 onPressed: () => Navigator.push(
@@ -714,6 +741,8 @@ class MulkDetailScreen extends StatelessWidget {
                 ),
             ],
           ),
+        ]),
+        ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           SectionTitle(L.t('portfolio.eslesen_musteriler_n', {'n': matches.length})),
           if (matches.isEmpty)
             Text(L.t('portfolio.bu_mulke_uyan_musteri_talebi'))
@@ -769,27 +798,9 @@ class MulkDetailScreen extends StatelessWidget {
                               MusteriDetailScreen(id: r.talep.musteriId))),
                 ),
               ),
-          SectionTitle(L.t('portfolio.son_degerlemeler')),
-          FutureBuilder<List<DegerlemeKaydi>>(
-            future: s.degerlemelerOf(id),
-            builder: (context, snap) {
-              final list = snap.data ?? const <DegerlemeKaydi>[];
-              if (list.isEmpty) return Text(L.t('portfolio.henuz_degerleme_yapilmadi'));
-              return Column(
-                children: [
-                  for (final d in list.take(3))
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('${tlRound(d.alt)} - ${tlRound(d.ust)}'),
-                      subtitle: Text(
-                          L.t('portfolio.tarih_guven', {'tarih': fmtDate(d.tarih), 'n': d.guven})),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
+        ]),
+      ]),
+    ),
     );
   }
 }

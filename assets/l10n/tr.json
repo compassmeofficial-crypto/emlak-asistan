@@ -1072,5 +1072,14 @@
  "f.eslesme": "Otomatik eşleşme",
  "f.degerleme": "Hızlı değerleme",
  "f.tahsil": "Tahsilat takibi",
- "f.faiz": "Kredi faizi"
+ "f.faiz": "Kredi faizi",
+ "tab.genel": "Genel",
+ "tab.analiz": "Analiz",
+ "tab.islemler": "İşlemler",
+ "tab.musteriler_n": "Müşteriler ({n})",
+ "tab.eslesen_n": "Eşleşen ({n})",
+ "tab.takip": "Takip",
+ "tab.bilgiler": "Bilgiler",
+ "tab.ayarlar": "Ayarlar",
+ "tab.veri": "Veri ve yedek"
 }

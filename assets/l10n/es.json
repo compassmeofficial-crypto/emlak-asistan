@@ -1072,5 +1072,14 @@
  "f.eslesme": "Coincidencias automáticas",
  "f.degerleme": "Valoración rápida",
  "f.tahsil": "Control de cobros",
- "f.faiz": "Tipo hipotecario"
+ "f.faiz": "Tipo hipotecario",
+ "tab.genel": "General",
+ "tab.analiz": "Análisis",
+ "tab.islemler": "Acciones",
+ "tab.musteriler_n": "Clientes ({n})",
+ "tab.eslesen_n": "Coincidencias ({n})",
+ "tab.takip": "Seguimiento",
+ "tab.bilgiler": "Datos",
+ "tab.ayarlar": "Ajustes",
+ "tab.veri": "Datos y copia"
 }

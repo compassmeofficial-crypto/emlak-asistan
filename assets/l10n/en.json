@@ -1072,5 +1072,14 @@
  "f.eslesme": "Automatic matching",
  "f.degerleme": "Quick valuation",
  "f.tahsil": "Payment tracking",
- "f.faiz": "Mortgage rate"
+ "f.faiz": "Mortgage rate",
+ "tab.genel": "Overview",
+ "tab.analiz": "Analysis",
+ "tab.islemler": "Actions",
+ "tab.musteriler_n": "Clients ({n})",
+ "tab.eslesen_n": "Matches ({n})",
+ "tab.takip": "Follow-up",
+ "tab.bilgiler": "Details",
+ "tab.ayarlar": "Settings",
+ "tab.veri": "Data & backup"
 }

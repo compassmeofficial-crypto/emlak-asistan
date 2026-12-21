@@ -1072,5 +1072,14 @@
  "f.eslesme": "स्वचालित मिलान",
  "f.degerleme": "त्वरित मूल्यांकन",
  "f.tahsil": "भुगतान ट्रैकिंग",
- "f.faiz": "लोन ब्याज"
+ "f.faiz": "लोन ब्याज",
+ "tab.genel": "सारांश",
+ "tab.analiz": "विश्लेषण",
+ "tab.islemler": "कार्य",
+ "tab.musteriler_n": "ग्राहक ({n})",
+ "tab.eslesen_n": "मिलान ({n})",
+ "tab.takip": "फ़ॉलो-अप",
+ "tab.bilgiler": "जानकारी",
+ "tab.ayarlar": "सेटिंग",
+ "tab.veri": "डेटा और बैकअप"
 }

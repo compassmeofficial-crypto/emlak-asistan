@@ -1072,5 +1072,14 @@
  "f.eslesme": "Automatisch matchen",
  "f.degerleme": "Snelle waardering",
  "f.tahsil": "Betalingen volgen",
- "f.faiz": "Hypotheekrente"
+ "f.faiz": "Hypotheekrente",
+ "tab.genel": "Overzicht",
+ "tab.analiz": "Analyse",
+ "tab.islemler": "Acties",
+ "tab.musteriler_n": "Klanten ({n})",
+ "tab.eslesen_n": "Matches ({n})",
+ "tab.takip": "Opvolging",
+ "tab.bilgiler": "Gegevens",
+ "tab.ayarlar": "Instellingen",
+ "tab.veri": "Data en back-up"
 }

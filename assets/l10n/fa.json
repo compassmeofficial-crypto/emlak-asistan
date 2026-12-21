@@ -1072,5 +1072,14 @@
  "f.eslesme": "تطبیق خودکار",
  "f.degerleme": "ارزیابی سریع",
  "f.tahsil": "پیگیری دریافت‌ها",
- "f.faiz": "نرخ وام"
+ "f.faiz": "نرخ وام",
+ "tab.genel": "نمای کلی",
+ "tab.analiz": "تحلیل",
+ "tab.islemler": "عملیات",
+ "tab.musteriler_n": "مشتریان ({n})",
+ "tab.eslesen_n": "موارد منطبق ({n})",
+ "tab.takip": "پیگیری",
+ "tab.bilgiler": "اطلاعات",
+ "tab.ayarlar": "تنظیمات",
+ "tab.veri": "داده و پشتیبان"
 }

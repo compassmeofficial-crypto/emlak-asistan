@@ -1072,5 +1072,14 @@
  "f.eslesme": "مطابقة تلقائية",
  "f.degerleme": "تقييم سريع",
  "f.tahsil": "متابعة التحصيل",
- "f.faiz": "فائدة القرض"
+ "f.faiz": "فائدة القرض",
+ "tab.genel": "نظرة عامة",
+ "tab.analiz": "تحليل",
+ "tab.islemler": "إجراءات",
+ "tab.musteriler_n": "العملاء ({n})",
+ "tab.eslesen_n": "التطابقات ({n})",
+ "tab.takip": "المتابعة",
+ "tab.bilgiler": "البيانات",
+ "tab.ayarlar": "الإعدادات",
+ "tab.veri": "البيانات والنسخ"
 }

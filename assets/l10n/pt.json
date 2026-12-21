@@ -1072,5 +1072,14 @@
  "f.eslesme": "Correspondência automática",
  "f.degerleme": "Avaliação rápida",
  "f.tahsil": "Controlo de recebimentos",
- "f.faiz": "Taxa de crédito"
+ "f.faiz": "Taxa de crédito",
+ "tab.genel": "Geral",
+ "tab.analiz": "Análise",
+ "tab.islemler": "Ações",
+ "tab.musteriler_n": "Clientes ({n})",
+ "tab.eslesen_n": "Correspondências ({n})",
+ "tab.takip": "Acompanhamento",
+ "tab.bilgiler": "Dados",
+ "tab.ayarlar": "Definições",
+ "tab.veri": "Dados e cópia"
 }

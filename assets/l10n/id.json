@@ -1072,5 +1072,14 @@
  "f.eslesme": "Pencocokan otomatis",
  "f.degerleme": "Penilaian cepat",
  "f.tahsil": "Pelacakan pembayaran",
- "f.faiz": "Bunga KPR"
+ "f.faiz": "Bunga KPR",
+ "tab.genel": "Ringkasan",
+ "tab.analiz": "Analisis",
+ "tab.islemler": "Tindakan",
+ "tab.musteriler_n": "Klien ({n})",
+ "tab.eslesen_n": "Cocok ({n})",
+ "tab.takip": "Tindak lanjut",
+ "tab.bilgiler": "Data",
+ "tab.ayarlar": "Pengaturan",
+ "tab.veri": "Data & cadangan"
 }

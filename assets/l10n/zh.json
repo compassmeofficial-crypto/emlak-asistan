@@ -1072,5 +1072,14 @@
  "f.eslesme": "自动匹配",
  "f.degerleme": "快速估价",
  "f.tahsil": "收款跟踪",
- "f.faiz": "房贷利率"
+ "f.faiz": "房贷利率",
+ "tab.genel": "概览",
+ "tab.analiz": "分析",
+ "tab.islemler": "操作",
+ "tab.musteriler_n": "客户（{n}）",
+ "tab.eslesen_n": "匹配（{n}）",
+ "tab.takip": "跟进",
+ "tab.bilgiler": "资料",
+ "tab.ayarlar": "设置",
+ "tab.veri": "数据与备份"
 }

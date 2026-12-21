@@ -1072,5 +1072,14 @@
  "f.eslesme": "自動マッチング",
  "f.degerleme": "クイック査定",
  "f.tahsil": "入金管理",
- "f.faiz": "ローン金利"
+ "f.faiz": "ローン金利",
+ "tab.genel": "概要",
+ "tab.analiz": "分析",
+ "tab.islemler": "操作",
+ "tab.musteriler_n": "顧客（{n}）",
+ "tab.eslesen_n": "マッチ（{n}）",
+ "tab.takip": "フォロー",
+ "tab.bilgiler": "情報",
+ "tab.ayarlar": "設定",
+ "tab.veri": "データとバックアップ"
 }

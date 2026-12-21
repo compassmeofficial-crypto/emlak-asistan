@@ -1072,5 +1072,14 @@
  "f.eslesme": "Automatischer Abgleich",
  "f.degerleme": "Schnellbewertung",
  "f.tahsil": "Zahlungsverfolgung",
- "f.faiz": "Hypothekenzins"
+ "f.faiz": "Hypothekenzins",
+ "tab.genel": "Übersicht",
+ "tab.analiz": "Analyse",
+ "tab.islemler": "Aktionen",
+ "tab.musteriler_n": "Kunden ({n})",
+ "tab.eslesen_n": "Treffer ({n})",
+ "tab.takip": "Nachverfolgung",
+ "tab.bilgiler": "Angaben",
+ "tab.ayarlar": "Einstellungen",
+ "tab.veri": "Daten & Sicherung"
 }

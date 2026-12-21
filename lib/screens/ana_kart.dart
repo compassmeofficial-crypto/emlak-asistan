@@ -342,9 +342,7 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
                                   child: _KurCipi(
                                     kod: b,
                                     deger: f.format(k[b]!),
-                                    yon: Doviz.oncekiKurlar[b] == null
-                                        ? 0
-                                        : (k[b]! - Doviz.oncekiKurlar[b]!).sign.toInt(),
+                                    yon: Doviz.yonler[b] ?? 0,
                                   ),
                                 );
                               },
@@ -358,6 +356,54 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
         ],
       ),
     ),
+    );
+  }
+}
+
+/// Yanıp sönen yükseliş (yeşil ▲) ya da düşüş (kırmızı ▼) oku.
+class YonOku extends StatefulWidget {
+  const YonOku(this.yon, {super.key, this.boyut = 20});
+  final int yon;
+  final double boyut;
+
+  @override
+  State<YonOku> createState() => _YonOkuState();
+}
+
+class _YonOkuState extends State<YonOku> with SingleTickerProviderStateMixin {
+  late final AnimationController _a =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _a.value = 1;
+    } else if (!_a.isAnimating) {
+      _a.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.yon == 0) return const SizedBox.shrink();
+    final r = widget.yon > 0 ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
+    return FadeTransition(
+      opacity: Tween(begin: 0.25, end: 1.0).animate(_a),
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [BoxShadow(color: r.withValues(alpha: 0.6), blurRadius: 8)],
+        ),
+        child: Icon(widget.yon > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded,
+            size: widget.boyut, color: r),
+      ),
     );
   }
 }
@@ -418,8 +464,7 @@ class _KurCipi extends StatelessWidget {
               style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
           if (yon != 0) ...[
             const SizedBox(width: 4),
-            Icon(yon > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded,
-                size: 20, color: yon > 0 ? const Color(0xFF4ADE80) : const Color(0xFFF87171)),
+            YonOku(yon),
           ],
         ],
       ),

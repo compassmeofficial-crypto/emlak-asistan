@@ -1072,5 +1072,14 @@
  "f.eslesme": "Rapprochement automatique",
  "f.degerleme": "Estimation rapide",
  "f.tahsil": "Suivi des encaissements",
- "f.faiz": "Taux de crédit"
+ "f.faiz": "Taux de crédit",
+ "tab.genel": "Aperçu",
+ "tab.analiz": "Analyse",
+ "tab.islemler": "Actions",
+ "tab.musteriler_n": "Clients ({n})",
+ "tab.eslesen_n": "Correspondances ({n})",
+ "tab.takip": "Suivi",
+ "tab.bilgiler": "Informations",
+ "tab.ayarlar": "Réglages",
+ "tab.veri": "Données et sauvegarde"
 }
