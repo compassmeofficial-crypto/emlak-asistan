@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
+import '../geri_bildirim.dart';
 import '../matching.dart';
 import '../models.dart';
 import '../musteri_sunum.dart';
@@ -248,6 +249,10 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final m = s.musteriById(widget.id);
+    final gosterimler = [
+      for (final r in s.randevular)
+        if (r.musteriId == widget.id && r.tur == 'gosterim') r
+    ]..sort((a, b) => b.baslangic.compareTo(a.baslangic));
     if (m == null) {
       return Scaffold(
           appBar: AppBar(), body: Center(child: Text(L.t('customers.kayit_bulunamadi'))));
@@ -389,6 +394,28 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                           builder: (_) => MulkDetailScreen(id: r.mulk.id!))),
                 ),
               ),
+          if (gosterimler.isNotEmpty) ...[
+            SectionTitle(L.t('gb.gosterimler_n', {'n': gosterimler.length})),
+            for (final r in gosterimler)
+              Card(
+                child: ListTile(
+                  title: Text(r.gorunenBaslik),
+                  subtitle: Text([
+                    fmtDateTime(r.baslangic),
+                    if (s.mulkById(r.mulkId) != null) s.mulkById(r.mulkId)!.baslik,
+                    if (r.geriNot.isNotEmpty) r.geriNot,
+                  ].join(' · ')),
+                  trailing: r.ilgi.isEmpty
+                      ? (r.bitis.isBefore(DateTime.now())
+                          ? TextButton(
+                              onPressed: () => geriBildirimSor(context, s, r),
+                              child: Text(L.t('profile.kaydet')))
+                          : null)
+                      : IlgiRozeti(r.ilgi),
+                  onTap: r.bitis.isBefore(DateTime.now()) ? () => geriBildirimSor(context, s, r) : null,
+                ),
+              ),
+          ],
           SectionTitle(
             L.t('customers.hatirlaticilar'),
             trailing: TextButton.icon(

@@ -10,7 +10,7 @@ CREATE TABLE randevu(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tur TEXT, baslik TEXT, baslangic TEXT NOT NULL, sure_dk INTEGER,
   musteri_id INTEGER, mulk_id INTEGER, yer TEXT, notlar TEXT, yapildi INTEGER,
-  hatirlat_dk INTEGER
+  hatirlat_dk INTEGER, ilgi TEXT DEFAULT '', geri_not TEXT DEFAULT ''
 )''';
 
   /// Sık sorgulanan sütunlar için indeksler. `IF NOT EXISTS` olduğundan her açılışta güvenle
@@ -39,7 +39,7 @@ CREATE TABLE randevu(
     final dbPath = path ?? p.join(await getDatabasesPath(), 'emlak.db');
     final d = await openDatabase(
       dbPath,
-      version: 9,
+      version: 10,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_fiyat REAL');
@@ -73,6 +73,17 @@ CREATE TABLE randevu(
           await db.execute("ALTER TABLE musteri ADD COLUMN dil TEXT DEFAULT ''");
           await db.execute("ALTER TABLE musteri ADD COLUMN doviz TEXT DEFAULT ''");
         }
+        if (oldVersion < 10) {
+          // Komisyon tahsilatı ve gösterim geri bildirimi.
+          await db.execute('ALTER TABLE mulk ADD COLUMN komisyon_anlasma REAL');
+          await db.execute('ALTER TABLE mulk ADD COLUMN komisyon_tahsil REAL DEFAULT 0');
+          await db.execute('ALTER TABLE mulk ADD COLUMN komisyon_vade TEXT');
+          // 3. sürümden önce gelenlerde randevu tablosu yeni şemayla kurulduğu için sütunlar zaten var.
+          if (oldVersion >= 3) {
+            await db.execute("ALTER TABLE randevu ADD COLUMN ilgi TEXT DEFAULT ''");
+            await db.execute("ALTER TABLE randevu ADD COLUMN geri_not TEXT DEFAULT ''");
+          }
+        }
       },
       onOpen: _indeksler,
       onCreate: (db, version) async {
@@ -84,7 +95,8 @@ CREATE TABLE mulk(
   enlem REAL, boylam REAL, m2 REAL, oda INTEGER, kat INTEGER, toplam_kat INTEGER,
   bina_yasi INTEGER, asansor INTEGER, otopark INTEGER, fiyat REAL, durum TEXT,
   yetki_bitis TEXT, sahip_musteri_id INTEGER, notlar TEXT, olusturma TEXT,
-  kapanis_fiyat REAL, kapanis_tarih TEXT, sokak TEXT DEFAULT '', fotolar TEXT DEFAULT '[]', videolar TEXT DEFAULT '[]'
+  kapanis_fiyat REAL, kapanis_tarih TEXT, sokak TEXT DEFAULT '', fotolar TEXT DEFAULT '[]', videolar TEXT DEFAULT '[]',
+  komisyon_anlasma REAL, komisyon_tahsil REAL DEFAULT 0, komisyon_vade TEXT
 )''');
         await db.execute('''
 CREATE TABLE musteri(

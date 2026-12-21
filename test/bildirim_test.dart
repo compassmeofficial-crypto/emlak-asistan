@@ -67,4 +67,24 @@ void main() {
     expect(p.single.zaman, DateTime(2027, 1, 3, 10));
     expect(p.single.govde, contains('Daire'));
   });
+
+  test('müşterili gösterim bitince 5 dk sonra geri bildirim istenir; ilgi kaydedilmişse istenmez', () {
+    final g = Randevu(id: 9, baslik: 'Moda', baslangic: DateTime(2026, 12, 20, 14), sureDk: 60, musteriId: 3, hatirlatDk: 0);
+    final kayitli = Randevu(id: 10, baslangic: DateTime(2026, 12, 20, 15), musteriId: 3, hatirlatDk: 0, ilgi: 'sicak');
+    final p = Bildirimler.plan([g, kayitli], [], 60, simdi);
+    expect(p, hasLength(1));
+    expect(p.single.zaman, DateTime(2026, 12, 20, 15, 5));
+    expect(p.single.govde, contains('Moda'));
+  });
+
+  test('komisyon alacağı vade günü sabah haber verilir; tamamı tahsil edildiyse verilmez', () {
+    final a = Mulk(id: 11, baslik: 'Daire', durum: 'satildi', komisyonAnlasma: 100000, komisyonTahsil: 40000,
+        komisyonVade: DateTime(2026, 12, 28));
+    final b = Mulk(id: 12, baslik: 'Ofis', durum: 'satildi', komisyonAnlasma: 50000, komisyonTahsil: 50000,
+        komisyonVade: DateTime(2026, 12, 28));
+    final p = Bildirimler.plan([], [], 60, simdi, mulkler: [a, b]);
+    expect(p, hasLength(1));
+    expect(p.single.zaman, DateTime(2026, 12, 28, 10));
+    expect(p.single.govde, contains('Daire'));
+  });
 }

@@ -56,6 +56,26 @@ class AppState extends ChangeNotifier {
   }
 
   /// Uzun süredir aranmayan, işi kapanmamış müşteriler (en eskisi önce).
+  /// Satılmayan mülk uyarısı için eşik (gün).
+  static const durgunGun = 60;
+
+  /// [durgunGun] gündür portföyde duran aktif mülkler, en eskisi önce.
+  List<Mulk> durgunMulkler(DateTime simdi) => [
+        for (final m in mulkler)
+          if (m.durum == 'aktif' && simdi.difference(m.olusturma).inDays >= durgunGun) m
+      ]..sort((a, b) => a.olusturma.compareTo(b.olusturma));
+
+  /// Son 14 günde biten, müşterili ve ilgisi henüz kaydedilmemiş gösterimler.
+  List<Randevu> geriBildirimBekleyen(DateTime simdi) => [
+        for (final r in randevular)
+          if (r.tur == 'gosterim' &&
+              r.musteriId != null &&
+              r.ilgi.isEmpty &&
+              r.bitis.isBefore(simdi) &&
+              simdi.difference(r.bitis).inDays < 14)
+            r
+      ]..sort((a, b) => b.baslangic.compareTo(a.baslangic));
+
   List<Musteri> takipEdilecekler(DateTime simdi) {
     final l = [
       for (final k in musteriler)

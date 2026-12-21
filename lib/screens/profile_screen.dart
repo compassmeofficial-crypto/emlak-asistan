@@ -13,6 +13,7 @@ import '../main.dart' show kSurum;
 import '../theme.dart';
 import '../ui.dart';
 import '../yedek.dart';
+import '../disa_aktar.dart';
 import '../widgets.dart';
 import 'paywall.dart';
 import 'dil_menusu.dart' show DovizSecici;
@@ -385,6 +386,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: const Icon(Icons.restore_outlined),
             label: Text(L.t('profile.yedekten_geri_yukle')),
           ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () async {
+              try {
+                await DisaAktar.paylas(s);
+              } catch (e) {
+                if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
+              }
+            },
+            icon: const Icon(Icons.table_view_outlined),
+            label: Text(L.t('aktar.buton')),
+          ),
+          Text(L.t('aktar.aciklama'), style: TextStyle(color: Renk.soluk, fontSize: 12)),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () {

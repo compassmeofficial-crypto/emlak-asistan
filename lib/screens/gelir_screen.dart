@@ -32,7 +32,12 @@ class GelirScreen extends StatelessWidget {
       for (final m in s.mulkler)
         if (m.kapandi && (m.kapanisFiyat ?? 0) > 0) m
     ]..sort((a, b) => (b.kapanisTarih ?? b.olusturma).compareTo(a.kapanisTarih ?? a.olusturma));
-    double k(Mulk m) => tahminiKomisyon(m, oran: oran, kiraAy: kiraAy, taraf: taraf);
+    double k(Mulk m) => m.komisyonAnlasma ?? tahminiKomisyon(m, oran: oran, kiraAy: kiraAy, taraf: taraf);
+    double kalan(Mulk m) => (k(m) - m.komisyonTahsil).clamp(0, double.infinity).toDouble();
+    final tahsilToplam = isler.fold(0.0, (a, m) => a + m.komisyonTahsil);
+    final alacakToplam = isler.fold(0.0, (a, m) => a + kalan(m));
+    final alacaklar = [for (final m in isler) if (kalan(m) > 0 && (m.komisyonAnlasma != null || m.komisyonTahsil > 0)) m]
+      ..sort((a, b) => (a.komisyonVade ?? DateTime(9999)).compareTo(b.komisyonVade ?? DateTime(9999)));
     DateTime t(Mulk m) => m.kapanisTarih ?? m.olusturma;
     final buAy = isler.where((m) => t(m).year == simdi.year && t(m).month == simdi.month);
     final buYil = isler.where((m) => t(m).year == simdi.year);
@@ -83,6 +88,71 @@ class GelirScreen extends StatelessWidget {
       if (r != null && r >= 0) await s.setAyar(anahtar, '$r');
     }
 
+    Widget tutarKutu(String baslik, double tutar, Color renk) => Expanded(
+          child: Kart(
+            margin: EdgeInsets.zero,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(baslik, style: TextStyle(color: Renk.soluk, fontSize: 12.5)),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(tl(tutar), style: Yazi.fiyat.copyWith(fontSize: 20, color: renk)),
+              ),
+            ]),
+          ),
+        );
+
+    Future<void> tahsilatDuzenle(Mulk m) async {
+      final anlasma = TextEditingController(text: k(m).toStringAsFixed(0));
+      final tahsil = TextEditingController(text: m.komisyonTahsil > 0 ? m.komisyonTahsil.toStringAsFixed(0) : '');
+      DateTime? vade = m.komisyonVade;
+      final tamam = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, yenile) => AlertDialog(
+            title: Text(m.baslik, maxLines: 2, overflow: TextOverflow.ellipsis),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(
+                controller: anlasma,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: L.t('tahsil.anlasilan'), suffixText: '₺'),
+              ),
+              TextField(
+                controller: tahsil,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: L.t('tahsil.tahsil_edilen'), suffixText: '₺'),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.event_outlined),
+                title: Text(L.t('tahsil.vade')),
+                subtitle: Text(vade == null ? L.t('tahsil.vade_yok') : fmtDate(vade!)),
+                onTap: () async {
+                  final d = await showDatePicker(
+                    context: ctx,
+                    initialDate: vade ?? DateTime.now().add(const Duration(days: 7)),
+                    firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                    lastDate: DateTime.now().add(const Duration(days: 3650)),
+                  );
+                  if (d != null) yenile(() => vade = d);
+                },
+              ),
+            ]),
+            actions: [
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L.t('profile.kaydet'))),
+            ],
+          ),
+        ),
+      );
+      if (tamam != true) return;
+      final y = Mulk.fromMap(m.toMap())
+        ..komisyonAnlasma = parseNum(anlasma.text) ?? k(m)
+        ..komisyonTahsil = parseNum(tahsil.text) ?? 0
+        ..komisyonVade = vade;
+      await s.saveMulk(y);
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(L.t('gelir.baslik'))),
       body: ListView(
@@ -96,6 +166,12 @@ class GelirScreen extends StatelessWidget {
             kutu(L.t('gelir.toplam'), isler),
           ]),
           const SizedBox(height: 8),
+          Row(children: [
+            tutarKutu(L.t('tahsil.tahsil_edilen'), tahsilToplam, const Color(0xFF16A34A)),
+            const SizedBox(width: 8),
+            tutarKutu(L.t('tahsil.alacak'), alacakToplam, const Color(0xFFDC2626)),
+          ]),
+          const SizedBox(height: 8),
           Text(L.t('gelir.not'), style: TextStyle(color: Renk.soluk, fontSize: 12)),
           const SizedBox(height: 8),
           ayar(L.t('gelir.oran'), '%${oran.toString().replaceAll(RegExp(r'\.0$'), '')}',
@@ -104,6 +180,19 @@ class GelirScreen extends StatelessWidget {
               () => sayiSor('gelir_kira_ay', L.t('gelir.kira_ay'), kiraAy)),
           ayar(L.t('gelir.taraf'), taraf == 2 ? L.t('gelir.iki_taraf') : L.t('gelir.tek_taraf'),
               () => s.setAyar('gelir_taraf', taraf == 2 ? '1' : '2')),
+          if (alacaklar.isNotEmpty) ...[
+            SectionTitle(L.t('tahsil.alacaklar')),
+            for (final m in alacaklar)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.payments_outlined, color: Color(0xFFDC2626)),
+                title: Text(m.baslik, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(m.komisyonVade == null ? L.t('tahsil.vade_yok') : fmtDate(m.komisyonVade!)),
+                trailing: Text(tl(kalan(m)),
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFDC2626))),
+                onTap: () => tahsilatDuzenle(m),
+              ),
+          ],
           SectionTitle(L.t('gelir.son_isler')),
           if (isler.isEmpty)
             Text(L.t('gelir.bos'))
@@ -112,8 +201,10 @@ class GelirScreen extends StatelessWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(m.baslik, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text('${fmtDate(t(m))} · ${tl(m.kapanisFiyat!)}'),
+                subtitle: Text('${fmtDate(t(m))} · ${tl(m.kapanisFiyat!)}'
+                    '${m.komisyonTahsil > 0 ? ' · ${L.t('tahsil.tahsil_edilen')}: ${tl(m.komisyonTahsil)}' : ''}'),
                 trailing: Text(tl(k(m)), style: const TextStyle(fontWeight: FontWeight.w700)),
+                onTap: () => tahsilatDuzenle(m),
               ),
         ],
       ),

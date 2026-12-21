@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
+import '../geri_bildirim.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -51,6 +52,8 @@ class TodayScreen extends StatelessWidget {
     matches.sort((a, b) => b.value.compareTo(a.value));
 
     final takip = s.takipEdilecekler(now);
+    final geriBekleyen = s.geriBildirimBekleyen(now);
+    final durgun = s.durgunMulkler(now);
 
     final siradaki = Randevu.siradaki(s.randevular, now);
     // Hatırlatıcılarda bugünün randevuları ve (bugün yoksa) sıradaki randevu görünür.
@@ -125,6 +128,49 @@ class TodayScreen extends StatelessWidget {
                           ),
                   ),
                 ),
+            if (geriBekleyen.isNotEmpty) ...[
+              Bolum(L.t('gb.baslik'), sayi: geriBekleyen.length),
+              for (final r in geriBekleyen.take(5))
+                Kart(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(r.gorunenBaslik, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(
+                          [
+                            fmtDateTime(r.baslangic),
+                            if (s.musteriById(r.musteriId) != null) s.musteriById(r.musteriId)!.ad,
+                          ].join(' · '),
+                          style: TextStyle(color: Renk.soluk, fontSize: 12.5)),
+                      const SizedBox(height: 8),
+                      Wrap(spacing: 8, children: [
+                        for (final i in ilgiTurleri)
+                          ActionChip(
+                            label: Text(ilgiAdi(i)),
+                            onPressed: () => geriBildirimSor(context, s, r, ilk: i),
+                          ),
+                      ]),
+                    ],
+                  ),
+                ),
+            ],
+            if (durgun.isNotEmpty) ...[
+              Bolum(L.t('durgun.baslik'), sayi: durgun.length),
+              for (final m in durgun.take(5))
+                Kart(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
+                  child: ListTile(
+                    leading: const Icon(Icons.hourglass_bottom_rounded, color: Color(0xFFF59E0B)),
+                    title: Text(m.baslik, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(L.t('durgun.metin', {'gun': now.difference(m.olusturma).inDays})),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(
+                        context, MaterialPageRoute(builder: (_) => MulkDetailScreen(id: m.id!))),
+                  ),
+                ),
+            ],
             if (takip.isNotEmpty) ...[
               Bolum(L.t('takip.baslik'), sayi: takip.length),
               for (final k in takip.take(5))
