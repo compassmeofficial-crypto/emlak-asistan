@@ -167,14 +167,18 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                     Text(widget.selam,
                         style: TextStyle(color: ikinci, fontSize: 14, shadows: golge)),
                     const SizedBox(height: 2),
-                    Text(ad,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontFamily: Yazi.serif,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 24,
-                            color: Colors.white)),
+                    // Büyük profil resminin yanında ad kesilmesin: sığmazsa küçülür.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(ad,
+                          maxLines: 1,
+                          style: const TextStyle(
+                              fontFamily: Yazi.serif,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 24,
+                              color: Colors.white)),
+                    ),
                   ],
                 ),
               ),

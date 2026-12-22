@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'app_state.dart';
 import 'arac_kaydi.dart';
 import 'l10n.dart';
-import 'theme.dart';
 import 'ui.dart';
 
 /// Başlangıç görevleri: kullanıcı uygulamanın gücünü adım adım dener. Görev, kullanıcı o işi
@@ -58,10 +57,11 @@ class _KesifKartiState extends State<KesifKarti> {
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Renk.lacivertDolgu, Renk.lacivertOrta],
+          // Ana kartla aynı koyu lacivert: gece temasında açık maviye dönmesin.
+          colors: [Color(0xFF0B1F3A), Color(0xFF13305E)],
         ),
         border: Border.all(color: kAltin.withValues(alpha: 0.5)),
       ),
