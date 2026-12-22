@@ -167,18 +167,13 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                     Text(widget.selam,
                         style: TextStyle(color: ikinci, fontSize: 14, shadows: golge)),
                     const SizedBox(height: 2),
-                    // Büyük profil resminin yanında ad kesilmesin: sığmazsa küçülür.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(ad,
-                          maxLines: 1,
-                          style: const TextStyle(
-                              fontFamily: Yazi.serif,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 24,
-                              color: Colors.white)),
-                    ),
+                    // Büyük profil resminin yanında ad sığmazsa kayan yazı olur.
+                    KayanYazi(ad,
+                        stil: const TextStyle(
+                            fontFamily: Yazi.serif,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 24,
+                            color: Colors.white)),
                   ],
                 ),
               ),
@@ -591,4 +586,63 @@ class _IsiltiPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_IsiltiPainter old) => old.s != s;
+}
+
+/// Tek satırlık yazı: alana sığarsa durur, sığmazsa sürekli sola kayar (kayan yazı).
+/// "Animasyonları azalt" açıksa kaymaz, sonu üç noktayla kesilir.
+class KayanYazi extends StatefulWidget {
+  const KayanYazi(this.metin, {super.key, required this.stil});
+  final String metin;
+  final TextStyle stil;
+
+  @override
+  State<KayanYazi> createState() => _KayanYaziState();
+}
+
+class _KayanYaziState extends State<KayanYazi> with SingleTickerProviderStateMixin {
+  static const _bosluk = 48.0; // iki tekrar arası
+  static const _hiz = 40.0; // piksel/saniye
+  late final AnimationController _c = AnimationController(vsync: this);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final tp = TextPainter(
+        text: TextSpan(text: widget.metin, style: widget.stil),
+        maxLines: 1,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      if (tp.width <= c.maxWidth || MediaQuery.of(context).disableAnimations) {
+        if (_c.isAnimating) _c.stop();
+        return Text(widget.metin, maxLines: 1, overflow: TextOverflow.ellipsis, style: widget.stil);
+      }
+      final yol = tp.width + _bosluk;
+      final sure = Duration(milliseconds: (yol / _hiz * 1000).round());
+      if (_c.duration != sure || !_c.isAnimating) {
+        _c.duration = sure;
+        _c.repeat();
+      }
+      final yazi = Text(widget.metin, maxLines: 1, softWrap: false, style: widget.stil);
+      return SizedBox(
+        width: c.maxWidth,
+        height: tp.height,
+        child: ClipRect(
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, child) => Stack(clipBehavior: Clip.none, children: [
+              Positioned(left: -_c.value * yol, top: 0, child: child!),
+            ]),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [yazi, const SizedBox(width: _bosluk), yazi]),
+          ),
+        ),
+      );
+    });
+  }
 }
