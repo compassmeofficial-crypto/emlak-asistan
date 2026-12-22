@@ -108,7 +108,7 @@ class _BaslatState extends State<_Baslat> {
         }
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          builder: (c, child) => TemaKoprusu(builder: (_) => altGuvenli(c, child)),
+          builder: (c, child) => TemaKoprusu(builder: (_) => altGuvenli(c, tabletCerceve(c, child))),
           theme: tasarimTemasi(),
           darkTheme: tasarimTemasi(koyu: true),
           themeMode: TemaModu.themeMode,
@@ -145,6 +145,28 @@ class _BaslatState extends State<_Baslat> {
 
 /// Sistem gezinme çubuğunun altında kalan içeriği önler: tüm ekranlar (açılan sayfalar, alt sayfalar
 /// dahil) çubuğun üstünde biter, altındaki şerit beyaz kalır.
+/// Tablette (7"-10") ekranlar telefon düzeninde kalır; geniş ekranda içerik ortada en fazla
+/// [tabletGenislik] genişlikte gösterilir ki kartlar ve listeler aşırı yayılmasın.
+const tabletGenislik = 840.0;
+
+Widget? tabletCerceve(BuildContext context, Widget? child) {
+  if (child == null) return child;
+  final mq = MediaQuery.of(context);
+  if (mq.size.width <= tabletGenislik) return child;
+  return ColoredBox(
+    color: Theme.of(context).scaffoldBackgroundColor,
+    child: Center(
+      child: Container(
+        width: tabletGenislik,
+        decoration: BoxDecoration(
+          border: BorderDirectional(start: BorderSide(color: Renk.cizgi), end: BorderSide(color: Renk.cizgi)),
+        ),
+        child: MediaQuery(data: mq.copyWith(size: Size(tabletGenislik, mq.size.height)), child: child),
+      ),
+    ),
+  );
+}
+
 Widget altGuvenli(BuildContext context, Widget? child) {
   final mq = MediaQuery.of(context);
   final alt = mq.viewPadding.bottom;
@@ -185,7 +207,7 @@ class EmlakApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         // Dil değişince tüm ekranlar yeni metinlerle yeniden kurulsun diye anahtar dile bağlıdır.
         builder: (c, child) => TemaKoprusu(
-            builder: (_) => KeyedSubtree(key: ValueKey(L.kod), child: altGuvenli(c, child))),
+            builder: (_) => KeyedSubtree(key: ValueKey(L.kod), child: altGuvenli(c, tabletCerceve(c, child)))),
         theme: tasarimTemasi(),
         darkTheme: tasarimTemasi(koyu: true),
         themeMode: TemaModu.themeMode,
@@ -503,7 +525,11 @@ class _HomeShellState extends State<HomeShell> {
               child: SekmeGorunurlugu(
                 aktif: i == _index,
                 // Dil değişince const sayfalar eski metinle kalmasın.
-                child: KeyedSubtree(key: ValueKey('${L.kod}-$i'), child: _pages[i]),
+                // Arka sekmelerdeki ekle düğmeleri aynı geçiş etiketini taşır; yalnızca açık sekme katılsın.
+                child: HeroMode(
+                  enabled: i == _index,
+                  child: KeyedSubtree(key: ValueKey('${L.kod}-$i'), child: _pages[i]),
+                ),
               ),
             ),
         ],
