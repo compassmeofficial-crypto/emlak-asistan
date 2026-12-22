@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
-import 'package:provider/provider.dart';
 
 import '../doviz.dart';
-import '../app_state.dart';
 import '../kesif.dart';
 import '../faiz.dart';
 import '../kfe_yukle.dart';
@@ -35,12 +33,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
   void initState() {
     super.initState();
     Doviz.yenile();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      try {
-        kesifIsaretle(context.read<AppState>(), 'piyasa');
-      } catch (_) {} // Testte durum nesnesi yoksa geçilir.
-    });
+    kesifAcildi(context, 'piyasa');
     _t = Timer.periodic(const Duration(seconds: 30), (_) => Doviz.yenile());
     Tufe.yukle().then((v) {
       if (mounted) setState(() => _tufe = v);

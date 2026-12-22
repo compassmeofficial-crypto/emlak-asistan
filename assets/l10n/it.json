@@ -1122,18 +1122,19 @@
  "kesif.daha_az": "Mostra meno",
  "kesif.dene": "Prova",
  "kesif.yeni_mulk": "Aggiungi il primo immobile con foto e posizione",
- "kesif.yeni_musteri": "Aggiungi un cliente e cosa cerca; gli immobili si abbinano da soli",
- "kesif.randevu": "Fissa una visita e ricevi il promemoria in tempo",
  "kesif.degerleme": "Stima intervallo di valore e affidabilità dai comparabili",
  "kesif.tabela": "Stampa un cartello VENDESI con QR; ti scrivono su WhatsApp",
  "kesif.sozlesme": "Fai firmare affitto, caparra o consegna sul telefono",
  "kesif.sahip_raporu": "Invia al proprietario il report visite con un tocco",
  "kesif.rota": "Ordina le visite di oggi nel percorso più breve",
  "kesif.piyasa": "Cambi, oro, tetto affitti e tassi in diretta in una schermata",
- "kesif.excel": "Esporta portafoglio e clienti in Excel",
  "ipucu.mulk": "Cartello, contratti, report e PDF sono nella scheda Azioni",
  "ipucu.musteri": "Invia gli immobili su WhatsApp nella lingua e valuta del cliente",
  "ipucu.rota": "Ordina le visite di oggi nel percorso più breve e aprile sulla mappa",
  "ipucu.goster": "Mostra",
- "ipucu.dene": "Prova"
+ "ipucu.dene": "Prova",
+ "kesif.harita": "Conta scuole, ospedali, negozi e trasporti entro 1 km",
+ "kesif.kfe": "Confronta l’indice dei prezzi delle case per provincia",
+ "kesif.donusum": "Calcola quota e valore per appartamento nella riqualificazione",
+ "f.kesif": "Scheda Scopri: prova gli strumenti più potenti con un tocco"
 }

@@ -9,21 +9,30 @@ import 'ui.dart';
 
 /// Başlangıç görevleri: kullanıcı uygulamanın gücünü adım adım dener. Görev, kullanıcı o işi
 /// yapınca kendiliğinden işaretlenir; hepsi bitince ya da gizlenince kart kalkar.
+/// En güçlü araçlar: ilk mülkten sonra her biri "bunu nasıl yapmışlar" dedirtecek işler.
 const kesifGorevleri = [
-  'yeni_mulk', 'yeni_musteri', 'randevu', 'degerleme', 'tabela',
-  'sozlesme', 'sahip_raporu', 'rota', 'piyasa', 'excel',
+  'yeni_mulk', 'degerleme', 'tabela', 'sozlesme', 'sahip_raporu',
+  'rota', 'harita', 'piyasa', 'kfe', 'donusum',
 ];
 
 bool kesifYapildi(AppState s, String id) => switch (id) {
       'yeni_mulk' => s.mulkler.isNotEmpty,
-      'yeni_musteri' => s.musteriler.isNotEmpty,
-      'randevu' => s.randevular.isNotEmpty,
       _ => s.ayar['kesif_$id'] == '1',
     };
 
 /// Bir özellik kullanıldığında görevi işaretler (bir kez yazılır).
 Future<void> kesifIsaretle(AppState s, String id) async {
   if (s.ayar['kesif_$id'] != '1') await s.setAyar('kesif_$id', '1');
+}
+
+/// Bir araç ekranı açılınca görevi işaretler (testte durum nesnesi yoksa sessizce geçer).
+void kesifAcildi(BuildContext context, String id) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!context.mounted) return;
+    try {
+      kesifIsaretle(context.read<AppState>(), id);
+    } catch (_) {}
+  });
 }
 
 class KesifKarti extends StatefulWidget {

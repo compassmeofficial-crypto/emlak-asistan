@@ -1122,18 +1122,19 @@
  "kesif.daha_az": "Afficher moins",
  "kesif.dene": "Essayer",
  "kesif.yeni_mulk": "Ajoutez votre premier bien avec photos et emplacement",
- "kesif.yeni_musteri": "Ajoutez un client et sa recherche ; les biens correspondants s’associent seuls",
- "kesif.randevu": "Planifiez une visite et recevez un rappel à temps",
  "kesif.degerleme": "Estimez la fourchette de valeur et la fiabilité à partir de comparables",
  "kesif.tabela": "Imprimez un panneau À VENDRE avec QR ; on vous écrit sur WhatsApp",
  "kesif.sozlesme": "Faites signer bail, acompte ou remise des clés sur le téléphone",
  "kesif.sahip_raporu": "Envoyez au propriétaire un rapport de visites en un geste",
  "kesif.rota": "Organisez les visites du jour en itinéraire le plus court",
  "kesif.piyasa": "Devises, or, plafond des loyers et taux en direct sur un écran",
- "kesif.excel": "Exportez portefeuille et clients vers Excel",
  "ipucu.mulk": "Panneau, contrats, rapport propriétaire et PDF sont dans l’onglet Actions",
  "ipucu.musteri": "Envoyez les biens correspondants sur WhatsApp dans la langue et la devise du client",
  "ipucu.rota": "Ordonnez les visites du jour au plus court et ouvrez la carte",
  "ipucu.goster": "Voir",
- "ipucu.dene": "Essayer"
+ "ipucu.dene": "Essayer",
+ "kesif.harita": "Comptez écoles, hôpitaux, commerces et transports à 1 km",
+ "kesif.kfe": "Comparez l’indice des prix immobiliers par province",
+ "kesif.donusum": "Calculez la part et la valeur par logement en rénovation urbaine",
+ "f.kesif": "Carte Découvrir : essayez les outils les plus puissants en un geste"
 }

@@ -1122,18 +1122,19 @@
  "kesif.daha_az": "Daha az göstər",
  "kesif.dene": "Sına",
  "kesif.yeni_mulk": "İlk əmlakını şəkil və ünvanla əlavə et",
- "kesif.yeni_musteri": "Müştəri və axtardığını yaz; uyğun elanlar özü uyğunlaşsın",
- "kesif.randevu": "Göstəriş randevusu qur, telefon vaxtında xatırlatsın",
  "kesif.degerleme": "Analoqlarla dəyər aralığını və etibar balını hesabla",
  "kesif.tabela": "QR kodlu SATILIR lövhəsi çap et; oxudan WhatsApp-dan yazsın",
  "kesif.sozlesme": "Kirayə, beh və ya təhvil sənədini telefonda imzalat",
  "kesif.sahip_raporu": "Mülk sahibinə göstəriş hesabatını bir toxunuşla göndər",
  "kesif.rota": "Günün göstərişlərini ən qısa marşruta düz",
  "kesif.piyasa": "Canlı valyuta, qızıl, kirayə həddi və faiz bir ekranda",
- "kesif.excel": "Portfel və müştəriləri Excel-ə ixrac et",
  "ipucu.mulk": "Lövhə, müqavilə, sahib hesabatı və PDF Əməliyyatlar bölməsindədir",
  "ipucu.musteri": "Uyğun elanları müştərinin dilində və valyutasında WhatsApp-dan göndər",
  "ipucu.rota": "Günün göstərişlərini ən qısa sırayla xəritədə aç",
  "ipucu.goster": "Göstər",
- "ipucu.dene": "Sına"
+ "ipucu.dene": "Sına",
+ "kesif.harita": "1 km radiusda məktəb, xəstəxana, market və nəqliyyatı say",
+ "kesif.kfe": "Vilayətlər üzrə mənzil qiymət indeksini müqayisə et",
+ "kesif.donusum": "Şəhər yenilənməsində mənzil payını və dəyərini hesabla",
+ "f.kesif": "Kəşf kartı: ən güclü alətləri bir toxunuşla sına"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../kentsel_donusum.dart';
 import '../l10n.dart';
+import '../kesif.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -14,6 +15,12 @@ class KentselDonusumScreen extends StatefulWidget {
 }
 
 class _KentselDonusumScreenState extends State<KentselDonusumScreen> {
+  @override
+  void initState() {
+    super.initState();
+    kesifAcildi(context, 'donusum');
+  }
+
   final _arsa = TextEditingController();
   final _emsal = TextEditingController(text: '1,5');
   final _disi = TextEditingController(text: '30');

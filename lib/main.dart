@@ -366,6 +366,7 @@ class _HomeShellState extends State<HomeShell> {
           kaydir: turOzetAnahtari,
           sekme: 0,
           maddeler: [
+            (Icons.explore_rounded, L.t('f.kesif')),
             (Icons.bolt_rounded, L.t('f.hizli')),
             (Icons.search_rounded, L.t('f.arama_genel')),
             (Icons.apps_rounded, L.t('f.kisayol')),

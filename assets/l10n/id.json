@@ -1122,18 +1122,19 @@
  "kesif.daha_az": "Tampilkan lebih sedikit",
  "kesif.dene": "Coba",
  "kesif.yeni_mulk": "Tambahkan properti pertama dengan foto dan lokasi",
- "kesif.yeni_musteri": "Tambahkan klien dan kebutuhannya; listing cocok otomatis",
- "kesif.randevu": "Jadwalkan survei, ponsel mengingatkan tepat waktu",
  "kesif.degerleme": "Hitung rentang nilai dan tingkat keyakinan dari pembanding",
  "kesif.tabela": "Cetak papan DIJUAL ber-QR; pemindai menghubungi via WhatsApp",
  "kesif.sozlesme": "Tanda tangani sewa, uang muka atau serah terima di ponsel",
  "kesif.sahip_raporu": "Kirim laporan kunjungan ke pemilik dengan satu ketukan",
  "kesif.rota": "Susun survei hari ini jadi rute terpendek",
  "kesif.piyasa": "Kurs, emas, batas sewa dan suku bunga langsung di satu layar",
- "kesif.excel": "Ekspor portofolio dan klien ke Excel",
  "ipucu.mulk": "Papan, kontrak, laporan pemilik dan PDF ada di tab Tindakan",
  "ipucu.musteri": "Kirim listing cocok via WhatsApp dalam bahasa dan mata uang klien",
  "ipucu.rota": "Urutkan survei hari ini terpendek dan buka di peta",
  "ipucu.goster": "Tampilkan",
- "ipucu.dene": "Coba"
+ "ipucu.dene": "Coba",
+ "kesif.harita": "Hitung sekolah, RS, toko dan transportasi dalam 1 km",
+ "kesif.kfe": "Bandingkan indeks harga rumah per provinsi",
+ "kesif.donusum": "Hitung bagian dan nilai tiap unit dalam peremajaan kota",
+ "f.kesif": "Kartu Jelajahi: coba alat terkuat dengan satu ketukan"
 }
