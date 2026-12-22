@@ -27,6 +27,7 @@ import 'islemler.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
 import 'portfoy.dart';
+import 'ag/ag_motor.dart';
 
 /// Masaüstü Bugün: karşılama, özet kutuları, portföy, öne çıkan mülk, günün planı, komisyon,
 /// harita ve tahsilat tek ekranda.
@@ -36,6 +37,7 @@ class MBugun extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
+    final gelirGorur = AgMotor.ornek.yetkili('gelir');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(
         height: 186,
@@ -60,11 +62,9 @@ class MBugun extends StatelessWidget {
       Expanded(
         flex: 18,
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(flex: 5, child: _KomisyonGrafigi(s: s)),
-          const SizedBox(width: 14),
+          if (gelirGorur) ...[Expanded(flex: 5, child: _KomisyonGrafigi(s: s)), const SizedBox(width: 14)],
           Expanded(flex: 7, child: _MiniHarita(s: s)),
-          const SizedBox(width: 14),
-          SizedBox(width: 340, child: _Tahsilat(s: s)),
+          if (gelirGorur) ...[const SizedBox(width: 14), SizedBox(width: 340, child: _Tahsilat(s: s))],
         ]),
       ),
     ]);
@@ -233,9 +233,11 @@ class _Kutular extends StatelessWidget {
       const SizedBox(height: 12),
       Expanded(
         child: Row(children: [
-          kutu(L.t('masaustu.bu_ay_tahsil'), kisaTl(buAyTahsil), L.t('masaustu.alacak_n', {'t': kisaTl(alacak)}),
-              MR.altin, Icons.payments_outlined, aylikTahsil, MS.gelir),
-          const SizedBox(width: 12),
+          if (AgMotor.ornek.yetkili('gelir')) ...[
+            kutu(L.t('masaustu.bu_ay_tahsil'), kisaTl(buAyTahsil), L.t('masaustu.alacak_n', {'t': kisaTl(alacak)}),
+                MR.altin, Icons.payments_outlined, aylikTahsil, MS.gelir),
+            const SizedBox(width: 12),
+          ],
           kutu(L.t('masaustu.yetkisi_bitecek'), '$bitecek', L.t('masaustu.otuz_gun'), MR.kirmizi,
               Icons.hourglass_bottom_rounded, const [], MS.portfoy),
         ]),

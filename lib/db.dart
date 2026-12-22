@@ -1,9 +1,24 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+/// Masaüstü ofis ağı için kayıt değişikliklerini izleyen kanca. Telefonda hiç kurulmaz (null).
+abstract class DbKanca {
+  /// Yeni kaydın numarası (ofiste çakışmasın diye); null ise SQLite kendisi verir.
+  int? yeniId(String tablo);
+
+  /// Yazmadan önce: yetki ya da çakışma yoksa istisna atar.
+  Future<void> once(String tablo, String islem, int? id, Map<String, Object?>? veri);
+
+  /// Yazdıktan sonra: değişikliği kaydeder ve ofise iletir.
+  Future<void> sonra(String tablo, String islem, int id);
+}
+
 /// Yerel SQLite katmanı. Tüm veri kullanıcının cihazında tutulur.
 class Db {
   Db._(this.db, this.path);
+
+  /// Yalnızca Windows ofis ağında kurulur; telefonda null kalır ve hiçbir şey değişmez.
+  DbKanca? kanca;
 
   static const _randevuTablosu = '''
 CREATE TABLE randevu(
@@ -140,18 +155,46 @@ CREATE TABLE degerleme(
     return Db._(d, dbPath);
   }
 
-  Future<int> insert(String table, Map<String, Object?> values) {
+  Future<int> insert(String table, Map<String, Object?> values) async {
     final v = Map<String, Object?>.from(values)..remove('id');
-    return db.insert(table, v);
+    final k = kanca;
+    if (k == null) return db.insert(table, v);
+    await k.once(table, 'ekle', null, v);
+    final yeni = k.yeniId(table);
+    if (yeni != null) v['id'] = yeni;
+    final id = await db.insert(table, v);
+    await k.sonra(table, 'ekle', id);
+    return id;
   }
 
   Future<void> update(String table, int id, Map<String, Object?> values) async {
     final v = Map<String, Object?>.from(values)..remove('id');
+    await kanca?.once(table, 'guncelle', id, v);
     await db.update(table, v, where: 'id = ?', whereArgs: [id]);
+    await kanca?.sonra(table, 'guncelle', id);
   }
 
   Future<void> delete(String table, int id) async {
+    await kanca?.once(table, 'sil', id, null);
     await db.delete(table, where: 'id = ?', whereArgs: [id]);
+    await kanca?.sonra(table, 'sil', id);
+  }
+
+  /// Ofis ağında, toplu silmede etkilenen bağlı kayıtları önceden toplar.
+  Future<List<(String, String, int)>> _bagliKayitlar(String alan, int id, List<String> silinen, List<String> guncellenen) async {
+    final l = <(String, String, int)>[];
+    for (final t in silinen) {
+      for (final r in await db.query(t, columns: ['id'], where: '$alan = ?', whereArgs: [id])) {
+        l.add((t, 'sil', r['id'] as int));
+      }
+    }
+    for (final t in guncellenen) {
+      final a = t == 'mulk' ? 'sahip_musteri_id' : alan;
+      for (final r in await db.query(t, columns: ['id'], where: '$a = ?', whereArgs: [id])) {
+        l.add((t, 'guncelle', r['id'] as int));
+      }
+    }
+    return l;
   }
 
   Future<List<Map<String, Object?>>> all(String table,
@@ -162,6 +205,11 @@ CREATE TABLE degerleme(
   /// Mülkü ve ona bağlı kayıtları tek işlemde siler; yarıda kesilirse hiçbiri silinmez.
   /// Randevular silinmez, yalnızca mülk bağı kaldırılır.
   Future<void> mulkuSil(int id) async {
+    final k = kanca;
+    final bagli = k == null
+        ? const <(String, String, int)>[]
+        : await _bagliKayitlar('mulk_id', id, ['degerleme', 'emsal', 'hatirlatici', 'aktivite'], ['randevu']);
+    await k?.once('mulk', 'sil', id, null);
     await db.transaction((t) async {
       await t.delete('mulk', where: 'id = ?', whereArgs: [id]);
       for (final tablo in ['degerleme', 'emsal', 'hatirlatici', 'aktivite']) {
@@ -169,10 +217,21 @@ CREATE TABLE degerleme(
       }
       await t.update('randevu', {'mulk_id': null}, where: 'mulk_id = ?', whereArgs: [id]);
     });
+    if (k != null) {
+      await k.sonra('mulk', 'sil', id);
+      for (final b in bagli) {
+        await k.sonra(b.$1, b.$2, b.$3);
+      }
+    }
   }
 
   /// Müşteriyi ve ona bağlı kayıtları tek işlemde siler. Mülk sahipliği ve randevu bağı kaldırılır.
   Future<void> musteriyiSil(int id) async {
+    final k = kanca;
+    final bagli = k == null
+        ? const <(String, String, int)>[]
+        : await _bagliKayitlar('musteri_id', id, ['talep', 'aktivite', 'hatirlatici'], ['mulk', 'randevu']);
+    await k?.once('musteri', 'sil', id, null);
     await db.transaction((t) async {
       await t.delete('musteri', where: 'id = ?', whereArgs: [id]);
       for (final tablo in ['talep', 'aktivite', 'hatirlatici']) {
@@ -183,6 +242,12 @@ CREATE TABLE degerleme(
       await t.update('randevu', {'musteri_id': null},
           where: 'musteri_id = ?', whereArgs: [id]);
     });
+    if (k != null) {
+      await k.sonra('musteri', 'sil', id);
+      for (final b in bagli) {
+        await k.sonra(b.$1, b.$2, b.$3);
+      }
+    }
   }
 
   Future<Map<String, String>> readSettings() async {

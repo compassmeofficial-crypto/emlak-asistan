@@ -31,6 +31,8 @@ jobs:
           grep -n "Compass" windows/runner/main.cpp windows/CMakeLists.txt | head
           # Program tam ekran (ekranı kaplayan pencere) açılsın; küçültünce 1600x900 olur.
           sed -i 's/SW_SHOWNORMAL/SW_SHOWMAXIMIZED/' windows/runner/win32_window.cpp
+          # Ofis ağı: pencere kapatılınca sistem tepsisi, bekleme modu ve kapanış bildirimi.
+          cp tool/windows_runner/flutter_window.h tool/windows_runner/flutter_window.cpp windows/runner/
           sed -i 's/Win32Window::Size size(1280, 720);/Win32Window::Size size(1600, 900);/' windows/runner/main.cpp
           grep -n "SW_SHOWMAXIMIZED" windows/runner/win32_window.cpp
           # Yeni Visual Studio, bildirim eklentisinin eski C++ coroutine basligini reddediyor.

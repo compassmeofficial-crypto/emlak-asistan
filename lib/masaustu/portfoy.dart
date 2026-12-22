@@ -17,6 +17,8 @@ import '../widgets.dart';
 import 'islemler.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
+import 'ag/ag_ui.dart';
+import 'ag/ag_motor.dart';
 
 /// Masaüstü portföy: solda tablo, sağda seçili mülkün ayrıntısı.
 class MPortfoy extends StatefulWidget {
@@ -39,7 +41,10 @@ class _MPortfoyState extends State<MPortfoy> {
     final simdi = DateTime.now();
     final durgun = s.durgunMulkler(simdi).map((m) => m.id).toSet();
     final tumu = s.mulkler;
+    final ag = context.watch<AgMotor>();
     bool uyar(Mulk m) => switch (_filtre) {
+          'benim' => ag.sorumlu('mulk', m.id) == ag.ben,
+          'atanmamis' => ag.sorumlu('mulk', m.id) == null,
           'satilik' => m.islem == 'satilik',
           'kiralik' => m.islem == 'kiralik',
           'yetki' => _yetkiYakin(m, simdi),
@@ -69,6 +74,12 @@ class _MPortfoyState extends State<MPortfoy> {
             alt: L.t('masaustu.portfoy_ozet', {'n': tumu.length, 'a': aktif.length, 'tutar': kisaTl(toplam)}),
             orta: [
               Cip('${L.t('masaustu.tumu')} ${tumu.length}', secili: _filtre == 'tumu', onTap: () => setState(() => _filtre = 'tumu')),
+              if (ag.ofis) ...[
+                Cip('${L.t('ag.benimkiler')} ${tumu.where((m) => ag.sorumlu('mulk', m.id) == ag.ben).length}',
+                    secili: _filtre == 'benim', onTap: () => setState(() => _filtre = 'benim')),
+                Cip('${L.t('ag.atanmamis')} ${tumu.where((m) => ag.sorumlu('mulk', m.id) == null).length}',
+                    secili: _filtre == 'atanmamis', onTap: () => setState(() => _filtre = 'atanmamis')),
+              ],
               Cip('${L.t('portfolio.satilik')} ${tumu.where((m) => m.islem == 'satilik').length}',
                   secili: _filtre == 'satilik', onTap: () => setState(() => _filtre = 'satilik')),
               Cip('${L.t('portfolio.kiralik')} ${tumu.where((m) => m.islem == 'kiralik').length}',
@@ -77,6 +88,7 @@ class _MPortfoyState extends State<MPortfoy> {
                   secili: _filtre == 'yetki', onTap: () => setState(() => _filtre = 'yetki')),
               Cip('${L.t('masaustu.durgun', {'g': AppState.durgunGun})} ${durgun.length}',
                   secili: _filtre == 'durgun', onTap: () => setState(() => _filtre = 'durgun')),
+              if (ag.yetkili('disa_aktar'))
               Cip(L.t('masaustu.excel_aktar'), renk: MR.yesil, onTap: () async {
                 try {
                   await DisaAktar.paylas(s);
@@ -208,7 +220,7 @@ class MulkTablosu extends StatelessWidget {
               color: sec ? Colors.white.withValues(alpha: 0.07) : Colors.transparent,
               child: InkWell(
                 onTap: () => onSec != null ? onSec!(m) : MasaustuSecim.mulk.value = m.id,
-                onDoubleTap: () => masaustuAc(context, MulkFormScreen(mulk: m)),
+                onDoubleTap: () => kilitliAc(context, 'mulk', m.id, MulkFormScreen(mulk: m)),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
@@ -308,7 +320,7 @@ class _MulkIzgara extends StatelessWidget {
         return InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => MasaustuSecim.mulk.value = m.id,
-          onDoubleTap: () => masaustuAc(context, MulkFormScreen(mulk: m)),
+          onDoubleTap: () => kilitliAc(context, 'mulk', m.id, MulkFormScreen(mulk: m)),
           child: Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
@@ -368,19 +380,27 @@ class _MulkAyrintiState extends State<MulkAyrinti> {
     final s = context.watch<AppState>();
     final m = widget.m;
     final eslesmeler = s.eslesmelerMulk(m);
+    final ag = context.watch<AgMotor>();
     final sekmeler = [
       L.t('tab.genel'),
       L.t('tab.analiz'),
       L.t('tab.islemler'),
       L.t('tab.musteriler_n', {'n': eslesmeler.length}),
+      if (ag.ofis) L.t('ag.dosyalar'),
+      if (ag.ofis) L.t('ag.kim_ne_yapti'),
     ];
+    if (_sekme >= sekmeler.length) _sekme = 0;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
+      KilitSeridi(tablo: 'mulk', id: m.id),
+      if (ag.ofis)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Align(
+              alignment: Alignment.centerLeft, child: SorumluSecici(tablo: 'mulk', kayit: m.id, kayitAdi: m.baslik)),
+        ),
+      Wrap(spacing: 6, runSpacing: 6, children: [
         for (var i = 0; i < sekmeler.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Cip(sekmeler[i], secili: _sekme == i, onTap: () => setState(() => _sekme = i)),
-          ),
+          Cip(sekmeler[i], secili: _sekme == i, onTap: () => setState(() => _sekme = i)),
       ]),
       const SizedBox(height: 12),
       Expanded(
@@ -391,6 +411,8 @@ class _MulkAyrintiState extends State<MulkAyrinti> {
               CevreKarti(m),
             ]),
           2 => _Islemler(m: m),
+          4 => ListView(children: [KayitDosyalari(tablo: 'mulk', kayit: m.id!)]),
+          5 => ListView(children: [KayitGecmisi(tablo: 'mulk', kayit: m.id!)]),
           _ => eslesmeler.isEmpty
               ? Bosluk(L.t('masaustu.eslesme_yok'), ikon: Icons.group_off_outlined)
               : ListView(children: [
@@ -520,7 +542,7 @@ class _Genel extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: TextButton.icon(
-                  onPressed: () => masaustuAc(context, MulkFormScreen(mulk: m)),
+                  onPressed: () => kilitliAc(context, 'mulk', m.id, MulkFormScreen(mulk: m)),
                   icon: const Icon(Icons.add_a_photo_outlined, color: MR.ikincil),
                   label: Text(L.t('masaustu.foto_ekle'), style: const TextStyle(color: MR.ikincil)),
                 ),
@@ -646,7 +668,7 @@ class _Islemler extends StatelessWidget {
         );
     return ListView(children: [
       oge(Icons.edit_outlined, const Color(0xFF2F7BEA), L.t('masaustu.duzenle'),
-          () => masaustuAc(context, MulkFormScreen(mulk: m))),
+          () => kilitliAc(context, 'mulk', m.id, MulkFormScreen(mulk: m))),
       oge(Icons.analytics_outlined, const Color(0xFF14A7C9), L.t('tools.hizli_degerleme'),
           () => masaustuAc(context, ValuationScreen(mulk: m))),
       oge(Icons.trending_up_rounded, const Color(0xFFDB2777), L.t('masaustu.yatirim_sunumu'),

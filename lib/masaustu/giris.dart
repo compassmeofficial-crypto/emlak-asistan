@@ -70,9 +70,10 @@ class _GirisKapisiState extends State<GirisKapisi> {
 
 // ---- Ortak görünüm ----
 
-class _Zemin extends StatelessWidget {
-  const _Zemin({required this.child});
+class GirisZemin extends StatelessWidget {
+  const GirisZemin({super.key, required this.child, this.genislik = 440});
   final Widget child;
+  final double genislik;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +90,7 @@ class _Zemin extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+              constraints: BoxConstraints(maxWidth: genislik),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(28, 26, 28, 24),
                 decoration: BoxDecoration(
@@ -128,7 +129,7 @@ class _Zemin extends StatelessWidget {
   }
 }
 
-Widget _ust(String baslik, String alt) => Column(children: [
+Widget girisUst(String baslik, String alt) => Column(children: [
       Image.asset('assets/logo/amblem_ikon.png', height: 96),
       const SizedBox(height: 10),
       ShaderMask(
@@ -148,7 +149,7 @@ Widget _ust(String baslik, String alt) => Column(children: [
       const SizedBox(height: 18),
     ]);
 
-Widget _altinDugme(String yazi, VoidCallback? onTap) => SizedBox(
+Widget girisDugme(String yazi, VoidCallback? onTap) => SizedBox(
       height: 48,
       child: FilledButton(
         style: FilledButton.styleFrom(
@@ -162,8 +163,8 @@ Widget _altinDugme(String yazi, VoidCallback? onTap) => SizedBox(
       ),
     );
 
-class _SifreAlani extends StatefulWidget {
-  const _SifreAlani({required this.c, required this.etiket, this.validator, this.onSubmitted, this.autofocus = false});
+class SifreAlani extends StatefulWidget {
+  const SifreAlani({super.key, required this.c, required this.etiket, this.validator, this.onSubmitted, this.autofocus = false});
   final TextEditingController c;
   final String etiket;
   final FormFieldValidator<String>? validator;
@@ -171,10 +172,10 @@ class _SifreAlani extends StatefulWidget {
   final bool autofocus;
 
   @override
-  State<_SifreAlani> createState() => _SifreAlaniState();
+  State<SifreAlani> createState() => _SifreAlaniState();
 }
 
-class _SifreAlaniState extends State<_SifreAlani> {
+class _SifreAlaniState extends State<SifreAlani> {
   bool _gizli = true;
 
   @override
@@ -245,11 +246,11 @@ class _HesapOlusturState extends State<_HesapOlustur> {
 
   @override
   Widget build(BuildContext context) {
-    return _Zemin(
+    return GirisZemin(
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _ust(L.t('giris.olustur_baslik'), L.t('giris.olustur_alt')),
+          girisUst(L.t('giris.olustur_baslik'), L.t('giris.olustur_alt')),
           TextFormField(
             controller: _ad,
             autofocus: true,
@@ -258,9 +259,9 @@ class _HesapOlusturState extends State<_HesapOlustur> {
                 labelText: L.t('giris.kullanici'), prefixIcon: const Icon(Icons.person_outline_rounded)),
           ),
           const SizedBox(height: 12),
-          _SifreAlani(c: _sifre, etiket: L.t('giris.sifre'), validator: _sifreKurali),
+          SifreAlani(c: _sifre, etiket: L.t('giris.sifre'), validator: _sifreKurali),
           const SizedBox(height: 12),
-          _SifreAlani(
+          SifreAlani(
             c: _tekrar,
             etiket: L.t('giris.sifre_tekrar'),
             validator: (v) => v != _sifre.text ? L.t('giris.eslesmiyor') : null,
@@ -284,7 +285,7 @@ class _HesapOlusturState extends State<_HesapOlustur> {
             onFieldSubmitted: (_) => _kaydet(),
           ),
           const SizedBox(height: 20),
-          _altinDugme(L.t('giris.olustur'), _isleniyor ? null : _kaydet),
+          girisDugme(L.t('giris.olustur'), _isleniyor ? null : _kaydet),
         ]),
       ),
     );
@@ -351,10 +352,10 @@ class _KilitState extends State<_Kilit> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    return _Zemin(
+    return GirisZemin(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _ust(L.t('giris.hosgeldin', {'ad': s.ayar['giris_kullanici'] ?? ''}), L.t('giris.kilit_alt')),
-        _SifreAlani(
+        girisUst(L.t('giris.hosgeldin', {'ad': s.ayar['giris_kullanici'] ?? ''}), L.t('giris.kilit_alt')),
+        SifreAlani(
           c: _sifre,
           etiket: L.t('giris.sifre'),
           autofocus: true,
@@ -365,7 +366,7 @@ class _KilitState extends State<_Kilit> {
           Text(_hata!, style: const TextStyle(color: Color(0xFFFCA5A5), fontWeight: FontWeight.w600)),
         ],
         const SizedBox(height: 18),
-        _altinDugme(L.t('giris.giris'), _kalanSn > 0 ? null : _dene),
+        girisDugme(L.t('giris.giris'), _kalanSn > 0 ? null : _dene),
         const SizedBox(height: 8),
         TextButton(
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -427,11 +428,11 @@ class _SifirlaState extends State<_Sifirla> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    return _Zemin(
+    return GirisZemin(
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _ust(L.t('giris.sifirla_baslik'), L.t(s.ayar['giris_soru'] ?? Giris.sorular.first)),
+          girisUst(L.t('giris.sifirla_baslik'), L.t(s.ayar['giris_soru'] ?? Giris.sorular.first)),
           TextFormField(
             controller: _cevap,
             autofocus: true,
@@ -440,9 +441,9 @@ class _SifirlaState extends State<_Sifirla> {
                 InputDecoration(labelText: L.t('giris.cevap'), prefixIcon: const Icon(Icons.key_outlined)),
           ),
           const SizedBox(height: 12),
-          _SifreAlani(c: _sifre, etiket: L.t('giris.yeni_sifre'), validator: _sifreKurali),
+          SifreAlani(c: _sifre, etiket: L.t('giris.yeni_sifre'), validator: _sifreKurali),
           const SizedBox(height: 12),
-          _SifreAlani(
+          SifreAlani(
             c: _tekrar,
             etiket: L.t('giris.sifre_tekrar'),
             validator: (v) => v != _sifre.text ? L.t('giris.eslesmiyor') : null,
@@ -453,7 +454,7 @@ class _SifirlaState extends State<_Sifirla> {
             Text(_hata!, style: const TextStyle(color: Color(0xFFFCA5A5), fontWeight: FontWeight.w600)),
           ],
           const SizedBox(height: 18),
-          _altinDugme(L.t('giris.sifirla'), _yanlis >= 5 ? null : _kaydet),
+          girisDugme(L.t('giris.sifirla'), _yanlis >= 5 ? null : _kaydet),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),

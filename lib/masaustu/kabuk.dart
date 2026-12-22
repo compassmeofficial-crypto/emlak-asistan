@@ -13,12 +13,16 @@ import '../screens/arama_screen.dart';
 import '../screens/portfolio_screen.dart' show MulkFormScreen;
 import '../theme.dart';
 import '../widgets.dart';
+import 'ag/ag_motor.dart';
+import 'ag/ag_ortak.dart';
+import 'ag/ag_ui.dart';
 import 'ajanda.dart';
 import 'araclar.dart';
 import 'belgeler.dart';
 import 'bugun.dart';
 import 'gelir.dart';
 import 'harita.dart';
+import 'mesajlar.dart';
 import 'musteriler.dart';
 import 'ortak.dart';
 import 'piyasa.dart';
@@ -35,7 +39,7 @@ bool get masaustuMu =>
 /// Masaüstü sayfaları (menü sırası).
 class MS {
   static const bugun = 0, portfoy = 1, musteriler = 2, ajanda = 3, harita = 4;
-  static const piyasa = 5, gelir = 6, belgeler = 7, araclar = 8, profil = 9;
+  static const piyasa = 5, gelir = 6, belgeler = 7, araclar = 8, profil = 9, mesajlar = 10;
 }
 
 /// Sayfalar arasında paylaşılan seçim: Bugün'de tıklanan mülk Portföy'de açık gelir.
@@ -65,6 +69,38 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
         _acilan.add(i);
       });
 
+  final _motor = AgMotor.ornek;
+  bool Function(Object, StackTrace)? _eskiHata;
+
+  @override
+  void initState() {
+    super.initState();
+    _motor.baglam = () => mounted ? context : null;
+    // Ofis ağında yetkisiz ya da iptal edilen kayıt işlemleri kullanıcıya kısa uyarıyla gösterilir.
+    _eskiHata = PlatformDispatcher.instance.onError;
+    PlatformDispatcher.instance.onError = (e, st) {
+      if (e is YetkiYok || e is IslemIptal) {
+        if (e is YetkiYok && mounted) snack(context, L.t('ag.yetki_yok'));
+        return true;
+      }
+      return _eskiHata?.call(e, st) ?? false;
+    };
+  }
+
+  @override
+  void dispose() {
+    PlatformDispatcher.instance.onError = _eskiHata;
+    _motor.baglam = null;
+    super.dispose();
+  }
+
+  void _zarfAc() {
+    final z = _motor.zarf.value;
+    _motor.zarf.value = null;
+    if (z != null) acikKonusma.value = z.konusma(_motor.ben);
+    sec(MS.mesajlar);
+  }
+
   Widget _olustur(int i) => switch (i) {
         MS.bugun => const MBugun(),
         MS.portfoy => const MPortfoy(),
@@ -75,6 +111,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
         MS.gelir => const MGelir(),
         MS.belgeler => const MBelgeler(),
         MS.araclar => const MAraclar(),
+        MS.mesajlar => const MMesajlar(),
         _ => const MProfil(),
       };
 
@@ -82,6 +119,10 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
 
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider<AgMotor>.value(value: _motor, child: _govde(context));
+  }
+
+  Widget _govde(BuildContext context) {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): _ara,
@@ -110,18 +151,40 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
                     padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
                     child: Column(children: [
                       _UstBar(onAra: _ara, onProfil: () => sec(MS.profil)),
+                      const OfisSatiri(),
+                      const CevrimdisiSeridi(),
                       const SizedBox(height: 14),
                       Expanded(
-                        child: IndexedStack(
-                          index: _sayfa,
-                          children: [
-                            for (var i = 0; i < 10; i++)
-                              KeyedSubtree(
-                                key: ValueKey('${L.kod}-ms$i'),
-                                child: _acilan.contains(i) ? _olustur(i) : const SizedBox.shrink(),
-                              ),
-                          ],
-                        ),
+                        child: Stack(fit: StackFit.expand, children: [
+                          Positioned.fill(
+                            child: IndexedStack(
+                              index: _sayfa,
+                              children: [
+                                for (var i = 0; i < 11; i++)
+                                  KeyedSubtree(
+                                    key: ValueKey('${L.kod}-ms$i'),
+                                    child: _acilan.contains(i) ? _olustur(i) : const SizedBox.shrink(),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          // Gelen dosya/atama zarfı: sağ altta küçük; başka yere tıklanınca kaybolur.
+                          ValueListenableBuilder<AgMesaj?>(
+                            valueListenable: _motor.zarf,
+                            builder: (context, z, _) {
+                              if (z == null || _sayfa == MS.mesajlar) return const SizedBox.shrink();
+                              return Stack(children: [
+                                Positioned.fill(
+                                  child: Listener(
+                                    behavior: HitTestBehavior.translucent,
+                                    onPointerDown: (_) => _motor.zarf.value = null,
+                                  ),
+                                ),
+                                Positioned(right: 8, bottom: 8, child: Zarf(mesaj: z, onAc: _zarfAc)),
+                              ]);
+                            },
+                          ),
+                        ]),
                       ),
                     ]),
                   ),
@@ -285,9 +348,18 @@ class _Menu extends StatelessWidget {
           child: Text(t.toUpperCase(),
               style: const TextStyle(fontSize: 11, letterSpacing: 1.6, color: MR.etiket, fontWeight: FontWeight.w700)),
         );
-    Widget oge(int i, String ad, IconData ikon, Color renk, {int? sayi, bool rozet = false}) =>
-        _Oge(ad: ad, ikon: ikon, renk: renk, secili: index == i, sayi: sayi, rozet: rozet, onTap: () => onSec(i));
+    Widget oge(int i, String ad, IconData ikon, Color renk, {int? sayi, bool rozet = false, bool kirmizi = false}) =>
+        _Oge(
+            ad: ad,
+            ikon: ikon,
+            renk: renk,
+            secili: index == i,
+            sayi: sayi,
+            rozet: rozet,
+            kirmizi: kirmizi,
+            onTap: () => onSec(i));
     final bugunRandevu = s.randevular.where((r) => Randevu.ayniGun(r.baslangic, bugun) && !r.yapildi).length;
+    final m = context.watch<AgMotor>();
     return Container(
       width: 248,
       padding: const EdgeInsets.fromLTRB(16, 26, 16, 16),
@@ -309,10 +381,15 @@ class _Menu extends StatelessWidget {
         oge(MS.ajanda, L.t('main.ajanda'), Icons.calendar_month_outlined, MR.mavi,
             sayi: bugunRandevu == 0 ? null : bugunRandevu, rozet: true),
         oge(MS.harita, L.t('masaustu.harita'), Icons.place_outlined, const Color(0xFFFB923C)),
+        if (m.ofis)
+          oge(MS.mesajlar, L.t('ag.mesajlar'), Icons.forum_outlined, const Color(0xFF4ADE80),
+              sayi: m.okunmamis == 0 ? null : m.okunmamis, rozet: true, kirmizi: true),
         baslik(L.t('masaustu.analiz')),
         oge(MS.piyasa, L.t('piyasa.sekme'), Icons.show_chart_rounded, MR.yesil),
-        oge(MS.gelir, L.t('masaustu.gelir_tahsilat'), Icons.bar_chart_rounded, const Color(0xFFFACC15)),
-        oge(MS.belgeler, L.t('masaustu.belgeler'), Icons.description_outlined, const Color(0xFFF472B6)),
+        if (m.yetkili('gelir'))
+          oge(MS.gelir, L.t('masaustu.gelir_tahsilat'), Icons.bar_chart_rounded, const Color(0xFFFACC15)),
+        if (m.yetkili('belgeler'))
+          oge(MS.belgeler, L.t('masaustu.belgeler'), Icons.description_outlined, const Color(0xFFF472B6)),
         oge(MS.araclar, L.t('main.araclar'), Icons.settings_suggest_outlined, const Color(0xFF22D3EE)),
         const Spacer(),
         const _KesifOzeti(),
@@ -403,7 +480,9 @@ class _Oge extends StatelessWidget {
     required this.onTap,
     this.sayi,
     this.rozet = false,
+    this.kirmizi = false,
   });
+  final bool kirmizi;
   final String ad;
   final IconData ikon;
   final Color renk;
@@ -443,11 +522,15 @@ class _Oge extends StatelessWidget {
                     ? Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                         decoration: BoxDecoration(
-                            color: secili ? MR.lacivert.withValues(alpha: 0.15) : const Color(0x3360A5FA),
+                            color: kirmizi
+                                ? MR.kirmizi
+                                : (secili ? MR.lacivert.withValues(alpha: 0.15) : const Color(0x3360A5FA)),
                             borderRadius: BorderRadius.circular(999)),
                         child: Text('$sayi',
                             style: TextStyle(
-                                fontSize: 11.5, fontWeight: FontWeight.w800, color: secili ? MR.lacivert : const Color(0xFFBFDBFE))),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                color: kirmizi ? Colors.white : (secili ? MR.lacivert : const Color(0xFFBFDBFE)))),
                       )
                     : Text('$sayi', style: TextStyle(fontSize: 12, color: yazi)),
             ]),

@@ -1,0 +1,1297 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../../app_state.dart';
+import '../../db.dart' show DbKanca;
+import '../../foto.dart';
+import '../../l10n.dart';
+import '../../models.dart';
+import '../../yedek.dart';
+import '../giris.dart' show Giris;
+import 'ag_depo.dart';
+import 'ag_ortak.dart';
+import 'ag_sunucu.dart';
+
+/// Yetkisi olmayan bir işlem denendi.
+class YetkiYok implements Exception {
+  const YetkiYok(this.yetki);
+  final String yetki;
+  @override
+  String toString() => L.t('ag.yetki_yok');
+}
+
+/// Kullanıcı çakışma uyarısında vazgeçti.
+class IslemIptal implements Exception {
+  const IslemIptal();
+}
+
+/// Ağda bulunan ana bilgisayar.
+class AgBulunan {
+  const AgBulunan({required this.ofisId, required this.ad, required this.adres, required this.kisi});
+  final String ofisId, ad, adres;
+  final int kisi;
+}
+
+/// Ağda ana bilgisayar arar (UDP yayını); bulunanları döner.
+Future<List<AgBulunan>> agAra({Duration sure = const Duration(milliseconds: 1500), int port = AgSabit.udpPort}) async {
+  final bulunan = <String, AgBulunan>{};
+  RawDatagramSocket? s;
+  try {
+    s = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+    s.broadcastEnabled = true;
+    s.listen((e) {
+      if (e != RawSocketEvent.read) return;
+      final d = s?.receive();
+      if (d == null) return;
+      final p = utf8.decode(d.data, allowMalformed: true).split('|');
+      if (p.length >= 4 && p[0] == AgSabit.anaMesaji) {
+        final adres = '${d.address.address}:${p[3]}';
+        bulunan[p[1]] = AgBulunan(
+          ofisId: p[1],
+          ad: p[2],
+          adres: adres,
+          kisi: int.tryParse(p.length > 4 ? p[4] : '') ?? 0,
+        );
+      }
+    });
+    final mesaj = utf8.encode(AgSabit.araMesaji);
+    for (var i = 0; i < 3; i++) {
+      s.send(mesaj, InternetAddress('255.255.255.255'), port);
+      s.send(mesaj, InternetAddress.loopbackIPv4, port);
+      await Future<void>.delayed(Duration(milliseconds: sure.inMilliseconds ~/ 3));
+    }
+  } catch (_) {
+  } finally {
+    s?.close();
+  }
+  return bulunan.values.toList();
+}
+
+/// Ofis ağının beyni: veritabanı kancası (yetki, çakışma, kayıt numarası, değişiklik kaydı),
+/// ana bilgisayarda sunucu, bağlı bilgisayarda eşitleme döngüsü; mesajlar, kişiler, kilitler.
+class AgMotor extends ChangeNotifier implements DbKanca {
+  AgMotor();
+  static final ornek = AgMotor();
+
+  AppState? _s;
+  AgDepo? depo;
+  AgSunucu? sunucu;
+
+  /// Dosya ve indirme klasörleri (testte değiştirilir).
+  Directory? kokKlasor;
+
+  /// Diyalog göstermek için masaüstü iskeletinin bağlamı.
+  BuildContext? Function()? baglam;
+
+  Timer? _dongu, _itme, _yedekSaati;
+  WebSocket? _ws;
+  bool bagli = false;
+  bool _baglaniyor = false, _esitleniyor = false, _tekrar = false;
+
+  /// Ana bilgisayar sunucusu açılamadıysa ya da oturum düştüyse.
+  String hata = '';
+
+  List<AgKisi> kisiler = [];
+  Map<String, ({String kim, String ad})> kilitler = {};
+  Map<String, String> adlar = {};
+  List<AgMesaj> mesajlar = [];
+  List<Map<String, Object?>> ortak = [];
+  Map<String, String> _sorumlular = {};
+  Map<String, String> _olusturanlar = {};
+  int bekleyen = 0;
+  String _pencere = 'cevrimici';
+
+  /// Gelen dosya bildirimi (ekranda zarf).
+  final zarf = ValueNotifier<AgMesaj?>(null);
+
+  final _eski = <String, Map<String, Object?>?>{};
+  int _ofset = 0, _sayac = 0;
+
+  Database get _db => _s!.db.db;
+  Map<String, String> get _ayar => _s?.ayar ?? const {};
+
+  String get mod => _ayar['ag_mod'] ?? '';
+  bool get ana => mod == 'ana';
+  bool get bagliMod => mod == 'bagli';
+  bool get ofis => ana || bagliMod;
+  bool get cevrimici => ana || bagli;
+  String get ben => ana ? (_ayar['giris_kullanici'] ?? '') : (_ayar['ag_kullanici'] ?? '');
+  String get benAd => ana ? (_ayar['ad']?.isNotEmpty == true ? _ayar['ad']! : ben) : (_ayar['ag_ad'] ?? ben);
+  String get rol => ana ? 'yonetici' : (_ayar['ag_rol'] ?? 'danisman');
+  bool get yonetici => !ofis || rol == 'yonetici';
+  Map<String, bool> get yetkiler => Yetki.coz(_ayar['ag_yetkiler']);
+  bool yetkili(String y) => !ofis || yonetici || yetkiler[y] == true;
+  String get ofisAd => _ayar['ag_ofis_ad'] ?? '';
+  String get anaAdres => _ayar['ag_ana_adres'] ?? '';
+  String ad(String kullanici) => kullanici == ben ? benAd : (adlar[kullanici] ?? kullanici);
+
+  int get okunmamis => mesajlar.where((m) => m.kimden != ben && !m.okuyanlar.contains(ben)).length;
+  int okunmamisKonusma(String k) =>
+      mesajlar.where((m) => m.konusma(ben) == k && m.kimden != ben && !m.okuyanlar.contains(ben)).length;
+
+  Future<Directory> _klasor(String alt) async {
+    final kok = kokKlasor ?? Directory(p.join((await getApplicationSupportDirectory()).path, 'ofis'));
+    final d = Directory(p.join(kok.path, alt));
+    if (!await d.exists()) await d.create(recursive: true);
+    return d;
+  }
+
+  // ---------------- Başlatma ----------------
+
+  /// Motoru başlatmadan veritabanını hazırlar (ilk açılış ekranı için).
+  Future<void> hazirla(AppState s) async {
+    _s = s;
+    await agTablolariKur(s.db.db);
+  }
+
+  Future<void> baslat(AppState s) async {
+    _s = s;
+    await agTablolariKur(s.db.db);
+    _otoYedekKur();
+    if (ana) {
+      if ((s.ayar['ag_ofis_id'] ?? '').isEmpty) await s.setAyar('ag_ofis_id', yeniUuid());
+      if ((s.ayar['ag_ofis_ad'] ?? '').isEmpty) await s.setAyar('ag_ofis_ad', Platform.localHostname);
+    }
+    await durdur();
+    if (!ofis) {
+      _s?.db.kanca = null;
+      notifyListeners();
+      return;
+    }
+    await _numaraKur();
+    _s!.db.kanca = this;
+    await _yerelYenile();
+    if (ana) {
+      await _anaBaslat();
+    } else {
+      adlar = Map<String, String>.from(jsonDecode(_ayar['ag_adlar'] ?? '{}') as Map);
+      bekleyen = await _bekleyenSay();
+      _dongu?.cancel();
+      _dongu = Timer.periodic(const Duration(seconds: 5), (_) => _baglan());
+      unawaited(_baglan());
+    }
+    notifyListeners();
+  }
+
+  Future<void> durdur() async {
+    _dongu?.cancel();
+    _itme?.cancel();
+    _dongu = null;
+    await _ws?.close();
+    _ws = null;
+    bagli = false;
+    await sunucu?.durdur();
+    sunucu = null;
+    depo = null;
+    _s?.db.kanca = null;
+    kisiler = [];
+    kilitler = {};
+  }
+
+  /// Bu bilgisayarın kayıt numarası aralığı: ana 0'dan, bağlı bilgisayar k × 1 milyar'dan başlar.
+  Future<void> _numaraKur() async {
+    final k = ana ? 0 : (int.tryParse(_ayar['ag_aralik'] ?? '') ?? 1);
+    _ofset = k * AgSabit.aralik;
+    var enBuyuk = 0;
+    for (final t in [...AgSabit.esitlenen.where((t) => t != 'ag_sorumlu')]) {
+      final r = await _db.rawQuery('SELECT MAX(id) AS m FROM $t WHERE id > ? AND id < ?', [
+        _ofset,
+        _ofset + AgSabit.aralik,
+      ]);
+      final m = (r.first['m'] as int?) ?? 0;
+      if (m > enBuyuk) enBuyuk = m;
+    }
+    final r = await _db.rawQuery('SELECT MAX(id) AS m FROM ag_surum WHERE tablo != ? AND id > ? AND id < ?', [
+      'ag_sorumlu',
+      _ofset,
+      _ofset + AgSabit.aralik,
+    ]);
+    final m = (r.first['m'] as int?) ?? 0;
+    if (m > enBuyuk) enBuyuk = m;
+    _sayac = enBuyuk == 0 ? 0 : enBuyuk - _ofset;
+  }
+
+  Future<void> _anaBaslat() async {
+    final s = _s!;
+    depo = AgDepo(
+      _db,
+      await _klasor('dosyalar'),
+      await FotoDeposu.klasor(),
+      yonetici:
+          () => (
+            kullanici: s.ayar['giris_kullanici'] ?? 'yonetici',
+            ad: (s.ayar['ad']?.isNotEmpty == true) ? s.ayar['ad']! : (s.ayar['giris_kullanici'] ?? ''),
+            tuz: s.ayar['giris_tuz'] ?? '',
+            ozet: s.ayar['giris_ozet'] ?? '',
+          ),
+    );
+    sunucu = AgSunucu(
+      depo: depo!,
+      ofisId: _ayar['ag_ofis_id'] ?? '',
+      ofisAd: ofisAd.isEmpty ? Platform.localHostname : ofisAd,
+      port: int.tryParse(_ayar['ag_port'] ?? '') ?? AgSabit.httpPort,
+      onDegisim: () async {
+        if (_s != s) return;
+        await s.load();
+        await _yerelYenile();
+      },
+      onMesaj: (m, yeni) => _mesajGeldi(m),
+      onCanli: () async {
+        final su = sunucu, de = depo;
+        if (su == null || de == null) return;
+        kisiler = (await su.kisiler()).where((k) => k.kullanici != ben).toList();
+        kilitler = {
+          for (final k in su.kilitler()) k['anahtar'] as String: (kim: k['kim'] as String, ad: k['ad'] as String),
+        };
+        ortak = await de.ortakDosyalar();
+        notifyListeners();
+      },
+    );
+    try {
+      await sunucu!.baslat();
+      hata = '';
+    } catch (_) {
+      hata = 'port';
+    }
+    sunucu!.anaDurum = _pencere;
+    mesajlar = await depo!.mesajlar(0, ben);
+    await _adlariYenile();
+    ortak = await depo!.ortakDosyalar();
+  }
+
+  Future<void> _adlariYenile() async {
+    if (ana) {
+      adlar = {for (final k in await depo!.kullanicilar()) k['kullanici'] as String: (k['ad'] as String?) ?? ''};
+    } else {
+      final c = await _istek('GET', '/kullanicilar');
+      if (c.$1 != 200) return;
+      adlar = {for (final k in (c.$2['liste'] as List)) k['kullanici'] as String: (k['ad'] as String?) ?? ''};
+      await _s!.setAyar('ag_adlar', jsonEncode(adlar));
+    }
+  }
+
+  /// Sorumlu ve "ilk kim ekledi" bilgisi (ekranlar için bellekte).
+  Future<void> _yerelYenile() async {
+    _sorumlular = {
+      for (final r in await _db.query('ag_sorumlu')) '${r['tablo']}:${r['kayit']}': (r['kullanici'] as String?) ?? '',
+    };
+    _olusturanlar = {
+      for (final r in await _db.query('ag_surum', columns: ['tablo', 'id', 'olusturan']))
+        '${r['tablo']}:${r['id']}': (r['olusturan'] as String?) ?? '',
+    };
+    if (!ana) {
+      mesajlar = [for (final r in await _db.query('ag_mesaj', orderBy: 'zaman')) AgMesaj.satirdan(r)];
+    }
+  }
+
+  Future<int> _bekleyenSay() async {
+    final r = await _db.rawQuery('SELECT COUNT(*) AS c FROM ag_giden');
+    return (r.first['c'] as int?) ?? 0;
+  }
+
+  // ---------------- Kipler ----------------
+
+  Future<void> anaKur() async {
+    final s = _s!;
+    await s.setAyar('ag_mod', 'ana');
+    await baslat(s);
+  }
+
+  Future<void> tekKur() async {
+    final s = _s!;
+    await s.setAyar('ag_mod', 'tek');
+    await baslat(s);
+  }
+
+  /// Ofisteki ana bilgisayara ilk kez bağlanır. Hata anahtarı ya da null döner.
+  Future<String?> baglan(String adres, String kullanici, String sifre) async {
+    final s = _s!;
+    if ((s.ayar['ag_cihaz'] ?? '').isEmpty) await s.setAyar('ag_cihaz', yeniUuid());
+    final c = await _ham(
+      'POST',
+      adres,
+      '/giris',
+      json: {'kullanici': kullanici, 'sifre': sifre, 'cihaz': s.ayar['ag_cihaz'], 'cihazAd': Platform.localHostname},
+    );
+    if (c.$1 == 401) return 'hatali';
+    if (c.$1 != 200) return 'ulasilamadi';
+    final j = c.$2;
+    final yeniOfis = s.ayar['ag_ofis_id'] != j['ofisId'] || s.ayar['ag_mod'] != 'bagli';
+    await durdur();
+    if (yeniOfis) await _yerelVeriyiTemizle();
+    final tuz = Giris.tuzUret();
+    await s.setAyar('ag_ana_adres', adres);
+    await s.setAyar('ag_token', j['token'] as String);
+    await s.setAyar('ag_kullanici', j['kullanici'] as String);
+    await s.setAyar('ag_ad', j['ad'] as String? ?? '');
+    await s.setAyar('ag_rol', j['rol'] as String? ?? 'danisman');
+    await s.setAyar('ag_yetkiler', jsonEncode(j['yetkiler'] ?? {}));
+    await s.setAyar('ag_aralik', '${j['aralik']}');
+    await s.setAyar('ag_ofis_id', j['ofisId'] as String);
+    await s.setAyar('ag_ofis_ad', j['ofisAd'] as String? ?? '');
+    await s.setAyar('ag_sifre_tuz', tuz);
+    await s.setAyar('ag_sifre_ozet', Giris.ozet(sifre, tuz));
+    if (yeniOfis) {
+      await s.setAyar('ag_son_seq', '0');
+      await s.setAyar('ag_tam', '0');
+    }
+    await s.setAyar('ag_mod', 'bagli');
+    await baslat(s);
+    return null;
+  }
+
+  /// Bağlı bilgisayarda çevrimdışı da çalışan şifre kontrolü.
+  bool yerelSifreDogru(String sifre) =>
+      Giris.ozet(sifre, _ayar['ag_sifre_tuz'] ?? '') == (_ayar['ag_sifre_ozet'] ?? '-');
+
+  /// Ofise katılmadan önce bu bilgisayardaki kayıtlar yedeklenir, sonra ofis verisi gelir.
+  Future<void> _yerelVeriyiTemizle() async {
+    final s = _s!;
+    if (s.mulkler.isNotEmpty || s.musteriler.isNotEmpty) {
+      try {
+        final y = await Yedek.olustur(s);
+        if (y.dosya != null) {
+          final hedef = await _klasor('katilmadan_once_yedek');
+          await y.dosya!.copy(p.join(hedef.path, p.basename(y.dosya!.path)));
+        }
+      } catch (_) {}
+    }
+    await _db.transaction((t) async {
+      for (final tablo in [...AgSabit.esitlenen, 'emsal', 'ag_surum', 'ag_giden', 'ag_mesaj']) {
+        await t.delete(tablo);
+      }
+    });
+    await s.load();
+  }
+
+  // ---------------- Veritabanı kancası ----------------
+
+  bool _esitlenir(String tablo) => AgSabit.esitlenen.contains(tablo);
+
+  @override
+  int? yeniId(String tablo) {
+    if (!_esitlenir(tablo) || tablo == 'ag_sorumlu') return null;
+    _sayac++;
+    return _ofset + _sayac;
+  }
+
+  @override
+  Future<void> once(String tablo, String islem, int? id, Map<String, Object?>? veri) async {
+    if (!_esitlenir(tablo)) return;
+    final g = Yetki.gerekli(tablo, islem);
+    if (g != null && !yetkili(g)) throw YetkiYok(g);
+    if (tablo == 'randevu' && veri != null && islem != 'sil') await _cakismaKontrol(id, veri);
+    if (ana && id != null) _eski['$tablo:$id'] = await depo?.satir(tablo, id);
+  }
+
+  @override
+  Future<void> sonra(String tablo, String islem, int id) async {
+    if (!_esitlenir(tablo)) return;
+    await _yerelYazildi(tablo, id, islem);
+  }
+
+  Future<void> _cakismaKontrol(int? id, Map<String, Object?> veri) async {
+    final mulk = veri['mulk_id'];
+    final bas = DateTime.tryParse(veri['baslangic'] as String? ?? '');
+    if (mulk is! int || bas == null) return;
+    final bit = bas.add(Duration(minutes: (veri['sure_dk'] as int?) ?? 60));
+    final s = _s!;
+    for (final r in s.randevular) {
+      if (r.id == id || r.mulkId != mulk) continue;
+      if (r.baslangic.isBefore(bit) && r.bitis.isAfter(bas)) {
+        final kim = ad(_olusturanlar['randevu:${r.id}'] ?? ben);
+        final c = baglam?.call();
+        if (c == null || !c.mounted) return;
+        final devam = await showDialog<bool>(
+          context: c,
+          builder:
+              (ctx) => AlertDialog(
+                title: Text(L.t('ag.cakisma_baslik')),
+                content: Text(
+                  L.t('ag.cakisma_metin', {
+                    'mulk': s.mulkById(mulk)?.baslik ?? '',
+                    'saat':
+                        '${r.baslangic.hour.toString().padLeft(2, '0')}:${r.baslangic.minute.toString().padLeft(2, '0')}',
+                    'kim': kim,
+                  }),
+                ),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L.t('ag.saati_degistir'))),
+                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L.t('ag.yine_kaydet'))),
+                ],
+              ),
+        );
+        if (devam != true) throw const IslemIptal();
+        return;
+      }
+    }
+  }
+
+  Future<void> _yerelYazildi(String tablo, int id, String islem) async {
+    final zaman = DateTime.now().millisecondsSinceEpoch;
+    final veri = islem == 'sil' ? null : await _satir(tablo, id);
+    if (ana) {
+      final eski = _eski.remove('$tablo:$id');
+      await depo!.kaydet(tablo, id, islem, eski, veri, zaman, ben);
+      sunucu?.degisimVar();
+    } else {
+      final once = _olusturanlar['$tablo:$id'];
+      final olusturan = (once == null || once.isEmpty) ? ben : once;
+      await _db.insert('ag_surum', {
+        'tablo': tablo,
+        'id': id,
+        'zaman': zaman,
+        'kim': ben,
+        'olusturan': olusturan,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      await _db.insert('ag_giden', {
+        'tablo': tablo,
+        'id': id,
+        'islem': islem,
+        'veri': veri == null ? null : jsonEncode(veri),
+        'zaman': zaman,
+      });
+      bekleyen++;
+      _itmeZamanla();
+    }
+    _olusturanlar.putIfAbsent('$tablo:$id', () => ben);
+    if (tablo == 'ag_sorumlu' || tablo == 'ag_belge') await _yerelYenile();
+    notifyListeners();
+  }
+
+  Future<Map<String, Object?>?> _satir(String tablo, int id) async {
+    final r = await _db.query(tablo, where: 'id = ?', whereArgs: [id], limit: 1);
+    return r.isEmpty ? null : satirKopya(r.first);
+  }
+
+  String? olusturan(String tablo, int? id) => id == null ? null : _olusturanlar['$tablo:$id'];
+
+  // ---------------- Bağlı bilgisayar: bağlantı ve eşitleme ----------------
+
+  HttpClient? _http;
+
+  Future<(int, Map<String, dynamic>)> _ham(
+    String yontem,
+    String adres,
+    String yol, {
+    Object? json,
+    Duration sure = const Duration(seconds: 8),
+  }) async {
+    _http ??= HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final r = await _http!.openUrl(yontem, Uri.parse('http://$adres$yol')).timeout(sure);
+      final token = _ayar['ag_token'];
+      if (token != null && token.isNotEmpty) r.headers.set('x-compass-token', token);
+      if (json != null) {
+        r.headers.contentType = ContentType.json;
+        r.write(jsonEncode(json));
+      }
+      final c = await r.close().timeout(sure);
+      final metin = await utf8.decoder.bind(c).join().timeout(sure);
+      if (c.statusCode != 200 || metin.isEmpty) return (c.statusCode, <String, dynamic>{});
+      return (200, Map<String, dynamic>.from(jsonDecode(metin) as Map));
+    } catch (_) {
+      return (0, <String, dynamic>{});
+    }
+  }
+
+  Future<(int, Map<String, dynamic>)> _istek(String yontem, String yol, {Object? json}) =>
+      _ham(yontem, anaAdres, yol, json: json, sure: const Duration(seconds: 30));
+
+  Future<void> _baglan() async {
+    if (!bagliMod || bagli || _baglaniyor || (_ayar['ag_token'] ?? '').isEmpty) return;
+    _baglaniyor = true;
+    try {
+      var d = await _ham('GET', anaAdres, '/durum', sure: const Duration(seconds: 2));
+      if (d.$1 != 200 || d.$2['ofisId'] != _ayar['ag_ofis_id']) {
+        final l = await agAra();
+        final b = l.where((x) => x.ofisId == _ayar['ag_ofis_id']).firstOrNull;
+        if (b == null) return;
+        await _s!.setAyar('ag_ana_adres', b.adres);
+        d = await _ham('GET', anaAdres, '/durum', sure: const Duration(seconds: 2));
+        if (d.$1 != 200) return;
+      }
+      if ((d.$2['ad'] as String?)?.isNotEmpty == true) await _s!.setAyar('ag_ofis_ad', d.$2['ad'] as String);
+      await _canliAc();
+      if (_ws == null) return;
+      bagli = true;
+      hata = '';
+      notifyListeners();
+      await _benYenile();
+      await _adlariYenile();
+      await esitle();
+      await _mesajlariCek();
+      await _bekleyenMesajlar();
+      await ortakYenile();
+    } finally {
+      _baglaniyor = false;
+    }
+  }
+
+  Future<void> _canliAc() async {
+    try {
+      final ws = await WebSocket.connect(
+        'ws://$anaAdres/canli?token=${_ayar['ag_token']}',
+      ).timeout(const Duration(seconds: 4));
+      ws.pingInterval = const Duration(seconds: 10);
+      _ws = ws;
+      ws.listen(_canliOlay, onDone: _koptu, onError: (_) => _koptu(), cancelOnError: true);
+      ws.add(jsonEncode({'tip': 'durum', 'durum': _pencere}));
+    } on WebSocketException catch (e) {
+      if (e.message.contains('401')) _oturumDustu();
+    } catch (_) {}
+  }
+
+  void _koptu() {
+    _ws = null;
+    if (!bagli) return;
+    bagli = false;
+    kisiler = [];
+    kilitler = {};
+    notifyListeners();
+  }
+
+  void _oturumDustu() {
+    hata = 'oturum';
+    notifyListeners();
+  }
+
+  /// Şifre değişti ya da oturum düştüyse yeniden giriş.
+  Future<String?> yenidenGiris(String sifre) async {
+    final r = await baglan(anaAdres, ben, sifre);
+    if (r == null) hata = '';
+    notifyListeners();
+    return r;
+  }
+
+  void _canliOlay(dynamic veri) {
+    try {
+      final j = jsonDecode(veri as String) as Map<String, dynamic>;
+      switch (j['tip']) {
+        case 'kisiler':
+          kisiler =
+              [
+                for (final k in j['liste'] as List) AgKisi.fromJson(Map<String, dynamic>.from(k as Map)),
+              ].where((k) => k.kullanici != ben).toList();
+          for (final k in kisiler) {
+            adlar[k.kullanici] = k.ad;
+          }
+          notifyListeners();
+        case 'kilitler':
+          kilitler = {
+            for (final k in j['liste'] as List)
+              k['anahtar'] as String: (kim: k['kim'] as String, ad: k['ad'] as String),
+          };
+          notifyListeners();
+        case 'degisim':
+          unawaited(esitle());
+        case 'mesaj':
+        case 'okundu':
+          final m = AgMesaj.fromJson(Map<String, dynamic>.from(j['mesaj'] as Map));
+          unawaited(_mesajKaydet(m).then((_) => _mesajGeldi(m)));
+        case 'yetki':
+          unawaited(_benYenile().then((_) => _adlariYenile()));
+        case 'ortak':
+          unawaited(ortakYenile());
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _benYenile() async {
+    final c = await _istek('GET', '/ben');
+    if (c.$1 == 401) return _oturumDustu();
+    if (c.$1 != 200) return;
+    await _s!.setAyar('ag_rol', c.$2['rol'] as String? ?? 'danisman');
+    await _s!.setAyar('ag_yetkiler', jsonEncode(c.$2['yetkiler'] ?? {}));
+    await _s!.setAyar('ag_ad', c.$2['ad'] as String? ?? '');
+    notifyListeners();
+  }
+
+  void _itmeZamanla() {
+    if (!bagliMod) return;
+    _itme?.cancel();
+    _itme = Timer(const Duration(milliseconds: 400), () => esitle());
+  }
+
+  /// Bekleyen değişiklikleri gönderir, yenilerini alır.
+  Future<void> esitle() async {
+    if (!bagliMod || !bagli) return;
+    if (_esitleniyor) {
+      _tekrar = true;
+      return;
+    }
+    _esitleniyor = true;
+    try {
+      do {
+        _tekrar = false;
+        await _esitleBirKez();
+      } while (_tekrar && bagli);
+    } finally {
+      _esitleniyor = false;
+    }
+  }
+
+  Future<void> _esitleBirKez() async {
+    final gidenler = await _db.query('ag_giden', orderBy: 'seq', limit: 300);
+    final sonSeq = int.tryParse(_ayar['ag_son_seq'] ?? '') ?? 0;
+    final tamGerek = _ayar['ag_tam'] != '1';
+    final c = await _istek(
+      'POST',
+      '/esitle',
+      json: {
+        'sonSeq': sonSeq,
+        'tam': tamGerek,
+        'gidenler': [
+          for (final g in gidenler)
+            {
+              'seq': g['seq'],
+              'tablo': g['tablo'],
+              'id': g['id'],
+              'islem': g['islem'],
+              'veri': g['veri'] == null ? null : jsonDecode(g['veri'] as String),
+              'zaman': g['zaman'],
+            },
+        ],
+      },
+    );
+    if (c.$1 == 401) return _oturumDustu();
+    if (c.$1 != 200) return;
+    final j = c.$2;
+    final kabul = [for (final k in j['kabul'] as List? ?? const []) (k as num).toInt()];
+    if (kabul.isNotEmpty) {
+      await _db.delete('ag_giden', where: 'seq IN (${List.filled(kabul.length, '?').join(',')})', whereArgs: kabul);
+    }
+    final medya = <String>{};
+    for (final r in j['red'] as List? ?? const []) {
+      medya.addAll(await _uygula(AgDegisim.fromJson(Map<String, dynamic>.from(r as Map))));
+    }
+    for (final ad in (j['eksikMedya'] as List? ?? const []).cast<String>()) {
+      final f = File(p.join((await FotoDeposu.klasor()).path, ad));
+      if (await f.exists()) {
+        await _yukle('/medya/${Uri.encodeComponent(ad)}', f);
+      }
+    }
+    if (j['tam'] != null) {
+      medya.addAll(await _tamUygula(Map<String, dynamic>.from(j['tam'] as Map)));
+    } else {
+      var son = sonSeq;
+      for (final d in j['degisimler'] as List? ?? const []) {
+        final x = AgDegisim.fromJson(Map<String, dynamic>.from(d as Map));
+        final bekleyenVar =
+            (await _db.query(
+              'ag_giden',
+              where: 'tablo = ? AND id = ?',
+              whereArgs: [x.tablo, x.id],
+              limit: 1,
+            )).isNotEmpty;
+        if (!bekleyenVar) medya.addAll(await _uygula(x));
+        if (x.seq > son) son = x.seq;
+      }
+      final sunucuSon = (j['sonSeq'] as num?)?.toInt() ?? son;
+      await _s!.setAyar('ag_son_seq', '${sunucuSon > son ? sunucuSon : son}');
+    }
+    await _medyaIndir(medya);
+    bekleyen = await _bekleyenSay();
+    await _s!.load();
+    await _yerelYenile();
+    notifyListeners();
+    if (gidenler.length >= 300) _tekrar = true;
+  }
+
+  /// Gelen değişikliği bu bilgisayara yazar; indirilmesi gereken medya adlarını döner.
+  Future<List<String>> _uygula(AgDegisim d) async {
+    if (!_esitlenir(d.tablo)) return const [];
+    if (d.islem == 'sil' || d.veri == null) {
+      await _db.delete(d.tablo, where: 'id = ?', whereArgs: [d.id]);
+    } else {
+      await _db.insert(d.tablo, {...d.veri!, 'id': d.id}, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+    await _db.insert('ag_surum', {
+      'tablo': d.tablo,
+      'id': d.id,
+      'zaman': d.zaman,
+      'kim': d.kim,
+      'olusturan': d.olusturan,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    if (d.tablo == 'mulk' && d.veri != null) {
+      return [
+        for (final a in ['fotolar', 'videolar']) ...AgDepo.medyaAdlari(d.veri![a]),
+      ];
+    }
+    return const [];
+  }
+
+  Future<List<String>> _tamUygula(Map<String, dynamic> tam) async {
+    final medya = <String>[];
+    final tablolar = Map<String, dynamic>.from(tam['tablolar'] as Map);
+    await _db.transaction((t) async {
+      for (final tablo in AgSabit.esitlenen) {
+        await t.delete(tablo);
+        for (final r in (tablolar[tablo] as List? ?? const [])) {
+          final satir = Map<String, Object?>.from(r as Map);
+          await t.insert(tablo, satir, conflictAlgorithm: ConflictAlgorithm.replace);
+          if (tablo == 'mulk') {
+            for (final a in ['fotolar', 'videolar']) {
+              medya.addAll(AgDepo.medyaAdlari(satir[a]));
+            }
+          }
+        }
+      }
+      await t.delete('ag_surum');
+      for (final r in (tam['surumler'] as List? ?? const [])) {
+        await t.insert('ag_surum', Map<String, Object?>.from(r as Map), conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    });
+    await _s!.setAyar('ag_son_seq', '${(tam['sonSeq'] as num?)?.toInt() ?? 0}');
+    await _s!.setAyar('ag_tam', '1');
+    return medya;
+  }
+
+  Future<void> _medyaIndir(Iterable<String> adlar) async {
+    final klasor = (await FotoDeposu.klasor()).path;
+    for (final ad in adlar.toSet()) {
+      final f = File(p.join(klasor, ad));
+      if (await f.exists()) continue;
+      await _indir('/medya/${Uri.encodeComponent(ad)}', f);
+    }
+  }
+
+  Future<bool> _indir(String yol, File hedef) async {
+    _http ??= HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final r = await _http!.getUrl(Uri.parse('http://$anaAdres$yol'));
+      r.headers.set('x-compass-token', _ayar['ag_token'] ?? '');
+      final c = await r.close();
+      if (c.statusCode != 200) {
+        await c.drain<void>();
+        return false;
+      }
+      await hedef.parent.create(recursive: true);
+      final gecici = File('${hedef.path}.indiriliyor');
+      final sink = gecici.openWrite();
+      await sink.addStream(c);
+      await sink.close();
+      await gecici.rename(hedef.path);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<String?> _yukle(String yol, File f) async {
+    _http ??= HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final r = await _http!.openUrl('PUT', Uri.parse('http://$anaAdres$yol'));
+      r.headers.set('x-compass-token', _ayar['ag_token'] ?? '');
+      r.contentLength = await f.length();
+      await r.addStream(f.openRead());
+      final c = await r.close();
+      final metin = await utf8.decoder.bind(c).join();
+      if (c.statusCode != 200) return null;
+      return (jsonDecode(metin) as Map)['anahtar'] as String? ?? '';
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ---------------- Pencere ve güç durumu ----------------
+
+  /// cevrimici | tepside | uyku | cikti | kapandi
+  void pencereDurumu(String durum) {
+    _pencere = durum;
+    if (ana) {
+      sunucu?.anaDurumu(durum == 'cevrimici' ? 'cevrimici' : durum);
+    } else {
+      try {
+        _ws?.add(jsonEncode({'tip': 'durum', 'durum': durum}));
+      } catch (_) {}
+    }
+    if (durum == 'uyandi') {
+      _pencere = 'cevrimici';
+      unawaited(_baglan());
+    }
+  }
+
+  // ---------------- Mesajlar ----------------
+
+  Future<void> _mesajKaydet(AgMesaj m) async {
+    if (ana) return;
+    await _db.delete('ag_mesaj', where: 'uuid = ?', whereArgs: [m.uuid]);
+    await _db.insert('ag_mesaj', m.satir(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  void _mesajGeldi(AgMesaj m) {
+    final i = mesajlar.indexWhere((x) => x.uuid == m.uuid);
+    final yeni = i < 0;
+    if (yeni) {
+      mesajlar.add(m);
+    } else {
+      mesajlar[i] = m;
+    }
+    if (yeni && m.kimden != ben && (m.ekler.isNotEmpty || m.tur == 'atama' || m.tur == 'talimat')) {
+      zarf.value = m;
+    }
+    notifyListeners();
+  }
+
+  Future<void> _mesajlariCek() async {
+    final r = await _db.rawQuery('SELECT MAX(seq) AS s FROM ag_mesaj WHERE seq > 0');
+    final c = await _istek('GET', '/mesajlar?sonra=${(r.first['s'] as int?) ?? 0}');
+    if (c.$1 != 200) return;
+    for (final x in c.$2['liste'] as List) {
+      await _mesajKaydet(AgMesaj.fromJson(Map<String, dynamic>.from(x as Map)));
+    }
+    await _yerelYenile();
+    notifyListeners();
+  }
+
+  /// Mesaj gönderir; dosyalar: (yol, tablo, kayıt, bölüm).
+  Future<void> mesajGonder(
+    String kime,
+    String tur,
+    String metin, {
+    List<({String yol, String tablo, int kayit, String bolum})> dosyalar = const [],
+  }) async {
+    final m = AgMesaj(
+      uuid: yeniUuid(),
+      kimden: ben,
+      kime: kime,
+      tur: tur,
+      metin: metin,
+      zaman: DateTime.now(),
+      seq: -DateTime.now().microsecondsSinceEpoch,
+      ekler: [
+        for (final d in dosyalar)
+          AgEk(
+            anahtar: 'yerel:${d.yol}',
+            ad: p.basename(d.yol),
+            boyut: File(d.yol).existsSync() ? File(d.yol).lengthSync() : 0,
+            tablo: d.tablo,
+            kayit: d.kayit,
+            bolum: d.bolum,
+          ),
+      ],
+      bekliyor: true,
+    );
+    if (ana) {
+      final g = await _mesajiAnaGonder(m);
+      _mesajGeldi(g);
+      return;
+    }
+    await _db.insert('ag_mesaj', m.satir());
+    mesajlar.add(m);
+    notifyListeners();
+    await _bekleyenMesajlar();
+  }
+
+  Future<AgMesaj> _mesajiAnaGonder(AgMesaj m) async {
+    final ekler = <AgEk>[];
+    for (final e in m.ekler) {
+      if (e.anahtar.startsWith('yerel:')) {
+        final f = File(e.anahtar.substring(6));
+        final anahtar = await depo!.dosyaKaydet(f.openRead(), e.ad, ben);
+        ekler.add(AgEk(anahtar: anahtar, ad: e.ad, boyut: e.boyut, tablo: e.tablo, kayit: e.kayit, bolum: e.bolum));
+      } else {
+        ekler.add(e);
+      }
+    }
+    final g = await depo!.mesajEkle(
+      AgMesaj(uuid: m.uuid, kimden: m.kimden, kime: m.kime, tur: m.tur, metin: m.metin, zaman: m.zaman, ekler: ekler),
+    );
+    sunucu?.mesajYayini(g);
+    return g;
+  }
+
+  Future<void> _bekleyenMesajlar() async {
+    if (!bagli) return;
+    for (final r in await _db.query('ag_mesaj', where: 'bekliyor = 1', orderBy: 'zaman')) {
+      final m = AgMesaj.satirdan(r);
+      final ekler = <AgEk>[];
+      var tamam = true;
+      for (final e in m.ekler) {
+        if (e.anahtar.startsWith('yerel:')) {
+          final f = File(e.anahtar.substring(6));
+          final anahtar = await f.exists() ? await _yukle('/dosya?ad=${Uri.encodeQueryComponent(e.ad)}', f) : '';
+          if (anahtar == null) {
+            tamam = false;
+            break;
+          }
+          if (anahtar.isEmpty) continue;
+          ekler.add(AgEk(anahtar: anahtar, ad: e.ad, boyut: e.boyut, tablo: e.tablo, kayit: e.kayit, bolum: e.bolum));
+        } else {
+          ekler.add(e);
+        }
+      }
+      if (!tamam) return;
+      final gonder = AgMesaj(
+        uuid: m.uuid,
+        kimden: m.kimden,
+        kime: m.kime,
+        tur: m.tur,
+        metin: m.metin,
+        zaman: m.zaman,
+        ekler: ekler,
+      );
+      final c = await _istek('POST', '/mesaj', json: gonder.toJson());
+      if (c.$1 != 200) return;
+      final g = AgMesaj.fromJson(c.$2);
+      await _db.delete('ag_mesaj', where: 'uuid = ?', whereArgs: [m.uuid]);
+      await _mesajKaydet(g);
+      _mesajGeldi(g);
+    }
+  }
+
+  Future<void> okundu(String konusma) async {
+    final l = [
+      for (final m in mesajlar)
+        if (m.konusma(ben) == konusma && m.seq > 0 && m.kimden != ben && !m.okuyanlar.contains(ben)) m,
+    ];
+    if (l.isEmpty) return;
+    for (final m in l) {
+      m.okuyanlar.add(ben);
+      await _mesajKaydet(m);
+    }
+    notifyListeners();
+    final seqler = [for (final m in l) m.seq];
+    if (ana) {
+      for (final m in await depo!.okundu(seqler, ben)) {
+        sunucu?.mesajYayini(m, yeni: false);
+      }
+    } else if (bagli) {
+      await _istek('POST', '/okundu', json: {'seqler': seqler});
+    }
+  }
+
+  /// Ekin bu bilgisayardaki kopyası (yoksa ana bilgisayardan indirilir).
+  Future<File?> ekDosyasi(AgEk e) async {
+    if (e.anahtar.startsWith('yerel:')) return File(e.anahtar.substring(6));
+    final klasor = await _klasor('indirilen');
+    final f = File(p.join(klasor.path, '${e.anahtar}_${AgDepo.guvenliAd(e.ad)}'));
+    if (await f.exists()) return f;
+    if (ana) {
+      final k = depo!.dosya(e.anahtar);
+      if (k == null || !await k.exists()) return null;
+      return k.copy(f.path);
+    }
+    if (!bagli) return null;
+    return await _indir('/dosya/${e.anahtar}', f) ? f : null;
+  }
+
+  static const _resimler = ['.jpg', '.jpeg', '.png', '.webp', '.heic', '.bmp', '.gif'];
+
+  /// Zarftaki "İndir": her dosya gönderenin seçtiği yere, gönderen ve zamanla kaydedilir.
+  /// Kaydedilen yerlerin adlarını döner.
+  Future<List<String>> ekleriKaydet(AgMesaj m) async {
+    final s = _s!;
+    final yerler = <String>[];
+    for (final e in m.ekler) {
+      final f = await ekDosyasi(e);
+      if (f == null) continue;
+      final mulk = e.tablo == 'mulk' ? s.mulkById(e.kayit) : null;
+      final musteri = e.tablo == 'musteri' ? s.musteriById(e.kayit) : null;
+      if (mulk != null && e.bolum == 'foto' && _resimler.contains(p.extension(e.ad).toLowerCase())) {
+        final ad = '${DateTime.now().microsecondsSinceEpoch}${p.extension(e.ad).toLowerCase()}';
+        await f.copy(p.join((await FotoDeposu.klasor()).path, ad));
+        final y = Mulk.fromMap(mulk.toMap())..fotolar = [...mulk.fotolar, MedyaKaydi(ad, 'genel')];
+        await s.saveMulk(y);
+        yerler.add('${mulk.baslik} › ${L.t('ag.fotograflar')}');
+      } else if (mulk != null || musteri != null) {
+        await belgeKaydi(e.tablo, e.kayit, e.ad, e.anahtar, e.boyut, m.kimden, m.zaman);
+        yerler.add('${mulk?.baslik ?? musteri!.ad} › ${L.t('ag.dosyalar')}');
+      } else {
+        await _db.insert('ag_gelen', {
+          'ad': e.ad,
+          'yol': f.path,
+          'gonderen': m.kimden,
+          'zaman': m.zaman.millisecondsSinceEpoch,
+        });
+        yerler.add(L.t('ag.gelenler'));
+      }
+    }
+    if (zarf.value?.uuid == m.uuid) zarf.value = null;
+    await okundu(m.konusma(ben));
+    notifyListeners();
+    return yerler;
+  }
+
+  Future<List<Map<String, Object?>>> gelenler() async => [
+    for (final r in await _db.query('ag_gelen', orderBy: 'zaman DESC')) satirKopya(r),
+  ];
+
+  // ---------------- Kayda bağlı dosyalar ----------------
+
+  Future<void> belgeKaydi(
+    String tablo,
+    int kayit,
+    String ad,
+    String anahtar,
+    int boyut,
+    String gonderen,
+    DateTime zaman,
+  ) async {
+    final id = yeniId('ag_belge')!;
+    await _db.insert('ag_belge', {
+      'id': id,
+      'tablo': tablo,
+      'kayit': kayit,
+      'ad': ad,
+      'anahtar': anahtar,
+      'boyut': boyut,
+      'gonderen': gonderen,
+      'zaman': zaman.millisecondsSinceEpoch,
+    });
+    await _yerelYazildi('ag_belge', id, 'ekle');
+  }
+
+  Future<List<Map<String, Object?>>> belgeler(String tablo, int kayit) async => [
+    for (final r in await _db.query(
+      'ag_belge',
+      where: 'tablo = ? AND kayit = ?',
+      whereArgs: [tablo, kayit],
+      orderBy: 'zaman DESC',
+    ))
+      satirKopya(r),
+  ];
+
+  /// Bilgisayardan dosyayı kayda ekler (ana bilgisayara yüklenir). Hata anahtarı ya da null.
+  Future<String?> belgeEkle(String tablo, int kayit, File f) async {
+    final ad = p.basename(f.path);
+    String? anahtar;
+    if (ana) {
+      anahtar = await depo!.dosyaKaydet(f.openRead(), ad, ben);
+    } else if (bagli) {
+      anahtar = await _yukle('/dosya?ad=${Uri.encodeQueryComponent(ad)}', f);
+    }
+    if (anahtar == null || anahtar.isEmpty) return 'cevrimdisi';
+    await belgeKaydi(tablo, kayit, ad, anahtar, await f.length(), ben, DateTime.now());
+    return null;
+  }
+
+  Future<void> belgeSil(int id) async {
+    await _db.delete('ag_belge', where: 'id = ?', whereArgs: [id]);
+    await _yerelYazildi('ag_belge', id, 'sil');
+  }
+
+  // ---------------- Sorumlu (iş atama) ----------------
+
+  String? sorumlu(String tablo, int? kayit) {
+    if (kayit == null) return null;
+    final k = _sorumlular['$tablo:$kayit'];
+    return k == null || k.isEmpty ? null : k;
+  }
+
+  Future<void> sorumluAta(String tablo, int kayit, String kullanici, {required String kayitAdi}) async {
+    if (!yonetici) throw const YetkiYok('atama');
+    final id = sorumluNo(tablo, kayit);
+    if (kullanici.isEmpty) {
+      await _db.delete('ag_sorumlu', where: 'id = ?', whereArgs: [id]);
+      await _yerelYazildi('ag_sorumlu', id, 'sil');
+      return;
+    }
+    await _db.insert('ag_sorumlu', {
+      'id': id,
+      'tablo': tablo,
+      'kayit': kayit,
+      'kullanici': kullanici,
+      'atayan': ben,
+      'zaman': DateTime.now().millisecondsSinceEpoch,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await _yerelYazildi('ag_sorumlu', id, 'guncelle');
+    if (kullanici != ben) {
+      await mesajGonder(kullanici, 'atama', L.t('ag.atama_metni', {'ad': kayitAdi, 'kim': benAd}));
+    }
+  }
+
+  // ---------------- Geçmiş ----------------
+
+  Future<List<AgOlay>?> gecmis(String tablo, int kayit) async {
+    if (ana) return depo!.gecmis(tablo, kayit);
+    if (!bagli) return null;
+    final c = await _istek('GET', '/gecmis?tablo=$tablo&id=$kayit');
+    if (c.$1 != 200) return null;
+    return [for (final x in c.$2['liste'] as List) AgOlay.fromJson(Map<String, dynamic>.from(x as Map))];
+  }
+
+  Future<List<AgOlay>?> gunluk(DateTime gun) async {
+    if (ana) return depo!.gunluk(gun);
+    if (!bagli || !yonetici) return null;
+    final g = '${gun.year}-${gun.month.toString().padLeft(2, '0')}-${gun.day.toString().padLeft(2, '0')}';
+    final c = await _istek('GET', '/gunluk?gun=$g');
+    if (c.$1 != 200) return null;
+    return [for (final x in c.$2['liste'] as List) AgOlay.fromJson(Map<String, dynamic>.from(x as Map))];
+  }
+
+  // ---------------- Kayıt kilidi ----------------
+
+  String _kilitAnahtari(String tablo, int id) => '$tablo:$id';
+
+  /// Başkası düzenliyorsa onun adı; değilse kilidi alır ve null döner.
+  Future<String?> kilitAl(String tablo, int id) async {
+    final a = _kilitAnahtari(tablo, id);
+    if (ana) {
+      final k = sunucu?.kilit(a, ben, benAd, true);
+      return k == null || k.tamam ? null : k.ad;
+    }
+    if (!bagli) return null;
+    final c = await _istek('POST', '/kilit', json: {'anahtar': a, 'al': true});
+    if (c.$1 != 200 || c.$2['tamam'] == true) return null;
+    return c.$2['ad'] as String? ?? '';
+  }
+
+  Future<void> kilitBirak(String tablo, int id) async {
+    final a = _kilitAnahtari(tablo, id);
+    if (ana) {
+      sunucu?.kilit(a, ben, benAd, false);
+    } else if (bagli) {
+      await _istek('POST', '/kilit', json: {'anahtar': a, 'al': false});
+    }
+  }
+
+  /// Bu kaydı şu an başka biri düzenliyorsa onun adı.
+  String? kilitSahibi(String tablo, int? id) {
+    if (id == null) return null;
+    final k = kilitler[_kilitAnahtari(tablo, id)];
+    return k == null || k.kim == ben ? null : k.ad;
+  }
+
+  // ---------------- Ortak klasör ----------------
+
+  Future<void> ortakYenile() async {
+    if (ana) {
+      ortak = await depo!.ortakDosyalar();
+    } else if (bagli) {
+      final c = await _istek('GET', '/ortak');
+      if (c.$1 == 200) ortak = [for (final x in c.$2['liste'] as List) Map<String, Object?>.from(x as Map)];
+    }
+    notifyListeners();
+  }
+
+  Future<String?> ortakEkle(File f) async {
+    final ad = p.basename(f.path);
+    if (ana) {
+      await depo!.dosyaKaydet(f.openRead(), ad, ben, ortak: true);
+      sunucu?.yayin({'tip': 'ortak'});
+    } else if (bagli) {
+      final a = await _yukle('/dosya?ad=${Uri.encodeQueryComponent(ad)}&ortak=1', f);
+      if (a == null) return 'cevrimdisi';
+    } else {
+      return 'cevrimdisi';
+    }
+    await ortakYenile();
+    return null;
+  }
+
+  // ---------------- Kullanıcılar (ana bilgisayardaki yönetici) ----------------
+
+  Future<List<Map<String, Object?>>> kullanicilar() async => ana ? depo!.kullanicilar() : const [];
+
+  Future<String?> kullaniciEkle(String kullanici, String ad, String sifre, String rol) async {
+    final r = await depo!.kullaniciEkle(kullanici, ad, sifre, rol);
+    await _adlariYenile();
+    sunucu?.yetkiDegisti();
+    await sunucu?.kisiler();
+    notifyListeners();
+    return r;
+  }
+
+  Future<void> kullaniciGuncelle(String kullanici, {String? rol, Map<String, bool>? yetkiler}) async {
+    await depo!.kullaniciGuncelle(kullanici, rol: rol, yetkiler: yetkiler);
+    sunucu?.yetkiDegisti();
+    notifyListeners();
+  }
+
+  Future<void> sifreSifirla(String kullanici, String sifre) async {
+    await depo!.sifreSifirla(kullanici, sifre);
+    notifyListeners();
+  }
+
+  Future<void> kullaniciSil(String kullanici) async {
+    await depo!.kullaniciSil(kullanici);
+    await _adlariYenile();
+    sunucu?.yetkiDegisti();
+    notifyListeners();
+  }
+
+  /// Bu bilgisayarın ağdaki IPv4 adresleri (yönetici bağlanacak kişilere söyler).
+  Future<List<String>> yerelAdresler() async {
+    try {
+      final l = await NetworkInterface.list(type: InternetAddressType.IPv4);
+      return [
+        for (final i in l)
+          for (final a in i.addresses)
+            if (!a.isLoopback) a.address,
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  // ---------------- Otomatik yedek ----------------
+
+  void _otoYedekKur() {
+    _yedekSaati?.cancel();
+    _yedekSaati = Timer.periodic(const Duration(minutes: 1), (_) => otoYedekKontrol());
+  }
+
+  /// Ana bilgisayar (ya da tek başına çalışan bilgisayar) her gece belirlenen saatte yedek alır.
+  Future<bool> otoYedekKontrol({DateTime? simdi}) async {
+    final s = _s;
+    if (s == null || bagliMod || _ayar['oto_yedek'] != '1') return false;
+    final t = simdi ?? DateTime.now();
+    final saat = (_ayar['oto_yedek_saat'] ?? '23:00').split(':');
+    final hedef = DateTime(
+      t.year,
+      t.month,
+      t.day,
+      int.tryParse(saat[0]) ?? 23,
+      int.tryParse(saat.length > 1 ? saat[1] : '0') ?? 0,
+    );
+    final bugun = '${t.year}-${t.month}-${t.day}';
+    if (t.isBefore(hedef) || _ayar['oto_yedek_son_gun'] == bugun) return false;
+    await s.setAyar('oto_yedek_son_gun', bugun);
+    try {
+      final y = await Yedek.olustur(s);
+      final kaynak = y.dosya;
+      if (kaynak == null) return false;
+      final klasor = Directory(
+        _ayar['oto_yedek_klasor']?.isNotEmpty == true
+            ? _ayar['oto_yedek_klasor']!
+            : p.join((await getApplicationDocumentsDirectory()).path, 'Compass Pro', 'Yedekler'),
+      );
+      await klasor.create(recursive: true);
+      final hedefDosya = File(p.join(klasor.path, p.basename(kaynak.path)));
+      await kaynak.copy(hedefDosya.path);
+      await s.setAyar('oto_yedek_son', '${DateTime.now().toIso8601String()}|${await hedefDosya.length()}');
+      final adet = int.tryParse(_ayar['oto_yedek_adet'] ?? '') ?? 14;
+      final eskiler =
+          (await klasor.list().where((e) => e is File && e.path.endsWith('.zip')).cast<File>().toList())
+            ..sort((a, b) => b.path.compareTo(a.path));
+      for (final f in eskiler.skip(adet)) {
+        await f.delete();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Testlerde durumu sıfırlar.
+  @visibleForTesting
+  Future<void> sifirla() async {
+    await durdur();
+    _yedekSaati?.cancel();
+    mesajlar = [];
+    adlar = {};
+    _sorumlular = {};
+    _olusturanlar = {};
+    bekleyen = 0;
+    hata = '';
+    zarf.value = null;
+  }
+}

@@ -1,3 +1,5 @@
+import 'ag/ag_motor.dart';
+import 'ag/ofis_agi.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -107,6 +109,7 @@ class _MProfilState extends State<MProfil> {
         L.t('profile.profil'),
         alt: L.t('masaustu.profil_alt'),
         sag: [
+          CizgiDugme(L.t('ag.ofis_agi'), onTap: () => masaustuAc(context, const OfisAgiEkrani())),
           CizgiDugme(L.t('masaustu.tum_ayarlar'), onTap: () => masaustuAc(context, const ProfileScreen())),
         ],
       ),
@@ -254,6 +257,7 @@ class _MProfilState extends State<MProfil> {
                       dugme: CizgiDugme(L.t('masaustu.dosya_sec'),
                           yukseklik: 36, onTap: () => masaustuAc(context, const ProfileScreen(yedegeGit: true))),
                     ),
+                    if (AgMotor.ornek.yetkili('disa_aktar'))
                     _VeriSatiri(
                       baslik: L.t('masaustu.excel_aktar'),
                       alt: L.t('masaustu.excel_alt'),

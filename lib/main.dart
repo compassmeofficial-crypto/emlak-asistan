@@ -27,7 +27,7 @@ import 'tema_modu.dart';
 import 'theme.dart';
 import 'masaustu/db_kur.dart';
 import 'masaustu/kabuk.dart';
-import 'masaustu/giris.dart';
+import 'masaustu/ag/ag_kapi.dart';
 
 /// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
 const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
@@ -195,8 +195,8 @@ class EmlakApp extends StatelessWidget {
         ],
         home: acilis
             ? AcilisKapisi(child: HomeShell(turBaslat: tur))
-            // Windows'ta önce kullanıcı adı/şifre kapısı; telefonda doğrudan ana ekran.
-            : (masaustuMu ? GirisKapisi(child: HomeShell(turBaslat: tur)) : HomeShell(turBaslat: tur)),
+            // Windows'ta önce ofis kipi ve şifre kapısı; telefonda doğrudan ana ekran.
+            : (masaustuMu ? AgKapisi(child: HomeShell(turBaslat: tur)) : HomeShell(turBaslat: tur)),
       ),
     );
   }

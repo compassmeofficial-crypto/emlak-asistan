@@ -9,6 +9,8 @@ import '../widgets.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
 import 'portfoy.dart' show eslesenMulkSatiri;
+import 'ag/ag_ui.dart';
+import 'ag/ag_motor.dart';
 
 const _asamaRenk = {
   'aday': Color(0xFF94A3B8),
@@ -63,11 +65,14 @@ class _MMusterilerState extends State<MMusteriler> {
     final simdi = DateTime.now();
     final takip = s.takipEdilecekler(simdi).map((k) => k.id).toSet();
     final tumu = s.musteriler;
+    final ag = context.watch<AgMotor>();
     final liste = [
       for (final k in tumu)
         if (switch (_filtre) {
           'tumu' => true,
           'takip' => takip.contains(k.id),
+          'benim' => ag.sorumlu('musteri', k.id) == ag.ben,
+          'atanmamis' => ag.sorumlu('musteri', k.id) == null,
           _ => k.tur == _filtre,
         })
           k
@@ -89,6 +94,12 @@ class _MMusterilerState extends State<MMusteriler> {
                     secili: _filtre == e.key, onTap: () => setState(() => _filtre = e.key)),
               Cip('${L.t('masaustu.arama_zamani')} ${takip.length}',
                   secili: _filtre == 'takip', onTap: () => setState(() => _filtre = 'takip')),
+              if (ag.ofis) ...[
+                Cip('${L.t('ag.benimkiler')} ${tumu.where((k) => ag.sorumlu('musteri', k.id) == ag.ben).length}',
+                    secili: _filtre == 'benim', onTap: () => setState(() => _filtre = 'benim')),
+                Cip('${L.t('ag.atanmamis')} ${tumu.where((k) => ag.sorumlu('musteri', k.id) == null).length}',
+                    secili: _filtre == 'atanmamis', onTap: () => setState(() => _filtre = 'atanmamis')),
+              ],
             ],
             sag: [
               Bolmeli(
@@ -388,10 +399,12 @@ class _Ayrinti extends StatelessWidget {
             onTap: k.telefon.isEmpty
                 ? null
                 : () => openUri(context, Uri.parse('https://wa.me/${waNumber(k.telefon)}'))),
-        CizgiDugme(L.t('masaustu.duzenle'), onTap: () => masaustuAc(context, MusteriFormScreen(musteri: k))),
+        CizgiDugme(L.t('masaustu.duzenle'), onTap: () => kilitliAc(context, 'musteri', k.id, MusteriFormScreen(musteri: k))),
         CizgiDugme(L.t('masaustu.tum_ayrinti'), onTap: () => masaustuAc(context, MusteriDetailScreen(id: k.id!))),
+        SorumluSecici(tablo: 'musteri', kayit: k.id, kayitAdi: k.ad),
       ]),
       const SizedBox(height: 14),
+      KilitSeridi(tablo: 'musteri', id: k.id),
       Expanded(
         child: ListView(children: [
           InkWell(
@@ -420,6 +433,12 @@ class _Ayrinti extends StatelessWidget {
             SolukYazi(L.t('masaustu.eslesme_yok'))
           else
             for (final r in eslesmeler.take(6)) eslesenMulkSatiri(context, s, r.mulk, k, r.score),
+          if (context.watch<AgMotor>().ofis) ...[
+            bolum(L.t('ag.dosyalar')),
+            KayitDosyalari(tablo: 'musteri', kayit: k.id!),
+            bolum(L.t('ag.kim_ne_yapti')),
+            KayitGecmisi(tablo: 'musteri', kayit: k.id!),
+          ],
           bolum(L.t('masaustu.gecmis')),
           FutureBuilder<List<Aktivite>>(
             future: s.aktiviteOf(k.id!),

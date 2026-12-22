@@ -7,6 +7,8 @@ import '../models.dart';
 import '../screens/gelir_screen.dart' show tahminiKomisyon;
 import '../widgets.dart';
 import 'ortak.dart';
+import 'ag/ag_motor.dart';
+import 'ag/ag_ui.dart';
 
 /// Komisyon hesapları (Gelir ve Bugün sayfaları ortak kullanır).
 class Komisyon {
@@ -311,7 +313,7 @@ class _MGelirState extends State<MGelir> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(flex: 13, child: _SonIsler(isler: isler, kom: kom)),
           const SizedBox(width: 14),
-          const Expanded(flex: 8, child: _Kaynaklar()),
+          Expanded(flex: 8, child: context.watch<AgMotor>().ofis && AgMotor.ornek.yonetici ? const _EkipVeKaynak() : const _Kaynaklar()),
         ]),
       ),
     ]);
@@ -508,6 +510,118 @@ class _Kaynaklar extends StatelessWidget {
                       ]),
                     ),
                 ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Yönetici, ofis ağında: danışman performansı ile müşteri kaynakları arasında geçiş.
+class _EkipVeKaynak extends StatefulWidget {
+  const _EkipVeKaynak();
+  @override
+  State<_EkipVeKaynak> createState() => _EkipVeKaynakState();
+}
+
+class _EkipVeKaynakState extends State<_EkipVeKaynak> {
+  bool _ekip = true;
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Cip(L.t('ag.ekip_performansi'), secili: _ekip, onTap: () => setState(() => _ekip = true)),
+        const SizedBox(width: 6),
+        Cip(L.t('masaustu.musteri_kaynaklari'), secili: !_ekip, onTap: () => setState(() => _ekip = false)),
+      ]),
+      const SizedBox(height: 8),
+      Expanded(child: _ekip ? const _Ekip() : const _Kaynaklar()),
+    ]);
+  }
+}
+
+class _Ekip extends StatelessWidget {
+  const _Ekip();
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final ag = context.watch<AgMotor>();
+    final kom = Komisyon(s);
+    final yil = DateTime.now().year;
+    final ay = DateTime.now();
+    String kimin(String tablo, int? id) => ag.sorumlu(tablo, id) ?? ag.olusturan(tablo, id) ?? ag.ben;
+    final kisiler = {ag.ben: ag.benAd, ...ag.adlar};
+    final satirlar = [
+      for (final e in kisiler.entries)
+        (
+          k: e.key,
+          ad: e.value.isEmpty ? e.key : e.value,
+          portfoy: s.mulkler.where((m) => !m.kapandi && kimin('mulk', m.id) == e.key).length,
+          satis: kom.isler.where((m) => kom.tarih(m).year == yil && kimin('mulk', m.id) == e.key).length,
+          tahsil: kom.isler
+              .where((m) => kom.tarih(m).year == yil && kimin('mulk', m.id) == e.key)
+              .fold(0.0, (a, m) => a + kom.tahsil(m)),
+          gosterim: s.randevular
+              .where((r) =>
+                  r.baslangic.year == ay.year &&
+                  r.baslangic.month == ay.month &&
+                  (ag.olusturan('randevu', r.id) ?? ag.ben) == e.key)
+              .length,
+        )
+    ]..sort((a, b) => b.tahsil.compareTo(a.tahsil));
+    final enCok = satirlar.fold(0.0, (a, r) => r.tahsil > a ? r.tahsil : a);
+    const bs = TextStyle(fontSize: 11, letterSpacing: 1, color: MR.etiket, fontWeight: FontWeight.w800);
+    Widget h(String t, int f, {TextStyle? stil, TextAlign hiza = TextAlign.right}) => Expanded(
+        flex: f,
+        child: Text(t, textAlign: hiza, maxLines: 1, overflow: TextOverflow.ellipsis, style: stil ?? const TextStyle(color: MR.ikincil, fontSize: 13)));
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PanelBaslik(L.t('ag.ekip_performansi'), sag: SolukYazi('$yil')),
+        Row(children: [
+          h(L.t('ag.danisman').toUpperCase(), 5, stil: bs, hiza: TextAlign.left),
+          h(L.t('main.portfoy').toUpperCase(), 2, stil: bs),
+          h(L.t('ag.satis').toUpperCase(), 2, stil: bs),
+          h(L.t('ag.gosterim_ay').toUpperCase(), 3, stil: bs),
+          h(L.t('masaustu.tahsil').toUpperCase(), 3, stil: bs),
+        ]),
+        const SizedBox(height: 6),
+        Expanded(
+          child: ListView(children: [
+            for (final r in satirlar)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Column(children: [
+                  Row(children: [
+                    Expanded(
+                      flex: 5,
+                      child: Row(children: [
+                        Avatar(r.ad, boyut: 26, anahtar: r.k),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(r.ad,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                        ),
+                      ]),
+                    ),
+                    h('${r.portfoy}', 2),
+                    h('${r.satis}', 2),
+                    h('${r.gosterim}', 3),
+                    h(kisaTl(r.tahsil), 3, stil: const TextStyle(color: MR.altinAcik, fontWeight: FontWeight.w800, fontSize: 13)),
+                  ]),
+                  const SizedBox(height: 5),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: enCok <= 0 ? 0 : r.tahsil / enCok,
+                      minHeight: 5,
+                      backgroundColor: Colors.white.withValues(alpha: 0.06),
+                      color: kisiRengi(r.k),
+                    ),
+                  ),
+                ]),
+              ),
+          ]),
         ),
       ]),
     );

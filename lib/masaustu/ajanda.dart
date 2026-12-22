@@ -12,6 +12,8 @@ import '../rota.dart';
 import '../screens/plan_screen.dart' show RandevuFormu;
 import '../widgets.dart';
 import 'ortak.dart';
+import 'ag/ag_motor.dart';
+import 'ag/ag_ui.dart';
 
 DateTime _gunBasi(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime _haftaBasi(DateTime d) => _gunBasi(d).subtract(Duration(days: d.weekday - 1));
@@ -38,6 +40,7 @@ class MAjanda extends StatefulWidget {
 
 class _MAjandaState extends State<MAjanda> {
   int _gorunum = 1; // 0 gün, 1 hafta, 2 ay
+  String _kisi = ''; // ofis ağında: '' herkes, yoksa kullanıcı
   DateTime _odak = _gunBasi(DateTime.now());
 
   void _kaydir(int yon) => setState(() {
@@ -66,10 +69,23 @@ class _MAjandaState extends State<MAjanda> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
+    final ag = context.watch<AgMotor>();
+    final kisiler = {ag.ben: ag.benAd, ...ag.adlar};
+    final randevular = !ag.ofis || _kisi.isEmpty
+        ? s.randevular
+        : [for (final r in s.randevular) if ((ag.olusturan('randevu', r.id) ?? ag.ben) == _kisi) r];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SayfaBasligi(
         L.t('main.ajanda'),
         alt: L.t('masaustu.ajanda_alt'),
+        orta: [
+          if (ag.ofis) ...[
+            Cip(L.t('ag.herkes'), secili: _kisi.isEmpty, onTap: () => setState(() => _kisi = '')),
+            for (final e in kisiler.entries)
+              Cip(e.key == ag.ben ? L.t('ag.ben') : (e.value.isEmpty ? e.key : e.value),
+                  renk: kisiRengi(e.key), secili: _kisi == e.key, onTap: () => setState(() => _kisi = e.key)),
+          ],
+        ],
         sag: [
           Bolmeli(
             secenekler: [L.t('masaustu.gun'), L.t('masaustu.hafta'), L.t('masaustu.ay')],
@@ -115,7 +131,7 @@ class _MAjandaState extends State<MAjanda> {
                   child: _gorunum == 2
                       ? _AyIzgara(
                           ay: _odak,
-                          randevular: s.randevular,
+                          randevular: randevular,
                           onGun: (g) => setState(() {
                             _odak = g;
                             _gorunum = 0;
@@ -125,7 +141,7 @@ class _MAjandaState extends State<MAjanda> {
                           gunler: _gorunum == 0
                               ? [_odak]
                               : [for (var i = 0; i < 7; i++) _haftaBasi(_odak).add(Duration(days: i))],
-                          randevular: s.randevular,
+                          randevular: randevular,
                         ),
                 ),
               ]),
@@ -353,7 +369,11 @@ class _RandevuKutusu extends StatelessWidget {
       decoration: BoxDecoration(
         color: Color.alphaBlend(renk.withValues(alpha: r.yapildi ? 0.12 : 0.28), const Color(0xFF0B1C36)),
         borderRadius: BorderRadius.circular(8),
-        border: Border(left: BorderSide(color: renk, width: 3)),
+        // Ofis ağında sol çizgi randevuyu ekleyen kişinin rengidir.
+        border: Border(
+            left: BorderSide(
+                color: AgMotor.ornek.ofis ? kisiRengi(AgMotor.ornek.olusturan('randevu', r.id) ?? AgMotor.ornek.ben) : renk,
+                width: 3)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('${DateFormat.Hm(L.intlYerel).format(r.baslangic)} ${r.gorunenBaslik}',

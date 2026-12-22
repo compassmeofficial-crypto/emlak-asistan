@@ -11,6 +11,7 @@ import '../sozlesmeler.dart';
 import 'islemler.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
+import 'ag/ag_ui.dart';
 
 class _Tur {
   const _Tur(this.id, this.ikon, this.renk);
@@ -209,7 +210,7 @@ class _MBelgelerState extends State<MBelgeler> {
               AltinDugme(L.t('masaustu.belgeyi_hazirla'), yukseklik: 46, onTap: m == null ? null : () => _hazirla(s, m)),
               const SizedBox(height: 8),
               CizgiDugme(L.t('masaustu.mulku_duzenle'),
-                  yukseklik: 44, onTap: m == null ? null : () => masaustuAc(context, MulkFormScreen(mulk: m))),
+                  yukseklik: 44, onTap: m == null ? null : () => kilitliAc(context, 'mulk', m.id, MulkFormScreen(mulk: m))),
             ]),
           ),
         ]),
