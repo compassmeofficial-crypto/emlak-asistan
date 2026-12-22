@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Saat meninggalkan meja, aplikasi terkunci setelah waktu ini; lanjutkan dengan kata sandi dari posisi terakhir.",
  "ofis.oto_kilit_metin": "Tidak ada aktivitas selama {dk} menit. Masukkan kata sandi untuk melanjutkan.",
  "ofis.kapali": "Mati",
- "ofis.n_dk": "{n} mnt"
+ "ofis.n_dk": "{n} mnt",
+ "ofis.durum_ana": "Jaringan aktif · {n} daring",
+ "ofis.durum_bagli": "Terhubung ke kantor"
 }

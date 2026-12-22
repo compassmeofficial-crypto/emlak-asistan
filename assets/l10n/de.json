@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Wenn du den Platz verlässt, sperrt sich die App nach dieser Zeit; mit dem Passwort geht es dort weiter, wo du warst.",
  "ofis.oto_kilit_metin": "Seit {dk} Minuten keine Aktivität. Gib dein Passwort ein, um fortzufahren.",
  "ofis.kapali": "Aus",
- "ofis.n_dk": "{n} Min."
+ "ofis.n_dk": "{n} Min.",
+ "ofis.durum_ana": "Büronetz aktiv · {n} online",
+ "ofis.durum_bagli": "Mit Büro verbunden"
 }

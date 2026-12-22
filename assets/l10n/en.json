@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "When you leave your desk the app locks itself after this time; continue where you left off with your password.",
  "ofis.oto_kilit_metin": "No activity for {dk} minutes. Enter your password to continue.",
  "ofis.kapali": "Off",
- "ofis.n_dk": "{n} min"
+ "ofis.n_dk": "{n} min",
+ "ofis.durum_ana": "Office network on · {n} online",
+ "ofis.durum_bagli": "Connected to office"
 }

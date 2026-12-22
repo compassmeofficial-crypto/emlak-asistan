@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Quand vous quittez votre bureau, l’application se verrouille après ce délai ; reprenez là où vous étiez avec votre mot de passe.",
  "ofis.oto_kilit_metin": "Aucune activité depuis {dk} minutes. Saisissez votre mot de passe pour continuer.",
  "ofis.kapali": "Désactivé",
- "ofis.n_dk": "{n} min"
+ "ofis.n_dk": "{n} min",
+ "ofis.durum_ana": "Réseau actif · {n} en ligne",
+ "ofis.durum_bagli": "Connecté au bureau"
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -225,7 +226,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
                       padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
                       child: Column(
                         children: [
-                          _UstBar(onAra: _ara, onProfil: () => sec(MS.profil)),
+                          _UstBar(onAra: _ara),
                           const OfisSatiri(),
                           const CevrimdisiSeridi(),
                           const SizedBox(height: 14),
@@ -282,8 +283,8 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
 }
 
 class _UstBar extends StatelessWidget {
-  const _UstBar({required this.onAra, required this.onProfil});
-  final VoidCallback onAra, onProfil;
+  const _UstBar({required this.onAra});
+  final VoidCallback onAra;
 
   @override
   Widget build(BuildContext context) {
@@ -400,35 +401,7 @@ class _UstBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          InkWell(
-            borderRadius: BorderRadius.circular(999),
-            onTap: onProfil,
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: const Color(0x59E9B94E)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 40),
-                  const SizedBox(width: 10),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 160),
-                    child: Text(
-                      s.adSoyad.isEmpty ? L.t('ana_kart.profil') : s.adSoyad.split(' ').first,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const _BaglantiDurumu(),
         ],
       ),
     );
@@ -479,6 +452,7 @@ class _Menu extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Padding(padding: EdgeInsets.fromLTRB(10, 0, 10, 14), child: _Logo()),
+        _ProfilKarti(onTap: () => onSec(MS.profil)),
           // Kısa pencerede menü kayar; alttaki keşfet ve karekod kartı sabit kalır.
           Expanded(
             child: SingleChildScrollView(
@@ -702,6 +676,142 @@ class _Oge extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Menünün başında kullanıcı kartı: fotoğraf, ad ve rol ya da ofis adı; tıklayınca Profil.
+class _ProfilKarti extends StatelessWidget {
+  const _ProfilKarti({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final m = context.watch<AgMotor>();
+    final alt = [
+      if (m.ofis) L.t('ag.rol_${m.rol}'),
+      if (s.ofis.trim().isNotEmpty) s.ofis.trim() else if (m.ofis && m.ofisAd.isNotEmpty) m.ofisAd,
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Ink(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0x26E9B94E), Color(0x0AE9B94E)],
+              ),
+              border: Border.all(color: const Color(0x59E9B94E)),
+            ),
+            child: Row(children: [
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(shape: BoxShape.circle, gradient: MR.altinGradyan),
+                child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 42),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(
+                    s.adSoyad.isEmpty ? L.t('ana_kart.profil') : s.adSoyad,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+                  ),
+                  if (alt.isNotEmpty)
+                    Text(
+                      alt,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: MR.altinAcik, fontSize: 11.5, fontWeight: FontWeight.w600),
+                    ),
+                ]),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: MR.soluk, size: 18),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sağ üstte bağlantı durumu. Ofis ağında ofisin durumu; tek başına çalışırken internet.
+class _BaglantiDurumu extends StatefulWidget {
+  const _BaglantiDurumu();
+  @override
+  State<_BaglantiDurumu> createState() => _BaglantiDurumuState();
+}
+
+class _BaglantiDurumuState extends State<_BaglantiDurumu> {
+  bool? _internet;
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    _kontrol();
+    _t = Timer.periodic(const Duration(minutes: 1), (_) => _kontrol());
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  /// Kurların çekildiği sunucunun adı çözülebiliyorsa internet var sayılır.
+  Future<void> _kontrol() async {
+    bool var_;
+    try {
+      final r = await InternetAddress.lookup('www.tcmb.gov.tr').timeout(const Duration(seconds: 4));
+      var_ = r.isNotEmpty;
+    } catch (_) {
+      var_ = false;
+    }
+    if (mounted && var_ != _internet) setState(() => _internet = var_);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.watch<AgMotor>();
+    final (bool acik, String metin) = m.ana
+        ? (m.hata.isEmpty, L.t('ofis.durum_ana', {'n': m.kisiler.where((k) => k.cevrimici).length}))
+        : m.bagliMod
+            ? (m.bagli, m.bagli ? L.t('ofis.durum_bagli') : L.t('ag.cevrimdisi'))
+            : (_internet ?? true, (_internet ?? true) ? L.t('ag.cevrimici') : L.t('ag.cevrimdisi'));
+    final renk = acik ? MR.yesil : const Color(0xFFF59E0B);
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: renk.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: renk.withValues(alpha: 0.45)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: renk,
+            boxShadow: [BoxShadow(color: renk, blurRadius: 8)],
+          ),
+        ),
+        const SizedBox(width: 9),
+        Text(
+          metin,
+          style: TextStyle(color: Color.lerp(renk, Colors.white, 0.45), fontWeight: FontWeight.w800, fontSize: 13),
+        ),
+      ]),
     );
   }
 }

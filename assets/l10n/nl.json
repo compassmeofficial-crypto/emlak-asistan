@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Loop je weg, dan vergrendelt de app zich na deze tijd; met je wachtwoord ga je verder waar je was.",
  "ofis.oto_kilit_metin": "Al {dk} minuten geen activiteit. Voer je wachtwoord in om door te gaan.",
  "ofis.kapali": "Uit",
- "ofis.n_dk": "{n} min"
+ "ofis.n_dk": "{n} min",
+ "ofis.durum_ana": "Netwerk actief · {n} online",
+ "ofis.durum_bagli": "Verbonden met kantoor"
 }

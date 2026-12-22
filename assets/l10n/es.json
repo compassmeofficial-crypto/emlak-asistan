@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Si te levantas, la aplicación se bloquea tras este tiempo; sigues donde lo dejaste con tu contraseña.",
  "ofis.oto_kilit_metin": "Sin actividad desde hace {dk} minutos. Introduce tu contraseña para continuar.",
  "ofis.kapali": "Desactivado",
- "ofis.n_dk": "{n} min"
+ "ofis.n_dk": "{n} min",
+ "ofis.durum_ana": "Red activa · {n} en línea",
+ "ofis.durum_bagli": "Conectado a la oficina"
 }

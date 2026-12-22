@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "자리를 비우면 이 시간 뒤 프로그램이 잠겨요. 비밀번호로 하던 곳에서 이어가요.",
  "ofis.oto_kilit_metin": "{dk}분 동안 작업이 없었어요. 계속하려면 비밀번호를 입력하세요.",
  "ofis.kapali": "끔",
- "ofis.n_dk": "{n}분"
+ "ofis.n_dk": "{n}분",
+ "ofis.durum_ana": "네트워크 켜짐 · {n}명 온라인",
+ "ofis.durum_bagli": "사무실에 연결됨"
 }

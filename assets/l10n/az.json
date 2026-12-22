@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Masadan qalxanda proqram bu müddətdən sonra kilidlənir; şifrə ilə qaldığın yerdən davam edirsən.",
  "ofis.oto_kilit_metin": "{dk} dəqiqədir əməliyyat yoxdur. Davam etmək üçün şifrəni yaz.",
  "ofis.kapali": "Söndürülüb",
- "ofis.n_dk": "{n} dəq"
+ "ofis.n_dk": "{n} dəq",
+ "ofis.durum_ana": "Ofis şəbəkəsi açıqdır · {n} onlayn",
+ "ofis.durum_bagli": "Ofisə qoşulub"
 }

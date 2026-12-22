@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Ao sair da mesa, o app se bloqueia após esse tempo; continue de onde parou com sua senha.",
  "ofis.oto_kilit_metin": "Sem atividade há {dk} minutos. Digite sua senha para continuar.",
  "ofis.kapali": "Desligado",
- "ofis.n_dk": "{n} min"
+ "ofis.n_dk": "{n} min",
+ "ofis.durum_ana": "Rede ativa · {n} online",
+ "ofis.durum_bagli": "Conectado ao escritório"
 }

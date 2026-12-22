@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Quando ti allontani, l’app si blocca dopo questo tempo; con la password riprendi da dove eri.",
  "ofis.oto_kilit_metin": "Nessuna attività da {dk} minuti. Inserisci la password per continuare.",
  "ofis.kapali": "Disattivato",
- "ofis.n_dk": "{n} min"
+ "ofis.n_dk": "{n} min",
+ "ofis.durum_ana": "Rete attiva · {n} online",
+ "ofis.durum_bagli": "Collegato all’ufficio"
 }

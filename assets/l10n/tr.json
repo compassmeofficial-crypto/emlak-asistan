@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Masadan kalkınca program bu süre sonra kendini kilitler; şifreyle kaldığın yerden devam edersin.",
  "ofis.oto_kilit_metin": "{dk} dakikadır işlem yok. Devam etmek için şifreni gir.",
  "ofis.kapali": "Kapalı",
- "ofis.n_dk": "{n} dk"
+ "ofis.n_dk": "{n} dk",
+ "ofis.durum_ana": "Ofis ağı açık · {n} çevrimiçi",
+ "ofis.durum_bagli": "Ofise bağlı"
 }

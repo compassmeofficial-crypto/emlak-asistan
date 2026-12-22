@@ -1567,5 +1567,7 @@
  "ofis.oto_kilit_alt": "Gdy odejdziesz od biurka, program zablokuje się po tym czasie; hasłem wrócisz tam, gdzie skończyłeś.",
  "ofis.oto_kilit_metin": "Brak aktywności od {dk} min. Wpisz hasło, aby kontynuować.",
  "ofis.kapali": "Wyłączona",
- "ofis.n_dk": "{n} min"
+ "ofis.n_dk": "{n} min",
+ "ofis.durum_ana": "Sieć aktywna · online: {n}",
+ "ofis.durum_bagli": "Połączono z biurem"
 }
