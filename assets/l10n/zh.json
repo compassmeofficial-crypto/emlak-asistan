@@ -1136,5 +1136,9 @@
  "kesif.harita": "在地图上统计 1 公里内的学校、医院、超市和交通",
  "kesif.kfe": "按省份比较房价指数及年度变化",
  "kesif.donusum": "计算城市更新中每户的份额与价值",
- "f.kesif": "探索卡：一键试用最强大的工具并查看进度"
+ "f.kesif": "探索卡：一键试用最强大的工具并查看进度",
+ "masaustu.calisma_alani": "工作区",
+ "masaustu.analiz": "分析",
+ "masaustu.harita": "地图",
+ "masaustu.profil_ayarlar": "个人资料与设置"
 }

@@ -1136,5 +1136,9 @@
  "kesif.harita": "Haritada mülkün 1 km çevresindeki okul, hastane, market ve ulaşımı say",
  "kesif.kfe": "İl il konut fiyat endeksi ve yıllık değişimi grafikte karşılaştır",
  "kesif.donusum": "Kentsel dönüşümde kat karşılığı daire başı payı ve değeri hesapla",
- "f.kesif": "Keşfet kartı: en güçlü araçları tek dokunuşla dene, ilerlemeni gör"
+ "f.kesif": "Keşfet kartı: en güçlü araçları tek dokunuşla dene, ilerlemeni gör",
+ "masaustu.calisma_alani": "Çalışma alanı",
+ "masaustu.analiz": "Analiz",
+ "masaustu.harita": "Harita",
+ "masaustu.profil_ayarlar": "Profil ve ayarlar"
 }

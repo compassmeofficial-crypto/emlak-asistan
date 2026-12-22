@@ -1136,5 +1136,9 @@
  "kesif.harita": "반경 1km의 학교·병원·마트·교통을 지도에서 집계",
  "kesif.kfe": "지역별 주택가격지수와 연간 변화를 비교",
  "kesif.donusum": "도시 재개발에서 세대별 지분과 가치 계산",
- "f.kesif": "탐색 카드: 가장 강력한 도구를 한 번에 체험"
+ "f.kesif": "탐색 카드: 가장 강력한 도구를 한 번에 체험",
+ "masaustu.calisma_alani": "작업 공간",
+ "masaustu.analiz": "분석",
+ "masaustu.harita": "지도",
+ "masaustu.profil_ayarlar": "프로필 및 설정"
 }

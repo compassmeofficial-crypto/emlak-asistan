@@ -27,6 +27,8 @@ dependencies:
   # Etkin aboneliği sorgulamak için (in_app_purchase'ın Android parçası, sürümü onunla gelir).
   in_app_purchase_android: any
   sqflite_common_ffi_web: ^0.4.3+1
+  # Windows sürümünde veritabanı (ffi_web zaten bunu getiriyor; Android'e yeni bir şey eklemez).
+  sqflite_common_ffi: any
   flutter_map: ^7.0.2
   flutter_local_notifications: ^19.0.0
   timezone: ^0.10.0

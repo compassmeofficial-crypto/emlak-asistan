@@ -1,0 +1,59 @@
+name: Windows
+
+# Yalnizca windows dalinda ya da elle calisir; telefon APK'sina ve diger dallara dokunmaz.
+on:
+  push:
+    branches: [windows]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - name: Windows proje dosyalarini uret
+        shell: bash
+        run: |
+          flutter create --org com.compasspro --platforms windows --project-name emlak_asistan .
+          rm -f test/widget_test.dart
+          # Pencere basligi, urun ve dosya adi: Compass Pro
+          sed -i 's/L"emlak_asistan"/L"Compass Pro"/' windows/runner/main.cpp
+          sed -i 's/set(BINARY_NAME "emlak_asistan")/set(BINARY_NAME "CompassPro")/' windows/CMakeLists.txt
+          sed -i 's/"emlak_asistan"/"Compass Pro"/g; s/emlak_asistan\.exe/CompassPro.exe/g' windows/runner/Runner.rc
+          grep -n "Compass" windows/runner/main.cpp windows/CMakeLists.txt | head
+          pip install --quiet pillow
+          python tool/win_ikon.py
+          # SQLite'in Windows kutuphanesi (sqlite3.dll) yalnizca bu derlemeye eklenir.
+          flutter pub add sqlite3_flutter_libs
+      - run: flutter pub get
+      - name: Windows surumunu derle
+        shell: bash
+        run: flutter build windows --release --dart-define=SURUM=${GITHUB_SHA::7}
+      - name: Zip
+        shell: pwsh
+        run: |
+          Get-ChildItem build/windows/x64/runner/Release | Select-Object Name, Length
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath CompassPro-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compasspro-windows
+          path: CompassPro-Windows.zip
+          retention-days: 14
+      - name: win-son dalina yaz
+        shell: bash
+        run: |
+          mkdir -p ../winout && cp CompassPro-Windows.zip ../winout/
+          cd ../winout
+          git init -q -b win-son
+          git config user.name "win-bot"; git config user.email "win-bot@users.noreply.github.com"
+          git add CompassPro-Windows.zip
+          git commit -q -m "WIN ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" win-son

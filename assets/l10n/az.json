@@ -1136,5 +1136,9 @@
  "kesif.harita": "1 km radiusda məktəb, xəstəxana, market və nəqliyyatı say",
  "kesif.kfe": "Vilayətlər üzrə mənzil qiymət indeksini müqayisə et",
  "kesif.donusum": "Şəhər yenilənməsində mənzil payını və dəyərini hesabla",
- "f.kesif": "Kəşf kartı: ən güclü alətləri bir toxunuşla sına"
+ "f.kesif": "Kəşf kartı: ən güclü alətləri bir toxunuşla sına",
+ "masaustu.calisma_alani": "İş sahəsi",
+ "masaustu.analiz": "Analiz",
+ "masaustu.harita": "Xəritə",
+ "masaustu.profil_ayarlar": "Profil və ayarlar"
 }

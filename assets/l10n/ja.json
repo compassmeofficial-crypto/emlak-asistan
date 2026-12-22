@@ -1136,5 +1136,9 @@
  "kesif.harita": "半径1kmの学校・病院・店・交通を地図で集計",
  "kesif.kfe": "県別の住宅価格指数と前年比をグラフで比較",
  "kesif.donusum": "都市再開発で住戸ごとの持分と価値を計算",
- "f.kesif": "発見カード：最強ツールをワンタップで試せる"
+ "f.kesif": "発見カード：最強ツールをワンタップで試せる",
+ "masaustu.calisma_alani": "ワークスペース",
+ "masaustu.analiz": "分析",
+ "masaustu.harita": "地図",
+ "masaustu.profil_ayarlar": "プロフィールと設定"
 }

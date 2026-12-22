@@ -25,12 +25,15 @@ import 'screens/tools_screen.dart';
 import 'services/billing.dart';
 import 'tema_modu.dart';
 import 'theme.dart';
+import 'masaustu/db_kur.dart';
+import 'masaustu/kabuk.dart';
 
 /// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
 const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  masaustuDbKur(); // yalnızca Windows'ta iş yapar
   await L.baslat();
   await TemaModu.baslat();
   await Bildirimler.baslat();
@@ -294,7 +297,8 @@ class _HomeShellState extends State<HomeShell> {
     );
     if (!mounted) return;
     if (_acilisKapak) setState(() => _acilisKapak = false);
-    if (sonuc == KarsilamaSonucu.turuBaslat) {
+    // Rehberli tur telefondaki alt menüye göre; masaüstünde karşılama sayfalarıyla yetinilir.
+    if (sonuc == KarsilamaSonucu.turuBaslat && !masaustuMu) {
       setState(() => _turAcik = true);
     } else {
       _turuKapat();
@@ -479,6 +483,13 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Windows: geniş ekranda soldaki menülü masaüstü iskeleti (telefonda hiç girilmez).
+    if (masaustuMu && MediaQuery.sizeOf(context).width >= 900) {
+      return Stack(children: [
+        MasaustuKabuk(index: _index, onSec: (i) => setState(() => _index = i), sayfalar: _pages),
+        if (_acilisKapak) const Positioned.fill(child: ColoredBox(color: Color(0xFF0B2347))),
+      ]);
+    }
     final iskelet = Scaffold(
       body: KitapCevirici(
         index: _index,

@@ -1136,5 +1136,9 @@
  "kesif.harita": "Schulen, Kliniken, Märkte und ÖPNV im Umkreis von 1 km zählen",
  "kesif.kfe": "Hauspreisindex und Jahresveränderung je Provinz vergleichen",
  "kesif.donusum": "Anteil und Wert je Wohnung bei Stadterneuerung berechnen",
- "f.kesif": "Entdecken-Karte: die stärksten Werkzeuge mit einem Tipp testen"
+ "f.kesif": "Entdecken-Karte: die stärksten Werkzeuge mit einem Tipp testen",
+ "masaustu.calisma_alani": "Arbeitsbereich",
+ "masaustu.analiz": "Analyse",
+ "masaustu.harita": "Karte",
+ "masaustu.profil_ayarlar": "Profil und Einstellungen"
 }

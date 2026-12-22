@@ -29,6 +29,8 @@ class BillingService extends ChangeNotifier {
   String? error;
 
   Future<void> init() async {
+    // Google Play ödemesi yalnızca Android'de; Windows'ta eklenti yok.
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     _sub = _iap.purchaseStream.listen(
       _onPurchases,
       onError: (Object e) {

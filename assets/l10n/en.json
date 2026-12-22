@@ -1136,5 +1136,9 @@
  "kesif.harita": "Count schools, hospitals, shops and transit within 1 km on the map",
  "kesif.kfe": "Compare the house price index and yearly change by province",
  "kesif.donusum": "Calculate each flat’s share and value in an urban renewal deal",
- "f.kesif": "Discover card: try the most powerful tools in one tap and track progress"
+ "f.kesif": "Discover card: try the most powerful tools in one tap and track progress",
+ "masaustu.calisma_alani": "Workspace",
+ "masaustu.analiz": "Analysis",
+ "masaustu.harita": "Map",
+ "masaustu.profil_ayarlar": "Profile and settings"
 }

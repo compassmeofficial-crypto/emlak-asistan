@@ -1136,5 +1136,9 @@
  "kesif.harita": "Policz szkoły, szpitale, sklepy i komunikację w promieniu 1 km",
  "kesif.kfe": "Porównaj indeks cen mieszkań według prowincji",
  "kesif.donusum": "Oblicz udział i wartość lokalu przy rewitalizacji",
- "f.kesif": "Karta Odkryj: wypróbuj najmocniejsze narzędzia jednym dotknięciem"
+ "f.kesif": "Karta Odkryj: wypróbuj najmocniejsze narzędzia jednym dotknięciem",
+ "masaustu.calisma_alani": "Obszar roboczy",
+ "masaustu.analiz": "Analiza",
+ "masaustu.harita": "Mapa",
+ "masaustu.profil_ayarlar": "Profil i ustawienia"
 }
