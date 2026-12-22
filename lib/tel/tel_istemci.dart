@@ -21,6 +21,7 @@ class TelIstemci extends ChangeNotifier {
   TelEsitleyici? _e;
   Timer? _saat, _gecikme;
   bool _calisiyor = false, _tekrar = false;
+  Completer<void>? _bitis;
 
   /// yok | bagli | cevrimdisi | yetkisiz
   String durum = 'yok';
@@ -178,18 +179,21 @@ class TelIstemci extends ChangeNotifier {
     if (!eslesti || _s == null || _e == null) return;
     if (_calisiyor) {
       _tekrar = true;
-      return;
+      return _bitis?.future;
     }
     _calisiyor = true;
+    final bitis = _bitis = Completer<void>();
     try {
       do {
         _tekrar = false;
         await _birTur();
       } while (_tekrar);
+    } catch (_) {
     } finally {
       _calisiyor = false;
       esitleniyor = false;
       notifyListeners();
+      bitis.complete();
     }
   }
 
