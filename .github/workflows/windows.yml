@@ -29,6 +29,9 @@ jobs:
           sed -i 's/set(BINARY_NAME "emlak_asistan")/set(BINARY_NAME "CompassPro")/' windows/CMakeLists.txt
           sed -i 's/"emlak_asistan"/"Compass Pro"/g; s/emlak_asistan\.exe/CompassPro.exe/g' windows/runner/Runner.rc
           grep -n "Compass" windows/runner/main.cpp windows/CMakeLists.txt | head
+          # Yeni Visual Studio, bildirim eklentisinin eski C++ coroutine basligini reddediyor.
+          sed -i '/^project(/a add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)' windows/CMakeLists.txt
+          grep -n SILENCE windows/CMakeLists.txt
           pip install --quiet pillow
           python tool/win_ikon.py
           # SQLite'in Windows kutuphanesi (sqlite3.dll) yalnizca bu derlemeye eklenir.
