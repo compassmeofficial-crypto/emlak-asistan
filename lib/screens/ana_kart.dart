@@ -613,8 +613,10 @@ class _KayanYaziState extends State<KayanYazi> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
+      // Ölçü, ekrandaki Text ile aynı stille alınır (varsayılan stil birleşir).
+      final stil = DefaultTextStyle.of(context).style.merge(widget.stil);
       final tp = TextPainter(
-        text: TextSpan(text: widget.metin, style: widget.stil),
+        text: TextSpan(text: widget.metin, style: stil),
         maxLines: 1,
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
@@ -633,7 +635,9 @@ class _KayanYaziState extends State<KayanYazi> with SingleTickerProviderStateMix
       return SizedBox(
         width: c.maxWidth,
         height: tp.height,
+        // Yalnızca yanlardan kırpılır; Ş'nin noktası, g'nin kuyruğu kesilmesin.
         child: ClipRect(
+          clipper: const _YatayKirpma(),
           child: AnimatedBuilder(
             animation: _c,
             builder: (context, child) => Stack(clipBehavior: Clip.none, children: [
@@ -645,4 +649,12 @@ class _KayanYaziState extends State<KayanYazi> with SingleTickerProviderStateMix
       );
     });
   }
+}
+
+class _YatayKirpma extends CustomClipper<Rect> {
+  const _YatayKirpma();
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, -size.height, size.width, size.height * 2);
+  @override
+  bool shouldReclip(_YatayKirpma old) => false;
 }
