@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Disattivato",
  "ofis.n_dk": "{n} min",
  "ofis.durum_ana": "Rete attiva · {n} online",
- "ofis.durum_bagli": "Collegato all’ufficio"
+ "ofis.durum_bagli": "Collegato all’ufficio",
+ "masaustu.canli_piyasa": "Mercato live",
+ "masaustu.guncellendi": "aggiornato alle {saat}",
+ "masaustu.ozet_randevu": "{n} appuntamenti",
+ "masaustu.ozet_ara": "Chiama {n} persone",
+ "masaustu.ozet_tahsil": "{n} incassi in scadenza",
+ "masaustu.ozet_yetki": "{n} incarichi in scadenza"
 }

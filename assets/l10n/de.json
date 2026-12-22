@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Aus",
  "ofis.n_dk": "{n} Min.",
  "ofis.durum_ana": "Büronetz aktiv · {n} online",
- "ofis.durum_bagli": "Mit Büro verbunden"
+ "ofis.durum_bagli": "Mit Büro verbunden",
+ "masaustu.canli_piyasa": "Live-Markt",
+ "masaustu.guncellendi": "aktualisiert {saat}",
+ "masaustu.ozet_randevu": "{n} Termine",
+ "masaustu.ozet_ara": "{n} Personen anrufen",
+ "masaustu.ozet_tahsil": "{n} Zahlungen bald fällig",
+ "masaustu.ozet_yetki": "{n} Aufträge laufen ab"
 }

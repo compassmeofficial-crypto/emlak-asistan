@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Off",
  "ofis.n_dk": "{n} min",
  "ofis.durum_ana": "Office network on · {n} online",
- "ofis.durum_bagli": "Connected to office"
+ "ofis.durum_bagli": "Connected to office",
+ "masaustu.canli_piyasa": "Live market",
+ "masaustu.guncellendi": "updated {saat}",
+ "masaustu.ozet_randevu": "{n} appointments",
+ "masaustu.ozet_ara": "Call {n} people",
+ "masaustu.ozet_tahsil": "{n} payments due soon",
+ "masaustu.ozet_yetki": "{n} listings expiring"
 }

@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Uit",
  "ofis.n_dk": "{n} min",
  "ofis.durum_ana": "Netwerk actief · {n} online",
- "ofis.durum_bagli": "Verbonden met kantoor"
+ "ofis.durum_bagli": "Verbonden met kantoor",
+ "masaustu.canli_piyasa": "Live markt",
+ "masaustu.guncellendi": "bijgewerkt {saat}",
+ "masaustu.ozet_randevu": "{n} afspraken",
+ "masaustu.ozet_ara": "{n} mensen bellen",
+ "masaustu.ozet_tahsil": "{n} betalingen binnenkort",
+ "masaustu.ozet_yetki": "{n} opdrachten verlopen"
 }

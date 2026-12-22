@@ -1569,5 +1569,11 @@
  "ofis.kapali": "끔",
  "ofis.n_dk": "{n}분",
  "ofis.durum_ana": "네트워크 켜짐 · {n}명 온라인",
- "ofis.durum_bagli": "사무실에 연결됨"
+ "ofis.durum_bagli": "사무실에 연결됨",
+ "masaustu.canli_piyasa": "실시간 시장",
+ "masaustu.guncellendi": "{saat} 업데이트",
+ "masaustu.ozet_randevu": "일정 {n}건",
+ "masaustu.ozet_ara": "{n}명에게 전화",
+ "masaustu.ozet_tahsil": "수금 임박 {n}건",
+ "masaustu.ozet_yetki": "위임 만료 {n}건"
 }

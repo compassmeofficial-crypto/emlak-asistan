@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Desactivado",
  "ofis.n_dk": "{n} min",
  "ofis.durum_ana": "Red activa · {n} en línea",
- "ofis.durum_bagli": "Conectado a la oficina"
+ "ofis.durum_bagli": "Conectado a la oficina",
+ "masaustu.canli_piyasa": "Mercado en vivo",
+ "masaustu.guncellendi": "actualizado {saat}",
+ "masaustu.ozet_randevu": "{n} citas",
+ "masaustu.ozet_ara": "Llamar a {n} personas",
+ "masaustu.ozet_tahsil": "{n} cobros próximos",
+ "masaustu.ozet_yetki": "{n} exclusivas vencen"
 }

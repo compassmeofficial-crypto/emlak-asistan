@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Mati",
  "ofis.n_dk": "{n} mnt",
  "ofis.durum_ana": "Jaringan aktif · {n} daring",
- "ofis.durum_bagli": "Terhubung ke kantor"
+ "ofis.durum_bagli": "Terhubung ke kantor",
+ "masaustu.canli_piyasa": "Pasar langsung",
+ "masaustu.guncellendi": "diperbarui {saat}",
+ "masaustu.ozet_randevu": "{n} janji",
+ "masaustu.ozet_ara": "Telepon {n} orang",
+ "masaustu.ozet_tahsil": "{n} penagihan segera",
+ "masaustu.ozet_yetki": "{n} kuasa berakhir"
 }

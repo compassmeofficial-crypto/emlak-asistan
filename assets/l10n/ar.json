@@ -1569,5 +1569,11 @@
  "ofis.kapali": "متوقف",
  "ofis.n_dk": "{n} د",
  "ofis.durum_ana": "الشبكة تعمل · {n} متصلون",
- "ofis.durum_bagli": "متصل بالمكتب"
+ "ofis.durum_bagli": "متصل بالمكتب",
+ "masaustu.canli_piyasa": "السوق المباشر",
+ "masaustu.guncellendi": "حُدّث {saat}",
+ "masaustu.ozet_randevu": "{n} مواعيد",
+ "masaustu.ozet_ara": "اتصل بـ {n} أشخاص",
+ "masaustu.ozet_tahsil": "{n} تحصيلات قريبة",
+ "masaustu.ozet_yetki": "{n} تفاويض تنتهي"
 }

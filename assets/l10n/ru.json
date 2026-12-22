@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Выкл.",
  "ofis.n_dk": "{n} мин",
  "ofis.durum_ana": "Сеть активна · в сети: {n}",
- "ofis.durum_bagli": "Подключено к офису"
+ "ofis.durum_bagli": "Подключено к офису",
+ "masaustu.canli_piyasa": "Рынок онлайн",
+ "masaustu.guncellendi": "обновлено в {saat}",
+ "masaustu.ozet_randevu": "Встреч: {n}",
+ "masaustu.ozet_ara": "Позвонить: {n}",
+ "masaustu.ozet_tahsil": "Скоро поступлений: {n}",
+ "masaustu.ozet_yetki": "Истекает договоров: {n}"
 }

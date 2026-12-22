@@ -1569,5 +1569,11 @@
  "ofis.kapali": "オフ",
  "ofis.n_dk": "{n}分",
  "ofis.durum_ana": "ネットワーク稼働中 · {n}人オンライン",
- "ofis.durum_bagli": "オフィスに接続中"
+ "ofis.durum_bagli": "オフィスに接続中",
+ "masaustu.canli_piyasa": "ライブ相場",
+ "masaustu.guncellendi": "{saat} 更新",
+ "masaustu.ozet_randevu": "予定 {n} 件",
+ "masaustu.ozet_ara": "{n} 人に電話",
+ "masaustu.ozet_tahsil": "入金予定 {n} 件",
+ "masaustu.ozet_yetki": "{n} 件の媒介期限"
 }

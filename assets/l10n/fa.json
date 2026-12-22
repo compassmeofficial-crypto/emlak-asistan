@@ -1569,5 +1569,11 @@
  "ofis.kapali": "خاموش",
  "ofis.n_dk": "{n} دقیقه",
  "ofis.durum_ana": "شبکه فعال · {n} آنلاین",
- "ofis.durum_bagli": "متصل به دفتر"
+ "ofis.durum_bagli": "متصل به دفتر",
+ "masaustu.canli_piyasa": "بازار زنده",
+ "masaustu.guncellendi": "به‌روزرسانی {saat}",
+ "masaustu.ozet_randevu": "{n} قرار",
+ "masaustu.ozet_ara": "تماس با {n} نفر",
+ "masaustu.ozet_tahsil": "{n} وصول نزدیک",
+ "masaustu.ozet_yetki": "{n} قرارداد رو به پایان"
 }

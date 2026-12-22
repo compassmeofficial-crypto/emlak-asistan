@@ -130,10 +130,12 @@ class _KarsilamaState extends State<_Karsilama> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (s.modul('kur_paneli')) ...[
-                  const KurPaneli(),
+                  const _CanliBaslik(),
                   const SizedBox(height: 8),
-                  SolukYazi(L.t('masaustu.kur_kaynagi'), boyut: 11.5, renk: MR.altin),
+                  const KurPaneli(),
+                  const SizedBox(height: 12),
                 ],
+                _GununOzeti(s: s),
               ],
             ),
           ),
@@ -1029,4 +1031,108 @@ class AnalogSaat extends CustomPainter {
 
   @override
   bool shouldRepaint(AnalogSaat o) => o.an.second != an.second || o.an.minute != an.minute;
+}
+
+/// Kur şeridinin üstünde: yanıp sönen yeşil nokta, son güncelleme saati ve kaynak.
+class _CanliBaslik extends StatefulWidget {
+  const _CanliBaslik();
+  @override
+  State<_CanliBaslik> createState() => _CanliBaslikState();
+}
+
+class _CanliBaslikState extends State<_CanliBaslik> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: Doviz.surum,
+      builder: (context, _, _) {
+        final z = Doviz.anlikZaman;
+        return Row(children: [
+          FadeTransition(
+            opacity: Tween(begin: 0.35, end: 1.0).animate(_a),
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: MR.yesil,
+                boxShadow: [BoxShadow(color: MR.yesil, blurRadius: 6)],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            [
+              L.t('masaustu.canli_piyasa').toUpperCase(),
+              if (z != null) L.t('masaustu.guncellendi', {'saat': DateFormat.Hm(L.intlYerel).format(z)}),
+            ].join(' · '),
+            style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              L.t('masaustu.kur_kaynagi'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: const TextStyle(color: MR.soluk, fontSize: 11),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+}
+
+/// Kur şeridinin altında günün özeti: her çip ilgili sayfayı açar.
+class _GununOzeti extends StatelessWidget {
+  const _GununOzeti({required this.s});
+  final AppState s;
+  @override
+  Widget build(BuildContext context) {
+    final simdi = DateTime.now();
+    final randevu = s.randevular.where((r) => Randevu.ayniGun(r.baslangic, simdi) && !r.yapildi).length;
+    final ara = s.takipEdilecekler(simdi).length;
+    final tahsil = Komisyon(s).alacaklar
+        .where((m) => m.komisyonVade != null && m.komisyonVade!.difference(simdi).inDays <= 7)
+        .length;
+    final yetki = s.mulkler
+        .where((m) => !m.kapandi && m.yetkiBitis != null && m.yetkiBitis!.difference(simdi).inDays <= 30)
+        .length;
+    Widget cip(IconData ikon, Color renk, String metin, int sayfa) => Material(
+      color: Colors.white.withValues(alpha: 0.05),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(999),
+        side: BorderSide(color: renk.withValues(alpha: 0.35)),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: () => MasaustuKabuk.git(context, sayfa),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(ikon, size: 15, color: renk),
+            const SizedBox(width: 6),
+            Text(metin, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
+    return Wrap(spacing: 6, runSpacing: 6, children: [
+      cip(Icons.event_rounded, MR.mavi, L.t('masaustu.ozet_randevu', {'n': randevu}), MS.ajanda),
+      cip(Icons.phone_in_talk_rounded, MR.mor, L.t('masaustu.ozet_ara', {'n': ara}), MS.musteriler),
+      if (AgMotor.ornek.yetkili('gelir'))
+        cip(Icons.payments_rounded, MR.altin, L.t('masaustu.ozet_tahsil', {'n': tahsil}), MS.gelir),
+      cip(Icons.hourglass_bottom_rounded, MR.kirmizi, L.t('masaustu.ozet_yetki', {'n': yetki}), MS.portfoy),
+    ]);
+  }
 }

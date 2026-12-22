@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Вимк.",
  "ofis.n_dk": "{n} хв",
  "ofis.durum_ana": "Мережа активна · у мережі: {n}",
- "ofis.durum_bagli": "Під’єднано до офісу"
+ "ofis.durum_bagli": "Під’єднано до офісу",
+ "masaustu.canli_piyasa": "Ринок наживо",
+ "masaustu.guncellendi": "оновлено о {saat}",
+ "masaustu.ozet_randevu": "Зустрічей: {n}",
+ "masaustu.ozet_ara": "Зателефонувати: {n}",
+ "masaustu.ozet_tahsil": "Скоро надходжень: {n}",
+ "masaustu.ozet_yetki": "Спливає договорів: {n}"
 }

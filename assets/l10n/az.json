@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Söndürülüb",
  "ofis.n_dk": "{n} dəq",
  "ofis.durum_ana": "Ofis şəbəkəsi açıqdır · {n} onlayn",
- "ofis.durum_bagli": "Ofisə qoşulub"
+ "ofis.durum_bagli": "Ofisə qoşulub",
+ "masaustu.canli_piyasa": "Canlı bazar",
+ "masaustu.guncellendi": "{saat}-da yeniləndi",
+ "masaustu.ozet_randevu": "{n} görüş",
+ "masaustu.ozet_ara": "{n} nəfərə zəng et",
+ "masaustu.ozet_tahsil": "{n} ödəniş yaxınlaşır",
+ "masaustu.ozet_yetki": "{n} icazə bitir"
 }

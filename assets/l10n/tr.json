@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Kapalı",
  "ofis.n_dk": "{n} dk",
  "ofis.durum_ana": "Ofis ağı açık · {n} çevrimiçi",
- "ofis.durum_bagli": "Ofise bağlı"
+ "ofis.durum_bagli": "Ofise bağlı",
+ "masaustu.canli_piyasa": "Canlı piyasa",
+ "masaustu.guncellendi": "{saat}'te güncellendi",
+ "masaustu.ozet_randevu": "{n} randevu",
+ "masaustu.ozet_ara": "{n} kişiyi ara",
+ "masaustu.ozet_tahsil": "{n} tahsilat yakın",
+ "masaustu.ozet_yetki": "{n} yetki bitiyor"
 }

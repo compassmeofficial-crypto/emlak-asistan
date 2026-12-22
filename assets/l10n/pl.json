@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Wyłączona",
  "ofis.n_dk": "{n} min",
  "ofis.durum_ana": "Sieć aktywna · online: {n}",
- "ofis.durum_bagli": "Połączono z biurem"
+ "ofis.durum_bagli": "Połączono z biurem",
+ "masaustu.canli_piyasa": "Rynek na żywo",
+ "masaustu.guncellendi": "aktualizacja {saat}",
+ "masaustu.ozet_randevu": "Spotkania: {n}",
+ "masaustu.ozet_ara": "Zadzwoń do: {n}",
+ "masaustu.ozet_tahsil": "Wkrótce wpłaty: {n}",
+ "masaustu.ozet_yetki": "Wygasa umów: {n}"
 }

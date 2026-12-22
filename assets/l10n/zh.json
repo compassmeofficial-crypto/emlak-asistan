@@ -1569,5 +1569,11 @@
  "ofis.kapali": "关闭",
  "ofis.n_dk": "{n} 分钟",
  "ofis.durum_ana": "网络已开启 · {n} 人在线",
- "ofis.durum_bagli": "已连接办公室"
+ "ofis.durum_bagli": "已连接办公室",
+ "masaustu.canli_piyasa": "实时行情",
+ "masaustu.guncellendi": "{saat} 更新",
+ "masaustu.ozet_randevu": "{n} 个预约",
+ "masaustu.ozet_ara": "联系 {n} 人",
+ "masaustu.ozet_tahsil": "{n} 笔收款临近",
+ "masaustu.ozet_yetki": "{n} 个委托即将到期"
 }

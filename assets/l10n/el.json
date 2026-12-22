@@ -1569,5 +1569,11 @@
  "ofis.kapali": "Ανενεργό",
  "ofis.n_dk": "{n} λεπ.",
  "ofis.durum_ana": "Δίκτυο ενεργό · {n} συνδεδεμένοι",
- "ofis.durum_bagli": "Συνδεδεμένο στο γραφείο"
+ "ofis.durum_bagli": "Συνδεδεμένο στο γραφείο",
+ "masaustu.canli_piyasa": "Ζωντανή αγορά",
+ "masaustu.guncellendi": "ενημέρωση {saat}",
+ "masaustu.ozet_randevu": "{n} ραντεβού",
+ "masaustu.ozet_ara": "Κλήση σε {n} άτομα",
+ "masaustu.ozet_tahsil": "{n} εισπράξεις πλησιάζουν",
+ "masaustu.ozet_yetki": "{n} εντολές λήγουν"
 }

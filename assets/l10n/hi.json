@@ -1569,5 +1569,11 @@
  "ofis.kapali": "बंद",
  "ofis.n_dk": "{n} मि.",
  "ofis.durum_ana": "नेटवर्क चालू · {n} ऑनलाइन",
- "ofis.durum_bagli": "ऑफ़िस से जुड़ा"
+ "ofis.durum_bagli": "ऑफ़िस से जुड़ा",
+ "masaustu.canli_piyasa": "लाइव बाज़ार",
+ "masaustu.guncellendi": "{saat} पर अपडेट",
+ "masaustu.ozet_randevu": "{n} अपॉइंटमेंट",
+ "masaustu.ozet_ara": "{n} लोगों को कॉल करें",
+ "masaustu.ozet_tahsil": "{n} भुगतान नज़दीक",
+ "masaustu.ozet_yetki": "{n} अनुबंध समाप्त हो रहे"
 }
