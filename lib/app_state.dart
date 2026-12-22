@@ -341,10 +341,13 @@ class AppState extends ChangeNotifier {
     final out = <MatchResult>[];
     final ts = taleplerOf(musteriId);
     for (final m in mulkler) {
+      // Müşterinin birden çok talebi aynı mülke uyarsa mülk bir kez, en iyi puanla listelenir.
+      MatchResult? enIyi;
       for (final t in ts) {
         final r = Eslestirme.match(m, t);
-        if (r != null) out.add(r);
+        if (r != null && (enIyi == null || r.score > enIyi.score)) enIyi = r;
       }
+      if (enIyi != null) out.add(enIyi);
     }
     out.sort((a, b) => b.score.compareTo(a.score));
     return out;

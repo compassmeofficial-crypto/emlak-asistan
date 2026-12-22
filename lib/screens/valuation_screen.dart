@@ -79,9 +79,9 @@ class _ValuationScreenState extends State<ValuationScreen> {
 
   SubjectProperty _subject() => SubjectProperty(
         areaM2: parseNum(_m2.text) ?? 0,
-        buildingAge: int.tryParse(_yas.text.trim()),
-        floor: int.tryParse(_kat.text.trim()),
-        totalFloors: int.tryParse(_toplamKat.text.trim()),
+        buildingAge: int.tryParse(latinRakam(_yas.text.trim())),
+        floor: int.tryParse(latinRakam(_kat.text.trim())),
+        totalFloors: int.tryParse(latinRakam(_toplamKat.text.trim())),
         hasElevator: triToBool(_asansor),
         hasParking: triToBool(_otopark),
       );
@@ -155,10 +155,10 @@ class _ValuationScreenState extends State<ValuationScreen> {
                     areaM2: a,
                     price: p,
                     distanceKm: parseNum(km.text) ?? 0,
-                    ageDays: int.tryParse(gun.text.trim()) ?? 0,
-                    buildingAge: int.tryParse(yas.text.trim()),
-                    floor: int.tryParse(kat.text.trim()),
-                    totalFloors: int.tryParse(toplam.text.trim()),
+                    ageDays: int.tryParse(latinRakam(gun.text.trim())) ?? 0,
+                    buildingAge: int.tryParse(latinRakam(yas.text.trim())),
+                    floor: int.tryParse(latinRakam(kat.text.trim())),
+                    totalFloors: int.tryParse(latinRakam(toplam.text.trim())),
                     hasElevator: triToBool(asansor),
                     hasParking: triToBool(otopark),
                   ),

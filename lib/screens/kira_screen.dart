@@ -49,11 +49,15 @@ class _KiraScreenState extends State<KiraScreen> {
       geciken += k.gecikenTutar(simdi);
       depozito += k.depozito;
     }
+    // Süresi bitmiş sözleşmeler de listede kalır (sona); yoksa açılamaz, kalan borcu görünmez.
     final liste = [
-      for (final k in aktif)
+      for (final k in s.kiralar)
         if (!_sadeceGeciken || k.gecikenAylar(simdi).isNotEmpty) k,
-    ]..sort((a, b) => b.gecikenAylar(simdi).length.compareTo(a.gecikenAylar(simdi).length));
-    final gecikenSayi = aktif.where((k) => k.gecikenAylar(simdi).isNotEmpty).length;
+    ]..sort((a, b) {
+      final g = b.gecikenAylar(simdi).length.compareTo(a.gecikenAylar(simdi).length);
+      return g != 0 ? g : (b.aktif(simdi) ? 1 : 0).compareTo(a.aktif(simdi) ? 1 : 0);
+    });
+    final gecikenSayi = s.kiralar.where((k) => k.gecikenAylar(simdi).isNotEmpty).length;
     return Scaffold(
       appBar: AppBar(title: Text(L.t('kira.baslik'))),
       floatingActionButton: FloatingActionButton.extended(
@@ -190,7 +194,6 @@ class KiraDetay extends StatelessWidget {
     final m = s.mulkById(k.mulkId);
     final tufe = Tufe.son;
     final gec = k.gecikenAylar(simdi);
-    final yil = simdi.year;
     return Scaffold(
       appBar: AppBar(
         title: Text(k.kiraciAd),
@@ -248,27 +251,30 @@ class KiraDetay extends StatelessWidget {
                 ],
               ),
             ),
-          SectionTitle(L.t('kira.odemeler_yil', {'yil': yil})),
-          Text(L.t('kira.ay_ipucu'), style: TextStyle(fontSize: 12, color: Renk.soluk)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var a = 1; a <= 12; a++)
-                if (k.kapsar(yil, a))
-                  FilterChip(
-                    label: Text(DateFormat.MMM(L.intlYerel).format(DateTime(yil, a))),
-                    selected: k.odendi(yil, a),
-                    selectedColor: const Color(0xFFDDF5EA),
-                    side:
-                        !k.odendi(yil, a) && gec.any((g) => g.year == yil && g.month == a)
-                            ? BorderSide(color: Renk.kirmizi)
-                            : null,
-                    onSelected: (v) => s.kiraOdemesi(k, yil, a, v),
-                  ),
-            ],
-          ),
+          // Bu yıl ve önceki yıllar: yıl dönünce geçen yıldan kalan gecikmeler de işaretlenebilsin.
+          for (var yil = simdi.year; yil >= k.baslangic.year && yil > simdi.year - 5; yil--) ...[
+            SectionTitle(L.t('kira.odemeler_yil', {'yil': yil})),
+            if (yil == simdi.year) Text(L.t('kira.ay_ipucu'), style: TextStyle(fontSize: 12, color: Renk.soluk)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var a = 1; a <= 12; a++)
+                  if (k.kapsar(yil, a))
+                    FilterChip(
+                      label: Text(DateFormat.MMM(L.intlYerel).format(DateTime(yil, a))),
+                      selected: k.odendi(yil, a),
+                      selectedColor: const Color(0xFFDDF5EA),
+                      side:
+                          !k.odendi(yil, a) && gec.any((g) => g.year == yil && g.month == a)
+                              ? BorderSide(color: Renk.kirmizi)
+                              : null,
+                      onSelected: (v) => s.kiraOdemesi(k, yil, a, v),
+                    ),
+              ],
+            ),
+          ],
           const SizedBox(height: 20),
           FilledButton.icon(
             onPressed:

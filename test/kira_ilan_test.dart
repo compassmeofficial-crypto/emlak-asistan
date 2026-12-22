@@ -120,6 +120,15 @@ Asansör: Yok''');
       expect(b.baslik, "Çankaya'da kiralık ofis katı");
     });
 
+    test('m² işareti ve metindeki "arsa payı" türü bozmaz', () {
+      final b = IlanAyikla.coz('''Göztepe'de satılık 3+1 daire
+135 m² · 9.750.000 TL
+Arsa payı tapuda ayrılmış, bağımsız salon''');
+      expect(b.m2, 135);
+      expect(b.tur, 'daire');
+      expect(b.islem, 'satilik');
+    });
+
     test('boş metin hiçbir alanı doldurmaz', () {
       expect(IlanAyikla.coz('merhaba').dolu, 0);
     });

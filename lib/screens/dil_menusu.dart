@@ -30,9 +30,15 @@ class DilDugmesi extends StatelessWidget {
                 children: [
                   _DilRozeti(kod: su.kod, secili: true, boyut: 26),
                   const SizedBox(width: 8),
-                  Text(su.yerelAd,
-                      style: TextStyle(
-                          color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 14)),
+                  // Dar telefonda uzun dil adı ("Bahasa Indonesia") üst satırı taşırmasın.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width < 400 ? 104 : 200),
+                    child: Text(su.yerelAd,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: Renk.lacivert, fontWeight: FontWeight.w700, fontSize: 14)),
+                  ),
                   const SizedBox(width: 2),
                   Icon(Icons.expand_more_rounded, size: 20, color: Renk.lacivert),
                 ],

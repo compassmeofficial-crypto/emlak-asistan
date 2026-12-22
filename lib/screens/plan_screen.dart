@@ -474,7 +474,7 @@ class _RandevuFormuState extends State<RandevuFormu> {
               value: _sure,
               decoration: InputDecoration(labelText: L.t('plan.sure'), border: OutlineInputBorder()),
               items: [
-                for (final d in _sureler)
+                for (final d in {..._sureler, _sure}.toList()..sort())
                   DropdownMenuItem(
                       value: d,
                       child: Text(d < 60 ? L.t('plan.n_dk', {'n': d}) : (d % 60 == 0 ? L.t('plan.n_saat', {'n': d ~/ 60}) : L.t('plan.n_saat_dk', {'s': d ~/ 60, 'd': d % 60})))),
@@ -513,7 +513,8 @@ class _RandevuFormuState extends State<RandevuFormu> {
               decoration: InputDecoration(labelText: L.t('plan.mulk'), border: OutlineInputBorder()),
               items: [
                 DropdownMenuItem<int?>(value: null, child: Text(L.t('plan.secilmedi'))),
-                for (final m in s.mulkler.where((m) => !m.kapandi))
+                // Satılmış mülke bağlı randevu (ör. tapu) düzenlenirken mülk seçili kalsın.
+                for (final m in s.mulkler.where((m) => !m.kapandi || m.id == _mulk))
                   DropdownMenuItem<int?>(value: m.id, child: Text(m.baslik, overflow: TextOverflow.ellipsis)),
               ],
               onChanged: (v) => setState(() => _mulk = v),

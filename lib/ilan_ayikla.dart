@@ -62,7 +62,7 @@ class IlanAyikla {
     final brut =
         _bul(k, r'(?:m²|m2|metrekare)\s*\(?\s*brüt\s*\)?' + ay + r'(\d{1,6})') ??
         _bul(k, r'brüt\s*(?:m²|m2|metrekare|alan)?' + ay + r'(\d{1,6})') ??
-        _bul(k, r'(\d{2,6})\s*(?:m²|m2)\b');
+        _bul(k, r'(\d{2,6})\s*(?:m²|m2(?![0-9a-zçğıöşü]))');
     if (brut != null) b.m2 = double.tryParse(brut);
 
     final oda =
@@ -102,7 +102,16 @@ class IlanAyikla {
     } else if (RegExp(r'satılık').hasMatch(k)) {
       b.islem = 'satilik';
     }
-    final tip = _bul(k, r'(?:emlak\s*tipi|konut\s*tipi|kategori)' + ay + r'([^\n]+)') ?? k;
+    // Etiket yoksa yalnızca başlık satırlarına bakılır: ilan metnindeki "arsa payı", "bağımsız salon"
+    // gibi ifadeler türü yanlış belirlemesin.
+    final tip =
+        _bul(k, r'(?:emlak\s*tipi|konut\s*tipi|kategori)' + ay + r'([^\n]+)') ??
+        k
+            .split('\n')
+            .where((x) => x.trim().isNotEmpty)
+            .take(3)
+            .join(' ')
+            .replaceAll(RegExp(r'arsa\s*payı|bağımsız|bağlantı'), '');
     const turler = [
       ('villa', 'villa'),
       ('müstakil', 'mustakil'),
@@ -123,7 +132,7 @@ class IlanAyikla {
       ('rezidans', 'daire'),
     ];
     for (final (a, t) in turler) {
-      if (tip.contains(a)) {
+      if (RegExp('(?<![a-zçğıöşü])$a').hasMatch(tip)) {
         b.tur = t;
         break;
       }

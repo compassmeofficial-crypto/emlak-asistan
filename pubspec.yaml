@@ -34,6 +34,8 @@ dependencies:
   gal: '>=2.1.0 <3.0.0'
   # Telefonda bilgisayardaki eşleştirme karekodunu okumak için (kamera).
   mobile_scanner: 7.4.4
+  # Eşitleme parmak izi (sha256) için; zaten dolaylı olarak geliyor.
+  crypto: any
 
 dev_dependencies:
   flutter_test:

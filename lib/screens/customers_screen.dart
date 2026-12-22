@@ -650,7 +650,7 @@ class _TalepFormScreenState extends State<TalepFormScreen> {
       ..butceMin = parseNum(_min.text)
       ..butceMax = parseNum(_max.text)
       ..ilce = _ilce.text.trim()
-      ..odaMin = int.tryParse(_oda.text.trim()) ?? 0
+      ..odaMin = int.tryParse(latinRakam(_oda.text.trim())) ?? 0
       ..m2Min = parseNum(_m2.text) ?? 0
       ..notlar = _notlar.text.trim();
     await context.read<AppState>().saveTalep(_t);

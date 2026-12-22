@@ -962,9 +962,9 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       ..ada = _ada.text.trim()
       ..parsel = _parsel.text.trim()
       ..m2 = parseNum(_m2.text) ?? 0
-      ..oda = int.tryParse(_oda.text.trim()) ?? 0
-      ..kat = int.tryParse(_kat.text.trim()) ?? 0
-      ..toplamKat = int.tryParse(_toplamKat.text.trim())
+      ..oda = int.tryParse(latinRakam(_oda.text.trim())) ?? 0
+      ..kat = int.tryParse(latinRakam(_kat.text.trim())) ?? 0
+      ..toplamKat = int.tryParse(latinRakam(_toplamKat.text.trim()))
       ..binaYasi = int.tryParse(latinRakam(_yas.text.trim())) ?? 0
       ..fiyat = parseNum(_fiyat.text) ?? 0
       ..enlem = koord?.lat
