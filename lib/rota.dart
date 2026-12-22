@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'kesif.dart';
 
 import 'app_state.dart';
 import 'cevre_analizi.dart' show CevreAnalizi;
@@ -72,6 +75,7 @@ class Rota {
       snack(context, L.t('rota.bos'));
       return;
     }
+    unawaited(kesifIsaretle(s, 'rota'));
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,

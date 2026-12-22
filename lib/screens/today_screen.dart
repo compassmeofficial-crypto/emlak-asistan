@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../app_state.dart';
 import '../geri_bildirim.dart';
 import '../hizli_islem.dart';
+import '../kesif.dart';
 import '../kisayollar.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -87,6 +88,7 @@ class TodayScreen extends StatelessWidget {
                   context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
               ),
             ),
+            const KesifKarti(),
             const KisayolIzgarasi(),
             const SizedBox(height: 8),
             KeyedSubtree(

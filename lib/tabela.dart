@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'kesif.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -134,6 +135,7 @@ class Tabela {
           imza: !s.isPro,
         );
         await PdfService.shareBytes(b, '${L.p('tabela.baslik')} ${m.baslik}', text: L.p('tabela.baslik'));
+        await kesifIsaretle(s, 'tabela');
       });
     } catch (e) {
       if (context.mounted) snack(context, L.t('portfolio.pdf_olusturulamadi', {'hata': e}));

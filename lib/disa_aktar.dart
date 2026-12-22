@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'kesif.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -75,5 +76,6 @@ class DisaAktar {
       XFile(mulk.path, mimeType: 'text/csv'),
       XFile(musteri.path, mimeType: 'text/csv'),
     ], text: L.t('aktar.buton'));
+    await kesifIsaretle(s, 'excel');
   }
 }

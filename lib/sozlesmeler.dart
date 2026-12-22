@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'kesif.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -197,6 +198,7 @@ class _SozlesmeEkraniState extends State<SozlesmeEkrani> {
         final b = await _bytes(s);
         await PdfService.shareBytes(b, '${sozlesmeAdi(_t, pdf: true)} ${widget.mulk.baslik}',
             text: sozlesmeAdi(_t, pdf: true));
+        await kesifIsaretle(s, 'sozlesme');
       });
     } catch (e) {
       if (mounted) snack(context, L.t('portfolio.pdf_olusturulamadi', {'hata': e}));

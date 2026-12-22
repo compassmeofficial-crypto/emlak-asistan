@@ -16,6 +16,9 @@ import 'gokyuzu.dart';
 const _altinAcik = Color(0xFFFBE9B0);
 const _altin = Color(0xFFD8AE55);
 
+/// Selam ve tarih satırlarının sağında amblem için bırakılan boşluk.
+const double _amblemPayi = kEmblemSagBosluk + kEmblemGenislik / 2 - 14 - 6;
+
 /// Web demosunda `?saat=13` ile gündüz/gece görünümü denenebilir; telefonda hep gerçek saat.
 DateTime _varsayilanSimdi() {
   final n = DateTime.now();
@@ -130,10 +133,16 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 14, 16),
+            // Amblem fiziksel olarak sağda durur; sağdan sola dillerde de (Arapça, Farsça) yazılar solda
+            // kalır ve amblemin altına taşmaz.
             child: Column(
+        textDirection: TextDirection.ltr,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Padding(
+            padding: const EdgeInsets.only(right: _amblemPayi),
+            child: Row(
+            textDirection: TextDirection.ltr,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Profil resmi (altın çerçeveli) selamın solunda; yazılar sağında kalır, resmi örtmez.
@@ -150,6 +159,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
               ],
               Expanded(
                 child: Column(
+                  textDirection: TextDirection.ltr,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(widget.selam,
@@ -167,6 +177,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                 ),
               ),
             ],
+          ),
           ),
           const SizedBox(height: 14),
           // Güneş ve emblem fiziksel olarak sağda durur; sağdan sola dillerde de saat solda kalır.
@@ -202,7 +213,10 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
           ),
           ),
           const SizedBox(height: 8),
-          Row(
+          Padding(
+            padding: const EdgeInsets.only(right: _amblemPayi),
+            child: Row(
+            textDirection: TextDirection.ltr,
             children: [
               Container(width: 28, height: 2, color: _altin),
               const SizedBox(width: 10),
@@ -220,6 +234,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                 ),
               ),
             ],
+          ),
           ),
           const SizedBox(height: 14),
           if (widget.kurPaneli) ...[

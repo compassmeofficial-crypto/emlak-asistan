@@ -24,6 +24,7 @@ import '../theme.dart';
 import '../ui.dart';
 import '../services/pdf_service.dart';
 import '../widgets.dart';
+import '../kesif.dart';
 import 'customers_screen.dart';
 import 'fiyat_konum_karti.dart';
 import 'paywall.dart';
@@ -535,6 +536,14 @@ class MulkDetailScreen extends StatelessWidget {
       ),
       body: TabBarView(children: [
         ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          Builder(
+            builder: (c) => IpucuSeridi(
+              id: 'mulk_islemler',
+              metin: L.t('ipucu.mulk'),
+              eylem: L.t('ipucu.goster'),
+              onEylem: () => DefaultTabController.of(c).animateTo(2),
+            ),
+          ),
           Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             decoration: BoxDecoration(
