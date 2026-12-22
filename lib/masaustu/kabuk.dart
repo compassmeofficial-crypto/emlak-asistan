@@ -700,7 +700,7 @@ class _ProfilKarti extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Ink(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               gradient: const LinearGradient(
@@ -710,31 +710,34 @@ class _ProfilKarti extends StatelessWidget {
               ),
               border: Border.all(color: const Color(0x59E9B94E)),
             ),
-            child: Row(children: [
+            child: Column(children: [
               Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(shape: BoxShape.circle, gradient: MR.altinGradyan),
-                child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 42),
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: MR.altinGradyan,
+                  boxShadow: [BoxShadow(color: Color(0x40E9B94E), blurRadius: 16)],
+                ),
+                child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 78),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(
-                    s.adSoyad.isEmpty ? L.t('ana_kart.profil') : s.adSoyad,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
-                  ),
-                  if (alt.isNotEmpty)
-                    Text(
-                      alt,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: MR.altinAcik, fontSize: 11.5, fontWeight: FontWeight.w600),
-                    ),
-                ]),
+              const SizedBox(height: 10),
+              Text(
+                s.adSoyad.isEmpty ? L.t('ana_kart.profil') : s.adSoyad,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontFamily: Yazi.serif, color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
               ),
-              const Icon(Icons.chevron_right_rounded, color: MR.soluk, size: 18),
+              if (alt.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  alt,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: MR.altinAcik, fontSize: 11.5, fontWeight: FontWeight.w600),
+                ),
+              ],
             ]),
           ),
         ),
