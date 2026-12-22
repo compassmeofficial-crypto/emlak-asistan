@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "bulunamadı",
  "ilan.kontrol": "Bilgiler forma aktarılır; kaydetmeden önce kontrol et.",
  "ilan.forma_aktar": "Forma aktar",
- "ilan.aktarildi": "{n} alan dolduruldu. Kaydetmeden önce kontrol et."
+ "ilan.aktarildi": "{n} alan dolduruldu. Kaydetmeden önce kontrol et.",
+ "gelir.tahmini_bekleyen": "Tahmini bekleyen",
+ "gelir.tahmini_alt": "Komisyon girilmedi, oranla hesaplandı"
 }

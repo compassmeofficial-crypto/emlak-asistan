@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "nie znaleziono",
  "ilan.kontrol": "Dane trafią do formularza; sprawdź je przed zapisaniem.",
  "ilan.forma_aktar": "Wypełnij formularz",
- "ilan.aktarildi": "Wypełniono pól: {n}. Sprawdź przed zapisaniem."
+ "ilan.aktarildi": "Wypełniono pól: {n}. Sprawdź przed zapisaniem.",
+ "gelir.tahmini_bekleyen": "Szacowane oczekujące",
+ "gelir.tahmini_alt": "Prowizji nie wpisano, oszacowano wg stawki"
 }

@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "未找到",
  "ilan.kontrol": "信息会填入表单，保存前请检查。",
  "ilan.forma_aktar": "填入表单",
- "ilan.aktarildi": "已填写{n}项，保存前请检查。"
+ "ilan.aktarildi": "已填写{n}项，保存前请检查。",
+ "gelir.tahmini_bekleyen": "预计待收",
+ "gelir.tahmini_alt": "未填佣金，按比例估算"
 }

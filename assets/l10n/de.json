@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "nicht gefunden",
  "ilan.kontrol": "Die Angaben kommen ins Formular; prüfe sie vor dem Speichern.",
  "ilan.forma_aktar": "Ins Formular übernehmen",
- "ilan.aktarildi": "{n} Felder ausgefüllt. Vor dem Speichern prüfen."
+ "ilan.aktarildi": "{n} Felder ausgefüllt. Vor dem Speichern prüfen.",
+ "gelir.tahmini_bekleyen": "Geschätzt ausstehend",
+ "gelir.tahmini_alt": "Keine Provision eingetragen, per Satz geschätzt"
 }

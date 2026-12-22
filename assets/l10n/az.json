@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "tapılmadı",
  "ilan.kontrol": "Məlumatlar formaya köçürülür; saxlamazdan əvvəl yoxla.",
  "ilan.forma_aktar": "Formaya köçür",
- "ilan.aktarildi": "{n} sahə dolduruldu. Saxlamazdan əvvəl yoxla."
+ "ilan.aktarildi": "{n} sahə dolduruldu. Saxlamazdan əvvəl yoxla.",
+ "gelir.tahmini_bekleyen": "Təxmini gözlənilən",
+ "gelir.tahmini_alt": "Komissiya daxil edilməyib, faizlə hesablanıb"
 }

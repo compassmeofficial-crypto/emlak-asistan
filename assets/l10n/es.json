@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "no encontrado",
  "ilan.kontrol": "Los datos pasan al formulario; revísalos antes de guardar.",
  "ilan.forma_aktar": "Pasar al formulario",
- "ilan.aktarildi": "{n} campos completados. Revisa antes de guardar."
+ "ilan.aktarildi": "{n} campos completados. Revisa antes de guardar.",
+ "gelir.tahmini_bekleyen": "Pendiente estimado",
+ "gelir.tahmini_alt": "Comisión no introducida, estimada por tasa"
 }

@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "non trouvé",
  "ilan.kontrol": "Les infos vont dans le formulaire ; vérifiez-les avant d’enregistrer.",
  "ilan.forma_aktar": "Remplir le formulaire",
- "ilan.aktarildi": "{n} champs remplis. Vérifiez avant d’enregistrer."
+ "ilan.aktarildi": "{n} champs remplis. Vérifiez avant d’enregistrer.",
+ "gelir.tahmini_bekleyen": "Estimé en attente",
+ "gelir.tahmini_alt": "Commission non saisie, estimée au taux"
 }

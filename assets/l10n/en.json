@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "not found",
  "ilan.kontrol": "Details go into the form; check them before saving.",
  "ilan.forma_aktar": "Fill the form",
- "ilan.aktarildi": "{n} fields filled. Check before saving."
+ "ilan.aktarildi": "{n} fields filled. Check before saving.",
+ "gelir.tahmini_bekleyen": "Estimated pending",
+ "gelir.tahmini_alt": "No commission entered, estimated by rate"
 }

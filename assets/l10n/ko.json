@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "찾지 못함",
  "ilan.kontrol": "정보가 양식에 들어가요. 저장 전에 확인하세요.",
  "ilan.forma_aktar": "양식에 채우기",
- "ilan.aktarildi": "{n}개 항목이 채워졌어요. 저장 전에 확인하세요."
+ "ilan.aktarildi": "{n}개 항목이 채워졌어요. 저장 전에 확인하세요.",
+ "gelir.tahmini_bekleyen": "예상 미수",
+ "gelir.tahmini_alt": "수수료 미입력, 요율로 추정"
 }

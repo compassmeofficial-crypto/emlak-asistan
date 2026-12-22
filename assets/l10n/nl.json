@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "niet gevonden",
  "ilan.kontrol": "De gegevens gaan naar het formulier; controleer ze voor het opslaan.",
  "ilan.forma_aktar": "Formulier invullen",
- "ilan.aktarildi": "{n} velden ingevuld. Controleer voor het opslaan."
+ "ilan.aktarildi": "{n} velden ingevuld. Controleer voor het opslaan.",
+ "gelir.tahmini_bekleyen": "Geschat openstaand",
+ "gelir.tahmini_alt": "Geen commissie ingevoerd, geschat op tarief"
 }

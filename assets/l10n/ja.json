@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "見つかりません",
  "ilan.kontrol": "情報はフォームに入ります。保存前に確認してください。",
  "ilan.forma_aktar": "フォームに入力",
- "ilan.aktarildi": "{n}項目を入力しました。保存前に確認してください。"
+ "ilan.aktarildi": "{n}項目を入力しました。保存前に確認してください。",
+ "gelir.tahmini_bekleyen": "見込み（未確定）",
+ "gelir.tahmini_alt": "手数料未入力・料率で概算"
 }

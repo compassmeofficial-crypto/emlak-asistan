@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "غير موجود",
  "ilan.kontrol": "تنتقل البيانات إلى النموذج؛ راجعها قبل الحفظ.",
  "ilan.forma_aktar": "تعبئة النموذج",
- "ilan.aktarildi": "تمت تعبئة {n} حقول. راجع قبل الحفظ."
+ "ilan.aktarildi": "تمت تعبئة {n} حقول. راجع قبل الحفظ.",
+ "gelir.tahmini_bekleyen": "مُعلّق تقديري",
+ "gelir.tahmini_alt": "لم تُدخل العمولة، محسوبة بالنسبة"
 }

@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "tidak ditemukan",
  "ilan.kontrol": "Detail masuk ke formulir; periksa sebelum menyimpan.",
  "ilan.forma_aktar": "Isi formulir",
- "ilan.aktarildi": "{n} kolom terisi. Periksa sebelum menyimpan."
+ "ilan.aktarildi": "{n} kolom terisi. Periksa sebelum menyimpan.",
+ "gelir.tahmini_bekleyen": "Perkiraan tertunda",
+ "gelir.tahmini_alt": "Komisi belum diisi, diperkirakan dari tarif"
 }

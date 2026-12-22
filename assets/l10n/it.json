@@ -1253,5 +1253,7 @@
  "ilan.bulunamadi": "non trovato",
  "ilan.kontrol": "I dati vanno nel modulo; controllali prima di salvare.",
  "ilan.forma_aktar": "Inserisci nel modulo",
- "ilan.aktarildi": "{n} campi compilati. Controlla prima di salvare."
+ "ilan.aktarildi": "{n} campi compilati. Controlla prima di salvare.",
+ "gelir.tahmini_bekleyen": "In attesa stimato",
+ "gelir.tahmini_alt": "Provvigione non inserita, stimata col tasso"
 }

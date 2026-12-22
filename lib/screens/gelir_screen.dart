@@ -34,10 +34,14 @@ class GelirScreen extends StatelessWidget {
     ]..sort((a, b) => (b.kapanisTarih ?? b.olusturma).compareTo(a.kapanisTarih ?? a.olusturma));
     double k(Mulk m) => m.komisyonAnlasma ?? tahminiKomisyon(m, oran: oran, kiraAy: kiraAy, taraf: taraf);
     double kalan(Mulk m) => (k(m) - m.komisyonTahsil).clamp(0, double.infinity).toDouble();
+    // Komisyonu girilmiş (anlaşma ya da tahsilat kaydı olan) işler alacak; girilmemişler tahmini bekleyen.
+    bool girildi(Mulk m) => m.komisyonAnlasma != null || m.komisyonTahsil > 0;
     final tahsilToplam = isler.fold(0.0, (a, m) => a + m.komisyonTahsil);
-    final alacakToplam = isler.fold(0.0, (a, m) => a + kalan(m));
-    final alacaklar = [for (final m in isler) if (kalan(m) > 0 && (m.komisyonAnlasma != null || m.komisyonTahsil > 0)) m]
+    final alacaklar = [for (final m in isler) if (girildi(m) && kalan(m) > 0) m]
       ..sort((a, b) => (a.komisyonVade ?? DateTime(9999)).compareTo(b.komisyonVade ?? DateTime(9999)));
+    final alacakToplam = alacaklar.fold(0.0, (a, m) => a + kalan(m));
+    final tahminiler = [for (final m in isler) if (!girildi(m) && k(m) > 0) m];
+    final tahminiToplam = tahminiler.fold(0.0, (a, m) => a + k(m));
     DateTime t(Mulk m) => m.kapanisTarih ?? m.olusturma;
     final buAy = isler.where((m) => t(m).year == simdi.year && t(m).month == simdi.month);
     final buYil = isler.where((m) => t(m).year == simdi.year);
@@ -170,6 +174,8 @@ class GelirScreen extends StatelessWidget {
             tutarKutu(L.t('tahsil.tahsil_edilen'), tahsilToplam, const Color(0xFF16A34A)),
             const SizedBox(width: 8),
             tutarKutu(L.t('tahsil.alacak'), alacakToplam, const Color(0xFFDC2626)),
+            const SizedBox(width: 8),
+            tutarKutu(L.t('gelir.tahmini_bekleyen'), tahminiToplam, const Color(0xFFA9781F)),
           ]),
           const SizedBox(height: 8),
           Text(L.t('gelir.not'), style: TextStyle(color: Renk.soluk, fontSize: 12)),
@@ -190,6 +196,19 @@ class GelirScreen extends StatelessWidget {
                 subtitle: Text(m.komisyonVade == null ? L.t('tahsil.vade_yok') : fmtDate(m.komisyonVade!)),
                 trailing: Text(tl(kalan(m)),
                     style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFDC2626))),
+                onTap: () => tahsilatDuzenle(m),
+              ),
+          ],
+          if (tahminiler.isNotEmpty && s.modul('tahsilat')) ...[
+            SectionTitle(L.t('gelir.tahmini_bekleyen')),
+            for (final m in tahminiler)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.hourglass_empty_rounded, color: Color(0xFFA9781F)),
+                title: Text(m.baslik, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text('${fmtDate(t(m))} · ${L.t('gelir.tahmini_alt')}', maxLines: 2),
+                trailing: Text(tl(k(m)),
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFA9781F))),
                 onTap: () => tahsilatDuzenle(m),
               ),
           ],
