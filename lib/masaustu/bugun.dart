@@ -19,8 +19,6 @@ import '../musteri_sunum.dart';
 import '../rota.dart';
 import '../screens/ana_kart.dart' show KurPaneli;
 import '../screens/portfolio_screen.dart' show MulkFormScreen, mulkleriSirala;
-import '../screens/today_screen.dart' show TodayScreen;
-import '../theme.dart';
 import '../widgets.dart';
 import 'ajanda.dart' show randevuAc, randevuRengi;
 import 'gelir.dart';
@@ -125,44 +123,6 @@ class _KarsilamaState extends State<_Karsilama> {
       child: Row(
         children: [
           SizedBox(width: 148, height: 148, child: CustomPaint(painter: AnalogSaat(_simdi))),
-          const SizedBox(width: 16),
-          SizedBox(
-            width: 150,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(TodayScreen.selam(_simdi), style: const TextStyle(color: MR.ikincil, fontSize: 14)),
-                const SizedBox(height: 2),
-                Text(
-                  DateFormat('EEEE', L.intlYerel).format(_simdi),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: Yazi.serif,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Container(width: 18, height: 2, color: MR.altin),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        DateFormat('d MMMM y', L.intlYerel).format(_simdi),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: MR.altinAcik, fontSize: 13, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
