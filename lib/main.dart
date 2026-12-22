@@ -332,6 +332,7 @@ class _HomeShellState extends State<HomeShell> {
           renk: const Color(0xFFF2A516),
           renk2: const Color(0xFFFFD04A),
           hedef: (k) => anahtardanRect(turKartAnahtari, k),
+          kaydir: turKartAnahtari,
           sekme: 0,
           maddeler: [
             (Icons.currency_exchange_rounded, L.t('f.kur')),
@@ -345,6 +346,7 @@ class _HomeShellState extends State<HomeShell> {
           renk: const Color(0xFF1D3B6E),
           renk2: const Color(0xFF3A66B5),
           hedef: (k) => anahtardanRect(turProfilAnahtari, k),
+          kaydir: turKartAnahtari,
           sekme: 0,
           maddeler: [
             (Icons.account_circle_outlined, L.t('f.foto')),
@@ -361,6 +363,7 @@ class _HomeShellState extends State<HomeShell> {
           renk: const Color(0xFF0FA38A),
           renk2: const Color(0xFF3CD3B0),
           hedef: (k) => anahtardanRect(turOzetAnahtari, k),
+          kaydir: turOzetAnahtari,
           sekme: 0,
           maddeler: [
             (Icons.bolt_rounded, L.t('f.hizli')),

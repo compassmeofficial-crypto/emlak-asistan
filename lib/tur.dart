@@ -129,18 +129,23 @@ class _TurKatmaniState extends State<TurKatmani> {
       final boy = c.biggest;
       final rect = _rect?.inflate(6);
       final kartGenislik = math.min(boy.width - 32, 380.0);
-      final altta = rect != null && rect.center.dy > boy.height * 0.55;
+      // Kart hedefin üstünde ya da altında, hangisinde daha çok yer varsa orada durur.
+      final ustAlan = rect == null ? 0.0 : rect.top - 14 - 24;
+      final altAlan = rect == null ? 0.0 : boy.height - rect.bottom - 14 - 24;
+      final altta = rect != null && ustAlan > altAlan;
+      // Hedef çok büyükse ya da ekranın dışına taşıyorsa kart ekranın altına, hedefin üstüne konur.
+      final sigmiyor = rect != null && math.max(ustAlan, altAlan) < 220;
       void sonraki() => son ? widget.onBitir() : _adimaGec(_i + 1);
       // Kartın boş yerine dokunmak da ileri götürür; kart üstündeki düğmeler kendi işini yapar.
       // Kart, hedefin üstünde ya da altında kalan alana sığsın; sığmazsa açıklaması kayar.
       final kartAlani = rect == null
           ? boy.height - 48
-          : (altta ? rect.top - 14 - 24 : boy.height - rect.bottom - 14 - 24);
+          : (sigmiyor ? boy.height * 0.55 : math.max(ustAlan, altAlan));
       final kart = GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: sonraki,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: math.max(kartAlani, 220.0)),
+          constraints: BoxConstraints(maxHeight: kartAlani),
           child: _TurKarti(
           adim: _adim,
           index: _i,
@@ -173,6 +178,13 @@ class _TurKatmaniState extends State<TurKatmani> {
           ),
           if (rect == null)
             Center(child: SizedBox(width: kartGenislik, child: kart))
+          else if (sigmiyor)
+            Positioned(
+              left: (boy.width - kartGenislik) / 2,
+              width: kartGenislik,
+              bottom: 24,
+              child: kart,
+            )
           else if (altta)
             Positioned(
               left: (boy.width - kartGenislik) / 2,
