@@ -21,7 +21,7 @@ class Giris {
 
   /// Tuzlu, 20.000 kez tekrarlanan SHA-256 özeti (kaba kuvvetle denemeyi yavaşlatır).
   static String ozet(String metin, String tuz) {
-    var b = utf8.encode('$tuz|$metin');
+    List<int> b = utf8.encode('$tuz|$metin');
     for (var i = 0; i < 20000; i++) {
       b = sha256.convert(b).bytes;
     }
