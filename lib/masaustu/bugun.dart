@@ -38,36 +38,48 @@ class MBugun extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final gelirGorur = AgMotor.ornek.yetkili('gelir');
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SizedBox(
-        height: 186,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(flex: 12, child: _Karsilama(s: s)),
-          const SizedBox(width: 14),
-          Expanded(flex: 10, child: _Kutular(s: s)),
-        ]),
-      ),
-      const SizedBox(height: 14),
-      Expanded(
-        flex: 33,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(flex: 7, child: _PortfoyOzeti(s: s)),
-          const SizedBox(width: 14),
-          Expanded(flex: 5, child: _OneCikan(s: s)),
-          const SizedBox(width: 14),
-          SizedBox(width: 340, child: _GununPlani(s: s)),
-        ]),
-      ),
-      const SizedBox(height: 14),
-      Expanded(
-        flex: 18,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (gelirGorur) ...[Expanded(flex: 5, child: _KomisyonGrafigi(s: s)), const SizedBox(width: 14)],
-          Expanded(flex: 7, child: _MiniHarita(s: s)),
-          if (gelirGorur) ...[const SizedBox(width: 14), SizedBox(width: 340, child: _Tahsilat(s: s))],
-        ]),
-      ),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 186,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 12, child: _Karsilama(s: s)),
+              const SizedBox(width: 14),
+              Expanded(flex: 10, child: _Kutular(s: s)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Expanded(
+          flex: 33,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 7, child: _PortfoyOzeti(s: s)),
+              const SizedBox(width: 14),
+              Expanded(flex: 5, child: _OneCikan(s: s)),
+              const SizedBox(width: 14),
+              SizedBox(width: 340, child: _GununPlani(s: s)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Expanded(
+          flex: 18,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (gelirGorur) ...[Expanded(flex: 5, child: _KomisyonGrafigi(s: s)), const SizedBox(width: 14)],
+              Expanded(flex: 7, child: _MiniHarita(s: s)),
+              if (gelirGorur) ...[const SizedBox(width: 14), SizedBox(width: 340, child: _Tahsilat(s: s))],
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -110,50 +122,83 @@ class _KarsilamaState extends State<_Karsilama> {
         border: Border.all(color: const Color(0x4DE9B94E)),
         boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 30, offset: Offset(0, 10))],
       ),
-      child: Row(children: [
-        SizedBox(
-          width: 250,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(TodayScreen.selam(_simdi), style: const TextStyle(color: MR.ikincil, fontSize: 14)),
-            Text(ad,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontFamily: Yazi.serif, fontSize: 24, fontWeight: FontWeight.w700, color: Colors.white)),
-            const SizedBox(height: 6),
-            Text.rich(TextSpan(children: [
-              TextSpan(
-                  text: DateFormat.Hm(L.intlYerel).format(_simdi),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 250,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(TodayScreen.selam(_simdi), style: const TextStyle(color: MR.ikincil, fontSize: 14)),
+                Text(
+                  ad,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontFamily: Yazi.serif, fontSize: 42, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
-              TextSpan(
-                  text: ' :${_simdi.second.toString().padLeft(2, '0')}',
-                  style: const TextStyle(fontFamily: Yazi.serif, fontSize: 20, color: MR.altin)),
-            ])),
-            const SizedBox(height: 4),
-            Row(children: [
-              Container(width: 22, height: 2, color: MR.altin),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(DateFormat('EEEE, d MMMM y', L.intlYerel).format(_simdi),
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: MR.ikincil, fontSize: 13)),
-              ),
-            ]),
-          ]),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (s.modul('kur_paneli')) ...[
-              const KurPaneli(),
-              const SizedBox(height: 8),
-              SolukYazi(L.t('masaustu.kur_kaynagi'), boyut: 11.5, renk: MR.altin),
-            ],
-          ]),
-        ),
-        const SizedBox(width: 14),
-        Image.asset('assets/logo/amblem_ikon.png', height: 140, filterQuality: FilterQuality.medium),
-      ]),
+                    fontFamily: Yazi.serif,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: DateFormat.Hm(L.intlYerel).format(_simdi),
+                        style: const TextStyle(
+                          fontFamily: Yazi.serif,
+                          fontSize: 42,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          height: 1,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' :${_simdi.second.toString().padLeft(2, '0')}',
+                        style: const TextStyle(fontFamily: Yazi.serif, fontSize: 20, color: MR.altin),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Container(width: 22, height: 2, color: MR.altin),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        DateFormat('EEEE, d MMMM y', L.intlYerel).format(_simdi),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: MR.ikincil, fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (s.modul('kur_paneli')) ...[
+                  const KurPaneli(),
+                  const SizedBox(height: 8),
+                  SolukYazi(L.t('masaustu.kur_kaynagi'), boyut: 11.5, renk: MR.altin),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Image.asset('assets/logo/amblem_ikon.png', height: 140, filterQuality: FilterQuality.medium),
+        ],
+      ),
     );
   }
 }
@@ -174,14 +219,15 @@ class _Kutular extends StatelessWidget {
         .where((m) => kom.tarih(m).year == simdi.year && kom.tarih(m).month == simdi.month)
         .fold(0.0, (a, m) => a + kom.tahsil(m));
     final alacak = kom.alacaklar.fold(0.0, (a, m) => a + kom.kalan(m));
-    final bitecek = s.mulkler
-        .where((m) => !m.kapandi && m.yetkiBitis != null && m.yetkiBitis!.difference(simdi).inDays <= 30)
-        .length;
+    final bitecek =
+        s.mulkler
+            .where((m) => !m.kapandi && m.yetkiBitis != null && m.yetkiBitis!.difference(simdi).inDays <= 30)
+            .length;
     // Son 8 ayın birikimli sayıları (küçük çizgiler için).
     List<double> birikim(Iterable<DateTime> tarihler) => [
-          for (var i = 7; i >= 0; i--)
-            tarihler.where((t) => t.isBefore(DateTime(simdi.year, simdi.month - i + 1, 1))).length.toDouble()
-        ];
+      for (var i = 7; i >= 0; i--)
+        tarihler.where((t) => t.isBefore(DateTime(simdi.year, simdi.month - i + 1, 1))).length.toDouble(),
+    ];
     final aylikTahsil = [
       for (var i = 7; i >= 0; i--)
         kom.isler
@@ -189,7 +235,7 @@ class _Kutular extends StatelessWidget {
               final t = kom.tarih(m), a = DateTime(simdi.year, simdi.month - i, 1);
               return t.year == a.year && t.month == a.month;
             })
-            .fold(0.0, (x, m) => x + kom.tahsil(m))
+            .fold(0.0, (x, m) => x + kom.tahsil(m)),
     ];
     Widget kutu(String baslik, String deger, String alt, Color renk, IconData ikon, List<double> cizgi, int sayfa) =>
         Expanded(
@@ -198,51 +244,104 @@ class _Kutular extends StatelessWidget {
             onTap: () => MasaustuKabuk.git(context, sayfa),
             child: Panel(
               padding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: SolukYazi(baslik, boyut: 12.5, renk: MR.ikincil)),
-                  Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(color: renk.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(7)),
-                    child: Icon(ikon, size: 13, color: renk),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: SolukYazi(baslik, boyut: 12.5, renk: MR.ikincil)),
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: renk.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Icon(ikon, size: 13, color: renk),
+                      ),
+                    ],
                   ),
-                ]),
-                const Spacer(),
-                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  FittedBox(
-                    child: Text(deger, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                  const Spacer(),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      FittedBox(
+                        child: Text(
+                          deger,
+                          style: const TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            height: 1.1,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: Kivrim(cizgi, renk: renk, yukseklik: 26)),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Kivrim(cizgi, renk: renk, yukseklik: 26)),
-                ]),
-                SolukYazi(alt, boyut: 11.5, renk: renk, kalin: true),
-              ]),
+                  SolukYazi(alt, boyut: 11.5, renk: renk, kalin: true),
+                ],
+              ),
             ),
           ),
         );
-    return Column(children: [
-      Expanded(
-        child: Row(children: [
-          kutu(L.t('masaustu.aktif_mulk'), '$aktif', L.t('masaustu.bu_ay_n', {'n': buAyEklenen}), const Color(0xFF2DD4BF),
-              Icons.home_outlined, birikim(s.mulkler.map((m) => m.olusturma)), MS.portfoy),
-          const SizedBox(width: 12),
-          kutu(L.t('main.musteriler'), '${s.musteriler.length}', L.t('masaustu.n_eslesme_bekliyor', {'n': bekleyen}),
-              MR.mor, Icons.person_outline_rounded, birikim(s.musteriler.map((k) => k.olusturma)), MS.musteriler),
-        ]),
-      ),
-      const SizedBox(height: 12),
-      Expanded(
-        child: Row(children: [
-          if (AgMotor.ornek.yetkili('gelir')) ...[
-            kutu(L.t('masaustu.bu_ay_tahsil'), kisaTl(buAyTahsil), L.t('masaustu.alacak_n', {'t': kisaTl(alacak)}),
-                MR.altin, Icons.payments_outlined, aylikTahsil, MS.gelir),
-            const SizedBox(width: 12),
-          ],
-          kutu(L.t('masaustu.yetkisi_bitecek'), '$bitecek', L.t('masaustu.otuz_gun'), MR.kirmizi,
-              Icons.hourglass_bottom_rounded, const [], MS.portfoy),
-        ]),
-      ),
-    ]);
+    return Column(
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              kutu(
+                L.t('masaustu.aktif_mulk'),
+                '$aktif',
+                L.t('masaustu.bu_ay_n', {'n': buAyEklenen}),
+                const Color(0xFF2DD4BF),
+                Icons.home_outlined,
+                birikim(s.mulkler.map((m) => m.olusturma)),
+                MS.portfoy,
+              ),
+              const SizedBox(width: 12),
+              kutu(
+                L.t('main.musteriler'),
+                '${s.musteriler.length}',
+                L.t('masaustu.n_eslesme_bekliyor', {'n': bekleyen}),
+                MR.mor,
+                Icons.person_outline_rounded,
+                birikim(s.musteriler.map((k) => k.olusturma)),
+                MS.musteriler,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: Row(
+            children: [
+              if (AgMotor.ornek.yetkili('gelir')) ...[
+                kutu(
+                  L.t('masaustu.bu_ay_tahsil'),
+                  kisaTl(buAyTahsil),
+                  L.t('masaustu.alacak_n', {'t': kisaTl(alacak)}),
+                  MR.altin,
+                  Icons.payments_outlined,
+                  aylikTahsil,
+                  MS.gelir,
+                ),
+                const SizedBox(width: 12),
+              ],
+              kutu(
+                L.t('masaustu.yetkisi_bitecek'),
+                '$bitecek',
+                L.t('masaustu.otuz_gun'),
+                MR.kirmizi,
+                Icons.hourglass_bottom_rounded,
+                const [],
+                MS.portfoy,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -260,7 +359,10 @@ class _PortfoyOzetiState extends State<_PortfoyOzeti> {
   Widget build(BuildContext context) {
     final s = widget.s;
     final aktif = s.mulkler.where((m) => !m.kapandi).toList();
-    final liste = [for (final m in aktif) if (_filtre == 'tumu' || m.islem == _filtre) m];
+    final liste = [
+      for (final m in aktif)
+        if (_filtre == 'tumu' || m.islem == _filtre) m,
+    ];
     mulkleriSirala(liste, 'yeni');
     final esles = {for (final m in liste) m.id: s.eslesmelerMulk(m).length};
     final firsatlar = <(Mulk, Musteri, int)>[];
@@ -273,84 +375,128 @@ class _PortfoyOzetiState extends State<_PortfoyOzeti> {
     firsatlar.sort((a, b) => b.$3.compareTo(a.$3));
     return Panel(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(
-            child: Text(L.t('main.portfoy'),
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
-          ),
-          Cip('${L.t('masaustu.tumu')} ${aktif.length}', secili: _filtre == 'tumu', onTap: () => setState(() => _filtre = 'tumu')),
-          const SizedBox(width: 6),
-          Cip('${L.t('portfolio.satilik')} ${aktif.where((m) => m.islem == 'satilik').length}',
-              secili: _filtre == 'satilik', onTap: () => setState(() => _filtre = 'satilik')),
-          const SizedBox(width: 6),
-          Cip('${L.t('portfolio.kiralik')} ${aktif.where((m) => m.islem == 'kiralik').length}',
-              secili: _filtre == 'kiralik', onTap: () => setState(() => _filtre = 'kiralik')),
-          const SizedBox(width: 6),
-          Cip(L.t('masaustu.excel_aktar'), renk: MR.yesil, onTap: () async {
-            try {
-              await DisaAktar.paylas(s);
-            } catch (e) {
-              if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
-            }
-          }),
-        ]),
-        const SizedBox(height: 8),
-        Expanded(
-          child: liste.isEmpty
-              ? Center(
-                  child: AltinDugme('+ ${L.t('arac.yeni_mulk')}', onTap: () => masaustuAc(context, const MulkFormScreen())))
-              : ValueListenableBuilder<int?>(
-                  valueListenable: MasaustuSecim.mulk,
-                  builder: (context, id, _) => MulkTablosu(
-                    liste: liste,
-                    esles: esles,
-                    seciliId: id ?? liste.first.id,
-                    simdi: DateTime.now(),
-                    kisa: true,
-                  ),
-                ),
-        ),
-        if (firsatlar.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(L.t('masaustu.eslesme_firsatlari').toUpperCase(),
-              style: const TextStyle(fontSize: 11.5, letterSpacing: 1.4, color: MR.altin, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
-          Row(children: [
-            for (var i = 0; i < 2 && i < firsatlar.length; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0x14FFFFFF)),
-                  ),
-                  child: Row(children: [
-                    Avatar(firsatlar[i].$2.ad, boyut: 30, anahtar: firsatlar[i].$2.id),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${firsatlar[i].$2.ad} → ${firsatlar[i].$1.baslik}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
-                        SolukYazi(L.t('masaustu.uyum_yuzde', {'p': firsatlar[i].$3}), boyut: 11.5),
-                      ]),
-                    ),
-                    TextButton(
-                      onPressed: () => musteriyeSunum(context, s, firsatlar[i].$1, firsatlar[i].$2),
-                      child: Text(L.t('masaustu.gonder'),
-                          style: const TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.w800)),
-                    ),
-                  ]),
+                child: Text(
+                  L.t('main.portfoy'),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
                 ),
               ),
+              Cip(
+                '${L.t('masaustu.tumu')} ${aktif.length}',
+                secili: _filtre == 'tumu',
+                onTap: () => setState(() => _filtre = 'tumu'),
+              ),
+              const SizedBox(width: 6),
+              Cip(
+                '${L.t('portfolio.satilik')} ${aktif.where((m) => m.islem == 'satilik').length}',
+                secili: _filtre == 'satilik',
+                onTap: () => setState(() => _filtre = 'satilik'),
+              ),
+              const SizedBox(width: 6),
+              Cip(
+                '${L.t('portfolio.kiralik')} ${aktif.where((m) => m.islem == 'kiralik').length}',
+                secili: _filtre == 'kiralik',
+                onTap: () => setState(() => _filtre = 'kiralik'),
+              ),
+              const SizedBox(width: 6),
+              Cip(
+                L.t('masaustu.excel_aktar'),
+                renk: MR.yesil,
+                onTap: () async {
+                  try {
+                    await DisaAktar.paylas(s);
+                  } catch (e) {
+                    if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
+                  }
+                },
+              ),
             ],
-          ]),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child:
+                liste.isEmpty
+                    ? Center(
+                      child: AltinDugme(
+                        '+ ${L.t('arac.yeni_mulk')}',
+                        onTap: () => masaustuAc(context, const MulkFormScreen()),
+                      ),
+                    )
+                    : ValueListenableBuilder<int?>(
+                      valueListenable: MasaustuSecim.mulk,
+                      builder:
+                          (context, id, _) => MulkTablosu(
+                            liste: liste,
+                            esles: esles,
+                            seciliId: id ?? liste.first.id,
+                            simdi: DateTime.now(),
+                            kisa: true,
+                          ),
+                    ),
+          ),
+          if (firsatlar.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              L.t('masaustu.eslesme_firsatlari').toUpperCase(),
+              style: const TextStyle(fontSize: 11.5, letterSpacing: 1.4, color: MR.altin, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                for (var i = 0; i < 2 && i < firsatlar.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0x14FFFFFF)),
+                      ),
+                      child: Row(
+                        children: [
+                          Avatar(firsatlar[i].$2.ad, boyut: 30, anahtar: firsatlar[i].$2.id),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${firsatlar[i].$2.ad} → ${firsatlar[i].$1.baslik}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                                SolukYazi(L.t('masaustu.uyum_yuzde', {'p': firsatlar[i].$3}), boyut: 11.5),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => musteriyeSunum(context, s, firsatlar[i].$1, firsatlar[i].$2),
+                            child: Text(
+                              L.t('masaustu.gonder'),
+                              style: const TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -384,90 +530,136 @@ class _OneCikan extends StatelessWidget {
         return Panel(
           vurgu: true,
           padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Stack(fit: StackFit.expand, children: [
-                  m.fotolar.isEmpty
-                      ? DecoratedBox(
-                          decoration: const BoxDecoration(
-                              gradient: LinearGradient(colors: [Color(0xFF1B3A6B), Color(0xFF13305E)])),
-                          child: Icon(Icons.home_work_outlined, color: Colors.white.withValues(alpha: 0.4), size: 40))
-                      : MulkFoto(m.fotolar.first.ad),
-                  Positioned(
-                    left: 10,
-                    top: 10,
-                    child: Rozet(m.islem == 'kiralik' ? L.t('portfolio.kiralik') : L.t('portfolio.satilik'), MR.altin,
-                        MR.lacivert),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      m.fotolar.isEmpty
+                          ? DecoratedBox(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(colors: [Color(0xFF1B3A6B), Color(0xFF13305E)]),
+                            ),
+                            child: Icon(Icons.home_work_outlined, color: Colors.white.withValues(alpha: 0.4), size: 40),
+                          )
+                          : MulkFoto(m.fotolar.first.ad),
+                      Positioned(
+                        left: 10,
+                        top: 10,
+                        child: Rozet(
+                          m.islem == 'kiralik' ? L.t('portfolio.kiralik') : L.t('portfolio.satilik'),
+                          MR.altin,
+                          MR.lacivert,
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            InkWell(
-              onTap: () => MasaustuKabuk.git(context, MS.portfoy),
-              child: Text(m.baslik,
+              const SizedBox(height: 10),
+              InkWell(
+                onTap: () => MasaustuKabuk.git(context, MS.portfoy),
+                child: Text(
+                  m.baslik,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
-            ),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(fiyatMetni(m),
-                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: MR.altin)),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
                 ),
               ),
-              if (altin != null) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: Text(altin,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: MR.altin, fontSize: 12, fontWeight: FontWeight.w700)),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        fiyatMetni(m),
+                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: MR.altin),
+                      ),
+                    ),
                   ),
+                  if (altin != null) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Text(
+                          altin,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: MR.altin, fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              if (ozellik.isNotEmpty) SolukYazi(ozellik, boyut: 12, renk: MR.ikincil),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: AltinDugme(
+                      L.t('masaustu.qr_tabela'),
+                      yukseklik: 36,
+                      onTap: () => MulkIslem.tabela(context, s, m),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: CizgiDugme(
+                      L.t('masaustu.sozlesme'),
+                      yukseklik: 36,
+                      onTap: () => MulkIslem.sozlesme(context, m),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: CizgiDugme(
+                      L.t('masaustu.sahip_raporu'),
+                      yukseklik: 36,
+                      onTap: () => MulkIslem.sahipRaporu(context, s, m),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: CizgiDugme(
+                      L.t('masaustu.sunum_pdf'),
+                      yukseklik: 36,
+                      onTap: () => MulkIslem.sunumPdf(context, s, m),
+                    ),
+                  ),
+                ],
+              ),
+              if (cevre != null) ...[const SizedBox(height: 10), CevreSayilari(cevre)],
+              if (eslesme.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '${L.t('masaustu.uyan_musteriler')}: ', style: const TextStyle(color: MR.ikincil)),
+                      TextSpan(
+                        text: [
+                          for (final r in eslesme.take(2))
+                            if (s.musteriById(r.talep.musteriId) case final k?) '${k.ad} %${r.score}',
+                        ].join(' · '),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                      ),
+                      if (eslesme.length > 2)
+                        TextSpan(text: ' · +${eslesme.length - 2}', style: const TextStyle(color: MR.ikincil)),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5),
                 ),
               ],
-            ]),
-            if (ozellik.isNotEmpty) SolukYazi(ozellik, boyut: 12, renk: MR.ikincil),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: AltinDugme(L.t('masaustu.qr_tabela'), yukseklik: 36, onTap: () => MulkIslem.tabela(context, s, m))),
-              const SizedBox(width: 6),
-              Expanded(child: CizgiDugme(L.t('masaustu.sozlesme'), yukseklik: 36, onTap: () => MulkIslem.sozlesme(context, m))),
-              const SizedBox(width: 6),
-              Expanded(
-                  child: CizgiDugme(L.t('masaustu.sahip_raporu'),
-                      yukseklik: 36, onTap: () => MulkIslem.sahipRaporu(context, s, m))),
-              const SizedBox(width: 6),
-              Expanded(
-                  child: CizgiDugme(L.t('masaustu.sunum_pdf'), yukseklik: 36, onTap: () => MulkIslem.sunumPdf(context, s, m))),
-            ]),
-            if (cevre != null) ...[const SizedBox(height: 10), CevreSayilari(cevre)],
-            if (eslesme.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text.rich(
-                TextSpan(children: [
-                  TextSpan(text: '${L.t('masaustu.uyan_musteriler')}: ', style: const TextStyle(color: MR.ikincil)),
-                  TextSpan(
-                    text: [
-                      for (final r in eslesme.take(2))
-                        if (s.musteriById(r.talep.musteriId) case final k?) '${k.ad} %${r.score}'
-                    ].join(' · '),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-                  ),
-                  if (eslesme.length > 2) TextSpan(text: ' · +${eslesme.length - 2}', style: const TextStyle(color: MR.ikincil)),
-                ]),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5),
-              ),
             ],
-          ]),
+          ),
         );
       },
     );
@@ -496,28 +688,39 @@ class _GununPlani extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(
-                width: 50,
-                child: Text(DateFormat.Hm(L.intlYerel).format(r.baslangic),
-                    style: TextStyle(color: renk, fontWeight: FontWeight.w800, fontSize: 14.5)),
-              ),
-              Container(width: 2, color: renk),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.gorunenBaslik,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 50,
+                  child: Text(
+                    DateFormat.Hm(L.intlYerel).format(r.baslangic),
+                    style: TextStyle(color: renk, fontWeight: FontWeight.w800, fontSize: 14.5),
+                  ),
+                ),
+                Container(width: 2, color: renk),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        r.gorunenBaslik,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                           fontSize: 14,
-                          decoration: r.yapildi ? TextDecoration.lineThrough : null)),
-                  if (alt.isNotEmpty) SolukYazi(alt, boyut: 11.5),
-                ]),
-              ),
-            ]),
+                          decoration: r.yapildi ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                      if (alt.isNotEmpty) SolukYazi(alt, boyut: 11.5),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -525,43 +728,59 @@ class _GununPlani extends StatelessWidget {
 
     return Panel(
       padding: const EdgeInsets.all(14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        PanelBaslik(L.t('main.bugun'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PanelBaslik(
+            L.t('main.bugun'),
             sag: InkWell(
               onTap: () => randevuAc(context, gun: simdi),
               child: const Icon(Icons.add_circle_outline_rounded, color: MR.altin, size: 22),
-            )),
-        Expanded(
-          child: ListView(children: [
-            if (bugun.isEmpty) SolukYazi(L.t('masaustu.bugun_bos')),
-            for (final r in bugun) satir(r),
-            if (yarin.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(L.t('masaustu.yarin').toUpperCase(),
-                  style: const TextStyle(fontSize: 11.5, letterSpacing: 1.4, color: MR.etiket, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              for (final r in yarin) satir(r),
-            ],
-          ]),
-        ),
-        if (geri.isNotEmpty)
-          InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => geriBildirimSor(context, s, geri.first),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0x1AE9B94E),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0x59E9B94E)),
-              ),
-              child: Text(L.t('masaustu.geri_bildirim_sor', {'ad': geri.first.gorunenBaslik}),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: MR.altinAcik, fontSize: 12.5)),
             ),
           ),
-      ]),
+          Expanded(
+            child: ListView(
+              children: [
+                if (bugun.isEmpty) SolukYazi(L.t('masaustu.bugun_bos')),
+                for (final r in bugun) satir(r),
+                if (yarin.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    L.t('masaustu.yarin').toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      letterSpacing: 1.4,
+                      color: MR.etiket,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final r in yarin) satir(r),
+                ],
+              ],
+            ),
+          ),
+          if (geri.isNotEmpty)
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => geriBildirimSor(context, s, geri.first),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0x1AE9B94E),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0x59E9B94E)),
+                ),
+                child: Text(
+                  L.t('masaustu.geri_bildirim_sor', {'ad': geri.first.gorunenBaslik}),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: MR.altinAcik, fontSize: 12.5),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -579,20 +798,26 @@ class _KomisyonGrafigi extends StatelessWidget {
       for (final a in aylar)
         kom.isler
             .where((m) => kom.tarih(m).year == a.year && kom.tarih(m).month == a.month)
-            .fold(0.0, (x, m) => x + kom.tutar(m))
+            .fold(0.0, (x, m) => x + kom.tutar(m)),
     ];
     final yil = kom.isler.where((m) => kom.tarih(m).year == simdi.year).fold(0.0, (x, m) => x + kom.tutar(m));
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () => MasaustuKabuk.git(context, MS.gelir),
       child: Panel(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          PanelBaslik(L.t('masaustu.komisyon_yil', {'y': simdi.year}),
-              sag: Text(kisaTl(yil), style: const TextStyle(color: MR.altin, fontWeight: FontWeight.w800, fontSize: 17))),
-          Expanded(
-            child: SutunGrafik(etiketler: [for (final a in aylar) ayKisa(a.month)], alt: degerler),
-          ),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PanelBaslik(
+              L.t('masaustu.komisyon_yil', {'y': simdi.year}),
+              sag: Text(
+                kisaTl(yil),
+                style: const TextStyle(color: MR.altin, fontWeight: FontWeight.w800, fontSize: 17),
+              ),
+            ),
+            Expanded(child: SutunGrafik(etiketler: [for (final a in aylar) ayKisa(a.month)], alt: degerler)),
+          ],
+        ),
       ),
     );
   }
@@ -604,92 +829,110 @@ class _MiniHarita extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final konumlu = [for (final m in s.mulkler) if (!m.kapandi && m.enlem != null && m.boylam != null) m];
+    final konumlu = [
+      for (final m in s.mulkler)
+        if (!m.kapandi && m.enlem != null && m.boylam != null) m,
+    ];
     final duraklar = Rota.duraklar(s, DateTime.now());
     LatLngBounds? sinir;
     if (konumlu.length > 1) {
       sinir = LatLngBounds.fromPoints([for (final m in konumlu) LatLng(m.enlem!, m.boylam!)]);
     }
     return Panel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        PanelBaslik(L.t('masaustu.portfoy_haritasi'), altBosluk: 8, sag: const SolukYazi('OpenStreetMap')),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: konumlu.isEmpty
-                ? Container(
-                    color: const Color(0xFF0A1A30),
-                    alignment: Alignment.center,
-                    child: SolukYazi(L.t('masaustu.konumlu_mulk_yok')),
-                  )
-                : IgnorePointer(
-                    child: FlutterMap(
-                      options: MapOptions(
-                        initialCenter: LatLng(konumlu.first.enlem!, konumlu.first.boylam!),
-                        initialZoom: 12,
-                        initialCameraFit: sinir == null
-                            ? null
-                            : CameraFit.bounds(bounds: sinir, padding: const EdgeInsets.all(36), maxZoom: 15),
-                        backgroundColor: const Color(0xFF0A1A30),
-                        interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
-                      ),
-                      children: [
-                        ColorFiltered(
-                          colorFilter: const ColorFilter.matrix(<double>[
-                            -0.55, -0.25, -0.05, 0, 205, //
-                            -0.25, -0.50, -0.05, 0, 210, //
-                            -0.20, -0.25, -0.30, 0, 225, //
-                            0, 0, 0, 1, 0,
-                          ]),
-                          child: TileLayer(
-                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.compasspro.app',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PanelBaslik(L.t('masaustu.portfoy_haritasi'), altBosluk: 8, sag: const SolukYazi('OpenStreetMap')),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child:
+                  konumlu.isEmpty
+                      ? Container(
+                        color: const Color(0xFF0A1A30),
+                        alignment: Alignment.center,
+                        child: SolukYazi(L.t('masaustu.konumlu_mulk_yok')),
+                      )
+                      : IgnorePointer(
+                        child: FlutterMap(
+                          options: MapOptions(
+                            initialCenter: LatLng(konumlu.first.enlem!, konumlu.first.boylam!),
+                            initialZoom: 12,
+                            initialCameraFit:
+                                sinir == null
+                                    ? null
+                                    : CameraFit.bounds(bounds: sinir, padding: const EdgeInsets.all(36), maxZoom: 15),
+                            backgroundColor: const Color(0xFF0A1A30),
+                            interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
                           ),
-                        ),
-                        MarkerLayer(markers: [
-                          for (final m in konumlu)
-                            Marker(
-                              point: LatLng(m.enlem!, m.boylam!),
-                              width: 90,
-                              height: 26,
-                              child: Center(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: m.islem == 'kiralik' ? const Color(0xFF3B82F6) : MR.altin,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(kisaTl(m.fiyat).replaceAll(' ₺', ''),
-                                      style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          color: m.islem == 'kiralik' ? Colors.white : MR.lacivert)),
-                                ),
+                          children: [
+                            ColorFiltered(
+                              colorFilter: const ColorFilter.matrix(<double>[
+                                -0.55, -0.25, -0.05, 0, 205, //
+                                -0.25, -0.50, -0.05, 0, 210, //
+                                -0.20, -0.25, -0.30, 0, 225, //
+                                0, 0, 0, 1, 0,
+                              ]),
+                              child: TileLayer(
+                                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName: 'com.compasspro.app',
                               ),
                             ),
-                        ]),
-                      ],
-                    ),
-                  ),
+                            MarkerLayer(
+                              markers: [
+                                for (final m in konumlu)
+                                  Marker(
+                                    point: LatLng(m.enlem!, m.boylam!),
+                                    width: 90,
+                                    height: 26,
+                                    child: Center(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: m.islem == 'kiralik' ? const Color(0xFF3B82F6) : MR.altin,
+                                          borderRadius: BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          kisaTl(m.fiyat).replaceAll(' ₺', ''),
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800,
+                                            color: m.islem == 'kiralik' ? Colors.white : MR.lacivert,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-            child: SolukYazi(
-                duraklar.isEmpty
-                    ? L.t('rota.bos')
-                    : '${L.t('masaustu.bugunun_rotasi')}: ${duraklar.map((d) => s.mulkById(d.randevu.mulkId)?.ilce ?? d.randevu.gorunenBaslik).join(' → ')}',
-                boyut: 12,
-                renk: MR.ikincil),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: SolukYazi(
+                  duraklar.isEmpty
+                      ? L.t('rota.bos')
+                      : '${L.t('masaustu.bugunun_rotasi')}: ${duraklar.map((d) => s.mulkById(d.randevu.mulkId)?.ilce ?? d.randevu.gorunenBaslik).join(' → ')}',
+                  boyut: 12,
+                  renk: MR.ikincil,
+                ),
+              ),
+              InkWell(
+                onTap: () => MasaustuKabuk.git(context, MS.harita),
+                child: Text(
+                  L.t('masaustu.haritada_ac'),
+                  style: const TextStyle(color: MR.mavi, fontWeight: FontWeight.w700, fontSize: 12.5),
+                ),
+              ),
+            ],
           ),
-          InkWell(
-            onTap: () => MasaustuKabuk.git(context, MS.harita),
-            child: Text(L.t('masaustu.haritada_ac'),
-                style: const TextStyle(color: MR.mavi, fontWeight: FontWeight.w700, fontSize: 12.5)),
-          ),
-        ]),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -704,49 +947,75 @@ class _Tahsilat extends StatelessWidget {
     final l = kom.alacaklar;
     final toplam = l.fold(0.0, (a, m) => a + kom.kalan(m));
     Widget kisayol(String t) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(8)),
-          child: Text(t, style: const TextStyle(fontSize: 11, color: Color(0xFFB9C6DD))),
-        );
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(8)),
+      child: Text(t, style: const TextStyle(fontSize: 11, color: Color(0xFFB9C6DD))),
+    );
     return Panel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        PanelBaslik(L.t('masaustu.tahsilat'),
-            sag: Text(tl(toplam), style: const TextStyle(color: MR.kirmizi, fontWeight: FontWeight.w800, fontSize: 16))),
-        Expanded(
-          child: l.isEmpty
-              ? SolukYazi(L.t('masaustu.alacak_yok'))
-              : ListView(children: [
-                  for (final m in l)
-                    InkWell(
-                      onTap: () => tahsilatDuzenle(context, s, m),
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(children: [
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(m.baslik,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 13)),
-                              SolukYazi(
-                                  m.komisyonVade == null
-                                      ? L.t('tahsil.vade_yok')
-                                      : '${L.t('masaustu.vade')} ${DateFormat('d MMMM', L.intlYerel).format(m.komisyonVade!)}',
-                                  boyut: 11.5),
-                            ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PanelBaslik(
+            L.t('masaustu.tahsilat'),
+            sag: Text(tl(toplam), style: const TextStyle(color: MR.kirmizi, fontWeight: FontWeight.w800, fontSize: 16)),
+          ),
+          Expanded(
+            child:
+                l.isEmpty
+                    ? SolukYazi(L.t('masaustu.alacak_yok'))
+                    : ListView(
+                      children: [
+                        for (final m in l)
+                          InkWell(
+                            onTap: () => tahsilatDuzenle(context, s, m),
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          m.baslik,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                                        ),
+                                        SolukYazi(
+                                          m.komisyonVade == null
+                                              ? L.t('tahsil.vade_yok')
+                                              : '${L.t('masaustu.vade')} ${DateFormat('d MMMM', L.intlYerel).format(m.komisyonVade!)}',
+                                          boyut: 11.5,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Text(
+                                    tl(kom.kalan(m)),
+                                    style: const TextStyle(
+                                      color: MR.kirmizi,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          Text(tl(kom.kalan(m)),
-                              style: const TextStyle(color: MR.kirmizi, fontWeight: FontWeight.w800, fontSize: 13)),
-                        ]),
-                      ),
+                      ],
                     ),
-                ]),
-        ),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          kisayol('Ctrl+N ${L.t('arac.yeni_mulk').toLowerCase()}'),
-          kisayol('Ctrl+K ${L.t('masaustu.ara_kisa')}'),
-        ]),
-      ]),
+          ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              kisayol('Ctrl+N ${L.t('arac.yeni_mulk').toLowerCase()}'),
+              kisayol('Ctrl+K ${L.t('masaustu.ara_kisa')}'),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

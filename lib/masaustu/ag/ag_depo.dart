@@ -133,7 +133,10 @@ class AgDepo {
         sonuc.kabul.add(yerelSeq);
         continue;
       }
-      final gerek = d.tablo == 'ag_sorumlu' ? (o.yonetici ? null : '_yonetici') : Yetki.gerekli(d.tablo, d.islem);
+      final gerek =
+          (d.tablo == 'ag_sorumlu' || d.tablo == 'ag_hedef')
+              ? (o.yonetici ? null : '_yonetici')
+              : Yetki.gerekli(d.tablo, d.islem);
       final s = await surum(d.tablo, d.id);
       final eski = await satir(d.tablo, d.id);
       if ((gerek != null && !o.yetkili(gerek)) || (s != null && s.zaman > d.zaman)) {

@@ -13,6 +13,7 @@ import 'ag_kapi.dart';
 import 'ag_motor.dart';
 import 'ag_ortak.dart';
 import 'ag_ui.dart';
+import 'ofis_ui.dart';
 
 /// Profil › Ofis ağı: kip, kullanıcılar ve yetkiler, otomatik yedek, ofis günlüğü.
 class OfisAgiEkrani extends StatelessWidget {
@@ -42,7 +43,12 @@ class _Govde extends StatelessWidget {
         children: [
           Expanded(flex: 3, child: ListView(children: const [_AnaDurum(), SizedBox(height: 14), _Kullanicilar()])),
           const SizedBox(width: 14),
-          Expanded(flex: 2, child: ListView(children: const [_OtoYedek(), SizedBox(height: 14), _Gunluk()])),
+          Expanded(
+            flex: 2,
+            child: ListView(
+              children: const [_OtoYedek(), SizedBox(height: 14), _OtoKilit(), SizedBox(height: 14), _Gunluk()],
+            ),
+          ),
         ],
       );
     }
@@ -54,6 +60,8 @@ class _Govde extends StatelessWidget {
           children: [
             if (m.bagliMod) const _BagliDurum() else const _TekDurum(),
             if (!m.bagliMod) ...[const SizedBox(height: 14), const _OtoYedek()],
+            const SizedBox(height: 14),
+            const _OtoKilit(),
           ],
         ),
       ),
@@ -175,6 +183,14 @@ class _BagliDurum extends StatelessWidget {
             L.t('ag.bagli_bilgi', {'ad': m.benAd, 'rol': L.t('ag.rol_${m.rol}'), 'n': m.bekleyen}),
             style: const TextStyle(color: MR.ikincil, fontSize: 13.5, height: 1.5),
           ),
+          if (m.hedef(m.ben, DateTime.now()) != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              L.t('ofis.hedefin'),
+              style: const TextStyle(color: MR.altin, fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+            HedefSatiri(kullanici: m.ben),
+          ],
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -249,6 +265,21 @@ class _KullanicilarState extends State<_Kullanicilar> {
               PanelBaslik(
                 L.t('ag.kullanicilar'),
                 sag: AltinDugme('+ ${L.t('ag.kullanici_ekle')}', yukseklik: 36, onTap: () => _ekle(context)),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: m.dagitimAcik,
+                activeThumbColor: MR.lacivert,
+                activeTrackColor: MR.altin,
+                title: Text(
+                  L.t('ofis.dagit'),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+                ),
+                subtitle: Text(L.t('ofis.dagit_alt'), style: const TextStyle(color: MR.soluk, fontSize: 12)),
+                onChanged: (v) async {
+                  await m.dagitimAyarla(v);
+                  await m.dagit();
+                },
               ),
               for (final r in l)
                 _KullaniciSatiri(
@@ -680,6 +711,38 @@ class _GunlukState extends State<_Gunluk> {
                 children: [for (final o in l) OlaySatiri(o, kayitAdi: kayitAdi(o).isEmpty ? null : kayitAdi(o))],
               );
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OtoKilit extends StatelessWidget {
+  const _OtoKilit();
+  @override
+  Widget build(BuildContext context) {
+    final m = context.watch<AgMotor>();
+    final dk = m.otoKilitDk;
+    return Panel(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PanelBaslik(L.t('ofis.oto_kilit')),
+          Text(L.t('ofis.oto_kilit_alt'), style: const TextStyle(color: MR.ikincil, fontSize: 13)),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final x in const [0, 5, 10, 15, 30])
+                Cip(
+                  x == 0 ? L.t('ofis.kapali') : L.t('ofis.n_dk', {'n': x}),
+                  secili: dk == x,
+                  onTap: () => m.otoKilitAyarla(x),
+                ),
+            ],
           ),
         ],
       ),

@@ -40,8 +40,7 @@ class Giris {
     await s.setAyar('giris_ozet', ozet(sifre, tuz));
   }
 
-  static bool sifreDogru(AppState s, String sifre) =>
-      ozet(sifre, s.ayar['giris_tuz'] ?? '') == s.ayar['giris_ozet'];
+  static bool sifreDogru(AppState s, String sifre) => ozet(sifre, s.ayar['giris_tuz'] ?? '') == s.ayar['giris_ozet'];
 
   static bool cevapDogru(AppState s, String cevap) =>
       ozet(cevapDuz(cevap), s.ayar['giris_tuz2'] ?? '') == s.ayar['giris_cevap'];
@@ -111,11 +110,13 @@ class GirisZemin extends StatelessWidget {
                       fillColor: Colors.white.withValues(alpha: 0.05),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15))),
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                      ),
                       focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFFE9B94E), width: 1.6)),
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE9B94E), width: 1.6),
+                      ),
                     ),
                   ),
                   child: child,
@@ -129,42 +130,56 @@ class GirisZemin extends StatelessWidget {
   }
 }
 
-Widget girisUst(String baslik, String alt) => Column(children: [
-      Image.asset('assets/logo/amblem_ikon.png', height: 96),
-      const SizedBox(height: 10),
-      ShaderMask(
-        shaderCallback: (r) => const LinearGradient(
-          colors: [Color(0xFFFFE9A8), Color(0xFFE9B94E), Color(0xFFB98A2C), Color(0xFFF6D88A)],
-        ).createShader(r),
-        blendMode: BlendMode.srcIn,
-        child: const Text('COMPASS PRO',
-            style: TextStyle(fontFamily: 'DejaVuSerif', fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 2)),
+Widget girisUst(String baslik, String alt) => Column(
+  children: [
+    Image.asset('assets/logo/amblem_ikon.png', height: 96),
+    const SizedBox(height: 10),
+    ShaderMask(
+      shaderCallback:
+          (r) => const LinearGradient(
+            colors: [Color(0xFFFFE9A8), Color(0xFFE9B94E), Color(0xFFB98A2C), Color(0xFFF6D88A)],
+          ).createShader(r),
+      blendMode: BlendMode.srcIn,
+      child: const Text(
+        'COMPASS PRO',
+        style: TextStyle(fontFamily: 'DejaVuSerif', fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 2),
       ),
-      const SizedBox(height: 14),
-      Text(baslik,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 4),
-      Text(alt, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF9FB0CC), fontSize: 13.5)),
-      const SizedBox(height: 18),
-    ]);
+    ),
+    const SizedBox(height: 14),
+    Text(
+      baslik,
+      textAlign: TextAlign.center,
+      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+    ),
+    const SizedBox(height: 4),
+    Text(alt, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF9FB0CC), fontSize: 13.5)),
+    const SizedBox(height: 18),
+  ],
+);
 
 Widget girisDugme(String yazi, VoidCallback? onTap) => SizedBox(
-      height: 48,
-      child: FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xFFE9B94E),
-          foregroundColor: const Color(0xFF0B1F3A),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        onPressed: onTap,
-        child: Text(yazi),
-      ),
-    );
+  height: 48,
+  child: FilledButton(
+    style: FilledButton.styleFrom(
+      backgroundColor: const Color(0xFFE9B94E),
+      foregroundColor: const Color(0xFF0B1F3A),
+      textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    onPressed: onTap,
+    child: Text(yazi),
+  ),
+);
 
 class SifreAlani extends StatefulWidget {
-  const SifreAlani({super.key, required this.c, required this.etiket, this.validator, this.onSubmitted, this.autofocus = false});
+  const SifreAlani({
+    super.key,
+    required this.c,
+    required this.etiket,
+    this.validator,
+    this.onSubmitted,
+    this.autofocus = false,
+  });
   final TextEditingController c;
   final String etiket;
   final FormFieldValidator<String>? validator;
@@ -249,44 +264,51 @@ class _HesapOlusturState extends State<_HesapOlustur> {
     return GirisZemin(
       child: Form(
         key: _form,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          girisUst(L.t('giris.olustur_baslik'), L.t('giris.olustur_alt')),
-          TextFormField(
-            controller: _ad,
-            autofocus: true,
-            validator: _bosOlmasin,
-            decoration: InputDecoration(
-                labelText: L.t('giris.kullanici'), prefixIcon: const Icon(Icons.person_outline_rounded)),
-          ),
-          const SizedBox(height: 12),
-          SifreAlani(c: _sifre, etiket: L.t('giris.sifre'), validator: _sifreKurali),
-          const SizedBox(height: 12),
-          SifreAlani(
-            c: _tekrar,
-            etiket: L.t('giris.sifre_tekrar'),
-            validator: (v) => v != _sifre.text ? L.t('giris.eslesmiyor') : null,
-          ),
-          const SizedBox(height: 18),
-          Text(L.t('giris.soru_aciklama'), style: const TextStyle(color: Color(0xFF9FB0CC), fontSize: 12.5)),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            initialValue: _soru,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: L.t('giris.soru'), prefixIcon: const Icon(Icons.help_outline_rounded)),
-            items: [for (final k in Giris.sorular) DropdownMenuItem(value: k, child: Text(L.t(k)))],
-            onChanged: (v) => setState(() => _soru = v ?? _soru),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _cevap,
-            validator: _bosOlmasin,
-            decoration:
-                InputDecoration(labelText: L.t('giris.cevap'), prefixIcon: const Icon(Icons.key_outlined)),
-            onFieldSubmitted: (_) => _kaydet(),
-          ),
-          const SizedBox(height: 20),
-          girisDugme(L.t('giris.olustur'), _isleniyor ? null : _kaydet),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            girisUst(L.t('giris.olustur_baslik'), L.t('giris.olustur_alt')),
+            TextFormField(
+              controller: _ad,
+              autofocus: true,
+              validator: _bosOlmasin,
+              decoration: InputDecoration(
+                labelText: L.t('giris.kullanici'),
+                prefixIcon: const Icon(Icons.person_outline_rounded),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SifreAlani(c: _sifre, etiket: L.t('giris.sifre'), validator: _sifreKurali),
+            const SizedBox(height: 12),
+            SifreAlani(
+              c: _tekrar,
+              etiket: L.t('giris.sifre_tekrar'),
+              validator: (v) => v != _sifre.text ? L.t('giris.eslesmiyor') : null,
+            ),
+            const SizedBox(height: 18),
+            Text(L.t('giris.soru_aciklama'), style: const TextStyle(color: Color(0xFF9FB0CC), fontSize: 12.5)),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _soru,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: L.t('giris.soru'),
+                prefixIcon: const Icon(Icons.help_outline_rounded),
+              ),
+              items: [for (final k in Giris.sorular) DropdownMenuItem(value: k, child: Text(L.t(k)))],
+              onChanged: (v) => setState(() => _soru = v ?? _soru),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _cevap,
+              validator: _bosOlmasin,
+              decoration: InputDecoration(labelText: L.t('giris.cevap'), prefixIcon: const Icon(Icons.key_outlined)),
+              onFieldSubmitted: (_) => _kaydet(),
+            ),
+            const SizedBox(height: 20),
+            girisDugme(L.t('giris.olustur'), _isleniyor ? null : _kaydet),
+          ],
+        ),
       ),
     );
   }
@@ -353,31 +375,35 @@ class _KilitState extends State<_Kilit> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     return GirisZemin(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        girisUst(L.t('giris.hosgeldin', {'ad': s.ayar['giris_kullanici'] ?? ''}), L.t('giris.kilit_alt')),
-        SifreAlani(
-          c: _sifre,
-          etiket: L.t('giris.sifre'),
-          autofocus: true,
-          onSubmitted: (_) => _dene(),
-        ),
-        if (_hata != null) ...[
-          const SizedBox(height: 10),
-          Text(_hata!, style: const TextStyle(color: Color(0xFFFCA5A5), fontWeight: FontWeight.w600)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          girisUst(L.t('giris.hosgeldin', {'ad': s.ayar['giris_kullanici'] ?? ''}), L.t('giris.kilit_alt')),
+          SifreAlani(c: _sifre, etiket: L.t('giris.sifre'), autofocus: true, onSubmitted: (_) => _dene()),
+          if (_hata != null) ...[
+            const SizedBox(height: 10),
+            Text(_hata!, style: const TextStyle(color: Color(0xFFFCA5A5), fontWeight: FontWeight.w600)),
+          ],
+          const SizedBox(height: 18),
+          girisDugme(L.t('giris.giris'), _kalanSn > 0 ? null : _dene),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed:
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder:
+                        (_) => _Sifirla(
+                          onBitti: () {
+                            Navigator.of(context).pop();
+                            widget.onAcildi();
+                          },
+                        ),
+                  ),
+                ),
+            child: Text(L.t('giris.unuttum'), style: const TextStyle(color: Color(0xFFF6D88A))),
+          ),
         ],
-        const SizedBox(height: 18),
-        girisDugme(L.t('giris.giris'), _kalanSn > 0 ? null : _dene),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => _Sifirla(onBitti: () {
-              Navigator.of(context).pop();
-              widget.onAcildi();
-            }),
-          )),
-          child: Text(L.t('giris.unuttum'), style: const TextStyle(color: Color(0xFFF6D88A))),
-        ),
-      ]),
+      ),
     );
   }
 }
@@ -431,36 +457,38 @@ class _SifirlaState extends State<_Sifirla> {
     return GirisZemin(
       child: Form(
         key: _form,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          girisUst(L.t('giris.sifirla_baslik'), L.t(s.ayar['giris_soru'] ?? Giris.sorular.first)),
-          TextFormField(
-            controller: _cevap,
-            autofocus: true,
-            validator: _bosOlmasin,
-            decoration:
-                InputDecoration(labelText: L.t('giris.cevap'), prefixIcon: const Icon(Icons.key_outlined)),
-          ),
-          const SizedBox(height: 12),
-          SifreAlani(c: _sifre, etiket: L.t('giris.yeni_sifre'), validator: _sifreKurali),
-          const SizedBox(height: 12),
-          SifreAlani(
-            c: _tekrar,
-            etiket: L.t('giris.sifre_tekrar'),
-            validator: (v) => v != _sifre.text ? L.t('giris.eslesmiyor') : null,
-            onSubmitted: (_) => _kaydet(),
-          ),
-          if (_hata != null) ...[
-            const SizedBox(height: 10),
-            Text(_hata!, style: const TextStyle(color: Color(0xFFFCA5A5), fontWeight: FontWeight.w600)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            girisUst(L.t('giris.sifirla_baslik'), L.t(s.ayar['giris_soru'] ?? Giris.sorular.first)),
+            TextFormField(
+              controller: _cevap,
+              autofocus: true,
+              validator: _bosOlmasin,
+              decoration: InputDecoration(labelText: L.t('giris.cevap'), prefixIcon: const Icon(Icons.key_outlined)),
+            ),
+            const SizedBox(height: 12),
+            SifreAlani(c: _sifre, etiket: L.t('giris.yeni_sifre'), validator: _sifreKurali),
+            const SizedBox(height: 12),
+            SifreAlani(
+              c: _tekrar,
+              etiket: L.t('giris.sifre_tekrar'),
+              validator: (v) => v != _sifre.text ? L.t('giris.eslesmiyor') : null,
+              onSubmitted: (_) => _kaydet(),
+            ),
+            if (_hata != null) ...[
+              const SizedBox(height: 10),
+              Text(_hata!, style: const TextStyle(color: Color(0xFFFCA5A5), fontWeight: FontWeight.w600)),
+            ],
+            const SizedBox(height: 18),
+            girisDugme(L.t('giris.sifirla'), _yanlis >= 5 ? null : _kaydet),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(L.t('giris.geri'), style: const TextStyle(color: Color(0xFF9FB0CC))),
+            ),
           ],
-          const SizedBox(height: 18),
-          girisDugme(L.t('giris.sifirla'), _yanlis >= 5 ? null : _kaydet),
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(L.t('giris.geri'), style: const TextStyle(color: Color(0xFF9FB0CC))),
-          ),
-        ]),
+        ),
       ),
     );
   }

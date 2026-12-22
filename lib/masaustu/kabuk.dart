@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -79,6 +81,12 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     _motor.baglam = () => mounted ? context : null;
     // Ofis ağında yetkisiz ya da iptal edilen kayıt işlemleri kullanıcıya kısa uyarıyla gösterilir.
     TelSunucu.ornek.kilit.addListener(_kilitle);
+    _motor.mesajAc = (k) {
+      acikKonusma.value = k;
+      sec(MS.mesajlar);
+    };
+    HardwareKeyboard.instance.addHandler(_tus);
+    _bosta = Timer.periodic(const Duration(seconds: 20), _bostaKontrol);
     _eskiHata = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = (e, st) {
       if (e is YetkiYok || e is IslemIptal) {
@@ -94,24 +102,53 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   /// Yetkisiz telefon eşleşmek isterse program kilitlenir; açık pencereler ve yarım işler kaybolmaz.
   void _kilitle() {
     final z = TelSunucu.ornek.kilit.value;
-    if (z == null || _kilit != null || !mounted) return;
+    if (z == null) return;
+    _kilidiGoster(z, null);
+  }
+
+  void _kilidiGoster(DateTime z, String? metin) {
+    if (_kilit != null || !mounted) return;
     _kilit = OverlayEntry(
       builder:
           (_) => TelKilitEkrani(
             zaman: z,
+            metin: metin,
             onAcildi: () {
               _kilit?.remove();
               _kilit = null;
               TelSunucu.ornek.kilit.value = null;
+              _sonHareket = DateTime.now();
             },
           ),
     );
     Overlay.of(context, rootOverlay: true).insert(_kilit!);
   }
 
+  // Otomatik ekran kilidi: belirlenen süre fare ve klavye hareketi olmazsa kilitlenir.
+  DateTime _sonHareket = DateTime.now();
+  Timer? _bosta;
+
+  void _hareket([Object? _]) => _sonHareket = DateTime.now();
+
+  bool _tus(KeyEvent _) {
+    _sonHareket = DateTime.now();
+    return false;
+  }
+
+  void _bostaKontrol(Timer _) {
+    final dk = _motor.otoKilitDk;
+    if (dk <= 0 || _kilit != null) return;
+    if (DateTime.now().difference(_sonHareket) >= Duration(minutes: dk)) {
+      _kilidiGoster(DateTime.now(), L.t('ofis.oto_kilit_metin', {'dk': dk}));
+    }
+  }
+
   @override
   void dispose() {
     TelSunucu.ornek.kilit.removeListener(_kilitle);
+    HardwareKeyboard.instance.removeHandler(_tus);
+    _bosta?.cancel();
+    _motor.mesajAc = null;
     _kilit?.remove();
     PlatformDispatcher.instance.onError = _eskiHata;
     _motor.baglam = null;
@@ -148,7 +185,13 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
         ChangeNotifierProvider<AgMotor>.value(value: _motor),
         ChangeNotifierProvider<TelSunucu>.value(value: TelSunucu.ornek),
       ],
-      child: _govde(context),
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: _hareket,
+        onPointerHover: _hareket,
+        onPointerSignal: _hareket,
+        child: _govde(context),
+      ),
     );
   }
 

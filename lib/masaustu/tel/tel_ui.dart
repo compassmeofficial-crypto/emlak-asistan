@@ -198,9 +198,12 @@ class _TelBildirimiState extends State<TelBildirimi> {
 
 /// Yetkisiz eşleşme denemesinde açılan kilit: şifre girilince kaldığın yerden devam edersin.
 class TelKilitEkrani extends StatefulWidget {
-  const TelKilitEkrani({super.key, required this.zaman, required this.onAcildi});
+  const TelKilitEkrani({super.key, required this.zaman, required this.onAcildi, this.metin});
   final DateTime zaman;
   final VoidCallback onAcildi;
+
+  /// Verilirse yetkisiz deneme yazısı yerine bu gösterilir (otomatik kilitte).
+  final String? metin;
   @override
   State<TelKilitEkrani> createState() => _TelKilitEkraniState();
 }
@@ -235,7 +238,7 @@ class _TelKilitEkraniState extends State<TelKilitEkrani> {
         children: [
           girisUst(
             L.t('tel.kilit_baslik'),
-            L.t('tel.kilit_metin', {'saat': DateFormat.Hm(L.intlYerel).format(widget.zaman)}),
+            widget.metin ?? L.t('tel.kilit_metin', {'saat': DateFormat.Hm(L.intlYerel).format(widget.zaman)}),
           ),
           SifreAlani(c: _sifre, etiket: L.t('giris.sifre'), autofocus: true, onSubmitted: (_) => _dene()),
           if (_hata != null) ...[

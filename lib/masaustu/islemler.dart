@@ -35,8 +35,14 @@ class MulkIslem {
 
   static Future<void> ilanMetni(BuildContext context, AppState s, Mulk m) async {
     try {
-      final t = IlanMetni.olustur(m,
-          danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro, yetkiNo: s.yetkiNo);
+      final t = IlanMetni.olustur(
+        m,
+        danisman: s.adSoyad,
+        ofis: s.ofis,
+        telefon: s.telefon,
+        imza: !s.isPro,
+        yetkiNo: s.yetkiNo,
+      );
       await Share.share(t, subject: m.baslik);
     } catch (e) {
       if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));

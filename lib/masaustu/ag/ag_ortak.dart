@@ -21,6 +21,9 @@ class AgSabit {
     'degerleme',
     'ag_sorumlu',
     'ag_belge',
+    'ag_komisyon',
+    'ag_anahtar',
+    'ag_hedef',
   ];
 
   /// Her bağlı bilgisayara ayrılan numara aralığı (kayıt numaraları çakışmasın).
@@ -76,6 +79,7 @@ class Yetki {
     'musteri' => islem == 'sil' ? musteriSil : musteriDuzenle,
     'talep' || 'aktivite' => musteriDuzenle,
     'randevu' || 'hatirlatici' => ajanda,
+    'ag_komisyon' => gelir,
     _ => null,
   };
 
@@ -337,6 +341,10 @@ Future<void> agTablolariKur(Database db) async {
     // Eşitlenen ofis tabloları: sorumlu ve kayda bağlı dosyalar.
     'CREATE TABLE IF NOT EXISTS ag_sorumlu(id INTEGER PRIMARY KEY, tablo TEXT, kayit INTEGER, kullanici TEXT, atayan TEXT, zaman INTEGER)',
     'CREATE TABLE IF NOT EXISTS ag_belge(id INTEGER PRIMARY KEY, tablo TEXT, kayit INTEGER, ad TEXT, anahtar TEXT, boyut INTEGER, gonderen TEXT, zaman INTEGER)',
+    // Komisyon paylaşımı: numarası mülkün numarasıdır; ofisin payı kalan yüzdedir.
+    'CREATE TABLE IF NOT EXISTS ag_komisyon(id INTEGER PRIMARY KEY, getiren TEXT, satan TEXT, getiren_pay REAL, satan_pay REAL)',
+    'CREATE TABLE IF NOT EXISTS ag_anahtar(id INTEGER PRIMARY KEY, mulk_id INTEGER, kim TEXT, islem TEXT, zaman INTEGER)',
+    'CREATE TABLE IF NOT EXISTS ag_hedef(id INTEGER PRIMARY KEY, kullanici TEXT, ay TEXT, portfoy INTEGER, satis INTEGER)',
   ];
   for (final t in tablolar) {
     await db.execute(t);

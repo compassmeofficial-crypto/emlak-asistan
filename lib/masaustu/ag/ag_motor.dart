@@ -103,6 +103,15 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   List<AgMesaj> mesajlar = [];
   List<Map<String, Object?>> ortak = [];
   Map<String, String> _sorumlular = {};
+
+  /// Mülk numarası › komisyon paylaşımı.
+  Map<int, ({String getiren, String satan, double getirenPay, double satanPay})> komisyonlar = {};
+
+  /// Mülk numarası › anahtar hareketleri (yeniden eskiye).
+  Map<int, List<({String kim, String islem, DateTime zaman})>> anahtarlar = {};
+
+  /// 'kullanıcı|YYYY-MM' › aylık hedef.
+  Map<String, ({int id, int portfoy, int satis})> hedefler = {};
   Map<String, String> _olusturanlar = {};
   int bekleyen = 0;
   String _pencere = 'cevrimici';
@@ -199,7 +208,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     final k = ana ? 0 : (int.tryParse(_ayar['ag_aralik'] ?? '') ?? 1);
     _ofset = k * AgSabit.aralik;
     var enBuyuk = 0;
-    for (final t in [...AgSabit.esitlenen.where((t) => t != 'ag_sorumlu')]) {
+    for (final t in [...AgSabit.esitlenen.where((t) => t != 'ag_sorumlu' && t != 'ag_komisyon')]) {
       final r = await _db.rawQuery('SELECT MAX(id) AS m FROM $t WHERE id > ? AND id < ?', [
         _ofset,
         _ofset + AgSabit.aralik,
@@ -207,8 +216,9 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       final m = (r.first['m'] as int?) ?? 0;
       if (m > enBuyuk) enBuyuk = m;
     }
-    final r = await _db.rawQuery('SELECT MAX(id) AS m FROM ag_surum WHERE tablo != ? AND id > ? AND id < ?', [
+    final r = await _db.rawQuery('SELECT MAX(id) AS m FROM ag_surum WHERE tablo NOT IN (?, ?) AND id > ? AND id < ?', [
       'ag_sorumlu',
+      'ag_komisyon',
       _ofset,
       _ofset + AgSabit.aralik,
     ]);
@@ -240,6 +250,8 @@ class AgMotor extends ChangeNotifier implements DbKanca {
         if (_s != s) return;
         await s.load();
         await _yerelYenile();
+        notifyListeners();
+        await dagit();
       },
       onMesaj: (m, yeni) => _mesajGeldi(m),
       onCanli: () async {
@@ -284,6 +296,32 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     _olusturanlar = {
       for (final r in await _db.query('ag_surum', columns: ['tablo', 'id', 'olusturan']))
         '${r['tablo']}:${r['id']}': (r['olusturan'] as String?) ?? '',
+    };
+    komisyonlar = {
+      for (final r in await _db.query('ag_komisyon'))
+        r['id'] as int: (
+          getiren: (r['getiren'] as String?) ?? '',
+          satan: (r['satan'] as String?) ?? '',
+          getirenPay: (r['getiren_pay'] as num?)?.toDouble() ?? 0,
+          satanPay: (r['satan_pay'] as num?)?.toDouble() ?? 0,
+        ),
+    };
+    final an = <int, List<({String kim, String islem, DateTime zaman})>>{};
+    for (final r in await _db.query('ag_anahtar', orderBy: 'zaman DESC')) {
+      (an[r['mulk_id'] as int] ??= []).add((
+        kim: (r['kim'] as String?) ?? '',
+        islem: (r['islem'] as String?) ?? '',
+        zaman: DateTime.fromMillisecondsSinceEpoch((r['zaman'] as int?) ?? 0),
+      ));
+    }
+    anahtarlar = an;
+    hedefler = {
+      for (final r in await _db.query('ag_hedef'))
+        '${r['kullanici']}|${r['ay']}': (
+          id: r['id'] as int,
+          portfoy: (r['portfoy'] as int?) ?? 0,
+          satis: (r['satis'] as int?) ?? 0,
+        ),
     };
     if (!ana) {
       mesajlar = [for (final r in await _db.query('ag_mesaj', orderBy: 'zaman')) AgMesaj.satirdan(r)];
@@ -388,7 +426,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
 
   @override
   int? yeniId(String tablo) {
-    if (!_esitlenir(tablo) || tablo == 'ag_sorumlu') return null;
+    if (!_esitlenir(tablo) || tablo == 'ag_sorumlu' || tablo == 'ag_komisyon') return null;
     _sayac++;
     return _ofset + _sayac;
   }
@@ -399,6 +437,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     final g = Yetki.gerekli(tablo, islem);
     if (g != null && !yetkili(g)) throw YetkiYok(g);
     if (tablo == 'randevu' && veri != null && islem != 'sil' && !_sessiz) await _cakismaKontrol(id, veri);
+    if (tablo == 'musteri' && veri != null && islem == 'ekle' && !_sessiz) await _musteriCakismasi(veri);
     if (ana && id != null) _eski['$tablo:$id'] = await depo?.satir(tablo, id);
   }
 
@@ -473,8 +512,9 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       _itmeZamanla();
     }
     _olusturanlar.putIfAbsent('$tablo:$id', () => ben);
-    if (tablo == 'ag_sorumlu' || tablo == 'ag_belge') await _yerelYenile();
+    if (tablo.startsWith('ag_')) await _yerelYenile();
     notifyListeners();
+    if (ana && tablo == 'musteri' && islem == 'ekle') unawaited(dagit());
   }
 
   Future<Map<String, Object?>?> _satir(String tablo, int id) async {
@@ -1242,6 +1282,180 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     } catch (_) {
       return const [];
     }
+  }
+
+  // ---------------- Kalabalık ofis ----------------
+
+  /// Müşteri sayfasından "mesaj at" denince Mesajlar'ı o kişiyle açar (masaüstü kabuğu kurar).
+  void Function(String kullanici)? mesajAc;
+
+  static String telefonAnahtari(String t) {
+    final r = t.replaceAll(RegExp(r'[^0-9]'), '');
+    return r.length > 10 ? r.substring(r.length - 10) : r;
+  }
+
+  /// Aynı telefon numaralı müşteri ofiste varsa sorar; vazgeçilirse kayıt yapılmaz.
+  Future<void> _musteriCakismasi(Map<String, Object?> veri) async {
+    final tel = telefonAnahtari((veri['telefon'] as String?) ?? '');
+    if (tel.length < 7) return;
+    final s = _s!;
+    final var_ = s.musteriler.where((m) => telefonAnahtari(m.telefon) == tel).firstOrNull;
+    if (var_ == null) return;
+    final kimin = sorumlu('musteri', var_.id) ?? olusturan('musteri', var_.id) ?? ben;
+    final c = baglam?.call();
+    if (c == null || !c.mounted) return;
+    final gun = DateTime.now().difference(var_.olusturma).inDays;
+    final secim = await showDialog<String>(
+      context: c,
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(kimin == ben ? L.t('ofis.cakisma_sende') : L.t('ofis.cakisma_baslik', {'ad': ad(kimin)})),
+            content: Text(L.t('ofis.cakisma_metin', {'musteri': var_.ad, 'gun': gun})),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, 'vazgec'), child: Text(L.t('ofis.vazgec'))),
+              if (kimin != ben)
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'mesaj'),
+                  child: Text(L.t('ofis.mesaj_at', {'ad': ad(kimin).split(' ').first})),
+                ),
+              FilledButton(onPressed: () => Navigator.pop(ctx, 'kaydet'), child: Text(L.t('ofis.yine_kaydet'))),
+            ],
+          ),
+    );
+    if (secim == 'kaydet') return;
+    if (secim == 'mesaj') mesajAc?.call(kimin);
+    throw const IslemIptal();
+  }
+
+  bool get dagitimAcik => _ayar['ag_dagit'] == '1';
+
+  Future<void> dagitimAyarla(bool acik) async {
+    final s = _s!;
+    await s.setAyar('ag_dagit', acik ? '1' : '0');
+    if (acik) await s.setAyar('ag_dagit_bas', DateTime.now().toIso8601String());
+    notifyListeners();
+  }
+
+  /// Sıradaki danışmanlar (ada göre); dağıtım bu sırayla döner.
+  Future<List<Map<String, Object?>>> danismanlar() async => [
+    for (final r in await kullanicilar())
+      if (r['rol'] == 'danisman') r,
+  ];
+
+  bool _dagitiyor = false;
+
+  /// Ana bilgisayarda: sorumlusu olmayan yeni müşterileri atar. Danışman kendi eklediyse kendisine,
+  /// yönetici ya da asistan eklediyse sıradaki danışmana.
+  Future<void> dagit() async {
+    if (!ana || !dagitimAcik || _dagitiyor) return;
+    final bas = DateTime.tryParse(_ayar['ag_dagit_bas'] ?? '');
+    if (bas == null) return;
+    _dagitiyor = true;
+    try {
+      final liste = await danismanlar();
+      if (liste.isEmpty) return;
+      final adlar = [for (final r in liste) r['kullanici'] as String];
+      // Liste henüz yenilenmemiş olabilir; doğrudan veritabanından okunur.
+      for (final r in await _db.query('musteri', columns: ['id', 'ad', 'olusturma'])) {
+        final id = r['id'] as int;
+        final zaman = DateTime.tryParse((r['olusturma'] as String?) ?? '');
+        if (zaman == null || !zaman.isAfter(bas) || sorumlu('musteri', id) != null) continue;
+        final ekleyen = olusturan('musteri', id) ?? ben;
+        String kime;
+        if (adlar.contains(ekleyen)) {
+          kime = ekleyen;
+        } else {
+          final son = adlar.indexOf(_ayar['ag_dagit_son'] ?? '');
+          kime = adlar[(son + 1) % adlar.length];
+          await _s!.setAyar('ag_dagit_son', kime);
+        }
+        await sorumluAta('musteri', id, kime, kayitAdi: (r['ad'] as String?) ?? '');
+      }
+    } catch (_) {
+    } finally {
+      _dagitiyor = false;
+    }
+  }
+
+  Future<void> _ozelYaz(String tablo, Map<String, Object?> satir) async {
+    await _db.insert(tablo, satir, conflictAlgorithm: ConflictAlgorithm.replace);
+    await _yerelYazildi(tablo, satir['id'] as int, 'guncelle');
+  }
+
+  Future<void> komisyonKaydet(int mulk, String getiren, String satan, double getirenPay, double satanPay) async {
+    if (!yetkili(Yetki.gelir)) throw const YetkiYok(Yetki.gelir);
+    await _ozelYaz('ag_komisyon', {
+      'id': mulk,
+      'getiren': getiren,
+      'satan': satan,
+      'getiren_pay': getirenPay,
+      'satan_pay': satanPay,
+    });
+  }
+
+  /// Anahtar kimde: son hareket "aldı" ise o kişide, değilse ofiste.
+  ({String kim, DateTime zaman})? anahtarKimde(int? mulk) {
+    final l = anahtarlar[mulk];
+    if (l == null || l.isEmpty || l.first.islem != 'aldi') return null;
+    return (kim: l.first.kim, zaman: l.first.zaman);
+  }
+
+  Future<void> anahtarIslem(int mulk, String islem) async {
+    final id = yeniIdOzel();
+    await _ozelYaz('ag_anahtar', {
+      'id': id,
+      'mulk_id': mulk,
+      'kim': ben,
+      'islem': islem,
+      'zaman': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  int yeniIdOzel() {
+    _sayac++;
+    return _ofset + _sayac;
+  }
+
+  static String ayAnahtari(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';
+
+  ({int portfoy, int satis})? hedef(String kullanici, DateTime ay) {
+    final h = hedefler['$kullanici|${ayAnahtari(ay)}'];
+    return h == null ? null : (portfoy: h.portfoy, satis: h.satis);
+  }
+
+  Future<void> hedefKaydet(String kullanici, DateTime ay, int portfoy, int satis) async {
+    if (!yonetici) throw const YetkiYok('hedef');
+    final a = ayAnahtari(ay);
+    final id = hedefler['$kullanici|$a']?.id ?? yeniIdOzel();
+    await _ozelYaz('ag_hedef', {'id': id, 'kullanici': kullanici, 'ay': a, 'portfoy': portfoy, 'satis': satis});
+  }
+
+  /// Kaydın kimin işi olduğu: sorumlu, yoksa ekleyen.
+  String kimin(String tablo, int? id) => sorumlu(tablo, id) ?? olusturan(tablo, id) ?? ben;
+
+  /// Bu ay kişinin aldığı portföy ve yaptığı satış (paylaşımda "satan" yazıyorsa o sayılır).
+  ({int portfoy, int satis}) ayIlerleme(String kullanici, DateTime ay) {
+    final s = _s;
+    if (s == null) return (portfoy: 0, satis: 0);
+    bool buAy(DateTime? d) => d != null && d.year == ay.year && d.month == ay.month;
+    final portfoy = s.mulkler.where((m) => buAy(m.olusturma) && kimin('mulk', m.id) == kullanici).length;
+    final satis =
+        s.mulkler.where((m) {
+          if (!m.kapandi || !buAy(m.kapanisTarih)) return false;
+          final k = komisyonlar[m.id];
+          return (k != null && k.satan.isNotEmpty ? k.satan : kimin('mulk', m.id)) == kullanici;
+        }).length;
+    return (portfoy: portfoy, satis: satis);
+  }
+
+  // ---------------- Otomatik ekran kilidi ----------------
+
+  /// Dakika; 0 kapalı. Ayarlanmadıysa ofis kipinde 10 dakika.
+  int get otoKilitDk => int.tryParse(_ayar['oto_kilit_dk'] ?? '') ?? (ofis ? 10 : 0);
+
+  Future<void> otoKilitAyarla(int dk) async {
+    await _s!.setAyar('oto_kilit_dk', '$dk');
+    notifyListeners();
   }
 
   // ---------------- Otomatik yedek ----------------
