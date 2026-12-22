@@ -108,7 +108,7 @@ class _BaslatState extends State<_Baslat> {
           builder: (c, child) => TemaKoprusu(builder: (_) => altGuvenli(c, child)),
           theme: tasarimTemasi(),
           darkTheme: tasarimTemasi(koyu: true),
-          themeMode: TemaModu.themeMode,
+          themeMode: masaustuMu ? ThemeMode.dark : TemaModu.themeMode, // Windows tasarımı koyu
           locale: L.locale,
           supportedLocales: [for (final d in kDiller) Locale(d.kod)],
           localizationsDelegates: const [
@@ -185,7 +185,7 @@ class EmlakApp extends StatelessWidget {
             builder: (_) => KeyedSubtree(key: ValueKey(L.kod), child: altGuvenli(c, child))),
         theme: tasarimTemasi(),
         darkTheme: tasarimTemasi(koyu: true),
-        themeMode: TemaModu.themeMode,
+        themeMode: masaustuMu ? ThemeMode.dark : TemaModu.themeMode, // Windows tasarımı koyu
         locale: L.locale,
         supportedLocales: [for (final d in kDiller) Locale(d.kod)],
         localizationsDelegates: const [
@@ -488,7 +488,7 @@ class _HomeShellState extends State<HomeShell> {
     // Windows: geniş ekranda soldaki menülü masaüstü iskeleti (telefonda hiç girilmez).
     if (masaustuMu && MediaQuery.sizeOf(context).width >= 900) {
       return Stack(children: [
-        MasaustuKabuk(index: _index, onSec: (i) => setState(() => _index = i), sayfalar: _pages),
+        const MasaustuKabuk(),
         if (_acilisKapak) const Positioned.fill(child: ColoredBox(color: Color(0xFF0B2347))),
       ]);
     }

@@ -36,9 +36,9 @@ class CalculatorsScreen extends StatelessWidget {
         ),
         body: const TabBarView(
           children: [
-            _CommissionTab(),
-            _YieldTab(),
-            _DepositTab(),
+            KomisyonTab(),
+            GetiriTab(),
+            KaporaTab(),
             KrediTab(),
             TapuTab(),
             AlanTab(),
@@ -68,14 +68,14 @@ class _ResultCard extends StatelessWidget {
   }
 }
 
-class _CommissionTab extends StatefulWidget {
-  const _CommissionTab();
+class KomisyonTab extends StatefulWidget {
+  const KomisyonTab({super.key});
 
   @override
-  State<_CommissionTab> createState() => _CommissionTabState();
+  State<KomisyonTab> createState() => _KomisyonTabState();
 }
 
-class _CommissionTabState extends State<_CommissionTab> {
+class _KomisyonTabState extends State<KomisyonTab> {
   final _price = TextEditingController();
   final _rate = TextEditingController(text: '2');
   final _kdv = TextEditingController(text: '20');
@@ -129,14 +129,14 @@ class _CommissionTabState extends State<_CommissionTab> {
   }
 }
 
-class _YieldTab extends StatefulWidget {
-  const _YieldTab();
+class GetiriTab extends StatefulWidget {
+  const GetiriTab({super.key});
 
   @override
-  State<_YieldTab> createState() => _YieldTabState();
+  State<GetiriTab> createState() => _GetiriTabState();
 }
 
-class _YieldTabState extends State<_YieldTab> {
+class _GetiriTabState extends State<GetiriTab> {
   final _price = TextEditingController();
   final _rent = TextEditingController();
   final _expense = TextEditingController(text: '0');
@@ -186,14 +186,14 @@ class _YieldTabState extends State<_YieldTab> {
   }
 }
 
-class _DepositTab extends StatefulWidget {
-  const _DepositTab();
+class KaporaTab extends StatefulWidget {
+  const KaporaTab({super.key});
 
   @override
-  State<_DepositTab> createState() => _DepositTabState();
+  State<KaporaTab> createState() => _KaporaTabState();
 }
 
-class _DepositTabState extends State<_DepositTab> {
+class _KaporaTabState extends State<KaporaTab> {
   final _price = TextEditingController();
   final _deposit = TextEditingController();
   final _penalty = TextEditingController(text: '0');
