@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Ultimo backup: {t} · {b}",
  "ag.ekip_performansi": "Rendimento del team",
  "ag.satis": "Vendite",
- "ag.gosterim_ay": "Visite (mese)"
+ "ag.gosterim_ay": "Visite (mese)",
+ "tel.qr_baslik": "Associa telefono",
+ "tel.qr_alt": "Sul telefono: Impostazioni › Associa",
+ "tel.qr_profil": "Compila nome e licenza nel Profilo per creare il codice",
+ "tel.esitlendi_saat": "Sincronizzato {saat}",
+ "tel.toast_baslik": "Sincronizzato con il telefono",
+ "tel.toast_metin": "{g} modifiche dal telefono · {v} inviate dal computer",
+ "tel.kilit_baslik": "App bloccata",
+ "tel.kilit_metin": "Tentativo di associazione non autorizzato · {saat}. Inserisci la password per continuare.",
+ "tel.kilit_ac": "Sblocca",
+ "tel.sifre_yanlis": "Password errata"
 }

@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Ostatnia kopia: {t} · {b}",
  "ag.ekip_performansi": "Wyniki zespołu",
  "ag.satis": "Transakcje",
- "ag.gosterim_ay": "Prezentacje (miesiąc)"
+ "ag.gosterim_ay": "Prezentacje (miesiąc)",
+ "tel.qr_baslik": "Sparuj telefon",
+ "tel.qr_alt": "W telefonie: Ustawienia › Sparuj",
+ "tel.qr_profil": "Uzupełnij imię i numer licencji w Profilu, aby utworzyć kod",
+ "tel.esitlendi_saat": "Zsynchronizowano {saat}",
+ "tel.toast_baslik": "Zsynchronizowano z telefonem",
+ "tel.toast_metin": "Z telefonu: {g} zmian · z komputera: {v}",
+ "tel.kilit_baslik": "Program zablokowany",
+ "tel.kilit_metin": "Nieuprawniona próba parowania · {saat}. Wpisz hasło, aby kontynuować.",
+ "tel.kilit_ac": "Odblokuj",
+ "tel.sifre_yanlis": "Błędne hasło"
 }

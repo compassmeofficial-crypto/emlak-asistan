@@ -16,6 +16,8 @@ import '../widgets.dart';
 import 'ag/ag_motor.dart';
 import 'ag/ag_ortak.dart';
 import 'ag/ag_ui.dart';
+import 'tel/tel_sunucu.dart';
+import 'tel/tel_ui.dart';
 import 'ajanda.dart';
 import 'araclar.dart';
 import 'belgeler.dart';
@@ -53,8 +55,7 @@ class MasaustuKabuk extends StatefulWidget {
   const MasaustuKabuk({super.key});
 
   /// Başka bir masaüstü sayfasına geçer.
-  static void git(BuildContext context, int sayfa) =>
-      context.findAncestorStateOfType<MasaustuKabukState>()?.sec(sayfa);
+  static void git(BuildContext context, int sayfa) => context.findAncestorStateOfType<MasaustuKabukState>()?.sec(sayfa);
 
   @override
   State<MasaustuKabuk> createState() => MasaustuKabukState();
@@ -65,9 +66,9 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   final _acilan = <int>{MS.bugun};
 
   void sec(int i) => setState(() {
-        _sayfa = i;
-        _acilan.add(i);
-      });
+    _sayfa = i;
+    _acilan.add(i);
+  });
 
   final _motor = AgMotor.ornek;
   bool Function(Object, StackTrace)? _eskiHata;
@@ -77,6 +78,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     super.initState();
     _motor.baglam = () => mounted ? context : null;
     // Ofis ağında yetkisiz ya da iptal edilen kayıt işlemleri kullanıcıya kısa uyarıyla gösterilir.
+    TelSunucu.ornek.kilit.addListener(_kilitle);
     _eskiHata = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = (e, st) {
       if (e is YetkiYok || e is IslemIptal) {
@@ -87,8 +89,30 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     };
   }
 
+  OverlayEntry? _kilit;
+
+  /// Yetkisiz telefon eşleşmek isterse program kilitlenir; açık pencereler ve yarım işler kaybolmaz.
+  void _kilitle() {
+    final z = TelSunucu.ornek.kilit.value;
+    if (z == null || _kilit != null || !mounted) return;
+    _kilit = OverlayEntry(
+      builder:
+          (_) => TelKilitEkrani(
+            zaman: z,
+            onAcildi: () {
+              _kilit?.remove();
+              _kilit = null;
+              TelSunucu.ornek.kilit.value = null;
+            },
+          ),
+    );
+    Overlay.of(context, rootOverlay: true).insert(_kilit!);
+  }
+
   @override
   void dispose() {
+    TelSunucu.ornek.kilit.removeListener(_kilitle);
+    _kilit?.remove();
     PlatformDispatcher.instance.onError = _eskiHata;
     _motor.baglam = null;
     super.dispose();
@@ -102,32 +126,38 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   }
 
   Widget _olustur(int i) => switch (i) {
-        MS.bugun => const MBugun(),
-        MS.portfoy => const MPortfoy(),
-        MS.musteriler => const MMusteriler(),
-        MS.ajanda => const MAjanda(),
-        MS.harita => const MHarita(),
-        MS.piyasa => const MPiyasa(),
-        MS.gelir => const MGelir(),
-        MS.belgeler => const MBelgeler(),
-        MS.araclar => const MAraclar(),
-        MS.mesajlar => const MMesajlar(),
-        _ => const MProfil(),
-      };
+    MS.bugun => const MBugun(),
+    MS.portfoy => const MPortfoy(),
+    MS.musteriler => const MMusteriler(),
+    MS.ajanda => const MAjanda(),
+    MS.harita => const MHarita(),
+    MS.piyasa => const MPiyasa(),
+    MS.gelir => const MGelir(),
+    MS.belgeler => const MBelgeler(),
+    MS.araclar => const MAraclar(),
+    MS.mesajlar => const MMesajlar(),
+    _ => const MProfil(),
+  };
 
   void _ara() => masaustuAc(context, const AramaScreen());
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AgMotor>.value(value: _motor, child: _govde(context));
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AgMotor>.value(value: _motor),
+        ChangeNotifierProvider<TelSunucu>.value(value: TelSunucu.ornek),
+      ],
+      child: _govde(context),
+    );
   }
 
   Widget _govde(BuildContext context) {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): _ara,
-        const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
-            masaustuAc(context, const MulkFormScreen()),
+        const SingleActivator(LogicalKeyboardKey.keyN, control: true):
+            () => masaustuAc(context, const MulkFormScreen()),
       },
       child: Focus(
         autofocus: true,
@@ -144,52 +174,62 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
                   stops: [0, 0.6],
                 ),
               ),
-              child: Row(children: [
-                _Menu(index: _sayfa, onSec: sec),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
-                    child: Column(children: [
-                      _UstBar(onAra: _ara, onProfil: () => sec(MS.profil)),
-                      const OfisSatiri(),
-                      const CevrimdisiSeridi(),
-                      const SizedBox(height: 14),
-                      Expanded(
-                        child: Stack(fit: StackFit.expand, children: [
-                          Positioned.fill(
-                            child: IndexedStack(
-                              index: _sayfa,
+              child: Row(
+                children: [
+                  _Menu(index: _sayfa, onSec: sec),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
+                      child: Column(
+                        children: [
+                          _UstBar(onAra: _ara, onProfil: () => sec(MS.profil)),
+                          const OfisSatiri(),
+                          const CevrimdisiSeridi(),
+                          const SizedBox(height: 14),
+                          Expanded(
+                            child: Stack(
+                              fit: StackFit.expand,
                               children: [
-                                for (var i = 0; i < 11; i++)
-                                  KeyedSubtree(
-                                    key: ValueKey('${L.kod}-ms$i'),
-                                    child: _acilan.contains(i) ? _olustur(i) : const SizedBox.shrink(),
+                                Positioned.fill(
+                                  child: IndexedStack(
+                                    index: _sayfa,
+                                    children: [
+                                      for (var i = 0; i < 11; i++)
+                                        KeyedSubtree(
+                                          key: ValueKey('${L.kod}-ms$i'),
+                                          child: _acilan.contains(i) ? _olustur(i) : const SizedBox.shrink(),
+                                        ),
+                                    ],
                                   ),
+                                ),
+                                // Gelen dosya/atama zarfı: sağ altta küçük; başka yere tıklanınca kaybolur.
+                                ValueListenableBuilder<AgMesaj?>(
+                                  valueListenable: _motor.zarf,
+                                  builder: (context, z, _) {
+                                    if (z == null || _sayfa == MS.mesajlar) return const SizedBox.shrink();
+                                    return Stack(
+                                      children: [
+                                        Positioned.fill(
+                                          child: Listener(
+                                            behavior: HitTestBehavior.translucent,
+                                            onPointerDown: (_) => _motor.zarf.value = null,
+                                          ),
+                                        ),
+                                        Positioned(right: 8, bottom: 8, child: Zarf(mesaj: z, onAc: _zarfAc)),
+                                      ],
+                                    );
+                                  },
+                                ),
+                                const Positioned(left: 0, bottom: 0, child: TelBildirimi()),
                               ],
                             ),
                           ),
-                          // Gelen dosya/atama zarfı: sağ altta küçük; başka yere tıklanınca kaybolur.
-                          ValueListenableBuilder<AgMesaj?>(
-                            valueListenable: _motor.zarf,
-                            builder: (context, z, _) {
-                              if (z == null || _sayfa == MS.mesajlar) return const SizedBox.shrink();
-                              return Stack(children: [
-                                Positioned.fill(
-                                  child: Listener(
-                                    behavior: HitTestBehavior.translucent,
-                                    onPointerDown: (_) => _motor.zarf.value = null,
-                                  ),
-                                ),
-                                Positioned(right: 8, bottom: 8, child: Zarf(mesaj: z, onAc: _zarfAc)),
-                              ]);
-                            },
-                          ),
-                        ]),
+                        ],
                       ),
-                    ]),
+                    ),
                   ),
-                ),
-              ]),
+                ],
+              ),
             ),
           ),
         ),
@@ -208,7 +248,7 @@ class _UstBar extends StatelessWidget {
     final simdi = DateTime.now();
     final bekleyen = [
       for (final h in s.hatirlaticilar)
-        if (!h.yapildi && h.zaman.isBefore(simdi.add(const Duration(days: 1)))) h
+        if (!h.yapildi && h.zaman.isBefore(simdi.add(const Duration(days: 1)))) h,
     ]..sort((a, b) => a.zaman.compareTo(b.zaman));
     final kutu = BoxDecoration(
       color: Colors.white.withValues(alpha: 0.05),
@@ -217,119 +257,137 @@ class _UstBar extends StatelessWidget {
     );
     return SizedBox(
       height: 48,
-      child: Row(children: [
-        Expanded(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onAra,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: kutu,
-              child: Row(children: [
-                const Icon(Icons.search_rounded, color: MR.soluk, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(L.t('masaustu.ara_ipucu'),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: MR.soluk, fontSize: 14)),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6), border: Border.all(color: const Color(0x33FFFFFF))),
-                  child: const Text('Ctrl+K', style: TextStyle(color: MR.soluk, fontSize: 11)),
-                ),
-              ]),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        PopupMenuButton<Hatirlatici>(
-          tooltip: L.t('masaustu.hatirlaticilar'),
-          offset: const Offset(0, 54),
-          onSelected: (h) => s.toggleHatirlatici(h),
-          itemBuilder: (_) => bekleyen.isEmpty
-              ? [PopupMenuItem<Hatirlatici>(enabled: false, child: Text(L.t('masaustu.hatirlatici_yok')))]
-              : [
-                  for (final h in bekleyen.take(12))
-                    PopupMenuItem(
-                      value: h,
-                      child: ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.check_circle_outline_rounded),
-                        title: Text(h.metin, maxLines: 2, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(fmtDateTime(h.zaman)),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onAra,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: kutu,
+                child: Row(
+                  children: [
+                    const Icon(Icons.search_rounded, color: MR.soluk, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        L.t('masaustu.ara_ipucu'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: MR.soluk, fontSize: 14),
                       ),
                     ),
-                ],
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: kutu,
-            child: Badge(
-              isLabelVisible: bekleyen.isNotEmpty,
-              label: Text('${bekleyen.length}'),
-              backgroundColor: MR.kirmizi,
-              child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 21),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        PopupMenuButton<String>(
-          tooltip: L.t('masaustu.yeni'),
-          offset: const Offset(0, 54),
-          onSelected: (id) => aracBul(id)?.ac(context, s),
-          itemBuilder: (_) => [
-            for (final id in hizliIslemler)
-              if (aracBul(id) case final a?)
-                PopupMenuItem(
-                  value: id,
-                  child: Row(children: [
-                    Icon(a.ikon, color: a.renk, size: 20),
-                    const SizedBox(width: 10),
-                    Text(a.ad),
-                  ]),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0x33FFFFFF)),
+                      ),
+                      child: const Text('Ctrl+K', style: TextStyle(color: MR.soluk, fontSize: 11)),
+                    ),
+                  ],
                 ),
-          ],
-          child: Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: MR.altinGradyan,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: const [BoxShadow(color: Color(0x4DE9B94E), blurRadius: 18, offset: Offset(0, 6))],
-            ),
-            child: Text('+ ${L.t('masaustu.yeni')}',
-                style: const TextStyle(color: MR.lacivert, fontWeight: FontWeight.w800, fontSize: 14)),
-          ),
-        ),
-        const SizedBox(width: 12),
-        InkWell(
-          borderRadius: BorderRadius.circular(999),
-          onTap: onProfil,
-          child: Container(
-            height: 48,
-            padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: const Color(0x59E9B94E)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 40),
-              const SizedBox(width: 10),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 160),
-                child: Text(s.adSoyad.isEmpty ? L.t('ana_kart.profil') : s.adSoyad.split(' ').first,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
               ),
-            ]),
+            ),
           ),
-        ),
-      ]),
+          const SizedBox(width: 12),
+          PopupMenuButton<Hatirlatici>(
+            tooltip: L.t('masaustu.hatirlaticilar'),
+            offset: const Offset(0, 54),
+            onSelected: (h) => s.toggleHatirlatici(h),
+            itemBuilder:
+                (_) =>
+                    bekleyen.isEmpty
+                        ? [PopupMenuItem<Hatirlatici>(enabled: false, child: Text(L.t('masaustu.hatirlatici_yok')))]
+                        : [
+                          for (final h in bekleyen.take(12))
+                            PopupMenuItem(
+                              value: h,
+                              child: ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.check_circle_outline_rounded),
+                                title: Text(h.metin, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                subtitle: Text(fmtDateTime(h.zaman)),
+                              ),
+                            ),
+                        ],
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: kutu,
+              child: Badge(
+                isLabelVisible: bekleyen.isNotEmpty,
+                label: Text('${bekleyen.length}'),
+                backgroundColor: MR.kirmizi,
+                child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 21),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          PopupMenuButton<String>(
+            tooltip: L.t('masaustu.yeni'),
+            offset: const Offset(0, 54),
+            onSelected: (id) => aracBul(id)?.ac(context, s),
+            itemBuilder:
+                (_) => [
+                  for (final id in hizliIslemler)
+                    if (aracBul(id) case final a?)
+                      PopupMenuItem(
+                        value: id,
+                        child: Row(
+                          children: [Icon(a.ikon, color: a.renk, size: 20), const SizedBox(width: 10), Text(a.ad)],
+                        ),
+                      ),
+                ],
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: MR.altinGradyan,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: const [BoxShadow(color: Color(0x4DE9B94E), blurRadius: 18, offset: Offset(0, 6))],
+              ),
+              child: Text(
+                '+ ${L.t('masaustu.yeni')}',
+                style: const TextStyle(color: MR.lacivert, fontWeight: FontWeight.w800, fontSize: 14),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: onProfil,
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0x59E9B94E)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 40),
+                  const SizedBox(width: 10),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 160),
+                    child: Text(
+                      s.adSoyad.isEmpty ? L.t('ana_kart.profil') : s.adSoyad.split(' ').first,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -344,20 +402,23 @@ class _Menu extends StatelessWidget {
     final s = context.watch<AppState>();
     final bugun = DateTime.now();
     Widget baslik(String t) => Padding(
-          padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
-          child: Text(t.toUpperCase(),
-              style: const TextStyle(fontSize: 11, letterSpacing: 1.6, color: MR.etiket, fontWeight: FontWeight.w700)),
-        );
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
+      child: Text(
+        t.toUpperCase(),
+        style: const TextStyle(fontSize: 11, letterSpacing: 1.6, color: MR.etiket, fontWeight: FontWeight.w700),
+      ),
+    );
     Widget oge(int i, String ad, IconData ikon, Color renk, {int? sayi, bool rozet = false, bool kirmizi = false}) =>
         _Oge(
-            ad: ad,
-            ikon: ikon,
-            renk: renk,
-            secili: index == i,
-            sayi: sayi,
-            rozet: rozet,
-            kirmizi: kirmizi,
-            onTap: () => onSec(i));
+          ad: ad,
+          ikon: ikon,
+          renk: renk,
+          secili: index == i,
+          sayi: sayi,
+          rozet: rozet,
+          kirmizi: kirmizi,
+          onTap: () => onSec(i),
+        );
     final bugunRandevu = s.randevular.where((r) => Randevu.ayniGun(r.baslangic, bugun) && !r.yapildi).length;
     final m = context.watch<AgMotor>();
     return Container(
@@ -371,29 +432,61 @@ class _Menu extends StatelessWidget {
         ),
         border: Border(right: BorderSide(color: Color(0x26E9B94E))),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Padding(padding: EdgeInsets.fromLTRB(10, 0, 10, 14), child: _Logo()),
-        baslik(L.t('masaustu.calisma_alani')),
-        oge(MS.bugun, L.t('main.bugun'), Icons.wb_sunny_outlined, const Color(0xFFF2A516)),
-        oge(MS.portfoy, L.t('main.portfoy'), Icons.home_work_outlined, const Color(0xFF0FA38A),
-            sayi: s.mulkler.where((m) => !m.kapandi).length),
-        oge(MS.musteriler, L.t('main.musteriler'), Icons.groups_outlined, MR.mor, sayi: s.musteriler.length),
-        oge(MS.ajanda, L.t('main.ajanda'), Icons.calendar_month_outlined, MR.mavi,
-            sayi: bugunRandevu == 0 ? null : bugunRandevu, rozet: true),
-        oge(MS.harita, L.t('masaustu.harita'), Icons.place_outlined, const Color(0xFFFB923C)),
-        if (m.ofis)
-          oge(MS.mesajlar, L.t('ag.mesajlar'), Icons.forum_outlined, const Color(0xFF4ADE80),
-              sayi: m.okunmamis == 0 ? null : m.okunmamis, rozet: true, kirmizi: true),
-        baslik(L.t('masaustu.analiz')),
-        oge(MS.piyasa, L.t('piyasa.sekme'), Icons.show_chart_rounded, MR.yesil),
-        if (m.yetkili('gelir'))
-          oge(MS.gelir, L.t('masaustu.gelir_tahsilat'), Icons.bar_chart_rounded, const Color(0xFFFACC15)),
-        if (m.yetkili('belgeler'))
-          oge(MS.belgeler, L.t('masaustu.belgeler'), Icons.description_outlined, const Color(0xFFF472B6)),
-        oge(MS.araclar, L.t('main.araclar'), Icons.settings_suggest_outlined, const Color(0xFF22D3EE)),
-        const Spacer(),
-        const _KesifOzeti(),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(padding: EdgeInsets.fromLTRB(10, 0, 10, 14), child: _Logo()),
+          // Kısa pencerede menü kayar; alttaki keşfet ve karekod kartı sabit kalır.
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  baslik(L.t('masaustu.calisma_alani')),
+                  oge(MS.bugun, L.t('main.bugun'), Icons.wb_sunny_outlined, const Color(0xFFF2A516)),
+                  oge(
+                    MS.portfoy,
+                    L.t('main.portfoy'),
+                    Icons.home_work_outlined,
+                    const Color(0xFF0FA38A),
+                    sayi: s.mulkler.where((m) => !m.kapandi).length,
+                  ),
+                  oge(MS.musteriler, L.t('main.musteriler'), Icons.groups_outlined, MR.mor, sayi: s.musteriler.length),
+                  oge(
+                    MS.ajanda,
+                    L.t('main.ajanda'),
+                    Icons.calendar_month_outlined,
+                    MR.mavi,
+                    sayi: bugunRandevu == 0 ? null : bugunRandevu,
+                    rozet: true,
+                  ),
+                  oge(MS.harita, L.t('masaustu.harita'), Icons.place_outlined, const Color(0xFFFB923C)),
+                  if (m.ofis)
+                    oge(
+                      MS.mesajlar,
+                      L.t('ag.mesajlar'),
+                      Icons.forum_outlined,
+                      const Color(0xFF4ADE80),
+                      sayi: m.okunmamis == 0 ? null : m.okunmamis,
+                      rozet: true,
+                      kirmizi: true,
+                    ),
+                  baslik(L.t('masaustu.analiz')),
+                  oge(MS.piyasa, L.t('piyasa.sekme'), Icons.show_chart_rounded, MR.yesil),
+                  if (m.yetkili('gelir'))
+                    oge(MS.gelir, L.t('masaustu.gelir_tahsilat'), Icons.bar_chart_rounded, const Color(0xFFFACC15)),
+                  if (m.yetkili('belgeler'))
+                    oge(MS.belgeler, L.t('masaustu.belgeler'), Icons.description_outlined, const Color(0xFFF472B6)),
+                  oge(MS.araclar, L.t('main.araclar'), Icons.settings_suggest_outlined, const Color(0xFF22D3EE)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const _KesifOzeti(),
+          const TelKarekodKarti(),
+        ],
+      ),
     );
   }
 }
@@ -405,38 +498,49 @@ class _KesifOzeti extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final kalan = [for (final id in kesifGorevleri) if (!kesifYapildi(s, id)) id];
+    final kalan = [
+      for (final id in kesifGorevleri)
+        if (!kesifYapildi(s, id)) id,
+    ];
     if (kalan.isEmpty) return const SizedBox.shrink();
     final biten = kesifGorevleri.length - kalan.length;
     final siradaki = aracBul(kalan.first)?.ad ?? '';
     return InkWell(
       borderRadius: BorderRadius.circular(20),
-      onTap: () => pencereAc(
-        context,
-        const SingleChildScrollView(padding: EdgeInsets.all(12), child: _KesifListesi()),
-        genislik: 520,
-      ),
+      onTap:
+          () => pencereAc(
+            context,
+            const SingleChildScrollView(padding: EdgeInsets.all(12), child: _KesifListesi()),
+            genislik: 520,
+          ),
       child: Panel(
         padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(child: SolukYazi(L.t('kesif.baslik'), renk: const Color(0xFFB9C6DD))),
-            Text('$biten/${kesifGorevleri.length}',
-                style: const TextStyle(color: MR.altin, fontWeight: FontWeight.w800, fontSize: 12)),
-          ]),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: biten / kesifGorevleri.length,
-              minHeight: 6,
-              backgroundColor: Colors.white.withValues(alpha: 0.1),
-              color: MR.altin,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: SolukYazi(L.t('kesif.baslik'), renk: const Color(0xFFB9C6DD))),
+                Text(
+                  '$biten/${kesifGorevleri.length}',
+                  style: const TextStyle(color: MR.altin, fontWeight: FontWeight.w800, fontSize: 12),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          SolukYazi(L.t('masaustu.siradaki', {'ad': siradaki}), renk: const Color(0xFFB9C6DD), boyut: 11.5),
-        ]),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: biten / kesifGorevleri.length,
+                minHeight: 6,
+                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                color: MR.altin,
+              ),
+            ),
+            const SizedBox(height: 8),
+            SolukYazi(L.t('masaustu.siradaki', {'ad': siradaki}), renk: const Color(0xFFB9C6DD), boyut: 11.5),
+          ],
+        ),
       ),
     );
   }
@@ -454,20 +558,28 @@ class _Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget altin(Widget w) => ShaderMask(
-          shaderCallback: (r) => const LinearGradient(
+      shaderCallback:
+          (r) => const LinearGradient(
             colors: [Color(0xFFFFE9A8), Color(0xFFE9B94E), Color(0xFFB98A2C), Color(0xFFF6D88A)],
           ).createShader(r),
-          blendMode: BlendMode.srcIn,
-          child: w,
-        );
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      altin(const FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text('COMPASS PRO',
-            style: TextStyle(fontFamily: Yazi.serif, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
-      )),
-      altin(const Text('by Raina Kara', style: TextStyle(fontFamily: 'GreatVibes', fontSize: 21, height: 1))),
-    ]);
+      blendMode: BlendMode.srcIn,
+      child: w,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        altin(
+          const FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'COMPASS PRO',
+              style: TextStyle(fontFamily: Yazi.serif, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 1.5),
+            ),
+          ),
+        ),
+        altin(const Text('by Raina Kara', style: TextStyle(fontFamily: 'GreatVibes', fontSize: 21, height: 1))),
+      ],
+    );
   }
 }
 
@@ -506,34 +618,44 @@ class _Oge extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               gradient: secili ? MR.altinGradyan : null,
-              boxShadow: secili ? const [BoxShadow(color: Color(0x4DE9B94E), blurRadius: 18, offset: Offset(0, 6))] : null,
+              boxShadow:
+                  secili ? const [BoxShadow(color: Color(0x4DE9B94E), blurRadius: 18, offset: Offset(0, 6))] : null,
             ),
-            child: Row(children: [
-              Icon(ikon, size: 19, color: secili ? MR.lacivert : renk),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(ad,
+            child: Row(
+              children: [
+                Icon(ikon, size: 19, color: secili ? MR.lacivert : renk),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    ad,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: yazi, fontWeight: secili ? FontWeight.w800 : FontWeight.w600)),
-              ),
-              if (sayi != null)
-                rozet
-                    ? Container(
+                    style: TextStyle(color: yazi, fontWeight: secili ? FontWeight.w800 : FontWeight.w600),
+                  ),
+                ),
+                if (sayi != null)
+                  rozet
+                      ? Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                         decoration: BoxDecoration(
-                            color: kirmizi
-                                ? MR.kirmizi
-                                : (secili ? MR.lacivert.withValues(alpha: 0.15) : const Color(0x3360A5FA)),
-                            borderRadius: BorderRadius.circular(999)),
-                        child: Text('$sayi',
-                            style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: kirmizi ? Colors.white : (secili ? MR.lacivert : const Color(0xFFBFDBFE)))),
+                          color:
+                              kirmizi
+                                  ? MR.kirmizi
+                                  : (secili ? MR.lacivert.withValues(alpha: 0.15) : const Color(0x3360A5FA)),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '$sayi',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: kirmizi ? Colors.white : (secili ? MR.lacivert : const Color(0xFFBFDBFE)),
+                          ),
+                        ),
                       )
-                    : Text('$sayi', style: TextStyle(fontSize: 12, color: yazi)),
-            ]),
+                      : Text('$sayi', style: TextStyle(fontSize: 12, color: yazi)),
+              ],
+            ),
           ),
         ),
       ),

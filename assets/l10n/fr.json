@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Dernière sauvegarde : {t} · {b}",
  "ag.ekip_performansi": "Performance de l’équipe",
  "ag.satis": "Ventes",
- "ag.gosterim_ay": "Visites (mois)"
+ "ag.gosterim_ay": "Visites (mois)",
+ "tel.qr_baslik": "Associer un téléphone",
+ "tel.qr_alt": "Sur le téléphone : Réglages › Associer",
+ "tel.qr_profil": "Renseignez nom et numéro d’agrément dans le profil pour créer le code",
+ "tel.esitlendi_saat": "Synchronisé {saat}",
+ "tel.toast_baslik": "Synchronisé avec le téléphone",
+ "tel.toast_metin": "{g} modifications du téléphone · {v} envoyées depuis l’ordinateur",
+ "tel.kilit_baslik": "Application verrouillée",
+ "tel.kilit_metin": "Tentative d’association non autorisée · {saat}. Saisissez votre mot de passe pour continuer.",
+ "tel.kilit_ac": "Déverrouiller",
+ "tel.sifre_yanlis": "Mot de passe incorrect"
 }

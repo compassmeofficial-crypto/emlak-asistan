@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Cadangan terakhir: {t} · {b}",
  "ag.ekip_performansi": "Kinerja tim",
  "ag.satis": "Penjualan",
- "ag.gosterim_ay": "Kunjungan (bulan)"
+ "ag.gosterim_ay": "Kunjungan (bulan)",
+ "tel.qr_baslik": "Pasangkan ponsel",
+ "tel.qr_alt": "Di ponsel: Pengaturan › Pasangkan",
+ "tel.qr_profil": "Isi nama dan nomor izin di Profil untuk membuat kode",
+ "tel.esitlendi_saat": "Tersinkron {saat}",
+ "tel.toast_baslik": "Tersinkron dengan ponsel",
+ "tel.toast_metin": "{g} perubahan dari ponsel · {v} dikirim dari komputer",
+ "tel.kilit_baslik": "Aplikasi terkunci",
+ "tel.kilit_metin": "Percobaan pemasangan tidak sah · {saat}. Masukkan kata sandi untuk melanjutkan.",
+ "tel.kilit_ac": "Buka kunci",
+ "tel.sifre_yanlis": "Kata sandi salah"
 }

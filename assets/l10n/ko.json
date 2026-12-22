@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "마지막 백업: {t} · {b}",
  "ag.ekip_performansi": "팀 성과",
  "ag.satis": "성사",
- "ag.gosterim_ay": "방문 안내(월)"
+ "ag.gosterim_ay": "방문 안내(월)",
+ "tel.qr_baslik": "휴대폰 페어링",
+ "tel.qr_alt": "휴대폰: 설정 › 페어링",
+ "tel.qr_profil": "프로필에 이름과 등록번호를 입력하면 코드가 만들어져요",
+ "tel.esitlendi_saat": "동기화됨 {saat}",
+ "tel.toast_baslik": "휴대폰과 동기화됨",
+ "tel.toast_metin": "휴대폰에서 {g}건 · 컴퓨터에서 {v}건",
+ "tel.kilit_baslik": "프로그램이 잠겼어요",
+ "tel.kilit_metin": "권한 없는 페어링 시도 · {saat}. 계속하려면 비밀번호를 입력하세요.",
+ "tel.kilit_ac": "잠금 해제",
+ "tel.sifre_yanlis": "비밀번호가 틀렸어요"
 }

@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "最終バックアップ：{t} · {b}",
  "ag.ekip_performansi": "チームの成績",
  "ag.satis": "成約",
- "ag.gosterim_ay": "内見（今月）"
+ "ag.gosterim_ay": "内見（今月）",
+ "tel.qr_baslik": "スマホとペアリング",
+ "tel.qr_alt": "スマホ：設定 › ペアリング",
+ "tel.qr_profil": "プロフィールに名前と免許番号を入力するとコードが作成されます",
+ "tel.esitlendi_saat": "同期済み {saat}",
+ "tel.toast_baslik": "スマホと同期しました",
+ "tel.toast_metin": "スマホから {g} 件 · PCから {v} 件",
+ "tel.kilit_baslik": "アプリをロックしました",
+ "tel.kilit_metin": "権限のないペアリングの試み · {saat}。続けるにはパスワードを入力してください。",
+ "tel.kilit_ac": "ロック解除",
+ "tel.sifre_yanlis": "パスワードが違います"
 }

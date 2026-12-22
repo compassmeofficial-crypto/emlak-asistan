@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Son ehtiyat nüsxə: {t} · {b}",
  "ag.ekip_performansi": "Komanda göstəriciləri",
  "ag.satis": "Satış",
- "ag.gosterim_ay": "Göstəriş (ay)"
+ "ag.gosterim_ay": "Göstəriş (ay)",
+ "tel.qr_baslik": "Telefonla eşləşdir",
+ "tel.qr_alt": "Telefonda Ayarlar › Eşləşdir",
+ "tel.qr_profil": "Kodun yaranması üçün Profildə ad və icazə nömrəsini doldur",
+ "tel.esitlendi_saat": "Sinxronlaşdı {saat}",
+ "tel.toast_baslik": "Telefonla sinxronlaşdı",
+ "tel.toast_metin": "Telefondan {g} dəyişiklik gəldi · kompüterdən {v} dəyişiklik getdi",
+ "tel.kilit_baslik": "Proqram kilidləndi",
+ "tel.kilit_metin": "İcazəsiz eşləşmə cəhdi · {saat}. Davam etmək üçün şifrəni yaz.",
+ "tel.kilit_ac": "Kilidi aç",
+ "tel.sifre_yanlis": "Şifrə səhvdir"
 }

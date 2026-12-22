@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "अंतिम बैकअप: {t} · {b}",
  "ag.ekip_performansi": "टीम प्रदर्शन",
  "ag.satis": "सौदे",
- "ag.gosterim_ay": "दिखाए गए (माह)"
+ "ag.gosterim_ay": "दिखाए गए (माह)",
+ "tel.qr_baslik": "फ़ोन जोड़ें",
+ "tel.qr_alt": "फ़ोन पर: सेटिंग › जोड़ें",
+ "tel.qr_profil": "कोड बनाने के लिए प्रोफ़ाइल में नाम और लाइसेंस नंबर भरें",
+ "tel.esitlendi_saat": "सिंक हुआ {saat}",
+ "tel.toast_baslik": "फ़ोन से सिंक हुआ",
+ "tel.toast_metin": "फ़ोन से {g} बदलाव आए · कंप्यूटर से {v} गए",
+ "tel.kilit_baslik": "ऐप लॉक हो गया",
+ "tel.kilit_metin": "अनधिकृत जोड़ने का प्रयास · {saat}। जारी रखने के लिए पासवर्ड डालें।",
+ "tel.kilit_ac": "अनलॉक करें",
+ "tel.sifre_yanlis": "गलत पासवर्ड"
 }

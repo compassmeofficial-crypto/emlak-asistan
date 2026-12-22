@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Última copia: {t} · {b}",
  "ag.ekip_performansi": "Rendimiento del equipo",
  "ag.satis": "Ventas",
- "ag.gosterim_ay": "Visitas (mes)"
+ "ag.gosterim_ay": "Visitas (mes)",
+ "tel.qr_baslik": "Vincular teléfono",
+ "tel.qr_alt": "En el teléfono: Ajustes › Vincular",
+ "tel.qr_profil": "Completa nombre y licencia en el Perfil para crear el código",
+ "tel.esitlendi_saat": "Sincronizado {saat}",
+ "tel.toast_baslik": "Sincronizado con el teléfono",
+ "tel.toast_metin": "{g} cambios del teléfono · {v} enviados desde el ordenador",
+ "tel.kilit_baslik": "Aplicación bloqueada",
+ "tel.kilit_metin": "Intento de vinculación no autorizado · {saat}. Introduce tu contraseña para continuar.",
+ "tel.kilit_ac": "Desbloquear",
+ "tel.sifre_yanlis": "Contraseña incorrecta"
 }

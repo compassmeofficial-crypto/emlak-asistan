@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "آخر نسخة: {t} · {b}",
  "ag.ekip_performansi": "أداء الفريق",
  "ag.satis": "الصفقات",
- "ag.gosterim_ay": "المعاينات (الشهر)"
+ "ag.gosterim_ay": "المعاينات (الشهر)",
+ "tel.qr_baslik": "ربط الهاتف",
+ "tel.qr_alt": "في الهاتف: الإعدادات › ربط",
+ "tel.qr_profil": "املأ الاسم ورقم الترخيص في الملف الشخصي لإنشاء الرمز",
+ "tel.esitlendi_saat": "تمت المزامنة {saat}",
+ "tel.toast_baslik": "تمت المزامنة مع الهاتف",
+ "tel.toast_metin": "{g} تغييرات من الهاتف · {v} أُرسلت من الحاسوب",
+ "tel.kilit_baslik": "تم قفل البرنامج",
+ "tel.kilit_metin": "محاولة ربط غير مصرّح بها · {saat}. أدخل كلمة المرور للمتابعة.",
+ "tel.kilit_ac": "فتح القفل",
+ "tel.sifre_yanlis": "كلمة المرور غير صحيحة"
 }

@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Son yedek: {t} · {b}",
  "ag.ekip_performansi": "Ekip performansı",
  "ag.satis": "Satış",
- "ag.gosterim_ay": "Gösterim (ay)"
+ "ag.gosterim_ay": "Gösterim (ay)",
+ "tel.qr_baslik": "Telefonla eşleştir",
+ "tel.qr_alt": "Telefonda Ayarlar › Eşleştir",
+ "tel.qr_profil": "Profilde ad ve yetki numarasını doldur, karekod oluşsun",
+ "tel.esitlendi_saat": "Eşitlendi {saat}",
+ "tel.toast_baslik": "Telefonla eşitlendi",
+ "tel.toast_metin": "Telefondan {g} değişiklik geldi · bilgisayardan {v} değişiklik gitti",
+ "tel.kilit_baslik": "Program kilitlendi",
+ "tel.kilit_metin": "Yetkisiz eşleşme denemesi · {saat}. Devam etmek için şifreni gir.",
+ "tel.kilit_ac": "Kilidi aç",
+ "tel.sifre_yanlis": "Şifre yanlış"
 }

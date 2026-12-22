@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Letzte Sicherung: {t} · {b}",
  "ag.ekip_performansi": "Teamleistung",
  "ag.satis": "Abschlüsse",
- "ag.gosterim_ay": "Besichtigungen (Monat)"
+ "ag.gosterim_ay": "Besichtigungen (Monat)",
+ "tel.qr_baslik": "Mit Telefon koppeln",
+ "tel.qr_alt": "Am Telefon: Einstellungen › Koppeln",
+ "tel.qr_profil": "Name und Lizenznummer im Profil ausfüllen, dann entsteht der Code",
+ "tel.esitlendi_saat": "Abgeglichen {saat}",
+ "tel.toast_baslik": "Mit Telefon abgeglichen",
+ "tel.toast_metin": "{g} Änderungen vom Telefon · {v} Änderungen vom Computer gesendet",
+ "tel.kilit_baslik": "Programm gesperrt",
+ "tel.kilit_metin": "Nicht berechtigter Kopplungsversuch · {saat}. Gib dein Passwort ein, um fortzufahren.",
+ "tel.kilit_ac": "Entsperren",
+ "tel.sifre_yanlis": "Falsches Passwort"
 }

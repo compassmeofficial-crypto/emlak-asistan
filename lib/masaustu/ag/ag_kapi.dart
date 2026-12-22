@@ -8,6 +8,7 @@ import '../../l10n.dart';
 import '../giris.dart';
 import 'ag_motor.dart';
 import 'ag_pencere.dart';
+import '../tel/tel_sunucu.dart';
 
 /// Windows açılışı: ilk kez ofis kipi seçilir (ana bilgisayar, ofise bağlan, tek başıma);
 /// sonra kipe göre şifre kapısı ve ofis motoru.
@@ -58,8 +59,10 @@ class _MotorBaslaticiState extends State<_MotorBaslatici> {
 
   Future<void> _baslat() async {
     final m = AgMotor.ornek;
-    await m.baslat(context.read<AppState>());
+    final s = context.read<AppState>();
+    await m.baslat(s);
     await tepsiGuncelle();
+    await TelSunucu.ornek.baslat(s);
   }
 
   @override

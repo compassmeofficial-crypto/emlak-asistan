@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "آخرین پشتیبان: {t} · {b}",
  "ag.ekip_performansi": "عملکرد تیم",
  "ag.satis": "معاملات",
- "ag.gosterim_ay": "بازدید (ماه)"
+ "ag.gosterim_ay": "بازدید (ماه)",
+ "tel.qr_baslik": "اتصال تلفن",
+ "tel.qr_alt": "در تلفن: تنظیمات › اتصال",
+ "tel.qr_profil": "نام و شماره مجوز را در نمایه پر کنید تا کد ساخته شود",
+ "tel.esitlendi_saat": "همگام شد {saat}",
+ "tel.toast_baslik": "با تلفن همگام شد",
+ "tel.toast_metin": "{g} تغییر از تلفن · {v} تغییر از رایانه",
+ "tel.kilit_baslik": "برنامه قفل شد",
+ "tel.kilit_metin": "تلاش غیرمجاز برای اتصال · {saat}. برای ادامه رمز را وارد کنید.",
+ "tel.kilit_ac": "باز کردن قفل",
+ "tel.sifre_yanlis": "رمز اشتباه است"
 }

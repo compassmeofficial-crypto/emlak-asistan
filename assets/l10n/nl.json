@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Laatste back-up: {t} · {b}",
  "ag.ekip_performansi": "Teamprestaties",
  "ag.satis": "Deals",
- "ag.gosterim_ay": "Bezichtigingen (maand)"
+ "ag.gosterim_ay": "Bezichtigingen (maand)",
+ "tel.qr_baslik": "Telefoon koppelen",
+ "tel.qr_alt": "Op telefoon: Instellingen › Koppelen",
+ "tel.qr_profil": "Vul naam en licentienummer in bij Profiel om de code te maken",
+ "tel.esitlendi_saat": "Gesynchroniseerd {saat}",
+ "tel.toast_baslik": "Gesynchroniseerd met telefoon",
+ "tel.toast_metin": "{g} wijzigingen van telefoon · {v} verzonden vanaf computer",
+ "tel.kilit_baslik": "Programma vergrendeld",
+ "tel.kilit_metin": "Onbevoegde koppelpoging · {saat}. Voer je wachtwoord in om door te gaan.",
+ "tel.kilit_ac": "Ontgrendelen",
+ "tel.sifre_yanlis": "Onjuist wachtwoord"
 }

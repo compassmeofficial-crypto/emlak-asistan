@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "上次备份：{t} · {b}",
  "ag.ekip_performansi": "团队业绩",
  "ag.satis": "成交",
- "ag.gosterim_ay": "带看（本月）"
+ "ag.gosterim_ay": "带看（本月）",
+ "tel.qr_baslik": "与手机配对",
+ "tel.qr_alt": "手机：设置 › 配对",
+ "tel.qr_profil": "在个人资料中填写姓名和执照号即可生成二维码",
+ "tel.esitlendi_saat": "已同步 {saat}",
+ "tel.toast_baslik": "已与手机同步",
+ "tel.toast_metin": "来自手机 {g} 项 · 电脑发出 {v} 项",
+ "tel.kilit_baslik": "程序已锁定",
+ "tel.kilit_metin": "未授权的配对尝试 · {saat}。请输入密码继续。",
+ "tel.kilit_ac": "解锁",
+ "tel.sifre_yanlis": "密码错误"
 }

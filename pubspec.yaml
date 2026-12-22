@@ -36,6 +36,8 @@ dependencies:
   timezone: ^0.10.0
   latlong2: ^0.9.1
   gal: '>=2.1.0 <3.0.0'
+  # Windows'ta telefon eşleştirme karekodunu çizmek için (pdf paketiyle zaten geliyor).
+  barcode: any
 
 dev_dependencies:
   flutter_test:

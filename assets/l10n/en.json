@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Last backup: {t} · {b}",
  "ag.ekip_performansi": "Team performance",
  "ag.satis": "Deals",
- "ag.gosterim_ay": "Showings (month)"
+ "ag.gosterim_ay": "Showings (month)",
+ "tel.qr_baslik": "Pair with phone",
+ "tel.qr_alt": "On phone: Settings › Pair",
+ "tel.qr_profil": "Fill in your name and license number in Profile to create the code",
+ "tel.esitlendi_saat": "Synced {saat}",
+ "tel.toast_baslik": "Synced with phone",
+ "tel.toast_metin": "{g} changes from phone · {v} changes sent from computer",
+ "tel.kilit_baslik": "App locked",
+ "tel.kilit_metin": "Unauthorized pairing attempt · {saat}. Enter your password to continue.",
+ "tel.kilit_ac": "Unlock",
+ "tel.sifre_yanlis": "Wrong password"
 }

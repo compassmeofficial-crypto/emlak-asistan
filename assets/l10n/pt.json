@@ -1525,5 +1525,15 @@
  "ag.son_oto_yedek": "Último backup: {t} · {b}",
  "ag.ekip_performansi": "Desempenho da equipe",
  "ag.satis": "Vendas",
- "ag.gosterim_ay": "Visitas (mês)"
+ "ag.gosterim_ay": "Visitas (mês)",
+ "tel.qr_baslik": "Parear celular",
+ "tel.qr_alt": "No celular: Configurações › Parear",
+ "tel.qr_profil": "Preencha nome e licença no Perfil para gerar o código",
+ "tel.esitlendi_saat": "Sincronizado {saat}",
+ "tel.toast_baslik": "Sincronizado com o celular",
+ "tel.toast_metin": "{g} alterações do celular · {v} enviadas do computador",
+ "tel.kilit_baslik": "App bloqueado",
+ "tel.kilit_metin": "Tentativa de pareamento não autorizada · {saat}. Digite sua senha para continuar.",
+ "tel.kilit_ac": "Desbloquear",
+ "tel.sifre_yanlis": "Senha incorreta"
 }

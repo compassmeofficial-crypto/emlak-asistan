@@ -374,6 +374,18 @@ class AgMotor extends ChangeNotifier implements DbKanca {
 
   bool _esitlenir(String tablo) => AgSabit.esitlenen.contains(tablo);
 
+  bool _sessiz = false;
+
+  /// Telefondan gelen kayıtları yazarken soru sorulmaz (randevu çakışması gibi).
+  Future<void> sessizce(Future<void> Function() yaz) async {
+    _sessiz = true;
+    try {
+      await yaz();
+    } finally {
+      _sessiz = false;
+    }
+  }
+
   @override
   int? yeniId(String tablo) {
     if (!_esitlenir(tablo) || tablo == 'ag_sorumlu') return null;
@@ -386,7 +398,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     if (!_esitlenir(tablo)) return;
     final g = Yetki.gerekli(tablo, islem);
     if (g != null && !yetkili(g)) throw YetkiYok(g);
-    if (tablo == 'randevu' && veri != null && islem != 'sil') await _cakismaKontrol(id, veri);
+    if (tablo == 'randevu' && veri != null && islem != 'sil' && !_sessiz) await _cakismaKontrol(id, veri);
     if (ana && id != null) _eski['$tablo:$id'] = await depo?.satir(tablo, id);
   }
 

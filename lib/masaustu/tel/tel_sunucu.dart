@@ -1,0 +1,220 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+
+import '../../app_state.dart';
+import '../../foto.dart';
+import '../../tel/tel_esitleyici.dart';
+import '../ag/ag_motor.dart';
+
+/// Bilgisayar tarafı: telefondaki Compass Pro bu bilgisayarın karekodunu taratınca bağlanır.
+/// Yetki numarası tutmayan telefona hiçbir veri verilmez, ondan veri alınmaz ve program kilitlenir.
+class TelSunucu extends ChangeNotifier {
+  TelSunucu._();
+  static final ornek = TelSunucu._();
+
+  AppState? _s;
+  TelEsitleyici? _e;
+  HttpServer? _http;
+  RawDatagramSocket? _udp;
+  Timer? _tarayici;
+  Future<void> _sira = Future.value();
+  List<String> adresler = [];
+
+  /// Yetkisiz eşleşme denemesi olunca dolar; masaüstü kabuğu kilit ekranını açar.
+  final kilit = ValueNotifier<DateTime?>(null);
+
+  /// Son eşitlemenin özeti (gelen, giden); kısa bildirim için.
+  final bildirim = ValueNotifier<(int, int)?>(null);
+
+  Map<String, String> get _ayar => _s?.ayar ?? const {};
+  String get anahtar => _ayar['tel_anahtar'] ?? '';
+  String get ad => Platform.localHostname;
+  DateTime? get sonEsitleme => DateTime.tryParse(_ayar['tel_son'] ?? '');
+
+  /// Karekod yalnızca profilde ad ve yetki numarası dolunca oluşur.
+  bool get hazir => (_s?.adSoyad.trim().isNotEmpty ?? false) && (_s?.yetkiNo.trim().isNotEmpty ?? false);
+
+  String get karekod => TelSabit.karekod(anahtar: anahtar, ad: ad, adresler: adresler);
+
+  Future<void> baslat(AppState s) async {
+    if (_s != null) return;
+    _s = s;
+    _e = TelEsitleyici(s.db);
+    await _e!.kur();
+    if (anahtar.isEmpty) await s.setAyar('tel_anahtar', TelEsitleyici.yeniUuid());
+    adresler = await _adresler();
+    try {
+      _http = await HttpServer.bind(InternetAddress.anyIPv4, TelSabit.port, shared: true);
+      _http!.listen((r) => unawaited(_istek(r)));
+    } catch (_) {}
+    try {
+      _udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, TelSabit.udpPort, reuseAddress: true);
+      _udp!.listen((e) {
+        if (e != RawSocketEvent.read) return;
+        final d = _udp?.receive();
+        if (d == null || !hazir) return;
+        final parca = utf8.decode(d.data, allowMalformed: true).split('|');
+        if (parca.length >= 2 && parca[0] == TelSabit.araMesaji && parca[1] == TelSabit.anahtarOzeti(anahtar)) {
+          _udp?.send(utf8.encode('${TelSabit.cevapMesaji}|${parca[1]}|${TelSabit.port}'), d.address, d.port);
+        }
+      });
+    } catch (_) {}
+    // Değişiklik zamanları doğru kalsın diye kayıtlar arada bir taranır.
+    _tarayici = Timer.periodic(const Duration(seconds: 30), (_) => _sirayla(() async => _e?.tara()));
+    notifyListeners();
+  }
+
+  Future<void> durdur() async {
+    _tarayici?.cancel();
+    await _http?.close(force: true);
+    _udp?.close();
+    _http = null;
+    _udp = null;
+    _s = null;
+  }
+
+  static Future<List<String>> _adresler() async {
+    try {
+      final l = await NetworkInterface.list(type: InternetAddressType.IPv4);
+      return [
+        for (final i in l)
+          for (final a in i.addresses)
+            if (!a.isLoopback) a.address,
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<T> _sirayla<T>(Future<T> Function() f) {
+    final c = Completer<T>();
+    _sira = _sira.then((_) async {
+      try {
+        c.complete(await f());
+      } catch (e, st) {
+        c.completeError(e, st);
+      }
+    });
+    return c.future;
+  }
+
+  Future<void> _yaz(HttpRequest r, int kod, [Object? json]) async {
+    r.response.statusCode = kod;
+    r.response.headers.contentType = ContentType.json;
+    r.response.write(jsonEncode(json ?? const {}));
+    await r.response.close();
+  }
+
+  /// Anahtar (karekoddan) ve yetki numarası kontrolü. Yetki tutmazsa program kilitlenir.
+  Future<bool> _yetkili(HttpRequest r) async {
+    final s = _s;
+    if (s == null || !hazir || r.headers.value('x-tel-anahtar') != anahtar) {
+      await _yaz(r, 401, {'hata': 'anahtar'});
+      return false;
+    }
+    final yetki = (r.headers.value('x-tel-yetki') ?? '').trim();
+    if (yetki.isEmpty || yetki != s.yetkiNo.trim()) {
+      kilit.value = DateTime.now();
+      await _yaz(r, 403, {'hata': 'yetkisiz'});
+      return false;
+    }
+    return true;
+  }
+
+  Future<Map<String, dynamic>> _govde(HttpRequest r) async {
+    final metin = await utf8.decoder.bind(r).join();
+    if (metin.isEmpty) return {};
+    final j = jsonDecode(metin);
+    return j is Map ? Map<String, dynamic>.from(j) : {};
+  }
+
+  Future<void> _istek(HttpRequest r) async {
+    try {
+      final yol = r.uri.path;
+      if (yol == '/tel/durum') {
+        return await _yaz(r, hazir ? 200 : 503, {'ozet': TelSabit.anahtarOzeti(anahtar), 'ad': ad});
+      }
+      if (!await _yetkili(r)) return;
+      final cihaz = (r.headers.value('x-tel-cihaz') ?? '').trim();
+      if (cihaz.isEmpty) return await _yaz(r, 400);
+      if (yol == '/tel/esle' && r.method == 'POST') {
+        await _govde(r);
+        return await _yaz(r, 200, {'ad': ad});
+      }
+      if (yol == '/tel/esitle' && r.method == 'POST') {
+        final j = await _govde(r);
+        return await _yaz(r, 200, await _sirayla(() => _esitle(cihaz, j)));
+      }
+      if (yol == '/tel/onay' && r.method == 'POST') {
+        final j = await _govde(r);
+        await _sirayla(
+          () => _e!.onayla(cihaz, [
+            for (final x in j['onay'] as List? ?? const [])
+              (uuid: (x as Map)['uuid'] as String, ozet: x['ozet'] as String),
+          ]),
+        );
+        return await _yaz(r, 200);
+      }
+      if (yol.startsWith('/tel/medya/')) {
+        final ad = Uri.decodeComponent(yol.substring('/tel/medya/'.length));
+        if (!TelEsitleyici.guvenliAd(ad)) return await _yaz(r, 400);
+        final f = File(p.join((await FotoDeposu.klasor()).path, ad));
+        if (r.method == 'GET') {
+          if (!await f.exists()) return await _yaz(r, 404);
+          r.response.headers.contentType = ContentType.binary;
+          r.response.contentLength = await f.length();
+          await r.response.addStream(f.openRead());
+          return await r.response.close();
+        }
+        if (r.method == 'PUT') {
+          final gecici = File('${f.path}.geliyor');
+          final yaz = gecici.openWrite();
+          await yaz.addStream(r);
+          await yaz.close();
+          await gecici.rename(f.path);
+          return await _yaz(r, 200);
+        }
+      }
+      await _yaz(r, 404);
+    } catch (_) {
+      try {
+        await _yaz(r, 500);
+      } catch (_) {}
+    }
+  }
+
+  Future<Map<String, Object?>> _esitle(String cihaz, Map<String, dynamic> j) async {
+    final s = _s!, e = _e!;
+    final gelen = [
+      for (final x in j['degisimler'] as List? ?? const []) TelDegisim.fromJson(Map<String, dynamic>.from(x as Map)),
+    ];
+    final benim = await e.bekleyenler(cihaz);
+    final (uygula, gonder) = TelEsitleyici.coz(gelen, benim);
+    // İki tarafta aynı hâle gelmiş kayıtlar: artık anlaşılmış sayılır.
+    final g = {for (final d in gelen) d.uuid: d};
+    await e.onayla(cihaz, [
+      for (final d in benim)
+        if (g[d.uuid]?.ozet == d.ozet) (uuid: d.uuid, ozet: d.ozet),
+    ]);
+    // Ofis ağındaysa yazmalar ofise de gider; randevu çakışma sorusu telefondan gelende sorulmaz.
+    final uygulanan = await e.uygula(cihaz, uygula, sarmala: (yaz) => AgMotor.ornek.sessizce(yaz));
+    final klasor = await FotoDeposu.klasor();
+    final telefonda = (j['medya'] as List? ?? const []).cast<String>().toSet();
+    final eksik = <String>[
+      for (final ad in telefonda)
+        if (TelEsitleyici.guvenliAd(ad) && !await File(p.join(klasor.path, ad)).exists()) ad,
+    ];
+    if (uygulanan.isNotEmpty) await s.load();
+    await s.setAyar('tel_son', DateTime.now().toIso8601String());
+    if (uygulanan.isNotEmpty || gonder.isNotEmpty) bildirim.value = (uygulanan.length, gonder.length);
+    notifyListeners();
+    return {
+      'degisimler': [for (final d in gonder) d.toJson()],
+      'eksik': eksik,
+    };
+  }
+}
