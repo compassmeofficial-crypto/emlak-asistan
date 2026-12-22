@@ -66,7 +66,6 @@ class TodayScreen extends StatelessWidget {
     final bekleyen = due.length + bugunRandevu.length;
     final aktif = s.mulkler.where((m) => m.durum == 'aktif').length;
     final ad = s.adSoyad.trim();
-    final ilkAd = ad.isEmpty ? '' : ad.split(RegExp(r'\s+')).first;
 
     return Scaffold(
       floatingActionButton: const HizliIslemDugmesi(),
@@ -82,7 +81,7 @@ class TodayScreen extends StatelessWidget {
               profilAnahtari: turProfilAnahtari,
               profilFoto: s.ayar['profil_foto'] ?? '',
               kurPaneli: s.modul('kur_paneli'),
-              ad: ilkAd,
+              ad: ad, // tam ad; sığmazsa kayan yazı olur
               selam: selam(now),
               onProfil: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
