@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -109,9 +110,8 @@ class _KarsilamaState extends State<_Karsilama> {
   @override
   Widget build(BuildContext context) {
     final s = widget.s;
-    final ad = s.adSoyad.isEmpty ? L.t('ana_kart.profil') : s.adSoyad;
     return Container(
-      padding: const EdgeInsets.fromLTRB(22, 16, 18, 16),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
@@ -124,56 +124,38 @@ class _KarsilamaState extends State<_Karsilama> {
       ),
       child: Row(
         children: [
+          SizedBox(width: 148, height: 148, child: CustomPaint(painter: AnalogSaat(_simdi))),
+          const SizedBox(width: 16),
           SizedBox(
-            width: 250,
+            width: 150,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(TodayScreen.selam(_simdi), style: const TextStyle(color: MR.ikincil, fontSize: 14)),
+                const SizedBox(height: 2),
                 Text(
-                  ad,
+                  DateFormat('EEEE', L.intlYerel).format(_simdi),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: Yazi.serif,
-                    fontSize: 24,
+                    fontSize: 26,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: DateFormat.Hm(L.intlYerel).format(_simdi),
-                        style: const TextStyle(
-                          fontFamily: Yazi.serif,
-                          fontSize: 42,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          height: 1,
-                        ),
-                      ),
-                      TextSpan(
-                        text: ' :${_simdi.second.toString().padLeft(2, '0')}',
-                        style: const TextStyle(fontFamily: Yazi.serif, fontSize: 20, color: MR.altin),
-                      ),
-                    ],
                   ),
                 ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Container(width: 22, height: 2, color: MR.altin),
+                    Container(width: 18, height: 2, color: MR.altin),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        DateFormat('EEEE, d MMMM y', L.intlYerel).format(_simdi),
+                        DateFormat('d MMMM y', L.intlYerel).format(_simdi),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: MR.ikincil, fontSize: 13),
+                        style: const TextStyle(color: MR.altinAcik, fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -1018,4 +1000,73 @@ class _Tahsilat extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lacivert kadranlı, altın çerçeveli analog saat.
+class AnalogSaat extends CustomPainter {
+  AnalogSaat(this.an);
+  final DateTime an;
+
+  @override
+  void paint(Canvas c, Size boyut) {
+    final r = boyut.shortestSide / 2;
+    final m = Offset(boyut.width / 2, boyut.height / 2);
+    final cerceve = Rect.fromCircle(center: m, radius: r);
+    c.drawCircle(
+      m,
+      r,
+      Paint()
+        ..shader = const SweepGradient(
+          colors: [Color(0xFFFFE9A8), Color(0xFFB98A2C), Color(0xFFF6D88A), Color(0xFFB98A2C), Color(0xFFFFE9A8)],
+        ).createShader(cerceve),
+    );
+    c.drawCircle(
+      m,
+      r - 4,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xFF1B3A6B), Color(0xFF0B1F3A), Color(0xFF06111F)],
+          stops: [0, 0.75, 1],
+        ).createShader(cerceve),
+    );
+    for (var i = 0; i < 60; i++) {
+      final a = i * 6 * 3.141592653589793 / 180;
+      final buyuk = i % 15 == 0, saat = i % 5 == 0;
+      final ic = r - (buyuk ? 20 : (saat ? 15 : 9));
+      final dis = r - 8;
+      final yon = Offset(sin(a), -cos(a));
+      c.drawLine(
+        m + yon * ic,
+        m + yon * dis,
+        Paint()
+          ..color = saat ? const Color(0xFFE9B94E) : const Color(0x55FFFFFF)
+          ..strokeWidth = buyuk ? 3.2 : (saat ? 2 : 1)
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    void ibre(double aci, double boy, double kalinlik, Color renk, {double kuyruk = 0}) {
+      final yon = Offset(sin(aci), -cos(aci));
+      c.drawLine(
+        m - yon * kuyruk,
+        m + yon * boy,
+        Paint()
+          ..color = renk
+          ..strokeWidth = kalinlik
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    const pi2 = 2 * 3.141592653589793;
+    final sn = an.second + an.millisecond / 1000;
+    final dk = an.minute + sn / 60;
+    final sa = (an.hour % 12) + dk / 60;
+    ibre(sa / 12 * pi2, r * 0.48, 5.5, Colors.white, kuyruk: r * 0.08);
+    ibre(dk / 60 * pi2, r * 0.70, 3.5, Colors.white, kuyruk: r * 0.10);
+    ibre(an.second / 60 * pi2, r * 0.78, 1.6, const Color(0xFFE9B94E), kuyruk: r * 0.18);
+    c.drawCircle(m, 6, Paint()..color = const Color(0xFFE9B94E));
+    c.drawCircle(m, 2.5, Paint()..color = const Color(0xFF0B1F3A));
+  }
+
+  @override
+  bool shouldRepaint(AnalogSaat o) => o.an.second != an.second || o.an.minute != an.minute;
 }
