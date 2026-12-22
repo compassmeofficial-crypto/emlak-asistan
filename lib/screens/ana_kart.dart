@@ -152,7 +152,9 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   message: L.t('ana_kart.profil'),
                   child: GestureDetector(
                     onTap: widget.onProfil,
-                    child: ProfilResmi(ad: widget.profilFoto),
+                    // Basılı tutunca resim büyük açılır.
+                    onLongPress: widget.profilFoto.isEmpty ? null : () => profilResmiBuyut(context, widget.profilFoto),
+                    child: ProfilResmi(ad: widget.profilFoto, boyut: 80),
                   ),
                 ),
                 const SizedBox(width: 12),
