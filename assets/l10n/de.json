@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Büroprotokoll",
  "ag.gunluk_bos": "An diesem Tag keine Änderungen",
  "ag.oto_yedek": "Automatische Sicherung",
- "ag.oto_yedek_alt": "Jede Nacht wird zur festgelegten Zeit eine Sicherung auf diesem Computer erstellt.",
  "ag.yedek_saati": "Sicherungszeit",
- "ag.saklanan": "Aufbewahren",
- "ag.son_n_yedek": "Letzte {n} Sicherungen",
  "ag.klasor": "Ordner",
  "ag.varsayilan_klasor": "Dokumente › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Letzte Sicherung: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} Termine",
  "masaustu.ozet_ara": "{n} Personen anrufen",
  "masaustu.ozet_tahsil": "{n} Zahlungen bald fällig",
- "masaustu.ozet_yetki": "{n} Aufträge laufen ab"
+ "masaustu.ozet_yetki": "{n} Aufträge laufen ab",
+ "ag.oto_yedek_hafta_alt": "Jede Woche wird am gewählten Tag zur gewählten Zeit eine Sicherung auf diesem Computer erstellt; alte Sicherungen bleiben erhalten. Ist der Computer aus, wird sie beim Einschalten nachgeholt.",
+ "ag.simdi_yedek_al": "Jetzt sichern",
+ "ag.yedek_alindi": "Sicherung erstellt",
+ "ag.yedek_alinamadi": "Sicherung fehlgeschlagen",
+ "ag.yedek_disk": "zu wenig Speicherplatz",
+ "ag.yedek_diger": "Sicherungsordner nicht beschreibbar",
+ "ag.yedek_cozum": "Gib Speicherplatz frei oder ändere den Sicherungsordner unter Profil › Büronetzwerk. Es wird stündlich erneut versucht.",
+ "ag.yedek_bildir": "Auf dem Hauptrechner schlagen Sicherungen fehl. Bitte informiere die Leitung.",
+ "ag.tekrar_dene": "Erneut versuchen"
 }

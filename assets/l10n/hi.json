@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "ऑफ़िस लॉग",
  "ag.gunluk_bos": "इस दिन कोई बदलाव नहीं",
  "ag.oto_yedek": "स्वचालित बैकअप",
- "ag.oto_yedek_alt": "हर रात तय समय पर इस कंप्यूटर पर बैकअप लिया जाता है।",
  "ag.yedek_saati": "बैकअप का समय",
- "ag.saklanan": "रखें",
- "ag.son_n_yedek": "अंतिम {n} बैकअप",
  "ag.klasor": "फ़ोल्डर",
  "ag.varsayilan_klasor": "दस्तावेज़ › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "अंतिम बैकअप: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} अपॉइंटमेंट",
  "masaustu.ozet_ara": "{n} लोगों को कॉल करें",
  "masaustu.ozet_tahsil": "{n} भुगतान नज़दीक",
- "masaustu.ozet_yetki": "{n} अनुबंध समाप्त हो रहे"
+ "masaustu.ozet_yetki": "{n} अनुबंध समाप्त हो रहे",
+ "ag.oto_yedek_hafta_alt": "हर हफ़्ते चुने दिन और समय पर इस कंप्यूटर पर बैकअप लिया जाता है; पुराने बैकअप रहते हैं। कंप्यूटर बंद हो तो चालू होने पर लिया जाता है।",
+ "ag.simdi_yedek_al": "अभी बैकअप लें",
+ "ag.yedek_alindi": "बैकअप लिया गया",
+ "ag.yedek_alinamadi": "बैकअप नहीं हो सका",
+ "ag.yedek_disk": "डिस्क में पर्याप्त जगह नहीं",
+ "ag.yedek_diger": "बैकअप फ़ोल्डर में लिख नहीं पाए",
+ "ag.yedek_cozum": "डिस्क में जगह बनाएँ या प्रोफ़ाइल › ऑफ़िस नेटवर्क में फ़ोल्डर बदलें। हर घंटे फिर कोशिश होगी।",
+ "ag.yedek_bildir": "मुख्य कंप्यूटर पर बैकअप नहीं हो रहा। कृपया प्रबंधक को बताएँ।",
+ "ag.tekrar_dene": "फिर कोशिश करें"
 }

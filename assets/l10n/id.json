@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Log kantor",
  "ag.gunluk_bos": "Tidak ada perubahan hari ini",
  "ag.oto_yedek": "Cadangan otomatis",
- "ag.oto_yedek_alt": "Setiap malam pada jam yang ditentukan, cadangan disimpan di komputer ini.",
  "ag.yedek_saati": "Jam cadangan",
- "ag.saklanan": "Simpan",
- "ag.son_n_yedek": "{n} cadangan terakhir",
  "ag.klasor": "Folder",
  "ag.varsayilan_klasor": "Dokumen › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Cadangan terakhir: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} janji",
  "masaustu.ozet_ara": "Telepon {n} orang",
  "masaustu.ozet_tahsil": "{n} penagihan segera",
- "masaustu.ozet_yetki": "{n} kuasa berakhir"
+ "masaustu.ozet_yetki": "{n} kuasa berakhir",
+ "ag.oto_yedek_hafta_alt": "Setiap minggu pada hari dan jam pilihan, cadangan disimpan di komputer ini; cadangan lama tetap ada. Jika komputer mati, dibuat saat dinyalakan.",
+ "ag.simdi_yedek_al": "Cadangkan sekarang",
+ "ag.yedek_alindi": "Cadangan tersimpan",
+ "ag.yedek_alinamadi": "Pencadangan gagal",
+ "ag.yedek_disk": "ruang disk tidak cukup",
+ "ag.yedek_diger": "tidak bisa menulis ke folder cadangan",
+ "ag.yedek_cozum": "Kosongkan ruang disk atau ganti folder di Profil › Jaringan kantor. Dicoba lagi setiap jam.",
+ "ag.yedek_bildir": "Pencadangan di komputer utama gagal. Beri tahu manajer.",
+ "ag.tekrar_dene": "Coba lagi"
 }

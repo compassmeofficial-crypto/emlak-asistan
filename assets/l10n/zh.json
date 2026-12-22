@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "办公室日志",
  "ag.gunluk_bos": "当天无更改",
  "ag.oto_yedek": "自动备份",
- "ag.oto_yedek_alt": "每晚在设定时间备份到这台电脑。",
  "ag.yedek_saati": "备份时间",
- "ag.saklanan": "保留",
- "ag.son_n_yedek": "最近 {n} 份",
  "ag.klasor": "文件夹",
  "ag.varsayilan_klasor": "文档 › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "上次备份：{t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} 个预约",
  "masaustu.ozet_ara": "联系 {n} 人",
  "masaustu.ozet_tahsil": "{n} 笔收款临近",
- "masaustu.ozet_yetki": "{n} 个委托即将到期"
+ "masaustu.ozet_yetki": "{n} 个委托即将到期",
+ "ag.oto_yedek_hafta_alt": "每周在选定的日期和时间备份到这台电脑，旧备份保留。若届时电脑关闭，开机后补做。",
+ "ag.simdi_yedek_al": "立即备份",
+ "ag.yedek_alindi": "备份完成",
+ "ag.yedek_alinamadi": "备份失败",
+ "ag.yedek_disk": "磁盘空间不足",
+ "ag.yedek_diger": "无法写入备份文件夹",
+ "ag.yedek_cozum": "请释放磁盘空间，或在 个人资料 › 办公室网络 中更换备份文件夹。每小时重试一次。",
+ "ag.yedek_bildir": "主电脑无法备份，请告知管理员。",
+ "ag.tekrar_dene": "重试"
 }

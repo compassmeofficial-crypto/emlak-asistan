@@ -161,7 +161,7 @@ class CevrimdisiSeridi extends StatelessWidget {
         alt: L.t('ag.port_hata_alt'),
       );
     }
-    if (!m.bagliMod || m.bagli) return const SizedBox.shrink();
+    if (!m.bagliMod || m.bagli) return YedekUyarisi(motor: m);
     return _serit(
       context,
       renk: const Color(0xFFF59E0B),
@@ -781,6 +781,56 @@ class OlaySatiri extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ana bilgisayarda yedek alınamadıysa herkesin ekranında kırmızı uyarı.
+class YedekUyarisi extends StatelessWidget {
+  const YedekUyarisi({super.key, required this.motor, this.kisa = false});
+  final AgMotor motor;
+  final bool kisa;
+  @override
+  Widget build(BuildContext context) {
+    final h = motor.yedekHata;
+    if (h == null) return const SizedBox.shrink();
+    final parca = h.split('|');
+    final zaman = DateTime.tryParse(parca.first);
+    final neden = parca.length > 1 && parca[1] == 'disk' ? L.t('ag.yedek_disk') : L.t('ag.yedek_diger');
+    final ben = !motor.bagliMod;
+    return Container(
+      margin: EdgeInsets.only(top: kisa ? 0 : 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0x26FB7185),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x99FB7185)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.warning_amber_rounded, color: Color(0xFFFDA4AF), size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${L.t('ag.yedek_alinamadi')}: $neden'
+                  '${zaman == null ? '' : ' · ${DateFormat('d MMM HH:mm', L.intlYerel).format(zaman)}'}',
+                  style: const TextStyle(color: Color(0xFFFECDD3), fontWeight: FontWeight.w800),
+                ),
+                if (!kisa)
+                  Text(
+                    ben ? L.t('ag.yedek_cozum') : L.t('ag.yedek_bildir'),
+                    style: const TextStyle(color: Color(0xFFFBD5DA), fontSize: 12.5),
+                  ),
+              ],
+            ),
+          ),
+          if (ben && !kisa)
+            CizgiDugme(L.t('ag.tekrar_dene'), yukseklik: 34, onTap: () => motor.otoYedekKontrol(zorla: true)),
         ],
       ),
     );

@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Ofis günlüğü",
  "ag.gunluk_bos": "Bu gün değişiklik yok",
  "ag.oto_yedek": "Otomatik yedek",
- "ag.oto_yedek_alt": "Her gece belirlenen saatte bu bilgisayara yedek alınır.",
  "ag.yedek_saati": "Yedek saati",
- "ag.saklanan": "Saklanan",
- "ag.son_n_yedek": "Son {n} yedek",
  "ag.klasor": "Klasör",
  "ag.varsayilan_klasor": "Belgeler › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Son yedek: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} randevu",
  "masaustu.ozet_ara": "{n} kişiyi ara",
  "masaustu.ozet_tahsil": "{n} tahsilat yakın",
- "masaustu.ozet_yetki": "{n} yetki bitiyor"
+ "masaustu.ozet_yetki": "{n} yetki bitiyor",
+ "ag.oto_yedek_hafta_alt": "Her hafta seçtiğin gün ve saatte bu bilgisayara yedek alınır; eski yedekler silinmez. Bilgisayar o saatte kapalıysa açılınca alınır.",
+ "ag.simdi_yedek_al": "Şimdi yedek al",
+ "ag.yedek_alindi": "Yedek alındı",
+ "ag.yedek_alinamadi": "Yedek alınamadı",
+ "ag.yedek_disk": "yetersiz disk alanı",
+ "ag.yedek_diger": "yedek klasörüne yazılamadı",
+ "ag.yedek_cozum": "Diskte yer aç ya da Profil › Ofis ağı'ndan yedek klasörünü değiştir. Saatte bir yeniden denenir.",
+ "ag.yedek_bildir": "Ana bilgisayarda yedek alınamıyor. Lütfen yöneticiye bildir.",
+ "ag.tekrar_dene": "Tekrar dene"
 }

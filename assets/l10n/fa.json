@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "گزارش دفتر",
  "ag.gunluk_bos": "در این روز تغییری نیست",
  "ag.oto_yedek": "پشتیبان خودکار",
- "ag.oto_yedek_alt": "هر شب در ساعت تعیین‌شده پشتیبان روی این رایانه گرفته می‌شود.",
  "ag.yedek_saati": "ساعت پشتیبان",
- "ag.saklanan": "نگهداری",
- "ag.son_n_yedek": "{n} پشتیبان آخر",
  "ag.klasor": "پوشه",
  "ag.varsayilan_klasor": "اسناد › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "آخرین پشتیبان: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} قرار",
  "masaustu.ozet_ara": "تماس با {n} نفر",
  "masaustu.ozet_tahsil": "{n} وصول نزدیک",
- "masaustu.ozet_yetki": "{n} قرارداد رو به پایان"
+ "masaustu.ozet_yetki": "{n} قرارداد رو به پایان",
+ "ag.oto_yedek_hafta_alt": "هر هفته در روز و ساعت انتخابی روی این رایانه پشتیبان گرفته می‌شود و پشتیبان‌های قبلی می‌مانند. اگر رایانه خاموش باشد، با روشن شدن گرفته می‌شود.",
+ "ag.simdi_yedek_al": "پشتیبان‌گیری اکنون",
+ "ag.yedek_alindi": "پشتیبان گرفته شد",
+ "ag.yedek_alinamadi": "پشتیبان گرفته نشد",
+ "ag.yedek_disk": "فضای دیسک کافی نیست",
+ "ag.yedek_diger": "نوشتن در پوشه پشتیبان ممکن نشد",
+ "ag.yedek_cozum": "فضا آزاد کنید یا پوشه پشتیبان را از نمایه › شبکه دفتر عوض کنید. هر ساعت دوباره تلاش می‌شود.",
+ "ag.yedek_bildir": "پشتیبان‌گیری روی رایانه اصلی انجام نمی‌شود. به مدیر اطلاع دهید.",
+ "ag.tekrar_dene": "تلاش دوباره"
 }

@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Registro dell’ufficio",
  "ag.gunluk_bos": "Nessuna modifica in questo giorno",
  "ag.oto_yedek": "Backup automatico",
- "ag.oto_yedek_alt": "Ogni notte all’ora scelta viene salvato un backup su questo computer.",
  "ag.yedek_saati": "Orario del backup",
- "ag.saklanan": "Conserva",
- "ag.son_n_yedek": "Ultimi {n} backup",
  "ag.klasor": "Cartella",
  "ag.varsayilan_klasor": "Documenti › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Ultimo backup: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} appuntamenti",
  "masaustu.ozet_ara": "Chiama {n} persone",
  "masaustu.ozet_tahsil": "{n} incassi in scadenza",
- "masaustu.ozet_yetki": "{n} incarichi in scadenza"
+ "masaustu.ozet_yetki": "{n} incarichi in scadenza",
+ "ag.oto_yedek_hafta_alt": "Ogni settimana, nel giorno e all’ora scelti, viene salvato un backup su questo computer; i vecchi restano. Se il computer è spento, viene fatto all’accensione.",
+ "ag.simdi_yedek_al": "Backup ora",
+ "ag.yedek_alindi": "Backup salvato",
+ "ag.yedek_alinamadi": "Backup non riuscito",
+ "ag.yedek_disk": "spazio su disco insufficiente",
+ "ag.yedek_diger": "impossibile scrivere nella cartella di backup",
+ "ag.yedek_cozum": "Libera spazio o cambia cartella in Profilo › Rete dell’ufficio. Riprova ogni ora.",
+ "ag.yedek_bildir": "I backup non riescono sul computer principale. Avvisa il responsabile.",
+ "ag.tekrar_dene": "Riprova"
 }

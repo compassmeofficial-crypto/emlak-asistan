@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Registro do escritório",
  "ag.gunluk_bos": "Nenhuma alteração neste dia",
  "ag.oto_yedek": "Backup automático",
- "ag.oto_yedek_alt": "Toda noite, no horário definido, um backup é salvo neste computador.",
  "ag.yedek_saati": "Horário do backup",
- "ag.saklanan": "Manter",
- "ag.son_n_yedek": "Últimos {n} backups",
  "ag.klasor": "Pasta",
  "ag.varsayilan_klasor": "Documentos › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Último backup: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} compromissos",
  "masaustu.ozet_ara": "Ligar para {n} pessoas",
  "masaustu.ozet_tahsil": "{n} recebimentos próximos",
- "masaustu.ozet_yetki": "{n} autorizações vencendo"
+ "masaustu.ozet_yetki": "{n} autorizações vencendo",
+ "ag.oto_yedek_hafta_alt": "Toda semana, no dia e horário escolhidos, um backup é salvo neste computador; os antigos são mantidos. Se o computador estiver desligado, é feito ao ligar.",
+ "ag.simdi_yedek_al": "Fazer backup agora",
+ "ag.yedek_alindi": "Backup salvo",
+ "ag.yedek_alinamadi": "Falha no backup",
+ "ag.yedek_disk": "espaço em disco insuficiente",
+ "ag.yedek_diger": "não foi possível gravar na pasta de backup",
+ "ag.yedek_cozum": "Libere espaço ou mude a pasta em Perfil › Rede do escritório. Nova tentativa a cada hora.",
+ "ag.yedek_bildir": "Os backups estão falhando no computador principal. Avise o gestor.",
+ "ag.tekrar_dene": "Tentar novamente"
 }

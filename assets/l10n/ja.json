@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "オフィスの記録",
  "ag.gunluk_bos": "この日の変更はありません",
  "ag.oto_yedek": "自動バックアップ",
- "ag.oto_yedek_alt": "毎晩、設定した時刻にこのPCへバックアップを保存します。",
  "ag.yedek_saati": "バックアップ時刻",
- "ag.saklanan": "保持数",
- "ag.son_n_yedek": "直近 {n} 件",
  "ag.klasor": "フォルダ",
  "ag.varsayilan_klasor": "ドキュメント › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "最終バックアップ：{t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "予定 {n} 件",
  "masaustu.ozet_ara": "{n} 人に電話",
  "masaustu.ozet_tahsil": "入金予定 {n} 件",
- "masaustu.ozet_yetki": "{n} 件の媒介期限"
+ "masaustu.ozet_yetki": "{n} 件の媒介期限",
+ "ag.oto_yedek_hafta_alt": "毎週、選んだ曜日と時刻にこのPCへバックアップを保存し、古いものは残します。その時PCがオフなら起動時に実行します。",
+ "ag.simdi_yedek_al": "今すぐバックアップ",
+ "ag.yedek_alindi": "バックアップしました",
+ "ag.yedek_alinamadi": "バックアップできませんでした",
+ "ag.yedek_disk": "ディスク容量不足",
+ "ag.yedek_diger": "バックアップフォルダに書き込めません",
+ "ag.yedek_cozum": "ディスクの空きを作るか、プロフィール › オフィスネットワークでフォルダを変更してください。1時間ごとに再試行します。",
+ "ag.yedek_bildir": "メインPCでバックアップができていません。管理者に知らせてください。",
+ "ag.tekrar_dene": "再試行"
 }

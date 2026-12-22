@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Registro de la oficina",
  "ag.gunluk_bos": "Sin cambios este día",
  "ag.oto_yedek": "Copia automática",
- "ag.oto_yedek_alt": "Cada noche se guarda una copia en este equipo a la hora fijada.",
  "ag.yedek_saati": "Hora de la copia",
- "ag.saklanan": "Conservar",
- "ag.son_n_yedek": "Últimas {n} copias",
  "ag.klasor": "Carpeta",
  "ag.varsayilan_klasor": "Documentos › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Última copia: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} citas",
  "masaustu.ozet_ara": "Llamar a {n} personas",
  "masaustu.ozet_tahsil": "{n} cobros próximos",
- "masaustu.ozet_yetki": "{n} exclusivas vencen"
+ "masaustu.ozet_yetki": "{n} exclusivas vencen",
+ "ag.oto_yedek_hafta_alt": "Cada semana se guarda una copia en este equipo el día y la hora elegidos; las anteriores se conservan. Si el equipo está apagado, se hace al encenderlo.",
+ "ag.simdi_yedek_al": "Copia ahora",
+ "ag.yedek_alindi": "Copia guardada",
+ "ag.yedek_alinamadi": "No se pudo hacer la copia",
+ "ag.yedek_disk": "espacio en disco insuficiente",
+ "ag.yedek_diger": "no se pudo escribir en la carpeta de copias",
+ "ag.yedek_cozum": "Libera espacio o cambia la carpeta en Perfil › Red de la oficina. Se reintenta cada hora.",
+ "ag.yedek_bildir": "Las copias fallan en el equipo principal. Avisa al responsable.",
+ "ag.tekrar_dene": "Reintentar"
 }

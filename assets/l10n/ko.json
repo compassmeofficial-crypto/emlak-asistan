@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "사무실 기록",
  "ag.gunluk_bos": "이날은 변경 사항이 없어요",
  "ag.oto_yedek": "자동 백업",
- "ag.oto_yedek_alt": "매일 밤 정한 시간에 이 컴퓨터에 백업해요.",
  "ag.yedek_saati": "백업 시간",
- "ag.saklanan": "보관",
- "ag.son_n_yedek": "최근 {n}개",
  "ag.klasor": "폴더",
  "ag.varsayilan_klasor": "문서 › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "마지막 백업: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "일정 {n}건",
  "masaustu.ozet_ara": "{n}명에게 전화",
  "masaustu.ozet_tahsil": "수금 임박 {n}건",
- "masaustu.ozet_yetki": "위임 만료 {n}건"
+ "masaustu.ozet_yetki": "위임 만료 {n}건",
+ "ag.oto_yedek_hafta_alt": "매주 정한 요일과 시간에 이 컴퓨터에 백업하고, 이전 백업은 지우지 않아요. 그때 컴퓨터가 꺼져 있으면 켜질 때 백업해요.",
+ "ag.simdi_yedek_al": "지금 백업",
+ "ag.yedek_alindi": "백업했어요",
+ "ag.yedek_alinamadi": "백업하지 못했어요",
+ "ag.yedek_disk": "디스크 공간 부족",
+ "ag.yedek_diger": "백업 폴더에 쓸 수 없어요",
+ "ag.yedek_cozum": "디스크 공간을 확보하거나 프로필 › 사무실 네트워크에서 폴더를 바꾸세요. 1시간마다 다시 시도해요.",
+ "ag.yedek_bildir": "메인 컴퓨터에서 백업이 안 되고 있어요. 관리자에게 알려 주세요.",
+ "ag.tekrar_dene": "다시 시도"
 }

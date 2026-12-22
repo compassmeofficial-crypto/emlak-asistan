@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "سجل المكتب",
  "ag.gunluk_bos": "لا تغييرات في هذا اليوم",
  "ag.oto_yedek": "نسخ احتياطي تلقائي",
- "ag.oto_yedek_alt": "تُحفظ نسخة احتياطية على هذا الحاسوب كل ليلة في الوقت المحدد.",
  "ag.yedek_saati": "وقت النسخ",
- "ag.saklanan": "الاحتفاظ",
- "ag.son_n_yedek": "آخر {n} نسخ",
  "ag.klasor": "المجلد",
  "ag.varsayilan_klasor": "المستندات › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "آخر نسخة: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} مواعيد",
  "masaustu.ozet_ara": "اتصل بـ {n} أشخاص",
  "masaustu.ozet_tahsil": "{n} تحصيلات قريبة",
- "masaustu.ozet_yetki": "{n} تفاويض تنتهي"
+ "masaustu.ozet_yetki": "{n} تفاويض تنتهي",
+ "ag.oto_yedek_hafta_alt": "تُحفظ نسخة احتياطية كل أسبوع في اليوم والوقت المختارين وتبقى النسخ القديمة. إن كان الحاسوب مطفأً تُؤخذ عند تشغيله.",
+ "ag.simdi_yedek_al": "نسخ احتياطي الآن",
+ "ag.yedek_alindi": "تم حفظ النسخة",
+ "ag.yedek_alinamadi": "تعذّر النسخ الاحتياطي",
+ "ag.yedek_disk": "مساحة القرص غير كافية",
+ "ag.yedek_diger": "تعذّرت الكتابة في مجلد النسخ",
+ "ag.yedek_cozum": "حرّر مساحة أو غيّر مجلد النسخ من الملف الشخصي › شبكة المكتب. تُعاد المحاولة كل ساعة.",
+ "ag.yedek_bildir": "يتعذّر النسخ الاحتياطي على الحاسوب الرئيسي. أبلغ المدير.",
+ "ag.tekrar_dene": "أعد المحاولة"
 }

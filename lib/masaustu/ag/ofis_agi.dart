@@ -553,12 +553,13 @@ class _OtoYedek extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final acik = s.ayar['oto_yedek'] == '1';
-    final saat = s.ayar['oto_yedek_saat'] ?? '23:00';
-    final adet = int.tryParse(s.ayar['oto_yedek_adet'] ?? '') ?? 14;
+    final m = context.watch<AgMotor>();
+    final acik = m.otoYedekAcik;
+    final saat = m.otoYedekSaat;
     final klasor = s.ayar['oto_yedek_klasor'] ?? '';
     final son = (s.ayar['oto_yedek_son'] ?? '').split('|');
     final sonZaman = DateTime.tryParse(son.first);
+    final gunler = [for (var i = 1; i <= 7; i++) DateFormat('EEE', L.intlYerel).format(DateTime(2026, 1, 4 + i))];
     return Panel(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -573,13 +574,22 @@ class _OtoYedek extends StatelessWidget {
               onChanged: (v) => s.setAyar('oto_yedek', v ? '1' : '0'),
             ),
           ),
-          Text(L.t('ag.oto_yedek_alt'), style: const TextStyle(color: MR.ikincil, fontSize: 13)),
+          Text(L.t('ag.oto_yedek_hafta_alt'), style: const TextStyle(color: MR.ikincil, fontSize: 13)),
           const SizedBox(height: 12),
           Opacity(
             opacity: acik ? 1 : 0.5,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (var i = 1; i <= 7; i++)
+                      Cip(gunler[i - 1], secili: m.otoYedekGun == i, onTap: () => s.setAyar('oto_yedek_gun', '$i')),
+                  ],
+                ),
+                const SizedBox(height: 6),
                 _Satir(L.t('ag.yedek_saati'), saat, () async {
                   final p = saat.split(':');
                   final t = await showTimePicker(
@@ -592,22 +602,6 @@ class _OtoYedek extends StatelessWidget {
                       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
                     );
                   }
-                }),
-                _Satir(L.t('ag.saklanan'), L.t('ag.son_n_yedek', {'n': adet}), () async {
-                  final n = await showDialog<int>(
-                    context: context,
-                    builder:
-                        (ctx) => SimpleDialog(
-                          children: [
-                            for (final x in const [7, 14, 30, 60])
-                              SimpleDialogOption(
-                                onPressed: () => Navigator.pop(ctx, x),
-                                child: Text(L.t('ag.son_n_yedek', {'n': x})),
-                              ),
-                          ],
-                        ),
-                  );
-                  if (n != null) await s.setAyar('oto_yedek_adet', '$n');
                 }),
                 _Satir(L.t('ag.klasor'), klasor.isEmpty ? L.t('ag.varsayilan_klasor') : klasor, () async {
                   final d = await FilePicker.platform.getDirectoryPath();
@@ -625,6 +619,19 @@ class _OtoYedek extends StatelessWidget {
                   'b': boyutMetni(int.tryParse(son.length > 1 ? son[1] : '') ?? 0),
                 }),
             boyut: 12,
+          ),
+          if (m.yedekHata != null) ...[const SizedBox(height: 8), YedekUyarisi(motor: m, kisa: true)],
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: CizgiDugme(
+              L.t('ag.simdi_yedek_al'),
+              yukseklik: 34,
+              onTap: () async {
+                final ok = await m.otoYedekKontrol(zorla: true);
+                if (context.mounted) snack(context, ok ? L.t('ag.yedek_alindi') : L.t('ag.yedek_alinamadi'));
+              },
+            ),
           ),
         ],
       ),

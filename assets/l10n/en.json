@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Office log",
  "ag.gunluk_bos": "No changes on this day",
  "ag.oto_yedek": "Automatic backup",
- "ag.oto_yedek_alt": "A backup is saved on this computer every night at the set time.",
  "ag.yedek_saati": "Backup time",
- "ag.saklanan": "Keep",
- "ag.son_n_yedek": "Last {n} backups",
  "ag.klasor": "Folder",
  "ag.varsayilan_klasor": "Documents › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Last backup: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} appointments",
  "masaustu.ozet_ara": "Call {n} people",
  "masaustu.ozet_tahsil": "{n} payments due soon",
- "masaustu.ozet_yetki": "{n} listings expiring"
+ "masaustu.ozet_yetki": "{n} listings expiring",
+ "ag.oto_yedek_hafta_alt": "A backup is saved on this computer every week on the chosen day and time; old backups are kept. If the computer is off then, it runs when it’s turned on.",
+ "ag.simdi_yedek_al": "Back up now",
+ "ag.yedek_alindi": "Backup saved",
+ "ag.yedek_alinamadi": "Backup failed",
+ "ag.yedek_disk": "not enough disk space",
+ "ag.yedek_diger": "couldn’t write to the backup folder",
+ "ag.yedek_cozum": "Free up disk space or change the backup folder in Profile › Office network. It retries every hour.",
+ "ag.yedek_bildir": "Backups are failing on the main computer. Please tell the manager.",
+ "ag.tekrar_dene": "Try again"
 }

@@ -167,6 +167,14 @@ class AgSunucu {
     if (_kilitler.length != once) _yayinKilitler();
   }
 
+  /// Ana bilgisayarda son otomatik yedek alınamadıysa nedeni ("zaman|neden"); bağlanan herkese bildirilir.
+  String? yedekHata;
+
+  void yedekDurumu(String? hata) {
+    yedekHata = hata;
+    yayin({'tip': 'yedek', 'hata': hata});
+  }
+
   void yayin(Map<String, Object?> olay, {bool Function(AgOturum o)? kime}) {
     final metin = jsonEncode(olay);
     for (final b in List.of(_baglantilar)) {
@@ -391,6 +399,7 @@ class AgSunucu {
     _kopanlar.remove(o.kullanici);
     await _yayinKisiler();
     ws.add(jsonEncode({'tip': 'kilitler', 'liste': kilitler()}));
+    ws.add(jsonEncode({'tip': 'yedek', 'hata': yedekHata}));
     ws.listen(
       (veri) {
         try {

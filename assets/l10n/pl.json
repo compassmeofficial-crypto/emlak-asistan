@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Dziennik biura",
  "ag.gunluk_bos": "Brak zmian tego dnia",
  "ag.oto_yedek": "Automatyczna kopia",
- "ag.oto_yedek_alt": "Co noc o ustalonej godzinie na tym komputerze zapisuje się kopia.",
  "ag.yedek_saati": "Godzina kopii",
- "ag.saklanan": "Przechowuj",
- "ag.son_n_yedek": "Ostatnie kopie: {n}",
  "ag.klasor": "Folder",
  "ag.varsayilan_klasor": "Dokumenty › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Ostatnia kopia: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "Spotkania: {n}",
  "masaustu.ozet_ara": "Zadzwoń do: {n}",
  "masaustu.ozet_tahsil": "Wkrótce wpłaty: {n}",
- "masaustu.ozet_yetki": "Wygasa umów: {n}"
+ "masaustu.ozet_yetki": "Wygasa umów: {n}",
+ "ag.oto_yedek_hafta_alt": "Co tydzień w wybranym dniu i o wybranej godzinie na tym komputerze zapisuje się kopia; stare kopie zostają. Jeśli komputer jest wyłączony, kopia powstanie po włączeniu.",
+ "ag.simdi_yedek_al": "Kopia teraz",
+ "ag.yedek_alindi": "Kopia zapisana",
+ "ag.yedek_alinamadi": "Kopia nie powiodła się",
+ "ag.yedek_disk": "za mało miejsca na dysku",
+ "ag.yedek_diger": "nie można zapisać w folderze kopii",
+ "ag.yedek_cozum": "Zwolnij miejsce lub zmień folder w Profil › Sieć biura. Ponowna próba co godzinę.",
+ "ag.yedek_bildir": "Kopie na komputerze głównym nie działają. Powiadom kierownika.",
+ "ag.tekrar_dene": "Spróbuj ponownie"
 }

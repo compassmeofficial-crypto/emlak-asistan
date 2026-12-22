@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Ofis jurnalı",
  "ag.gunluk_bos": "Bu gün dəyişiklik yoxdur",
  "ag.oto_yedek": "Avtomatik ehtiyat nüsxə",
- "ag.oto_yedek_alt": "Hər gecə müəyyən saatda bu kompüterə ehtiyat nüsxə alınır.",
  "ag.yedek_saati": "Ehtiyat saatı",
- "ag.saklanan": "Saxlanılan",
- "ag.son_n_yedek": "Son {n} ehtiyat nüsxə",
  "ag.klasor": "Qovluq",
  "ag.varsayilan_klasor": "Sənədlər › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Son ehtiyat nüsxə: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} görüş",
  "masaustu.ozet_ara": "{n} nəfərə zəng et",
  "masaustu.ozet_tahsil": "{n} ödəniş yaxınlaşır",
- "masaustu.ozet_yetki": "{n} icazə bitir"
+ "masaustu.ozet_yetki": "{n} icazə bitir",
+ "ag.oto_yedek_hafta_alt": "Hər həftə seçdiyin gün və saatda bu kompüterə ehtiyat nüsxə alınır; köhnələri silinmir. Kompüter o vaxt sönülüdürsə, açılanda alınır.",
+ "ag.simdi_yedek_al": "İndi ehtiyat nüsxə al",
+ "ag.yedek_alindi": "Ehtiyat nüsxə alındı",
+ "ag.yedek_alinamadi": "Ehtiyat nüsxə alınmadı",
+ "ag.yedek_disk": "diskdə yer yoxdur",
+ "ag.yedek_diger": "ehtiyat qovluğuna yazmaq olmadı",
+ "ag.yedek_cozum": "Diskdə yer aç və ya Profil › Ofis şəbəkəsindən qovluğu dəyiş. Hər saat yenidən cəhd edilir.",
+ "ag.yedek_bildir": "Əsas kompüterdə ehtiyat nüsxə alınmır. Zəhmət olmasa rəhbərə bildir.",
+ "ag.tekrar_dene": "Yenidən cəhd et"
 }

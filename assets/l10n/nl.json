@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Kantoorlogboek",
  "ag.gunluk_bos": "Geen wijzigingen op deze dag",
  "ag.oto_yedek": "Automatische back-up",
- "ag.oto_yedek_alt": "Elke nacht wordt op het ingestelde tijdstip een back-up op deze computer gemaakt.",
  "ag.yedek_saati": "Back-uptijd",
- "ag.saklanan": "Bewaren",
- "ag.son_n_yedek": "Laatste {n} back-ups",
  "ag.klasor": "Map",
  "ag.varsayilan_klasor": "Documenten › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Laatste back-up: {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} afspraken",
  "masaustu.ozet_ara": "{n} mensen bellen",
  "masaustu.ozet_tahsil": "{n} betalingen binnenkort",
- "masaustu.ozet_yetki": "{n} opdrachten verlopen"
+ "masaustu.ozet_yetki": "{n} opdrachten verlopen",
+ "ag.oto_yedek_hafta_alt": "Elke week wordt op de gekozen dag en tijd een back-up op deze computer gemaakt; oude back-ups blijven bewaard. Staat de computer uit, dan gebeurt het bij het opstarten.",
+ "ag.simdi_yedek_al": "Nu back-up maken",
+ "ag.yedek_alindi": "Back-up gemaakt",
+ "ag.yedek_alinamadi": "Back-up mislukt",
+ "ag.yedek_disk": "onvoldoende schijfruimte",
+ "ag.yedek_diger": "kan niet schrijven naar de back-upmap",
+ "ag.yedek_cozum": "Maak ruimte vrij of wijzig de map via Profiel › Kantoornetwerk. Elk uur wordt het opnieuw geprobeerd.",
+ "ag.yedek_bildir": "Back-ups mislukken op de hoofdcomputer. Laat het de beheerder weten.",
+ "ag.tekrar_dene": "Opnieuw"
 }

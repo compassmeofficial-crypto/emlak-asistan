@@ -265,6 +265,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
         notifyListeners();
       },
     );
+    sunucu!.yedekHata = yedekHata;
     try {
       await sunucu!.baslat();
       hata = '';
@@ -651,6 +652,9 @@ class AgMotor extends ChangeNotifier implements DbKanca {
           unawaited(_benYenile().then((_) => _adlariYenile()));
         case 'ortak':
           unawaited(ortakYenile());
+        case 'yedek':
+          _uzakYedekHata = j['hata'] as String?;
+          notifyListeners();
       }
     } catch (_) {}
   }
@@ -1465,46 +1469,88 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     _yedekSaati = Timer.periodic(const Duration(minutes: 1), (_) => otoYedekKontrol());
   }
 
-  /// Ana bilgisayar (ya da tek başına çalışan bilgisayar) her gece belirlenen saatte yedek alır.
-  Future<bool> otoYedekKontrol({DateTime? simdi}) async {
-    final s = _s;
-    if (s == null || bagliMod || _ayar['oto_yedek'] != '1') return false;
-    final t = simdi ?? DateTime.now();
-    final saat = (_ayar['oto_yedek_saat'] ?? '23:00').split(':');
-    final hedef = DateTime(
-      t.year,
-      t.month,
-      t.day,
-      int.tryParse(saat[0]) ?? 23,
-      int.tryParse(saat.length > 1 ? saat[1] : '0') ?? 0,
+  String? _uzakYedekHata;
+
+  /// Son otomatik yedek alınamadıysa "zaman|neden" (neden: disk | diger). Bağlı bilgisayarlarda ana bilgisayarınki.
+  String? get yedekHata {
+    if (bagliMod) return _uzakYedekHata;
+    final h = _ayar['oto_yedek_hata'] ?? '';
+    return h.isEmpty ? null : h;
+  }
+
+  bool get otoYedekAcik => _ayar['oto_yedek'] != '0';
+
+  /// Haftanın günü (1 Pazartesi … 7 Pazar); varsayılan Cuma.
+  int get otoYedekGun => int.tryParse(_ayar['oto_yedek_gun'] ?? '') ?? DateTime.friday;
+  String get otoYedekSaat => _ayar['oto_yedek_saat'] ?? '23:00';
+
+  /// Bu haftaki yedek zamanı.
+  DateTime _haftalikZaman(DateTime t) {
+    final p = otoYedekSaat.split(':');
+    final gun = DateTime(t.year, t.month, t.day).subtract(Duration(days: t.weekday - otoYedekGun));
+    return DateTime(
+      gun.year,
+      gun.month,
+      gun.day,
+      int.tryParse(p[0]) ?? 23,
+      int.tryParse(p.length > 1 ? p[1] : '0') ?? 0,
     );
-    final bugun = '${t.year}-${t.month}-${t.day}';
-    if (t.isBefore(hedef) || _ayar['oto_yedek_son_gun'] == bugun) return false;
-    await s.setAyar('oto_yedek_son_gun', bugun);
+  }
+
+  DateTime? _sonDeneme;
+
+  /// Ana bilgisayar (ya da tek başına çalışan bilgisayar) her hafta belirlenen gün ve saatte yedek alır ve
+  /// eski yedekleri silmez. Bilgisayar o saatte kapalıysa açılınca alır. Alınamazsa (ör. disk dolu) herkese
+  /// uyarı gider ve saatte bir yeniden denenir.
+  Future<bool> otoYedekKontrol({DateTime? simdi, bool zorla = false}) async {
+    final s = _s;
+    if (s == null || bagliMod || !otoYedekAcik) return false;
+    final t = simdi ?? DateTime.now();
+    var hedef = _haftalikZaman(t);
+    if (t.isBefore(hedef)) hedef = hedef.subtract(const Duration(days: 7));
+    final son = DateTime.tryParse((_ayar['oto_yedek_son'] ?? '').split('|').first);
+    final hataVar = yedekHata != null;
+    if (!zorla) {
+      if (son != null && !son.isBefore(hedef) && !hataVar) return false;
+      if (hataVar && _sonDeneme != null && t.difference(_sonDeneme!) < const Duration(hours: 1)) return false;
+    }
+    _sonDeneme = t;
+    File? gecici;
     try {
       final y = await Yedek.olustur(s);
-      final kaynak = y.dosya;
-      if (kaynak == null) return false;
+      gecici = y.dosya;
+      if (gecici == null) throw const FileSystemException('yedek');
       final klasor = Directory(
         _ayar['oto_yedek_klasor']?.isNotEmpty == true
             ? _ayar['oto_yedek_klasor']!
             : p.join((await getApplicationDocumentsDirectory()).path, 'Compass Pro', 'Yedekler'),
       );
       await klasor.create(recursive: true);
-      final hedefDosya = File(p.join(klasor.path, p.basename(kaynak.path)));
-      await kaynak.copy(hedefDosya.path);
+      final hedefDosya = File(p.join(klasor.path, p.basename(gecici.path)));
+      await gecici.copy(hedefDosya.path);
       await s.setAyar('oto_yedek_son', '${DateTime.now().toIso8601String()}|${await hedefDosya.length()}');
-      final adet = int.tryParse(_ayar['oto_yedek_adet'] ?? '') ?? 14;
-      final eskiler =
-          (await klasor.list().where((e) => e is File && e.path.endsWith('.zip')).cast<File>().toList())
-            ..sort((a, b) => b.path.compareTo(a.path));
-      for (final f in eskiler.skip(adet)) {
-        await f.delete();
-      }
+      await _yedekHatasi(null);
       return true;
-    } catch (_) {
+    } catch (e) {
+      await _yedekHatasi('${t.toIso8601String()}|${diskDoluMu(e) ? 'disk' : 'diger'}');
       return false;
+    } finally {
+      try {
+        if (gecici != null && await gecici.exists()) await gecici.delete();
+      } catch (_) {}
     }
+  }
+
+  /// Windows: 112 ERROR_DISK_FULL, 39 ERROR_HANDLE_DISK_FULL; Linux/macOS: 28 ENOSPC.
+  static bool diskDoluMu(Object e) {
+    final kod = e is FileSystemException ? e.osError?.errorCode : (e is OSError ? e.errorCode : null);
+    return kod == 112 || kod == 39 || kod == 28;
+  }
+
+  Future<void> _yedekHatasi(String? hata) async {
+    await _s?.setAyar('oto_yedek_hata', hata ?? '');
+    sunucu?.yedekDurumu(hata);
+    notifyListeners();
   }
 
   /// Testlerde durumu sıfırlar.

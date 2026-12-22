@@ -1516,10 +1516,7 @@
  "ag.ofis_gunlugu": "Journal du bureau",
  "ag.gunluk_bos": "Aucune modification ce jour-là",
  "ag.oto_yedek": "Sauvegarde automatique",
- "ag.oto_yedek_alt": "Une sauvegarde est faite chaque nuit sur cet ordinateur à l’heure choisie.",
  "ag.yedek_saati": "Heure de sauvegarde",
- "ag.saklanan": "Conserver",
- "ag.son_n_yedek": "{n} dernières sauvegardes",
  "ag.klasor": "Dossier",
  "ag.varsayilan_klasor": "Documents › Compass Pro › Yedekler",
  "ag.son_oto_yedek": "Dernière sauvegarde : {t} · {b}",
@@ -1575,5 +1572,14 @@
  "masaustu.ozet_randevu": "{n} rendez-vous",
  "masaustu.ozet_ara": "Appeler {n} personnes",
  "masaustu.ozet_tahsil": "{n} encaissements proches",
- "masaustu.ozet_yetki": "{n} mandats expirent"
+ "masaustu.ozet_yetki": "{n} mandats expirent",
+ "ag.oto_yedek_hafta_alt": "Chaque semaine, une sauvegarde est faite sur cet ordinateur au jour et à l’heure choisis ; les anciennes sont conservées. Si l’ordinateur est éteint, elle se fait à l’allumage.",
+ "ag.simdi_yedek_al": "Sauvegarder maintenant",
+ "ag.yedek_alindi": "Sauvegarde effectuée",
+ "ag.yedek_alinamadi": "Échec de la sauvegarde",
+ "ag.yedek_disk": "espace disque insuffisant",
+ "ag.yedek_diger": "impossible d’écrire dans le dossier de sauvegarde",
+ "ag.yedek_cozum": "Libérez de l’espace ou changez le dossier dans Profil › Réseau du bureau. Nouvel essai chaque heure.",
+ "ag.yedek_bildir": "Les sauvegardes échouent sur l’ordinateur principal. Prévenez le responsable.",
+ "ag.tekrar_dene": "Réessayer"
 }
