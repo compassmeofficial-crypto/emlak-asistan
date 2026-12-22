@@ -29,6 +29,8 @@ dependencies:
   sqflite_common_ffi_web: ^0.4.3+1
   # Windows sürümünde veritabanı (ffi_web zaten bunu getiriyor; Android'e yeni bir şey eklemez).
   sqflite_common_ffi: any
+  # Windows girişinde şifre özeti (saf Dart, başka paketler zaten getiriyor).
+  crypto: any
   flutter_map: ^7.0.2
   flutter_local_notifications: ^19.0.0
   timezone: ^0.10.0
@@ -40,6 +42,8 @@ dev_dependencies:
     sdk: flutter
   # Testlerde gerçek SQLite veritabanı (yükseltme ve yedek testleri).
   sqflite_common_ffi: any
+  # Windows girişinde şifre özeti (saf Dart, başka paketler zaten getiriyor).
+  crypto: any
   flutter_lints: ^4.0.0
 
 flutter:
