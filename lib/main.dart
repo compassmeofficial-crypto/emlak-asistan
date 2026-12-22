@@ -216,7 +216,8 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   bool _turAcik = false;
   // İlk açılışta karşılama sayfaları gelene kadar ana ekran görünmesin.
-  late bool _acilisKapak = widget.turBaslat && !_turBuOturumdaBitti;
+  // Windows'ta açılış bilgi kartları gösterilmez (geniş ekranda her şey zaten görünüyor).
+  late bool _acilisKapak = widget.turBaslat && !masaustuMu && !_turBuOturumdaBitti;
 
   // Dil değişince HomeShell yeniden kurulur; karşılama ve açılış sorusu aynı oturumda tekrar çıkmasın.
   static bool _turBuOturumdaBitti = false;
@@ -246,7 +247,7 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     turIstegi.addListener(_turuBaslat);
-    if (widget.turBaslat && !_turBuOturumdaBitti) {
+    if (widget.turBaslat && !masaustuMu && !_turBuOturumdaBitti) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
     }
     if (!_acilisSorusuSoruldu) unawaited(_acilisSorusu());
