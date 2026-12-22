@@ -1,0 +1,311 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+
+import '../app_state.dart';
+import '../foto.dart';
+import 'tel_esitleyici.dart';
+
+/// Telefon tarafı: bilgisayardaki karekodu taratınca o bilgisayarla eşleşir, sonra aynı
+/// Wi-Fi'deyken birebir tam eşitler. Eşleşmemişse hiçbir şey çalışmaz.
+class TelIstemci extends ChangeNotifier {
+  TelIstemci._();
+  static final ornek = TelIstemci._();
+
+  static const _cihaz = 'pc';
+
+  AppState? _s;
+  TelEsitleyici? _e;
+  Timer? _saat, _gecikme;
+  bool _calisiyor = false, _tekrar = false;
+
+  /// yok | bagli | cevrimdisi | yetkisiz
+  String durum = 'yok';
+  bool esitleniyor = false;
+  int bekleyen = 0;
+
+  Map<String, String> get _ayar => _s?.ayar ?? const {};
+  bool get eslesti => (_ayar['tel_pc_anahtar'] ?? '').isNotEmpty;
+  String get pcAd => _ayar['tel_pc_ad'] ?? '';
+  DateTime? get sonEsitleme => DateTime.tryParse(_ayar['tel_son'] ?? '');
+
+  /// Uygulama açılınca bir kez çağrılır. Eşleşme yoksa yalnızca tabloları hazırlar.
+  Future<void> baslat(AppState s) async {
+    if (kIsWeb) return;
+    _s = s;
+    _e = TelEsitleyici(s.db);
+    await _e!.kur();
+    s.addListener(_degisti);
+    _saat?.cancel();
+    _saat = Timer.periodic(const Duration(seconds: 30), (_) => esitle());
+    if (eslesti) unawaited(esitle());
+  }
+
+  void _degisti() {
+    if (!eslesti || _calisiyor) return;
+    _gecikme?.cancel();
+    _gecikme = Timer(const Duration(seconds: 3), esitle);
+  }
+
+  Map<String, String> get _basliklar => {
+    'x-tel-anahtar': _ayar['tel_pc_anahtar'] ?? '',
+    'x-tel-yetki': _s?.yetkiNo.trim() ?? '',
+    'x-tel-cihaz': _ayar['tel_cihaz'] ?? '',
+    'content-type': 'application/json; charset=utf-8',
+  };
+
+  Future<(int, Map<String, dynamic>)> _istek(
+    String adres,
+    String yontem,
+    String yol, {
+    Object? json,
+    Map<String, String>? basliklar,
+    Duration sure = const Duration(seconds: 20),
+  }) async {
+    final c = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final r = await c.openUrl(yontem, Uri.parse('http://$adres$yol')).timeout(sure);
+      (basliklar ?? _basliklar).forEach(r.headers.set);
+      if (json != null) r.add(utf8.encode(jsonEncode(json)));
+      final y = await r.close().timeout(const Duration(minutes: 3));
+      final metin = await y.transform(utf8.decoder).join();
+      Map<String, dynamic> j = {};
+      try {
+        final x = jsonDecode(metin);
+        if (x is Map) j = Map<String, dynamic>.from(x);
+      } catch (_) {}
+      return (y.statusCode, j);
+    } catch (_) {
+      return (0, <String, dynamic>{});
+    } finally {
+      c.close(force: true);
+    }
+  }
+
+  /// Ağda karekoddaki bilgisayarı arar (adres değişmiş olabilir).
+  Future<String?> _bul(String anahtar, List<String> adayAdresler) async {
+    for (final a in adayAdresler) {
+      if (a.isEmpty) continue;
+      final r = await _istek(a, 'GET', '/tel/durum', basliklar: const {}, sure: const Duration(seconds: 2));
+      if (r.$1 == 200 && r.$2['ozet'] == TelSabit.anahtarOzeti(anahtar)) return a;
+    }
+    RawDatagramSocket? s;
+    String? bulunan;
+    try {
+      s = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+      s.broadcastEnabled = true;
+      final ozet = TelSabit.anahtarOzeti(anahtar);
+      s.listen((e) {
+        if (e != RawSocketEvent.read) return;
+        final d = s?.receive();
+        if (d == null) return;
+        final parca = utf8.decode(d.data, allowMalformed: true).split('|');
+        if (parca.length >= 3 && parca[0] == TelSabit.cevapMesaji && parca[1] == ozet) {
+          bulunan = '${d.address.address}:${parca[2]}';
+        }
+      });
+      final mesaj = utf8.encode('${TelSabit.araMesaji}|$ozet');
+      for (var i = 0; i < 4 && bulunan == null; i++) {
+        s.send(mesaj, InternetAddress('255.255.255.255'), TelSabit.udpPort);
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    } catch (_) {
+    } finally {
+      s?.close();
+    }
+    return bulunan;
+  }
+
+  /// Karekodla eşleşir. Dönen: null (tamam) | 'gecersiz' | 'ulasilamadi' | 'yetkisiz' | 'yetki_yok'.
+  Future<String?> eslestir(String karekod) async {
+    final s = _s;
+    if (s == null) return 'ulasilamadi';
+    final u = Uri.tryParse(karekod.trim());
+    if (u == null || u.scheme != TelSabit.sema || u.host != 'eslestir') return 'gecersiz';
+    final anahtar = u.queryParameters['k'] ?? '';
+    if (anahtar.length < 16) return 'gecersiz';
+    if (s.yetkiNo.trim().isEmpty) return 'yetki_yok';
+    final port = u.queryParameters['p'] ?? '${TelSabit.port}';
+    final adresler = [
+      for (final a in (u.queryParameters['a'] ?? '').split(','))
+        if (a.isNotEmpty) '$a:$port',
+    ];
+    final adres = await _bul(anahtar, adresler);
+    if (adres == null) return 'ulasilamadi';
+    if ((s.ayar['tel_cihaz'] ?? '').isEmpty) await s.setAyar('tel_cihaz', TelEsitleyici.yeniUuid());
+    final r = await _istek(
+      adres,
+      'POST',
+      '/tel/esle',
+      json: const {},
+      basliklar: {..._basliklar, 'x-tel-anahtar': anahtar},
+    );
+    if (r.$1 == 403) {
+      durum = 'yetkisiz';
+      notifyListeners();
+      return 'yetkisiz';
+    }
+    if (r.$1 != 200) return 'ulasilamadi';
+    // Başka bir bilgisayardan bu bilgisayara geçiliyorsa eski anlaşma özetleri unutulur.
+    if ((s.ayar['tel_pc_anahtar'] ?? '') != anahtar) await _e!.unut(_cihaz);
+    await s.setAyar('tel_pc_anahtar', anahtar);
+    await s.setAyar('tel_pc_ad', (r.$2['ad'] as String?) ?? u.queryParameters['c'] ?? '');
+    await s.setAyar('tel_pc_adres', adres);
+    await s.setAyar('tel_pc_adresler', adresler.join(','));
+    durum = 'bagli';
+    notifyListeners();
+    unawaited(esitle());
+    return null;
+  }
+
+  Future<void> kaldir() async {
+    final s = _s;
+    if (s == null) return;
+    await _e?.unut(_cihaz);
+    for (final k in ['tel_pc_anahtar', 'tel_pc_ad', 'tel_pc_adres', 'tel_pc_adresler', 'tel_son']) {
+      await s.setAyar(k, '');
+    }
+    durum = 'yok';
+    bekleyen = 0;
+    notifyListeners();
+  }
+
+  /// Bir eşitleme turu. Bilgisayara ulaşılamazsa sessizce bekler.
+  Future<void> esitle() async {
+    if (!eslesti || _s == null || _e == null) return;
+    if (_calisiyor) {
+      _tekrar = true;
+      return;
+    }
+    _calisiyor = true;
+    try {
+      do {
+        _tekrar = false;
+        await _birTur();
+      } while (_tekrar);
+    } finally {
+      _calisiyor = false;
+      esitleniyor = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _birTur() async {
+    final s = _s!, e = _e!;
+    final giden = await e.bekleyenler(_cihaz);
+    bekleyen = giden.length;
+    var adres = _ayar['tel_pc_adres'] ?? '';
+    var r =
+        adres.isEmpty
+            ? (0, <String, dynamic>{})
+            : await _istek(adres, 'GET', '/tel/durum', basliklar: const {}, sure: const Duration(seconds: 2));
+    if (r.$1 != 200 || r.$2['ozet'] != TelSabit.anahtarOzeti(_ayar['tel_pc_anahtar'] ?? '')) {
+      final yeni = await _bul(_ayar['tel_pc_anahtar'] ?? '', (_ayar['tel_pc_adresler'] ?? '').split(','));
+      if (yeni == null) {
+        durum = 'cevrimdisi';
+        notifyListeners();
+        return;
+      }
+      adres = yeni;
+      await s.setAyar('tel_pc_adres', adres);
+    }
+    esitleniyor = true;
+    notifyListeners();
+    final klasor = await FotoDeposu.klasor();
+    final bende = <String>[
+      for (final ad in await e.medyaAdlari())
+        if (await File(p.join(klasor.path, ad)).exists()) ad,
+    ];
+    r = await _istek(
+      adres,
+      'POST',
+      '/tel/esitle',
+      json: {
+        'degisimler': [for (final d in giden) d.toJson()],
+        'medya': bende,
+      },
+    );
+    if (r.$1 == 403) {
+      // Yetki numarası eşleşmiyor: hiçbir veri eşitlenmez.
+      durum = 'yetkisiz';
+      return;
+    }
+    if (r.$1 != 200) {
+      durum = 'cevrimdisi';
+      return;
+    }
+    durum = 'bagli';
+    final gelen = [
+      for (final x in r.$2['degisimler'] as List? ?? const []) TelDegisim.fromJson(Map<String, dynamic>.from(x as Map)),
+    ];
+    final ezilen = {for (final d in gelen) d.uuid};
+    await e.onayla(_cihaz, [
+      for (final d in giden)
+        if (!ezilen.contains(d.uuid)) (uuid: d.uuid, ozet: d.ozet),
+    ]);
+    final uygulanan = await e.uygula(_cihaz, gelen);
+    if (uygulanan.isNotEmpty) {
+      await _istek(
+        adres,
+        'POST',
+        '/tel/onay',
+        json: {
+          'onay': [
+            for (final d in uygulanan) {'uuid': d.uuid, 'ozet': d.ozet},
+          ],
+        },
+      );
+    }
+    // Bilgisayarda olmayan dosyaları gönder, bizde olmayanları al.
+    for (final ad in (r.$2['eksik'] as List? ?? const []).cast<String>()) {
+      if (!TelEsitleyici.guvenliAd(ad)) continue;
+      final f = File(p.join(klasor.path, ad));
+      if (await f.exists()) await _yukle(adres, ad, f);
+    }
+    for (final ad in await e.medyaAdlari()) {
+      final f = File(p.join(klasor.path, ad));
+      if (!await f.exists()) await _indir(adres, ad, f);
+    }
+    if (uygulanan.isNotEmpty) await s.load();
+    bekleyen = 0;
+    await s.setAyar('tel_son', DateTime.now().toIso8601String());
+  }
+
+  Future<void> _yukle(String adres, String ad, File f) async {
+    final c = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final r = await c.openUrl('PUT', Uri.parse('http://$adres/tel/medya/${Uri.encodeComponent(ad)}'));
+      _basliklar.forEach(r.headers.set);
+      r.headers.contentType = ContentType.binary;
+      r.contentLength = await f.length();
+      await r.addStream(f.openRead());
+      await (await r.close()).drain<void>();
+    } catch (_) {
+    } finally {
+      c.close(force: true);
+    }
+  }
+
+  Future<void> _indir(String adres, String ad, File f) async {
+    final c = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    final gecici = File('${f.path}.indiriliyor');
+    try {
+      final r = await c.openUrl('GET', Uri.parse('http://$adres/tel/medya/${Uri.encodeComponent(ad)}'));
+      _basliklar.forEach(r.headers.set);
+      final y = await r.close();
+      if (y.statusCode != 200) {
+        await y.drain<void>();
+        return;
+      }
+      await y.pipe(gecici.openWrite());
+      await gecici.rename(f.path);
+    } catch (_) {
+      if (await gecici.exists()) await gecici.delete();
+    } finally {
+      c.close(force: true);
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'filigran.dart';
 import 'kitap_cevirici.dart';
 import 'bildirim.dart';
@@ -21,6 +22,7 @@ import 'screens/portfolio_screen.dart';
 import 'screens/plan_screen.dart';
 import 'screens/today_screen.dart';
 import 'tur.dart';
+import 'tel/tel_istemci.dart';
 import 'screens/tools_screen.dart';
 import 'services/billing.dart';
 import 'tema_modu.dart';
@@ -65,6 +67,10 @@ class _BaslatState extends State<_Baslat> {
       _adim.value = L.t('main.satin_alma_servisi');
       final billing = BillingService(onProChanged: state.setPro);
       billing.init(); // Ürünler arka planda yüklenir.
+      // Bilgisayarla eşleşme (yalnızca telefonda; eşleşme yoksa hiçbir şey yapmaz).
+      if (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS) {
+        unawaited(TelIstemci.ornek.baslat(state));
+      }
       return (state, billing);
     }();
     // Animasyonun bitmesini build içinde (AcilisKapisi.onBitti) bekleriz; veri geç gelirse o beklenir.
@@ -82,6 +88,7 @@ class _BaslatState extends State<_Baslat> {
             providers: [
               ChangeNotifierProvider<AppState>.value(value: state),
               ChangeNotifierProvider<BillingService>.value(value: billing),
+              ChangeNotifierProvider<TelIstemci>.value(value: TelIstemci.ornek),
             ],
             child: EmlakApp(acilis: false, tur: state.ayar[kTurGorulduAnahtari] != '1'),
           );

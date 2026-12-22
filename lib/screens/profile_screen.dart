@@ -19,6 +19,7 @@ import '../foto.dart';
 import '../profil_resmi.dart';
 import '../widgets.dart';
 import 'paywall.dart';
+import '../tel/eslestir_ekrani.dart';
 import 'dil_menusu.dart' show DovizSecici;
 
 class ProfileScreen extends StatefulWidget {
@@ -402,6 +403,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: Text(Bildirimler.etiket(s.hatirlatmaDk)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _hatirlatmaSec(context),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.qr_code_scanner_rounded),
+              title: Text(L.t('tel.eslestir')),
+              subtitle: Text(L.t('tel.ayar_alt')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EslestirEkrani())),
             ),
           ),
           SectionTitle(L.t('modul.baslik')),
