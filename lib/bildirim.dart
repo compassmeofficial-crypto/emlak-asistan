@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'l10n.dart';
+import 'kira.dart';
 import 'models.dart';
 
 /// Zamanlanacak tek bir bildirim.
@@ -29,6 +30,11 @@ class Bildirimler {
   static const _fiyatIdBas = 4000000;
   static const _tahsilIdBas = 5000000;
   static const _geriBildirimIdBas = 6000000;
+  static const _kiraIdBas = 7000000;
+  static const _kiraGecikmeIdBas = 7500000;
+
+  /// Kira ödeme gününden kaç gün sonra gecikme hatırlatması gelir.
+  static const kiraGecikmeGun = 3;
 
   /// Yetki bitişinden kaç gün önce, saat kaçta haber verilir.
   static const yetkiOnceGun = 7;
@@ -115,6 +121,7 @@ class Bildirimler {
     int onceDk,
     DateTime simdi, {
     List<Mulk> mulkler = const [],
+    List<Kira> kiralar = const [],
   }) {
     final saat = DateFormat.Hm(L.intlYerel);
     final out = <PlanliBildirim>[];
@@ -185,6 +192,26 @@ class Bildirimler {
         }),
       ));
     }
+    // Kira: ödenmemiş ayın ödeme günü sabahı ve gecikirse 3 gün sonra haber verilir.
+    final para = NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+    for (final k in kiralar) {
+      if (k.id == null || !k.aktif(simdi)) continue;
+      for (final a in [DateTime(simdi.year, simdi.month), DateTime(simdi.year, simdi.month + 1)]) {
+        if (!k.kapsar(a.year, a.month) || k.odendi(a.year, a.month)) continue;
+        final v = k.vade(a.year, a.month);
+        final metin = L.t('kira.bildirim_metin', {'kiraci': k.kiraciAd, 'tutar': para.format(k.aylik)});
+        final z1 = DateTime(v.year, v.month, v.day, yetkiSaat);
+        final z2 = z1.add(const Duration(days: kiraGecikmeGun));
+        if (z1.isAfter(simdi)) {
+          out.add(PlanliBildirim(_kiraIdBas + k.id!, z1, L.t('kira.bildirim_baslik'), metin));
+          break;
+        }
+        if (z2.isAfter(simdi)) {
+          out.add(PlanliBildirim(_kiraGecikmeIdBas + k.id!, z2, L.t('kira.gecikti_baslik'), metin));
+          break;
+        }
+      }
+    }
     out.sort((a, b) => a.zaman.compareTo(b.zaman));
     return out.length > _enFazla ? out.sublist(0, _enFazla) : out;
   }
@@ -195,6 +222,7 @@ class Bildirimler {
     List<Hatirlatici> hatirlaticilar,
     int onceDk, {
     List<Mulk> mulkler = const [],
+    List<Kira> kiralar = const [],
   }) async {
     if (!desteklenir) return;
     try {
@@ -208,7 +236,7 @@ class Bildirimler {
       final android = _eklenti.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
       final tam = await android?.canScheduleExactNotifications() ?? false;
-      for (final b in plan(randevular, hatirlaticilar, onceDk, DateTime.now(), mulkler: mulkler)) {
+      for (final b in plan(randevular, hatirlaticilar, onceDk, DateTime.now(), mulkler: mulkler, kiralar: kiralar)) {
         await _eklenti.zonedSchedule(
           b.id,
           b.baslik,

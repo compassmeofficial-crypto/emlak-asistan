@@ -11,6 +11,8 @@ import 'screens/customers_screen.dart' show MusteriFormScreen;
 import 'screens/gelir_screen.dart';
 import 'screens/kentsel_donusum_screen.dart';
 import 'screens/kfe_screen.dart';
+import 'screens/kira_screen.dart';
+import 'screens/toplu_mesaj_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/piyasa_screen.dart';
 import 'screens/plan_screen.dart' show RandevuFormu;
@@ -117,6 +119,9 @@ final List<Arac> araclar = [
       (c, s) => _git(c, const MapScreen())),
   Arac('gelir', 'gelir.baslik', Icons.payments_rounded, const Color(0xFF1E9E5A),
       (c, s) => _git(c, const GelirScreen())),
+  Arac('kira', 'kira.baslik', Icons.key_rounded, const Color(0xFF0FA38A), (c, s) => _git(c, const KiraScreen())),
+  Arac('toplu_mesaj', 'toplu.baslik', Icons.forum_rounded, const Color(0xFF1FA855),
+      (c, s) => _git(c, const TopluMesajScreen())),
   Arac('kfe', 'tools.konut_fiyat_trendi', Icons.stacked_line_chart_rounded, const Color(0xFF7B5CE0),
       (c, s) => _git(c, const KfeScreen())),
   Arac('excel', 'aktar.buton', Icons.table_view_rounded, const Color(0xFF16A34A), (c, s) async {

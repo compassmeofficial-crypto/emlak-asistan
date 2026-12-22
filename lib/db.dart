@@ -13,6 +13,13 @@ CREATE TABLE randevu(
   hatirlat_dk INTEGER, ilgi TEXT DEFAULT '', geri_not TEXT DEFAULT ''
 )''';
 
+  static const kiraTablosu = '''
+CREATE TABLE kira(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mulk_id INTEGER, musteri_id INTEGER, kiraci_ad TEXT, kiraci_tel TEXT, aylik REAL,
+  odeme_gunu INTEGER, depozito REAL, baslangic TEXT, bitis TEXT, notlar TEXT, odenenler TEXT DEFAULT '[]'
+)''';
+
   /// Sık sorgulanan sütunlar için indeksler. `IF NOT EXISTS` olduğundan her açılışta güvenle
   /// çalışır; şema sürümünü değiştirmez, eski veriyi etkilemez.
   static const indeksler = {
@@ -39,7 +46,7 @@ CREATE TABLE randevu(
     final dbPath = path ?? p.join(await getDatabasesPath(), 'emlak.db');
     final d = await openDatabase(
       dbPath,
-      version: 10,
+      version: 11,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_fiyat REAL');
@@ -83,6 +90,10 @@ CREATE TABLE randevu(
             await db.execute("ALTER TABLE randevu ADD COLUMN ilgi TEXT DEFAULT ''");
             await db.execute("ALTER TABLE randevu ADD COLUMN geri_not TEXT DEFAULT ''");
           }
+        }
+        if (oldVersion < 11) {
+          // Kira takibi.
+          await db.execute(kiraTablosu);
         }
       },
       onOpen: _indeksler,
@@ -134,6 +145,7 @@ CREATE TABLE degerleme(
   aciklama TEXT
 )''');
         await db.execute(_randevuTablosu);
+        await db.execute(kiraTablosu);
         await db.execute('CREATE TABLE ayar(anahtar TEXT PRIMARY KEY, deger TEXT)');
       },
     );
@@ -164,7 +176,7 @@ CREATE TABLE degerleme(
   Future<void> mulkuSil(int id) async {
     await db.transaction((t) async {
       await t.delete('mulk', where: 'id = ?', whereArgs: [id]);
-      for (final tablo in ['degerleme', 'emsal', 'hatirlatici', 'aktivite']) {
+      for (final tablo in ['degerleme', 'emsal', 'hatirlatici', 'aktivite', 'kira']) {
         await t.delete(tablo, where: 'mulk_id = ?', whereArgs: [id]);
       }
       await t.update('randevu', {'mulk_id': null}, where: 'mulk_id = ?', whereArgs: [id]);
@@ -182,6 +194,7 @@ CREATE TABLE degerleme(
           where: 'sahip_musteri_id = ?', whereArgs: [id]);
       await t.update('randevu', {'musteri_id': null},
           where: 'musteri_id = ?', whereArgs: [id]);
+      await t.update('kira', {'musteri_id': null}, where: 'musteri_id = ?', whereArgs: [id]);
     });
   }
 

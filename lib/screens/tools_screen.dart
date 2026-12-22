@@ -1,3 +1,5 @@
+import 'kira_screen.dart';
+import 'toplu_mesaj_screen.dart';
 import '../l10n.dart';
 import '../foto_baslik.dart';
 import 'package:flutter/material.dart';
@@ -113,6 +115,10 @@ class ToolsScreen extends StatelessWidget {
             const MapScreen(), Color(0xFF14A7C9), Color(0xFF55D6F0)),
         arac(Icons.payments_rounded, L.t('gelir.baslik'), L.t('gelir.aciklama_arac'),
             const GelirScreen(), Color(0xFF1E9E5A), Color(0xFF4CD18A)),
+        arac(Icons.key_rounded, L.t('kira.baslik'), L.t('kira.arac'),
+            const KiraScreen(), Color(0xFF0FA38A), Color(0xFF3CD3B0)),
+        arac(Icons.forum_rounded, L.t('toplu.baslik'), L.t('toplu.arac'),
+            const TopluMesajScreen(), Color(0xFF1FA855), Color(0xFF4CD883)),
         bolum(L.t('saha.ipucu_baslik')),
         Text(L.t('saha.ipucu'), style: TextStyle(color: Renk.soluk, fontSize: 13)),
       ],

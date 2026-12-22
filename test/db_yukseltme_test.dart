@@ -77,12 +77,12 @@ void main() {
     if (await gecici.exists()) await gecici.delete(recursive: true);
   });
 
-  test('boş kurulum 10. sürümü tüm tablo ve sütunlarla oluşturur', () async {
+  test('boş kurulum 11. sürümü tüm tablo ve sütunlarla oluşturur', () async {
     final db = await Db.open(path: '${gecici.path}/yeni.db');
-    expect(await db.db.getVersion(), 10);
+    expect(await db.db.getVersion(), 11);
     final mulk = await _sutunlar(db.db, 'mulk');
     expect(mulk, containsAll(['kapanis_fiyat', 'kapanis_tarih', 'sokak', 'fotolar', 'videolar']));
-    for (final t in ['musteri', 'talep', 'aktivite', 'hatirlatici', 'emsal', 'degerleme', 'randevu', 'ayar']) {
+    for (final t in ['musteri', 'talep', 'aktivite', 'hatirlatici', 'emsal', 'degerleme', 'randevu', 'kira', 'ayar']) {
       expect(await _sutunlar(db.db, t), isNotEmpty, reason: t);
     }
     final id = await db.insert('mulk', Mulk(baslik: 'x').toMap());
@@ -93,7 +93,7 @@ void main() {
   });
 
   for (var surum = 1; surum <= 6; surum++) {
-    test('$surum. sürümden 10. sürüme yükseltme kayıtları korur', () async {
+    test('$surum. sürümden 11. sürüme yükseltme kayıtları korur', () async {
       final yol = '${gecici.path}/v$surum.db';
       final eski = await databaseFactoryFfi.openDatabase(yol,
           options: OpenDatabaseOptions(version: surum, onCreate: (d, _) => _eskiSema(d, surum)));
@@ -119,7 +119,7 @@ void main() {
       await eski.close();
 
       final db = await Db.open(path: yol);
-      expect(await db.db.getVersion(), 10);
+      expect(await db.db.getVersion(), 11);
       expect(await _sutunlar(db.db, 'mulk'),
           containsAll(['kapanis_fiyat', 'kapanis_tarih', 'sokak', 'fotolar', 'videolar']));
       expect(await _sutunlar(db.db, 'randevu'), isNotEmpty);
@@ -127,6 +127,7 @@ void main() {
       expect(await _sutunlar(db.db, 'musteri'), containsAll(['dil', 'doviz']));
       expect(await _sutunlar(db.db, 'mulk'), containsAll(['komisyon_anlasma', 'komisyon_tahsil', 'komisyon_vade']));
       expect(await _sutunlar(db.db, 'randevu'), containsAll(['ilgi', 'geri_not']));
+      expect(await _sutunlar(db.db, 'kira'), containsAll(['mulk_id', 'aylik', 'odenenler']));
 
       final m = Mulk.fromMap((await db.all('mulk')).single);
       expect(m.baslik, 'Kadıköy 2+1');

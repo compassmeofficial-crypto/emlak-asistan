@@ -1,3 +1,4 @@
+import 'toplu_mesaj_screen.dart';
 import '../l10n.dart';
 import '../filigran.dart';
 import '../foto_baslik.dart';
@@ -49,7 +50,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(L.t('customers.musteriler'))),
+      appBar: AppBar(title: Text(L.t('customers.musteriler')), actions: [
+        IconButton(
+          tooltip: L.t('toplu.baslik'),
+          icon: const Icon(Icons.forum_outlined),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TopluMesajScreen())),
+        ),
+      ]),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => const MusteriFormScreen())),

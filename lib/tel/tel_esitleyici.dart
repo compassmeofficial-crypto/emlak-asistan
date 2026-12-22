@@ -73,7 +73,7 @@ class TelEsitleyici {
   Database get _d => db.db;
 
   /// Eşitlenen tablolar; bağlı kayıtlardan önce bağlandıkları gelir.
-  static const tablolar = ['musteri', 'mulk', 'talep', 'aktivite', 'hatirlatici', 'randevu', 'degerleme', 'emsal'];
+  static const tablolar = ['musteri', 'mulk', 'talep', 'aktivite', 'hatirlatici', 'randevu', 'degerleme', 'emsal', 'kira'];
 
   /// Tablo › (sütun › bağlandığı tablo).
   static const baglar = {
@@ -84,6 +84,7 @@ class TelEsitleyici {
     'randevu': {'musteri_id': 'musteri', 'mulk_id': 'mulk'},
     'degerleme': {'mulk_id': 'mulk'},
     'emsal': {'mulk_id': 'mulk'},
+    'kira': {'mulk_id': 'mulk', 'musteri_id': 'musteri'},
   };
 
   static const silOzeti = 'SIL';
