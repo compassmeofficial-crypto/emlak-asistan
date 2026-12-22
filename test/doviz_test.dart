@@ -30,6 +30,7 @@ void main() {
     Doviz.kurlar = {'USD': 42.5, 'EUR': 50.0};
     expect(Doviz.karsilik(5250000, kod: 'EUR'), contains('105'));
     expect(Doviz.karsilik(5250000, kod: 'TRY'), isNull);
+    expect(Doviz.karsilik(15000, kod: 'USD'), contains('350')); // kira: 10'a yuvarlanır
     expect(Doviz.vatandasligaUygun(400000 * 42.5, 'satilik'), isTrue);
     expect(Doviz.vatandasligaUygun(399000 * 42.5, 'satilik'), isFalse);
     expect(Doviz.vatandasligaUygun(500000 * 42.5, 'kiralik'), isFalse);

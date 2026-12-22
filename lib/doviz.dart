@@ -298,12 +298,15 @@ class Doviz {
     return L.t('doviz.altin_karsilik', {'gram': NumberFormat.decimalPattern(L.intlYerel).format(v)});
   }
 
-  /// "≈ $122.000" biçiminde döviz karşılığı (bine yuvarlanır); yabancı mod kapalıysa null.
+  /// "≈ $122.000" biçiminde döviz karşılığı; yabancı mod kapalıysa null. Büyük tutarlar bine,
+  /// kira gibi küçük tutarlar 10'a yuvarlanır (15.000 TL kira "≈ $0" çıkmasın).
   static String? karsilik(double tl, {String? kod}) {
     final k = kod ?? secili;
     final kur = kurlar[k];
     if (k == 'TRY' || kur == null || tl <= 0) return null;
-    final v = (tl / kur / 1000).round() * 1000;
+    final ham = tl / kur;
+    final adim = ham >= 10000 ? 1000 : (ham >= 1000 ? 100 : 10);
+    final v = (ham / adim).round() * adim;
     return L.t('doviz.yaklasik', {
       'tutar': NumberFormat.currency(locale: L.intlYerel, symbol: simgeler[k], decimalDigits: 0).format(v),
     });

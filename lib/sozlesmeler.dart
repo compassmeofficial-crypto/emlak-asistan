@@ -73,8 +73,14 @@ class SozlesmeEkrani extends StatefulWidget {
 class _SozlesmeEkraniState extends State<SozlesmeEkrani> {
   final _form = GlobalKey<FormState>();
   final _a = _Taraf(), _b = _Taraf();
+  // Fiyat yalnızca türü uyuyorsa dolar: kiralık mülkün kirası kira sözleşmesine, satılığın bedeli
+  // kaporaya (satılık fiyatı aylık kira olarak yazılmasın).
   late final _tutar1 = TextEditingController(
-      text: widget.mulk.fiyat > 0 && widget.tur != SozlesmeTuru.teslim ? widget.mulk.fiyat.toStringAsFixed(0) : '');
+      text: widget.mulk.fiyat > 0 &&
+              ((widget.tur == SozlesmeTuru.kira && widget.mulk.islem == 'kiralik') ||
+                  (widget.tur == SozlesmeTuru.kapora && widget.mulk.islem != 'kiralik'))
+          ? widget.mulk.fiyat.toStringAsFixed(0)
+          : '');
   final _tutar2 = TextEditingController();
   final _sureAy = TextEditingController(text: '12');
   final _odemeGunu = TextEditingController(text: '1');
@@ -366,7 +372,7 @@ class _SozlesmeEkraniState extends State<SozlesmeEkrani> {
                 final d = await showDatePicker(
                   context: context,
                   initialDate: _tarih,
-                  firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                  firstDate: DateTime(2020),
                   lastDate: DateTime.now().add(const Duration(days: 3650)),
                 );
                 if (d != null) setState(() => _tarih = d);

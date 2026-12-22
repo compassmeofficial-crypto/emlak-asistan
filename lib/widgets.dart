@@ -27,8 +27,26 @@ String fmtDate(DateTime d) => DateFormat('d MMM y', L.intlYerel).format(d);
 String fmtDateTime(DateTime d) => DateFormat('d MMM y HH:mm', L.intlYerel).format(d);
 
 /// "1.500.000", "1500000", "85,5" ve "85.5" biçimlerini okur.
+/// Arapça (٠-٩) ve Farsça (۰-۹) rakamları ile ayraçlarını Latin karşılığına çevirir
+/// (Farsça/Arapça dilinde biçimlenmiş ya da yazılmış sayılar da okunabilsin).
+String latinRakam(String s) {
+  final b = StringBuffer();
+  for (final c in s.runes) {
+    if (c >= 0x0660 && c <= 0x0669) {
+      b.writeCharCode(c - 0x0660 + 48);
+    } else if (c >= 0x06F0 && c <= 0x06F9) {
+      b.writeCharCode(c - 0x06F0 + 48);
+    } else if (c == 0x066B) {
+      b.write(','); // ondalık ayracı
+    } else if (c != 0x066C && c != 0x200E && c != 0x200F && c != 0x061C) {
+      b.writeCharCode(c); // binlik ayracı ve yön işaretleri atlanır
+    }
+  }
+  return b.toString();
+}
+
 double? parseNum(String input) {
-  var s = input.trim().replaceAll(' ', '');
+  var s = latinRakam(input).trim().replaceAll(' ', '');
   if (s.isEmpty) return null;
   if (s.contains(',')) {
     s = s.replaceAll('.', '').replaceAll(',', '.');
@@ -40,7 +58,7 @@ double? parseNum(String input) {
 
 /// WhatsApp için ülke kodlu numara (Türkiye varsayılır).
 String waNumber(String phone) {
-  var d = phone.replaceAll(RegExp(r'\D'), '');
+  var d = latinRakam(phone).replaceAll(RegExp(r'\D'), '');
   if (d.startsWith('00')) d = d.substring(2);
   if (d.startsWith('0')) {
     d = '90${d.substring(1)}';

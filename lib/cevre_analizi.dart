@@ -17,8 +17,14 @@ class CevreAnalizi {
     'https://overpass.kumi.systems/api/interpreter',
   ];
 
-  /// Mülk kimliğine göre son sonuçlar (PDF de buradan okur).
-  static final onbellek = <int, Map<String, CevreOgesi>>{};
+  /// Mülk kimliğine göre son sonuçlar ve sorgulandığı konum.
+  static final _onbellek = <int, (String, Map<String, CevreOgesi>)>{};
+
+  /// Mülkün kayıtlı sonucu (PDF de buradan okur); konum değiştiyse eski sonuç kullanılmaz.
+  static Map<String, CevreOgesi>? sonuc(Mulk m) {
+    final k = m.id == null ? null : _onbellek[m.id!];
+    return k != null && k.$1 == '${m.enlem},${m.boylam}' ? k.$2 : null;
+  }
 
   static String sorgu(double enlem, double boylam) {
     final a = 'around:$yaricap,$enlem,$boylam';
@@ -82,7 +88,7 @@ class CevreAnalizi {
         final yanit = await istek.close().timeout(const Duration(seconds: 30));
         if (yanit.statusCode != 200) continue;
         final sonuc = coz(await yanit.transform(utf8.decoder).join(), e, b);
-        onbellek[m.id!] = sonuc;
+        _onbellek[m.id!] = ('$e,$b', sonuc);
         return sonuc;
       } catch (_) {
         // Sıradaki sunucu denenir.
@@ -148,7 +154,7 @@ class _CevreKartiState extends State<CevreKarti> {
   @override
   Widget build(BuildContext context) {
     final m = widget.mulk;
-    final sonuc = m.id == null ? null : CevreAnalizi.onbellek[m.id!];
+    final sonuc = CevreAnalizi.sonuc(m);
     final konumYok = m.enlem == null || m.boylam == null;
     return Card(
       margin: const EdgeInsets.only(top: 14),
