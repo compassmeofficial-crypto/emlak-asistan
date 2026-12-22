@@ -222,6 +222,7 @@ class Yedek {
     final degerlemeler = _grupla(await db.all('degerleme'), 'mulk_id');
     final emsaller = _grupla(await db.all('emsal'), 'mulk_id');
     final randevular = await db.all('randevu', orderBy: 'id');
+    final kiralar = await db.all('kira', orderBy: 'id');
 
     // Bir kayıt müşteriye bağlıysa müşteri klasörüne, yalnızca mülke bağlıysa mülk klasörüne gider.
     final musteriAkt = _grupla(
@@ -294,6 +295,7 @@ class Yedek {
 
     ilerleme?.call(L.t('yedek.ajanda_ve_ayarlar'));
     yaz('ajanda/randevular.json', json(randevular));
+    yaz('ajanda/kiralar.json', json(kiralar));
     yaz('diger/baglantisiz-kayitlar.json', json(baglantisiz));
     yaz('profil.json', json({'ad': s.adSoyad, 'ofis': s.ofis, 'telefon': s.telefon}));
     yaz('yedek.json', json({
@@ -447,6 +449,8 @@ class Yedek {
     final randevuDosya = File(p.join(o.kok.path, 'ajanda', 'randevular.json'));
     final Object? randevular =
         await randevuDosya.exists() ? jsonDecode(await randevuDosya.readAsString()) : null;
+    final kiraDosya = File(p.join(o.kok.path, 'ajanda', 'kiralar.json'));
+    final Object? kiralar = await kiraDosya.exists() ? jsonDecode(await kiraDosya.readAsString()) : null;
     final digerDosya = File(p.join(o.kok.path, 'diger', 'baglantisiz-kayitlar.json'));
     final diger = await digerDosya.exists() ? await _oku(digerDosya) : const <String, Object?>{};
 
@@ -529,6 +533,7 @@ class Yedek {
           await ekle('hatirlatici', paket['hatirlaticilar']);
         }
         await ekle('randevu', randevular);
+        await ekle('kira', kiralar);
         await ekle('aktivite', diger['aktiviteler']);
         await ekle('hatirlatici', diger['hatirlaticilar']);
       });

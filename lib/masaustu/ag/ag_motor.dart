@@ -1387,7 +1387,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   }
 
   Future<void> komisyonKaydet(int mulk, String getiren, String satan, double getirenPay, double satanPay) async {
-    if (!yetkili(Yetki.gelir)) throw const YetkiYok(Yetki.gelir);
+    if (!yetkili(Yetki.komisyon)) throw const YetkiYok(Yetki.komisyon);
     await _ozelYaz('ag_komisyon', {
       'id': mulk,
       'getiren': getiren,

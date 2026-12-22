@@ -320,24 +320,26 @@ class _MProfilState extends State<MProfil> {
                               L.t('profile.veri_ve_yedek'),
                               sag: SolukYazi(L.t('masaustu.veriler_bilgisayarda')),
                             ),
-                            _VeriSatiri(
-                              baslik: L.t('profile.yedek_al'),
-                              alt: L.t('masaustu.yedek_al_alt'),
-                              dugme: AltinDugme(
-                                L.t('profile.yedek_al'),
-                                yukseklik: 36,
-                                onTap: () => masaustuAc(context, const ProfileScreen(yedegeGit: true)),
+                            if (AgMotor.ornek.yetkili('yedek'))
+                              _VeriSatiri(
+                                baslik: L.t('profile.yedek_al'),
+                                alt: L.t('masaustu.yedek_al_alt'),
+                                dugme: AltinDugme(
+                                  L.t('profile.yedek_al'),
+                                  yukseklik: 36,
+                                  onTap: () => masaustuAc(context, const ProfileScreen(yedegeGit: true)),
+                                ),
                               ),
-                            ),
-                            _VeriSatiri(
-                              baslik: L.t('profile.yedekten_geri_yukle'),
-                              alt: L.t('masaustu.geri_yukle_alt'),
-                              dugme: CizgiDugme(
-                                L.t('masaustu.dosya_sec'),
-                                yukseklik: 36,
-                                onTap: () => masaustuAc(context, const ProfileScreen(yedegeGit: true)),
+                            if (AgMotor.ornek.yetkili('yedek'))
+                              _VeriSatiri(
+                                baslik: L.t('profile.yedekten_geri_yukle'),
+                                alt: L.t('masaustu.geri_yukle_alt'),
+                                dugme: CizgiDugme(
+                                  L.t('masaustu.dosya_sec'),
+                                  yukseklik: 36,
+                                  onTap: () => masaustuAc(context, const ProfileScreen(yedegeGit: true)),
+                                ),
                               ),
-                            ),
                             if (AgMotor.ornek.yetkili('disa_aktar'))
                               _VeriSatiri(
                                 baslik: L.t('masaustu.excel_aktar'),

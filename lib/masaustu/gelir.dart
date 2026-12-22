@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../l10n.dart';
 import '../models.dart';
 import '../screens/gelir_screen.dart' show tahminiKomisyon;
+import '../screens/kira_screen.dart';
 import '../widgets.dart';
 import 'ortak.dart';
 import 'ag/ag_motor.dart';
@@ -225,6 +226,8 @@ class _MGelirState extends State<MGelir> {
           sag: [
             for (final y in yillar.reversed.take(3))
               Cip('$y', secili: y == _yil, onTap: () => setState(() => _yil = y)),
+            if (AgMotor.ornek.yetkili('kira'))
+              CizgiDugme(L.t('kira.baslik'), onTap: () => masaustuAc(context, const KiraScreen())),
             AltinDugme('+ ${L.t('masaustu.tahsilat_ekle')}', onTap: () => _tahsilatEkle(s, kom)),
           ],
         ),

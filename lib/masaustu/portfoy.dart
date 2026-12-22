@@ -13,6 +13,8 @@ import '../screens/fiyat_konum_karti.dart';
 import '../screens/portfolio_screen.dart' show MulkFormScreen, MulkDetailScreen, mulkleriSirala;
 import '../screens/valuation_screen.dart';
 import '../screens/yatirim_screen.dart';
+import '../screens/kira_screen.dart';
+import '../screens/toplu_mesaj_screen.dart';
 import '../widgets.dart';
 import 'islemler.dart';
 import 'kabuk.dart';
@@ -574,6 +576,34 @@ class _MulkAyrintiState extends State<MulkAyrinti> {
             Expanded(child: CizgiDugme(L.t('masaustu.sunum_pdf'), onTap: () => MulkIslem.sunumPdf(context, s, m))),
           ],
         ),
+        if ((m.islem == 'kiralik' || m.durum == 'kiralandi') && AgMotor.ornek.yetkili('kira') ||
+            !m.kapandi && eslesmeler.isNotEmpty && AgMotor.ornek.yetkili('toplu_mesaj')) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              if ((m.islem == 'kiralik' || m.durum == 'kiralandi') && AgMotor.ornek.yetkili('kira'))
+                Expanded(
+                  child: CizgiDugme(
+                    L.t('kira.baslik'),
+                    onTap: () {
+                      final k = s.kiraOfMulk(m.id);
+                      k == null ? masaustuAc(context, KiraFormu(mulk: m)) : masaustuAc(context, KiraDetay(id: k.id!));
+                    },
+                  ),
+                ),
+              if ((m.islem == 'kiralik' || m.durum == 'kiralandi') &&
+                  AgMotor.ornek.yetkili('kira') &&
+                  !m.kapandi &&
+                  eslesmeler.isNotEmpty &&
+                  AgMotor.ornek.yetkili('toplu_mesaj'))
+                const SizedBox(width: 8),
+              if (!m.kapandi && eslesmeler.isNotEmpty && AgMotor.ornek.yetkili('toplu_mesaj'))
+                Expanded(
+                  child: CizgiDugme(L.t('toplu.uyanlara'), onTap: () => masaustuAc(context, TopluMesajScreen(mulk: m))),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }

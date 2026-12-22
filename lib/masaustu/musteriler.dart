@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../l10n.dart';
 import '../models.dart';
 import '../screens/customers_screen.dart' show MusteriDetailScreen, MusteriFormScreen, TalepFormScreen;
+import '../screens/toplu_mesaj_screen.dart';
 import '../widgets.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
@@ -131,6 +132,8 @@ class _MMusterilerState extends State<MMusteriler> {
                   secili: _gorunum,
                   onSec: (i) => setState(() => _gorunum = i),
                 ),
+                if (AgMotor.ornek.yetkili('toplu_mesaj'))
+                  CizgiDugme(L.t('toplu.baslik'), onTap: () => masaustuAc(context, const TopluMesajScreen())),
                 AltinDugme(
                   '+ ${L.t('arac.yeni_musteri')}',
                   onTap: () => masaustuAc(context, const MusteriFormScreen()),

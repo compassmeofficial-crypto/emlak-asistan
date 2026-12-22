@@ -8,9 +8,12 @@ import '../models.dart';
 import '../screens/portfolio_screen.dart' show MulkFormScreen;
 import '../screens/yatirim_screen.dart';
 import '../sozlesmeler.dart';
+import '../widgets.dart' show snack;
 import 'islemler.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
+import 'ag/ag_motor.dart';
+import 'ag/ag_ortak.dart';
 import 'ag/ag_ui.dart';
 
 class _Tur {
@@ -57,6 +60,15 @@ class _MBelgelerState extends State<MBelgeler> {
   int? _mulkId;
 
   Future<void> _hazirla(AppState s, Mulk m) async {
+    final gerek = switch (_tur) {
+      'kira' || 'kapora' || 'teslim' => Yetki.sozlesme,
+      'yer' || 'yetki' => Yetki.belgeler,
+      _ => null,
+    };
+    if (gerek != null && !AgMotor.ornek.yetkili(gerek)) {
+      snack(context, L.t('ag.yetki_yok'));
+      return;
+    }
     switch (_tur) {
       case 'kira':
         await masaustuAc(context, SozlesmeEkrani(tur: SozlesmeTuru.kira, mulk: m));

@@ -33,7 +33,7 @@ void main() {
     await db.db.close();
     db = await Db.open(path: yol);
     expect(await _indeksAdlari(db), containsAll(Db.indeksler.keys));
-    expect(await db.db.getVersion(), 10);
+    expect(await db.db.getVersion(), 11);
     await db.db.close();
   });
 

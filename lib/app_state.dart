@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 
 import 'db.dart';
 import 'foto.dart';
+import 'kira.dart';
 import 'emsal_bank.dart';
 import 'matching.dart';
 import 'models.dart';
@@ -32,6 +33,7 @@ class AppState extends ChangeNotifier {
   List<Talep> talepler = [];
   List<Hatirlatici> hatirlaticilar = [];
   List<Randevu> randevular = [];
+  List<Kira> kiralar = [];
 
   /// Müşteri kimliği -> son temas (aktivite, geçmiş randevu ya da kayıt tarihi).
   Map<int, DateTime> sonTemas = {};
@@ -106,10 +108,11 @@ class AppState extends ChangeNotifier {
         (await db.all('hatirlatici', orderBy: 'zaman')).map(Hatirlatici.fromMap).toList();
     randevular =
         (await db.all('randevu', orderBy: 'baslangic')).map(Randevu.fromMap).toList();
+    kiralar = (await db.all('kira', orderBy: 'id DESC')).map(Kira.fromMap).toList();
     ayar = await db.readSettings();
     sonTemas = _sonTemasHesapla(await db.all('aktivite'));
     notifyListeners();
-    unawaited(Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler));
+    unawaited(Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler, kiralar: kiralar));
   }
 
   /// Randevudan kaç dakika önce bildirim gelsin (0 = kapalı).
@@ -117,7 +120,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> setHatirlatmaDk(int dk) async {
     await setAyar('hatirlatma_dk', '$dk');
-    await Bildirimler.yenidenKur(randevular, hatirlaticilar, dk, mulkler: mulkler);
+    await Bildirimler.yenidenKur(randevular, hatirlaticilar, dk, mulkler: mulkler, kiralar: kiralar);
   }
 
   Mulk? mulkById(int? id) {
@@ -269,14 +272,14 @@ class AppState extends ChangeNotifier {
     if (ayar['bildirim_izin_soruldu'] != '1' && (r.hatirlatDk ?? hatirlatmaDk) > 0) {
       await setAyar('bildirim_izin_soruldu', '1');
       if (await Bildirimler.izinIste()) {
-        await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler);
+        await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler, kiralar: kiralar);
       }
     }
     // Tam dakika izni ayrıca bir kez sorulur (eski kurulumlarda da).
     if (ayar['tam_alarm_soruldu'] != '1' && (r.hatirlatDk ?? hatirlatmaDk) > 0) {
       await setAyar('tam_alarm_soruldu', '1');
       await Bildirimler.tamZamanIzniIste();
-      await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler);
+      await Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler, kiralar: kiralar);
     }
   }
 
@@ -288,6 +291,37 @@ class AppState extends ChangeNotifier {
 
   Future<void> deleteRandevu(int id) async {
     await db.delete('randevu', id);
+    await load();
+  }
+
+  // ---- Kira takibi ----
+
+  Kira? kiraOfMulk(int? mulkId) {
+    for (final k in kiralar) {
+      if (k.mulkId == mulkId && k.aktif(DateTime.now())) return k;
+    }
+    return null;
+  }
+
+  Future<void> saveKira(Kira k) async {
+    if (k.id == null) {
+      k.id = await db.insert('kira', k.toMap());
+    } else {
+      await db.update('kira', k.id!, k.toMap());
+    }
+    await load();
+  }
+
+  /// Ayı ödendi/ödenmedi yapar.
+  Future<void> kiraOdemesi(Kira k, int yil, int ay, bool odendi) async {
+    final a = Kira.ay(yil, ay);
+    odendi ? k.odenenler.add(a) : k.odenenler.remove(a);
+    await db.update('kira', k.id!, k.toMap());
+    await load();
+  }
+
+  Future<void> deleteKira(int id) async {
+    await db.delete('kira', id);
     await load();
   }
 

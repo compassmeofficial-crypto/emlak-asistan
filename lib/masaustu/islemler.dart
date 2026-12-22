@@ -11,6 +11,8 @@ import '../services/pdf_service.dart';
 import '../sozlesmeler.dart';
 import '../tabela.dart';
 import '../widgets.dart';
+import 'ag/ag_motor.dart';
+import 'ag/ag_ortak.dart';
 
 /// Mülk için tek dokunuşla yapılan işler (masaüstü sayfaları ortak kullanır).
 class MulkIslem {
@@ -50,6 +52,10 @@ class MulkIslem {
   }
 
   static Future<void> tabela(BuildContext context, AppState s, Mulk m) => Tabela.paylas(context, s, m);
-  static Future<void> sozlesme(BuildContext context, Mulk m) => sozlesmeSec(context, m);
+  static Future<void> sozlesme(BuildContext context, Mulk m) async {
+    if (!AgMotor.ornek.yetkili(Yetki.sozlesme)) return snack(context, L.t('ag.yetki_yok'));
+    await sozlesmeSec(context, m);
+  }
+
   static Future<void> sahipRaporu(BuildContext context, AppState s, Mulk m) => SahipRaporu.paylas(context, s, m);
 }

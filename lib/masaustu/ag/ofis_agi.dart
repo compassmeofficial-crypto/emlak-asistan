@@ -432,16 +432,7 @@ class _YetkiPaneli extends StatefulWidget {
 
 class _YetkiPaneliState extends State<_YetkiPaneli> {
   late String _rol = widget.r['rol'] as String? ?? 'danisman';
-  late Map<String, bool> _y = {
-    ...Yetki.rol(_rol),
-    ...?(() {
-      try {
-        return (jsonDecode(widget.r['yetkiler'] as String? ?? '{}') as Map).map((k, v) => MapEntry('$k', v == true));
-      } catch (_) {
-        return null;
-      }
-    })(),
-  };
+  late Map<String, bool> _y = {...Yetki.rol(_rol), ...Yetki.coz(widget.r['yetkiler'] as String?)};
 
   String get _k => widget.r['kullanici'] as String? ?? '';
 

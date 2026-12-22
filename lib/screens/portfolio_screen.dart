@@ -1,4 +1,8 @@
 import 'dil_menusu.dart';
+import '../ilan_ayikla.dart';
+import 'ilan_aktar_screen.dart';
+import 'kira_screen.dart';
+import 'toplu_mesaj_screen.dart';
 import '../l10n.dart';
 import '../filigran.dart';
 import '../foto.dart';
@@ -708,6 +712,24 @@ class MulkDetailScreen extends StatelessWidget {
                 icon: const Icon(Icons.auto_awesome_outlined),
                 label: Text(L.t('paylasim.gorsel')),
               ),
+              if (!m.kapandi && matches.isNotEmpty)
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => TopluMesajScreen(mulk: m))),
+                  icon: const Icon(Icons.forum_outlined),
+                  label: Text(L.t('toplu.uyanlara')),
+                ),
+              if (m.islem == 'kiralik' || m.durum == 'kiralandi')
+                OutlinedButton.icon(
+                  onPressed: () {
+                    final k = s.kiraOfMulk(m.id);
+                    k == null
+                        ? kiraFormu(context, mulk: m)
+                        : Navigator.push(context, MaterialPageRoute(builder: (_) => KiraDetay(id: k.id!)));
+                  },
+                  icon: const Icon(Icons.key_outlined),
+                  label: Text(L.t('kira.baslik')),
+                ),
               if (!m.kapandi)
                 OutlinedButton.icon(
                   onPressed: () => Tabela.paylas(context, s, m),
@@ -972,6 +994,31 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     Navigator.pop(context);
   }
 
+  /// İlan yazısından ayıklanan bilgileri forma koyar; bulunamayan alanlara dokunmaz.
+  Future<void> _ilandanAktar() async {
+    final b = await Navigator.push<IlanBilgi>(context, MaterialPageRoute(builder: (_) => const IlanAktarScreen()));
+    if (b == null || !mounted) return;
+    setState(() {
+      if (b.baslik != null) _baslik.text = b.baslik!;
+      if (b.tur != null) _m.tur = b.tur!;
+      if (b.islem != null) _m.islem = b.islem!;
+      if (b.fiyat != null) _fiyat.text = _numText(b.fiyat!);
+      if (b.il != null) _il.text = b.il!;
+      if (b.ilce != null) _ilce.text = b.ilce!;
+      if (b.mahalle != null) _mahalle.text = b.mahalle!;
+      if (b.m2 != null) _m2.text = _numText(b.m2!);
+      if (b.oda != null) _oda.text = '${b.oda}';
+      if (b.kat != null) _kat.text = '${b.kat}';
+      if (b.toplamKat != null) _toplamKat.text = '${b.toplamKat}';
+      if (b.binaYasi != null) _yas.text = '${b.binaYasi}';
+      if (b.asansor != null) _m.asansor = b.asansor!;
+      if (b.otopark != null) _m.otopark = b.otopark!;
+      if (b.ada != null) _ada.text = b.ada!;
+      if (b.parsel != null) _parsel.text = b.parsel!;
+    });
+    snack(context, L.t('ilan.aktarildi', {'n': b.dolu}));
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
@@ -979,7 +1026,11 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.mulk == null ? L.t('portfolio.yeni_mulk') : L.t('portfolio.mulku_duzenle')),
-        actions: [TextButton(onPressed: _save, child: Text(L.t('portfolio.kaydet')))],
+        actions: [
+          IconButton(
+              tooltip: L.t('ilan.baslik'), icon: const Icon(Icons.content_paste_go_rounded), onPressed: _ilandanAktar),
+          TextButton(onPressed: _save, child: Text(L.t('portfolio.kaydet'))),
+        ],
       ),
       body: Form(
         key: _form,

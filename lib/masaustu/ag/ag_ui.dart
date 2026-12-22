@@ -728,6 +728,7 @@ class KayitGecmisi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = context.watch<AgMotor>();
+    if (!m.yetkili(Yetki.gecmis)) return SolukYazi(L.t('ag.yetki_yok'));
     return FutureBuilder<List<AgOlay>?>(
       future: m.gecmis(tablo, kayit),
       builder: (context, snap) {

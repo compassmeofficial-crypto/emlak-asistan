@@ -24,6 +24,7 @@ class AgSabit {
     'ag_komisyon',
     'ag_anahtar',
     'ag_hedef',
+    'kira',
   ];
 
   /// Her bağlı bilgisayara ayrılan numara aralığı (kayıt numaraları çakışmasın).
@@ -47,6 +48,24 @@ class Yetki {
   static const belgeler = 'belgeler';
   static const gelir = 'gelir';
   static const disaAktar = 'disa_aktar';
+  static const degerleme = 'degerleme';
+  static const topluMesaj = 'toplu_mesaj';
+  static const sozlesme = 'sozlesme';
+  static const komisyon = 'komisyon';
+  static const kira = 'kira';
+  static const yedek = 'yedek';
+  static const gecmis = 'gecmis';
+
+  /// Sonradan eklenen yetkiler: eski kayıtlarda yoksa, önceden onları kapsayan yetkiden alınır.
+  static const _turetilen = {
+    degerleme: mulkDuzenle,
+    topluMesaj: mulkDuzenle,
+    sozlesme: belgeler,
+    komisyon: gelir,
+    kira: mulkDuzenle,
+    yedek: disaAktar,
+    gecmis: mulkDuzenle,
+  };
 
   static const hepsi = [
     mulkDuzenle,
@@ -58,6 +77,13 @@ class Yetki {
     belgeler,
     gelir,
     disaAktar,
+    degerleme,
+    topluMesaj,
+    sozlesme,
+    komisyon,
+    kira,
+    yedek,
+    gecmis,
   ];
 
   static const roller = ['yonetici', 'danisman', 'asistan'];
@@ -65,7 +91,18 @@ class Yetki {
   static Map<String, bool> rol(String r) => switch (r) {
     'yonetici' => {for (final y in hepsi) y: y != sadeceKendi},
     'danisman' => {
-      for (final y in hepsi) y: const [mulkDuzenle, musteriDuzenle, ajanda, belgeler].contains(y),
+      for (final y in hepsi)
+        y: const [
+          mulkDuzenle,
+          musteriDuzenle,
+          ajanda,
+          belgeler,
+          degerleme,
+          topluMesaj,
+          sozlesme,
+          kira,
+          gecmis,
+        ].contains(y),
     },
     _ => {
       for (final y in hepsi) y: const [musteriDuzenle, ajanda].contains(y),
@@ -75,18 +112,23 @@ class Yetki {
   /// Bir tabloya yazmak için gereken yetki (null: herkes yazabilir).
   static String? gerekli(String tablo, String islem) => switch (tablo) {
     'mulk' => islem == 'sil' ? mulkSil : mulkDuzenle,
-    'degerleme' => mulkDuzenle,
+    'degerleme' => degerleme,
     'musteri' => islem == 'sil' ? musteriSil : musteriDuzenle,
     'talep' || 'aktivite' => musteriDuzenle,
     'randevu' || 'hatirlatici' => ajanda,
-    'ag_komisyon' => gelir,
+    'ag_komisyon' => komisyon,
+    'kira' => kira,
     _ => null,
   };
 
   static Map<String, bool> coz(String? json) {
     try {
       final m = jsonDecode(json ?? '{}') as Map<String, dynamic>;
-      return {for (final e in m.entries) e.key: e.value == true};
+      final y = {for (final e in m.entries) e.key: e.value == true};
+      for (final e in _turetilen.entries) {
+        if (!y.containsKey(e.key)) y[e.key] = y[e.value] == true;
+      }
+      return y;
     } catch (_) {
       return {};
     }
