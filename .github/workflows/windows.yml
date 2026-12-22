@@ -43,6 +43,8 @@ jobs:
       - name: Zip
         shell: pwsh
         run: |
+          # Visual C++ calisma dosyalari exe'nin yanina konur: kullanici ayrica bir sey kurmasin.
+          foreach ($d in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') { Copy-Item "$env:WINDIR\System32\$d" build/windows/x64/runner/Release/ }
           Get-ChildItem build/windows/x64/runner/Release | Select-Object Name, Length
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath CompassPro-Windows.zip
       - uses: actions/upload-artifact@v4
