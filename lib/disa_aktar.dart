@@ -22,6 +22,9 @@ class DisaAktar {
         for (final s in satirlar) s.map(_hucre).join(';'),
       ].join('\r\n')}\r\n';
 
+  /// Telefon metin olarak yazılır; Excel baştaki 0'ı silmesin.
+  static String _tel(String t) => t.trim().isEmpty ? '' : '="${t.trim()}"';
+
   static String _tarih(DateTime? d) =>
       d == null ? '' : '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
 
@@ -34,7 +37,7 @@ class DisaAktar {
               m.baslik,
               mulkTurleri[m.tur] ?? m.tur,
               L.t(m.islem == 'kiralik' ? 'ortak.kiralik' : 'ortak.satilik'),
-              m.durum,
+              {'aktif': L.t('portfolio.aktif'), 'satildi': L.t('portfolio.satildi'), 'kiralandi': L.t('portfolio.kiralandi'), 'pasif': L.t('portfolio.pasif')}[m.durum] ?? m.durum,
               m.fiyat.toStringAsFixed(0),
               m.m2.toStringAsFixed(0),
               m.oda,
@@ -57,7 +60,7 @@ class DisaAktar {
         L.t('aktar.musteri_basliklar').split(';'),
         [
           for (final k in l)
-            [k.ad, k.telefon, musteriTurleri[k.tur] ?? k.tur, k.asama, k.kaynak, _tarih(k.olusturma), k.notlar],
+            [k.ad, _tel(k.telefon), musteriTurleri[k.tur] ?? k.tur, asamalar[k.asama] ?? k.asama, k.kaynak, _tarih(k.olusturma), k.notlar],
         ],
       );
 

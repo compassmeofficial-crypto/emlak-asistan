@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'kesif.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -156,6 +157,7 @@ class SahipRaporu {
           simdi: simdi,
         );
         await PdfService.shareBytes(b, '${L.p('rapor.baslik')} ${m.baslik}', text: L.p('rapor.baslik'));
+        await kesifIsaretle(s, 'sahip_raporu');
       });
     } catch (e) {
       if (context.mounted) snack(context, L.t('portfolio.pdf_olusturulamadi', {'hata': e}));

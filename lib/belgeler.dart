@@ -194,7 +194,8 @@ class _BelgeEkraniState extends State<BelgeEkrani> {
                   final d = await showDatePicker(
                     context: context,
                     initialDate: _bitis,
-                    firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                    // Süresi geçmiş yetki yenilenirken eski tarih de açılabilsin.
+                    firstDate: DateTime(2020),
                     lastDate: DateTime.now().add(const Duration(days: 3650)),
                   );
                   if (d != null) setState(() => _bitis = d);

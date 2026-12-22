@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'kesif.dart';
 
 import 'app_state.dart';
 import 'cevre_analizi.dart' show CevreAnalizi;
@@ -21,8 +24,10 @@ class RotaDuragi {
 class Rota {
   static List<RotaDuragi> duraklar(AppState s, DateTime gun) {
     final l = <RotaDuragi>[];
+    final simdi = DateTime.now();
     for (final r in Randevu.gunIcin(s.randevular, gun)) {
-      if (r.yapildi) continue;
+      // Yapılan ve saati bitmiş randevular rotaya girmez (öğleden sonra sabahki yerden başlamasın).
+      if (r.yapildi || r.bitis.isBefore(simdi)) continue;
       final m = s.mulkById(r.mulkId);
       final adres = [m?.sokak ?? '', m?.konum ?? '', r.yer].where((e) => e.trim().isNotEmpty).join(', ');
       if (m?.enlem != null && m?.boylam != null) {
@@ -70,6 +75,7 @@ class Rota {
       snack(context, L.t('rota.bos'));
       return;
     }
+    unawaited(kesifIsaretle(s, 'rota'));
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,

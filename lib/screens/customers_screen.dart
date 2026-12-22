@@ -12,6 +12,7 @@ import '../musteri_sunum.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
+import '../kesif.dart';
 import 'paywall.dart';
 import 'portfolio_screen.dart';
 
@@ -295,6 +296,14 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
       ),
       body: TabBarView(children: [
         ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          Builder(
+            builder: (c) => IpucuSeridi(
+              id: 'musteri_eslesen',
+              metin: L.t('ipucu.musteri'),
+              eylem: L.t('ipucu.goster'),
+              onEylem: () => DefaultTabController.of(c).animateTo(1),
+            ),
+          ),
           Text('${musteriTurleri[m.tur]}${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}'),
           if (m.kaynak.isNotEmpty) Text(L.t('customers.kaynak_deger', {'kaynak': m.kaynak})),
           if (m.notlar.trim().isNotEmpty) ...[

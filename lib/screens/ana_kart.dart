@@ -16,6 +16,9 @@ import 'gokyuzu.dart';
 const _altinAcik = Color(0xFFFBE9B0);
 const _altin = Color(0xFFD8AE55);
 
+/// Selam ve tarih satırlarının sağında amblem için bırakılan boşluk.
+const double _amblemPayi = kEmblemSagBosluk + kEmblemGenislik / 2 - 14 - 6;
+
 /// Web demosunda `?saat=13` ile gündüz/gece görünümü denenebilir; telefonda hep gerçek saat.
 DateTime _varsayilanSimdi() {
   final n = DateTime.now();
@@ -130,10 +133,16 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 14, 16),
+            // Amblem fiziksel olarak sağda durur; sağdan sola dillerde de (Arapça, Farsça) yazılar solda
+            // kalır ve amblemin altına taşmaz.
             child: Column(
+        textDirection: TextDirection.ltr,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Padding(
+            padding: const EdgeInsets.only(right: _amblemPayi),
+            child: Row(
+            textDirection: TextDirection.ltr,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Profil resmi (altın çerçeveli) selamın solunda; yazılar sağında kalır, resmi örtmez.
@@ -143,22 +152,24 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                   message: L.t('ana_kart.profil'),
                   child: GestureDetector(
                     onTap: widget.onProfil,
-                    child: ProfilResmi(ad: widget.profilFoto),
+                    // Basılı tutunca resim büyük açılır.
+                    onLongPress: widget.profilFoto.isEmpty ? null : () => profilResmiBuyut(context, widget.profilFoto),
+                    child: ProfilResmi(ad: widget.profilFoto, boyut: 80),
                   ),
                 ),
                 const SizedBox(width: 12),
               ],
               Expanded(
                 child: Column(
+                  textDirection: TextDirection.ltr,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(widget.selam,
                         style: TextStyle(color: ikinci, fontSize: 14, shadows: golge)),
                     const SizedBox(height: 2),
-                    Text(ad,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                    // Büyük profil resminin yanında ad sığmazsa kayan yazı olur.
+                    KayanYazi(ad,
+                        stil: const TextStyle(
                             fontFamily: Yazi.serif,
                             fontWeight: FontWeight.w700,
                             fontSize: 24,
@@ -167,6 +178,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                 ),
               ),
             ],
+          ),
           ),
           const SizedBox(height: 14),
           // Güneş ve emblem fiziksel olarak sağda durur; sağdan sola dillerde de saat solda kalır.
@@ -202,7 +214,10 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
           ),
           ),
           const SizedBox(height: 8),
-          Row(
+          Padding(
+            padding: const EdgeInsets.only(right: _amblemPayi),
+            child: Row(
+            textDirection: TextDirection.ltr,
             children: [
               Container(width: 28, height: 2, color: _altin),
               const SizedBox(width: 10),
@@ -220,6 +235,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                 ),
               ),
             ],
+          ),
           ),
           const SizedBox(height: 14),
           if (widget.kurPaneli) ...[
@@ -570,4 +586,75 @@ class _IsiltiPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_IsiltiPainter old) => old.s != s;
+}
+
+/// Tek satırlık yazı: alana sığarsa durur, sığmazsa sürekli sola kayar (kayan yazı).
+/// "Animasyonları azalt" açıksa kaymaz, sonu üç noktayla kesilir.
+class KayanYazi extends StatefulWidget {
+  const KayanYazi(this.metin, {super.key, required this.stil});
+  final String metin;
+  final TextStyle stil;
+
+  @override
+  State<KayanYazi> createState() => _KayanYaziState();
+}
+
+class _KayanYaziState extends State<KayanYazi> with SingleTickerProviderStateMixin {
+  static const _bosluk = 48.0; // iki tekrar arası
+  static const _hiz = 40.0; // piksel/saniye
+  late final AnimationController _c = AnimationController(vsync: this);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      // Ölçü, ekrandaki Text ile aynı stille alınır (varsayılan stil birleşir).
+      final stil = DefaultTextStyle.of(context).style.merge(widget.stil);
+      final tp = TextPainter(
+        text: TextSpan(text: widget.metin, style: stil),
+        maxLines: 1,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      if (tp.width <= c.maxWidth || MediaQuery.of(context).disableAnimations) {
+        if (_c.isAnimating) _c.stop();
+        return Text(widget.metin, maxLines: 1, overflow: TextOverflow.ellipsis, style: widget.stil);
+      }
+      final yol = tp.width + _bosluk;
+      final sure = Duration(milliseconds: (yol / _hiz * 1000).round());
+      if (_c.duration != sure || !_c.isAnimating) {
+        _c.duration = sure;
+        _c.repeat();
+      }
+      final yazi = Text(widget.metin, maxLines: 1, softWrap: false, style: widget.stil);
+      return SizedBox(
+        width: c.maxWidth,
+        height: tp.height,
+        // Yalnızca yanlardan kırpılır; Ş'nin noktası, g'nin kuyruğu kesilmesin.
+        child: ClipRect(
+          clipper: const _YatayKirpma(),
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, child) => Stack(clipBehavior: Clip.none, children: [
+              Positioned(left: -_c.value * yol, top: 0, child: child!),
+            ]),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [yazi, const SizedBox(width: _bosluk), yazi]),
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _YatayKirpma extends CustomClipper<Rect> {
+  const _YatayKirpma();
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, -size.height, size.width, size.height * 2);
+  @override
+  bool shouldReclip(_YatayKirpma old) => false;
 }

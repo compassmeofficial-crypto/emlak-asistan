@@ -1,4 +1,5 @@
 import '../l10n.dart';
+import '../kesif.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'dart:math' as math;
 
@@ -38,6 +39,12 @@ class KfeScreen extends StatefulWidget {
 }
 
 class _KfeScreenState extends State<KfeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    kesifAcildi(context, 'kfe');
+  }
+
   late final Future<KfeVeri> _veri = kfeYukle();
   final _kaydirma = ScrollController();
   String _kod = 'TP.KFE.TR';

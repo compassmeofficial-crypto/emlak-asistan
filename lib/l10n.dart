@@ -172,6 +172,18 @@ class L extends ChangeNotifier {
     }
   }
 
+  /// PDF modundayken [f]'yi uygulama dilinde çalıştırır (ör. paylaşım penceresi açıkken
+  /// arkadaki ekranlar PDF diline dönmesin).
+  static Future<T> pdfDisinda<T>(Future<T> Function() f) async {
+    final onceki = dil._pdfModu;
+    dil._pdfModu = false;
+    try {
+      return await f();
+    } finally {
+      dil._pdfModu = onceki;
+    }
+  }
+
   /// [f] çalışırken `L.t` ve sayı/tarih biçimleri [kod] dilinde çalışır. PDF yazı tipi sınırı
   /// olmadığı için 20 dilin hepsinde kullanılabilir (WhatsApp metni gibi düz yazılar için).
   static Future<T> dildeCalistir<T>(String kod, Future<T> Function() f) async {

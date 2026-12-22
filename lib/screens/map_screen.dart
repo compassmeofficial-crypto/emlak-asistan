@@ -1,4 +1,5 @@
 import '../l10n.dart';
+import '../kesif.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,6 +27,12 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
+  @override
+  void initState() {
+    super.initState();
+    kesifAcildi(context, 'harita');
+  }
+
   final _controller = MapController();
   final _m2 = TextEditingController();
   LatLng? _nokta;

@@ -24,6 +24,7 @@ import '../theme.dart';
 import '../ui.dart';
 import '../services/pdf_service.dart';
 import '../widgets.dart';
+import '../kesif.dart';
 import 'customers_screen.dart';
 import 'fiyat_konum_karti.dart';
 import 'paywall.dart';
@@ -535,6 +536,14 @@ class MulkDetailScreen extends StatelessWidget {
       ),
       body: TabBarView(children: [
         ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          Builder(
+            builder: (c) => IpucuSeridi(
+              id: 'mulk_islemler',
+              metin: L.t('ipucu.mulk'),
+              eylem: L.t('ipucu.goster'),
+              onEylem: () => DefaultTabController.of(c).animateTo(2),
+            ),
+          ),
           Container(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
             decoration: BoxDecoration(
@@ -860,7 +869,8 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _oda.text = _m.oda == 0 ? '' : '${_m.oda}';
     _kat.text = '${_m.kat}';
     _toplamKat.text = _m.toplamKat == null ? '' : '${_m.toplamKat}';
-    _yas.text = '${_m.binaYasi}';
+    // Yeni mülkte boş gelir: bina yaşı girilmeden kaydedilemez (deprem kartı buna dayanır).
+    _yas.text = widget.mulk == null ? '' : '${_m.binaYasi}';
     _fiyat.text = _numText(_m.fiyat);
     _kapanis.text = _m.kapanisFiyat == null ? '' : _numText(_m.kapanisFiyat!);
     _koord.text =
@@ -933,7 +943,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       ..oda = int.tryParse(_oda.text.trim()) ?? 0
       ..kat = int.tryParse(_kat.text.trim()) ?? 0
       ..toplamKat = int.tryParse(_toplamKat.text.trim())
-      ..binaYasi = int.tryParse(_yas.text.trim()) ?? 0
+      ..binaYasi = int.tryParse(latinRakam(_yas.text.trim())) ?? 0
       ..fiyat = parseNum(_fiyat.text) ?? 0
       ..enlem = koord?.lat
       ..boylam = koord?.lon
@@ -1034,7 +1044,16 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
             Row(children: [
               Expanded(child: textField(_oda, L.t('portfolio.oda'), keyboard: TextInputType.number)),
               const SizedBox(width: 12),
-              Expanded(child: textField(_yas, L.t('portfolio.bina_yasi'), keyboard: TextInputType.number)),
+              Expanded(
+                  child: textField(_yas, L.t('portfolio.bina_yasi'),
+                      keyboard: TextInputType.number,
+                      // Arsa dışında zorunlu.
+                      validator: (v) {
+                        if (!_m.yapili) return null;
+                        if ((v ?? '').trim().isEmpty) return L.t('widgets.zorunlu_alan');
+                        final n = int.tryParse(latinRakam(v!.trim()));
+                        return n == null || n < 0 ? L.t('widgets.sayi_girin') : null;
+                      })),
             ]),
             Row(children: [
               Expanded(

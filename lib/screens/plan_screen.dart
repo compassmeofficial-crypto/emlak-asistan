@@ -12,6 +12,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
+import '../kesif.dart';
 
 DateTime _gunBasi(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -91,6 +92,12 @@ class _PlanScreenState extends State<PlanScreen> {
                 renk: Color(0xFF2F7BEA),
                 renk2: Color(0xFF5AA7FF),
                 yatay: 0,
+              ),
+              IpucuSeridi(
+                id: 'rota',
+                metin: L.t('ipucu.rota'),
+                eylem: L.t('ipucu.dene'),
+                onEylem: () => Rota.goster(context, s, _gun),
               ),
               Row(
                 children: [

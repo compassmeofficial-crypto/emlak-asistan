@@ -132,7 +132,7 @@ class GelirScreen extends StatelessWidget {
                   final d = await showDatePicker(
                     context: ctx,
                     initialDate: vade ?? DateTime.now().add(const Duration(days: 7)),
-                    firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                    firstDate: DateTime(2020),
                     lastDate: DateTime.now().add(const Duration(days: 3650)),
                   );
                   if (d != null) yenile(() => vade = d);

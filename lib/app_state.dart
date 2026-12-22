@@ -343,6 +343,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> kaydetDegerleme(DegerlemeKaydi k, {List<EmsalVeri>? emsaller}) async {
     await db.insert('degerleme', k.toMap());
+    if (ayar['kesif_degerleme'] != '1') await setAyar('kesif_degerleme', '1'); // başlangıç görevi
     final anahtar = _degerlemeSayacAnahtari(DateTime.now());
     await setAyar(anahtar, '${(int.tryParse(ayar[anahtar] ?? '') ?? 0) + 1}');
     if (k.mulkId != null && emsaller != null) {

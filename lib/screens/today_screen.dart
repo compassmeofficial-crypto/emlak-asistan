@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../app_state.dart';
 import '../geri_bildirim.dart';
 import '../hizli_islem.dart';
+import '../kesif.dart';
 import '../kisayollar.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -65,7 +66,6 @@ class TodayScreen extends StatelessWidget {
     final bekleyen = due.length + bugunRandevu.length;
     final aktif = s.mulkler.where((m) => m.durum == 'aktif').length;
     final ad = s.adSoyad.trim();
-    final ilkAd = ad.isEmpty ? '' : ad.split(RegExp(r'\s+')).first;
 
     return Scaffold(
       floatingActionButton: const HizliIslemDugmesi(),
@@ -81,12 +81,13 @@ class TodayScreen extends StatelessWidget {
               profilAnahtari: turProfilAnahtari,
               profilFoto: s.ayar['profil_foto'] ?? '',
               kurPaneli: s.modul('kur_paneli'),
-              ad: ilkAd,
+              ad: ad, // tam ad; sığmazsa kayan yazı olur
               selam: selam(now),
               onProfil: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
               ),
             ),
+            const KesifKarti(),
             const KisayolIzgarasi(),
             const SizedBox(height: 8),
             KeyedSubtree(
