@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:sqflite_common/sqflite_logger.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
+import 'acilis_saati.dart' if (dart.library.ffi) 'acilis_saati_ffi.dart';
 import 'l10n.dart';
 import 'main.dart' show kSurum;
 import 'tel/tel_istemci.dart';
@@ -43,10 +44,21 @@ class Gunluk {
       // ')' sonrasındaki ilk alan 3. alandır; sürecin başlama zamanı 22. alan (saat tıkı, saniyede 100).
       final alanlar = stat.substring(stat.lastIndexOf(')') + 2).split(' ');
       final baslangic = int.parse(alanlar[19]);
-      final acik = double.parse(File('/proc/uptime').readAsStringSync().split(' ').first);
+      double? acik;
+      try {
+        acik = double.parse(File('/proc/uptime').readAsStringSync().split(' ').first);
+      } catch (_) {
+        acik = acilistanBeriSaniye();
+      }
+      if (acik == null) {
+        yaz('AÇILIŞ simgeden koda süre ölçülemedi');
+        return;
+      }
       final ms = ((acik - baslangic / 100) * 1000).round();
       yaz('AÇILIŞ simgeye dokunuştan koda kadar $ms ms geçti (Android süreci başlattı, Flutter motoru yüklendi)');
-    } catch (_) {}
+    } catch (e) {
+      yaz('AÇILIŞ simgeden koda süre ölçülemedi: $e');
+    }
   }
 
   /// Ağ isteği: yöntem, adres, süre, durum kodu ya da hata.
@@ -114,18 +126,37 @@ class Gunluk {
     final sonuc = HitTestResult();
     WidgetsBinding.instance.hitTestInView(sonuc, e.position, e.viewId);
     String? yazi;
+    // Önce tam dokunulan yazı; yoksa dokunulan düğmenin/satırın içindeki ilk yazı.
+    var bakilan = 0;
     for (final h in sonuc.path) {
       final t = h.target;
-      if (t is RenderParagraph) {
-        final m = t.text.toPlainText().trim();
-        // Simge yazı tipindeki karakterleri (ikonlar) atla.
-        if (m.isNotEmpty && !m.runes.every((r) => r >= 0xE000 && r <= 0xF8FF)) {
-          yazi = m;
-          break;
-        }
-      }
+      if (t is! RenderObject) continue;
+      yazi = _yaziBul(t);
+      if (yazi != null || ++bakilan >= 8) break;
     }
     yaz('DOKUNMA ${yazi != null ? '"${_kisalt(yazi, 60)}"' : '(${e.position.dx.round()},${e.position.dy.round()})'}');
+  }
+
+  static bool _simge(int r) => (r >= 0xE000 && r <= 0xF8FF) || r >= 0xF0000;
+
+  static String? _yaziBul(RenderObject kok) {
+    String? bulunan;
+    var sayac = 0;
+    void ara(RenderObject r) {
+      if (bulunan != null || ++sayac > 300) return;
+      if (r is RenderParagraph) {
+        final m = r.text.toPlainText().trim();
+        // Simge yazı tipindeki karakterleri (ikonlar) atla.
+        if (m.isNotEmpty && !m.runes.every(_simge)) {
+          bulunan = m;
+          return;
+        }
+      }
+      r.visitChildren(ara);
+    }
+
+    ara(kok);
+    return bulunan;
   }
 
   static AppLifecycleListener? _yasam;
@@ -173,7 +204,7 @@ class Gunluk {
 
 /// Açılan ve kapanan ekranları yazar.
 class GunlukGozcu extends NavigatorObserver {
-  static final _ekranAdi = RegExp(r'(Screen|Ekrani|Ekran|Sayfasi|Sayfalari|Penceresi|Paywall|Formu|Detay)\$');
+  static final _ekranAdi = RegExp(r'(Screen|Ekrani|Ekran|Sayfasi|Sayfalari|Penceresi|Paywall|Formu|Detay)$');
 
   static String _ad(Route<dynamic>? r) {
     if (r == null) return '-';
@@ -195,7 +226,8 @@ class GunlukGozcu extends NavigatorObserver {
   }
 
   void _yaz(String ne, Route<dynamic>? r) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => Gunluk.yaz('EKRAN $ne ${_ad(r)}'));
+    // Sayfa ilk karede henüz kurulmamış olabiliyor; geçiş başladıktan sonra adına bakılır.
+    Future<void>.delayed(const Duration(milliseconds: 400), () => Gunluk.yaz('EKRAN $ne ${_ad(r)}'));
   }
 
   @override
