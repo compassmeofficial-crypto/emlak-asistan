@@ -15,7 +15,7 @@ import 'widgets.dart';
 class Gunluk {
   static const _enCok = 3000;
   static final _satirlar = ListQueue<String>();
-  static final _acilis = DateTime.now();
+  static DateTime _acilis = DateTime.now();
 
   static void yaz(String metin) {
     final t = DateTime.now();
@@ -28,6 +28,7 @@ class Gunluk {
 
   /// Hataları ve debugPrint çıktısını yakalamaya başlar; main() içinde ilk iş çağrılır.
   static void baslat() {
+    _acilis = DateTime.now();
     yaz('Uygulama açıldı · sürüm $kSurum · ${defaultTargetPlatform.name}');
     final eskiPrint = debugPrint;
     debugPrint = (String? m, {int? wrapWidth}) {
