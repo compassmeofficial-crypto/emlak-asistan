@@ -300,7 +300,7 @@ class _MProfilState extends State<MProfil> {
                                 : L.t('profile.ucretsiz_limitler', {
                                   'm': AppState.freeMulkLimit,
                                   'c': AppState.freeMusteriLimit,
-                                  'd': AppState.freeDegerlemeAylik,
+                                  'd': AppState.freeDegerleme,
                                 }),
                             style: const TextStyle(color: MR.ikincil, fontSize: 13),
                           ),

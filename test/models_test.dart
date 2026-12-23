@@ -173,7 +173,7 @@ void main() {
 
     test('ücretsiz mülk sınırı kapanmış işleri saymaz', () {
       final liste = <Mulk>[
-        for (var i = 0; i < 9; i++) Mulk(durum: 'aktif'),
+        for (var i = 0; i < AppState.freeMulkLimit - 1; i++) Mulk(durum: 'aktif'),
         for (var i = 0; i < 20; i++) Mulk(durum: 'satildi'),
         for (var i = 0; i < 3; i++) Mulk(durum: 'kiralandi'),
       ];
@@ -183,7 +183,7 @@ void main() {
     });
 
     test('pasif mülkler sınıra dahildir', () {
-      final liste = [for (var i = 0; i < 10; i++) Mulk(durum: 'pasif')];
+      final liste = [for (var i = 0; i < AppState.freeMulkLimit; i++) Mulk(durum: 'pasif')];
       expect(AppState.mulkLimitiDoldu(liste), isTrue);
     });
   });

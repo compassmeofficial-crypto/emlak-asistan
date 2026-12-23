@@ -310,12 +310,12 @@ void main() {
             musteriSiniri: AppState.freeMusteriLimit);
 
     test('sınır içinde geri yükleme serbest', () {
-      expect(mesaj(mm: 3, ym: 7, mc: 5, yc: 15), isNull);
+      expect(mesaj(mm: 3, ym: AppState.freeMulkLimit - 3, mc: 2, yc: AppState.freeMusteriLimit - 2), isNull);
     });
 
     test('sınırı aşan geri yükleme Pro ister', () {
-      expect(mesaj(mm: 3, ym: 8), isNotNull);
-      expect(mesaj(mc: 10, yc: 11), isNotNull);
+      expect(mesaj(mm: 3, ym: AppState.freeMulkLimit - 2), isNotNull);
+      expect(mesaj(mc: 3, yc: AppState.freeMusteriLimit - 2), isNotNull);
     });
 
     test('Pro kullanıcıya sınır yok', () {
