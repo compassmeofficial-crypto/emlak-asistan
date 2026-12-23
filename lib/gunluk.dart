@@ -208,6 +208,8 @@ class GunlukGozcu extends NavigatorObserver {
   static String _ad(Route<dynamic>? r) {
     if (r == null) return '-';
     if (r is PopupRoute) return 'açılır pencere (${r.runtimeType})';
+    // İlk sayfa tüm sekmeleri birden içerir; içinden bir ekran adı seçmek yanıltır.
+    if (r.isFirst) return 'ana ekran';
     String? bulunan;
     void ara(Element e, int derinlik) {
       if (bulunan != null || derinlik > 60) return;
