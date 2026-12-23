@@ -138,9 +138,12 @@ class _TurKatmaniState extends State<TurKatmani> {
       void sonraki() => son ? widget.onBitir() : _adimaGec(_i + 1);
       // Kartın boş yerine dokunmak da ileri götürür; kart üstündeki düğmeler kendi işini yapar.
       // Kart, hedefin üstünde ya da altında kalan alana sığsın; sığmazsa açıklaması kayar.
-      final kartAlani = rect == null
-          ? boy.height - 48
-          : (sigmiyor ? boy.height * 0.55 : math.max(ustAlan, altAlan));
+      // Kart hiçbir zaman ekranın yarısından fazlasını kaplamaz; arkadaki ekran görünür kalır.
+      final kartAlani = math.min(
+          boy.height * 0.5,
+          rect == null
+              ? boy.height - 48
+              : (sigmiyor ? boy.height * 0.5 : math.max(ustAlan, altAlan)));
       final kart = GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: sonraki,
@@ -293,6 +296,18 @@ class _TurKarti extends StatelessWidget {
                     ),
                   ),
                 ),
+                // "Geç" başlığın yanında: uzun dillerde alttaki düğmelerle yan yana sığmıyordu.
+                if (!son)
+                  TextButton(
+                    key: const ValueKey('tur-gec'),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 36),
+                      foregroundColor: Renk.soluk,
+                    ),
+                    onPressed: onGec,
+                    child: Text(L.t('tur.gec')),
+                  ),
               ],
             ),
             const SizedBox(height: 10),
@@ -305,26 +320,32 @@ class _TurKarti extends StatelessWidget {
                       adim.aciklama,
                       style: TextStyle(fontSize: 14.5, height: 1.4, color: Renk.soluk),
                     ),
-                    for (final (simge, metin) in adim.maddeler)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 7),
-                        child: Row(children: [
-                          Container(
-                            width: 26,
-                            height: 26,
-                            decoration: BoxDecoration(
-                              color: adim.renk.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
+                    if (adim.maddeler.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final (simge, metin) in adim.maddeler)
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+                              decoration: BoxDecoration(
+                                color: adim.renk.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(simge, size: 15, color: adim.renk),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(metin,
+                                      style: TextStyle(
+                                          fontSize: 12.5, fontWeight: FontWeight.w600, color: Renk.lacivert)),
+                                ),
+                              ]),
                             ),
-                            child: Icon(simge, size: 16, color: adim.renk),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(metin,
-                                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Renk.lacivert)),
-                          ),
-                        ]),
+                        ],
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -347,19 +368,13 @@ class _TurKarti extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Row(
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                if (!son)
-                  TextButton(
-                    key: const ValueKey('tur-gec'),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      minimumSize: const Size(0, 40),
-                    ),
-                    onPressed: onGec,
-                    child: Text(L.t('tur.gec')),
-                  ),
-                const Spacer(),
                 if (onOnceki != null)
                   OutlinedButton(
                     key: const ValueKey('tur-onceki'),
@@ -381,6 +396,8 @@ class _TurKarti extends StatelessWidget {
                   child: Text(son ? L.t('tur.bitir') : L.t('tur.sonraki')),
                 ),
               ],
+                ),
+              ),
             ),
           ],
         ),
@@ -584,6 +601,7 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     if (_sayfa > 0)
                       OutlinedButton(
@@ -595,8 +613,11 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                         ),
                         child: Text(L.t('tur.geri')),
                       ),
-                    const Spacer(),
-                    FilledButton(
+                    if (_sayfa == 0) const Spacer(),
+                    const SizedBox(width: 12),
+                    // Uzun dillerde ("Rozpocznij przewodnik") taşmasın: kalan yere sığar, gerekirse iki satır olur.
+                    Flexible(
+                      child: FilledButton(
                       key: const ValueKey('karsilama-sonraki'),
                       onPressed: ileri,
                       style: FilledButton.styleFrom(
@@ -604,7 +625,8 @@ class _KarsilamaSayfalariState extends State<KarsilamaSayfalari> {
                         foregroundColor: const Color(0xFF0B1F3A),
                         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
                       ),
-                      child: Text(son ? L.t('tur.turu_baslat') : L.t('tur.sonraki')),
+                      child: Text(son ? L.t('tur.turu_baslat') : L.t('tur.sonraki'), textAlign: TextAlign.center),
+                      ),
                     ),
                   ],
                 ),
@@ -678,7 +700,11 @@ class _SayfaGorunumu extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(simge, size: 16, color: sayfa.renk2),
                       const SizedBox(width: 6),
-                      Text(ad, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                      Flexible(
+                        child: Text(ad,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                      ),
                     ]),
                   ),
               ],
