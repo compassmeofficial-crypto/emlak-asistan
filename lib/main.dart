@@ -72,6 +72,7 @@ class _BaslatState extends State<_Baslat> {
       final db = await _sureli(L.t('main.veritabani_aciliyor'), Db.open());
       final state = AppState(db);
       await _sureli(L.t('main.veriler_okunuyor'), state.load());
+      Gunluk.acilis('veriler okundu');
       _adim.value = L.t('main.satin_alma_servisi');
       final billing = BillingService(onProChanged: state.setPro);
       billing.init(); // Ürünler arka planda yüklenir.
@@ -278,6 +279,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
+    Gunluk.acilis('ana ekran kuruldu');
     turIstegi.addListener(_turuBaslat);
     if (widget.turBaslat && !_turBuOturumdaBitti) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
