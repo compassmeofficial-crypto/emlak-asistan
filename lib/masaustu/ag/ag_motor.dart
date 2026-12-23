@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../gunluk.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -537,6 +538,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     Duration sure = const Duration(seconds: 8),
   }) async {
     _http ??= HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    final sw = Stopwatch()..start();
     try {
       final r = await _http!.openUrl(yontem, Uri.parse('http://$adres$yol')).timeout(sure);
       final token = _ayar['ag_token'];
@@ -547,9 +549,11 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       }
       final c = await r.close().timeout(sure);
       final metin = await utf8.decoder.bind(c).join().timeout(sure);
+      Gunluk.ag(yontem, 'ofis $adres$yol', sw, durum: c.statusCode);
       if (c.statusCode != 200 || metin.isEmpty) return (c.statusCode, <String, dynamic>{});
       return (200, Map<String, dynamic>.from(jsonDecode(metin) as Map));
-    } catch (_) {
+    } catch (e) {
+      Gunluk.ag(yontem, 'ofis $adres$yol', sw, hata: e);
       return (0, <String, dynamic>{});
     }
   }
@@ -834,8 +838,10 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       await sink.addStream(c);
       await sink.close();
       await gecici.rename(hedef.path);
+      Gunluk.yaz('AĞ ofis dosya indirildi $yol');
       return true;
-    } catch (_) {
+    } catch (e) {
+      Gunluk.yaz('AĞ ofis dosya indirilemedi $yol HATA $e');
       return false;
     }
   }
@@ -849,9 +855,11 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       await r.addStream(f.openRead());
       final c = await r.close();
       final metin = await utf8.decoder.bind(c).join();
+      Gunluk.yaz('AĞ ofis dosya gönderildi $yol → ${c.statusCode}');
       if (c.statusCode != 200) return null;
       return (jsonDecode(metin) as Map)['anahtar'] as String? ?? '';
-    } catch (_) {
+    } catch (e) {
+      Gunluk.yaz('AĞ ofis dosya gönderilemedi $yol HATA $e');
       return null;
     }
   }

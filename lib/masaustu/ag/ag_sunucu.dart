@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../gunluk.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -217,6 +218,7 @@ class AgSunucu {
   // ---------- HTTP ----------
 
   Future<void> _istek(HttpRequest r) async {
+    Gunluk.yaz('GELEN ofis ${r.method} ${r.uri.path} ← ${r.connectionInfo?.remoteAddress.address ?? '?'}');
     try {
       final yol = r.uri.path;
       if (yol == '/canli' && WebSocketTransformer.isUpgradeRequest(r)) {

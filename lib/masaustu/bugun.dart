@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../gunluk.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -91,6 +92,8 @@ class _Karsilama extends StatefulWidget {
 
 class _KarsilamaState extends State<_Karsilama> {
   Timer? _t;
+  int _logoTik = 0;
+  DateTime _sonTik = DateTime(0);
   DateTime _simdi = DateTime.now();
 
   @override
@@ -140,7 +143,20 @@ class _KarsilamaState extends State<_Karsilama> {
             ),
           ),
           const SizedBox(width: 14),
-          Image.asset('assets/logo/amblem_ikon.png', height: 140, filterQuality: FilterQuality.medium),
+          // Logoya 7 kez art arda tıklanınca gizli günlük penceresi açılır.
+          GestureDetector(
+            key: const ValueKey('logo-gunluk'),
+            onTap: () {
+              final simdi = DateTime.now();
+              _logoTik = simdi.difference(_sonTik).inSeconds < 2 ? _logoTik + 1 : 1;
+              _sonTik = simdi;
+              if (_logoTik >= 7) {
+                _logoTik = 0;
+                gunlukPenceresiAc(context);
+              }
+            },
+            child: Image.asset('assets/logo/amblem_ikon.png', height: 140, filterQuality: FilterQuality.medium),
+          ),
         ],
       ),
     );

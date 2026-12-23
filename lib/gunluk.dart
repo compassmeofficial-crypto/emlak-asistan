@@ -245,6 +245,48 @@ class GunlukGozcu extends NavigatorObserver {
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _yaz('değişti', newRoute);
 }
 
+/// Windows: günlüğü pencere olarak açar (ekran görüntüsü alınabilsin diye son satırlar görünür).
+Future<void> gunlukPenceresiAc(BuildContext context) async {
+  final metin = await Gunluk.metin();
+  if (!context.mounted) return;
+  final kaydir = ScrollController();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (kaydir.hasClients) kaydir.jumpTo(kaydir.position.maxScrollExtent);
+  });
+  await showDialog<void>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(L.t('gunluk.baslik')),
+      content: SizedBox(
+        width: 1000,
+        height: 600,
+        child: Scrollbar(
+          controller: kaydir,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            controller: kaydir,
+            child: SelectableText(metin,
+                style: TextStyle(fontFamily: 'Consolas', fontFamilyFallback: const ['Courier New', 'monospace'], fontSize: 12, height: 1.35, color: Renk.lacivert)),
+          ),
+        ),
+      ),
+      actions: [
+        FilledButton.icon(
+          key: const ValueKey('gunluk-kopyala'),
+          icon: const Icon(Icons.copy, size: 18),
+          label: Text(L.t('gunluk.kopyala')),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: metin));
+            if (c.mounted) snack(c, L.t('gunluk.kopyalandi'));
+          },
+        ),
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(L.t('veri.kapat'))),
+      ],
+    ),
+  );
+  kaydir.dispose();
+}
+
 class GunlukEkrani extends StatefulWidget {
   const GunlukEkrani({super.key});
 

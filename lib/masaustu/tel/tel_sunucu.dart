@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../gunluk.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -146,6 +147,7 @@ class TelSunucu extends ChangeNotifier {
   }
 
   Future<void> _istek(HttpRequest r) async {
+    Gunluk.yaz('GELEN telefon ${r.method} ${r.uri.path} ← ${r.connectionInfo?.remoteAddress.address ?? '?'}');
     try {
       final yol = r.uri.path;
       if (yol == '/tel/durum') {
