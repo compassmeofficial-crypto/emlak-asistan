@@ -127,23 +127,31 @@ class _TurKatmaniState extends State<TurKatmani> {
     final son = _i == widget.adimlar.length - 1;
     return LayoutBuilder(builder: (context, c) {
       final boy = c.biggest;
-      final rect = _rect?.inflate(6);
+      // Android'in alt gezinme çubuğu ve üstteki durum çubuğu: kart bunların altına girmesin.
+      final pay = MediaQuery.viewPaddingOf(context);
+      final ust = pay.top, alt = pay.bottom;
+      // Hedefin yalnızca ekranda görünen kısmı hesaba katılır; ekran dışındaysa kart ekranın altına konur.
+      final gorunur = Rect.fromLTRB(0, ust, boy.width, boy.height - alt);
+      final hamRect = _rect?.inflate(6);
+      final rect = hamRect == null || !hamRect.overlaps(gorunur) ? null : hamRect.intersect(gorunur);
+      final hedefDisarida = hamRect != null && rect == null;
       final kartGenislik = math.min(boy.width - 32, 380.0);
       // Kart hedefin üstünde ya da altında, hangisinde daha çok yer varsa orada durur.
-      final ustAlan = rect == null ? 0.0 : rect.top - 14 - 24;
-      final altAlan = rect == null ? 0.0 : boy.height - rect.bottom - 14 - 24;
+      final ustAlan = rect == null ? 0.0 : rect.top - ust - 14 - 24;
+      final altAlan = rect == null ? 0.0 : boy.height - alt - rect.bottom - 14 - 24;
       final altta = rect != null && ustAlan > altAlan;
       // Hedef çok büyükse ya da ekranın dışına taşıyorsa kart ekranın altına, hedefin üstüne konur.
-      final sigmiyor = rect != null && math.max(ustAlan, altAlan) < 220;
+      final sigmiyor = hedefDisarida || (rect != null && math.max(ustAlan, altAlan) < 220);
       void sonraki() => son ? widget.onBitir() : _adimaGec(_i + 1);
       // Kartın boş yerine dokunmak da ileri götürür; kart üstündeki düğmeler kendi işini yapar.
       // Kart, hedefin üstünde ya da altında kalan alana sığsın; sığmazsa açıklaması kayar.
       // Kart hiçbir zaman ekranın yarısından fazlasını kaplamaz; arkadaki ekran görünür kalır.
+      final gorunen = boy.height - ust - alt;
       final kartAlani = math.min(
-          boy.height * 0.5,
-          rect == null
-              ? boy.height - 48
-              : (sigmiyor ? boy.height * 0.5 : math.max(ustAlan, altAlan)));
+          gorunen * 0.5,
+          rect == null && !sigmiyor
+              ? gorunen - 48
+              : (sigmiyor ? gorunen * 0.5 : math.max(ustAlan, altAlan)));
       final kart = GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: sonraki,
@@ -179,27 +187,30 @@ class _TurKatmaniState extends State<TurKatmani> {
               ),
             ),
           ),
-          if (rect == null)
-            Center(child: SizedBox(width: kartGenislik, child: kart))
+          if (rect == null && !sigmiyor)
+            Padding(
+              padding: EdgeInsets.only(top: ust, bottom: alt),
+              child: Center(child: SizedBox(width: kartGenislik, child: kart)),
+            )
           else if (sigmiyor)
             Positioned(
               left: (boy.width - kartGenislik) / 2,
               width: kartGenislik,
-              bottom: 24,
+              bottom: 24 + alt,
               child: kart,
             )
           else if (altta)
             Positioned(
               left: (boy.width - kartGenislik) / 2,
               width: kartGenislik,
-              bottom: boy.height - rect.top + 14,
+              bottom: boy.height - rect!.top + 14,
               child: kart,
             )
           else
             Positioned(
               left: (boy.width - kartGenislik) / 2,
               width: kartGenislik,
-              top: rect.bottom + 14,
+              top: rect!.bottom + 14,
               child: kart,
             ),
         ],
