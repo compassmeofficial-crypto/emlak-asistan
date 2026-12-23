@@ -1703,5 +1703,9 @@
  "tel.eslesti_ok": "Pareado ✓ A primeira sincronização começou.",
  "tel.reddettiniz": "Você recusou o pareamento.",
  "tel.tel_vazgecti": "Pareamento cancelado.",
- "tel.pc_reddetti": "O pareamento foi recusado ou não confirmado a tempo no computador."
+ "tel.pc_reddetti": "O pareamento foi recusado ou não confirmado a tempo no computador.",
+ "gunluk.baslik": "Registro",
+ "gunluk.kopyala": "Copiar",
+ "gunluk.kopyalandi": "Registro copiado",
+ "gunluk.yenile": "Atualizar"
 }

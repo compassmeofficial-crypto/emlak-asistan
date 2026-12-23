@@ -1703,5 +1703,9 @@
  "tel.eslesti_ok": "Cütləşdi ✓ İlk sinxronizasiya başladı.",
  "tel.reddettiniz": "Cütləşdirməni rədd etdiniz.",
  "tel.tel_vazgecti": "Cütləşdirmə ləğv edildi.",
- "tel.pc_reddetti": "Cütləşdirmə kompüterdə rədd edildi və ya vaxtında təsdiqlənmədi."
+ "tel.pc_reddetti": "Cütləşdirmə kompüterdə rədd edildi və ya vaxtında təsdiqlənmədi.",
+ "gunluk.baslik": "Jurnal",
+ "gunluk.kopyala": "Kopyala",
+ "gunluk.kopyalandi": "Jurnal kopyalandı",
+ "gunluk.yenile": "Yenilə"
 }

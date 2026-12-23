@@ -1703,5 +1703,9 @@
  "tel.eslesti_ok": "Paired ✓ First sync has started.",
  "tel.reddettiniz": "You declined the pairing.",
  "tel.tel_vazgecti": "Pairing was cancelled.",
- "tel.pc_reddetti": "The pairing was declined or not confirmed in time on the computer."
+ "tel.pc_reddetti": "The pairing was declined or not confirmed in time on the computer.",
+ "gunluk.baslik": "Log",
+ "gunluk.kopyala": "Copy",
+ "gunluk.kopyalandi": "Log copied",
+ "gunluk.yenile": "Refresh"
 }

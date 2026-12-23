@@ -1703,5 +1703,9 @@
  "tel.eslesti_ok": "已配对 ✓ 首次同步已开始。",
  "tel.reddettiniz": "你已拒绝配对。",
  "tel.tel_vazgecti": "配对已取消。",
- "tel.pc_reddetti": "电脑端拒绝了配对或未及时确认。"
+ "tel.pc_reddetti": "电脑端拒绝了配对或未及时确认。",
+ "gunluk.baslik": "日志",
+ "gunluk.kopyala": "复制",
+ "gunluk.kopyalandi": "日志已复制",
+ "gunluk.yenile": "刷新"
 }

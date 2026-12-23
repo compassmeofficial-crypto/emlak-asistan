@@ -1703,5 +1703,9 @@
  "tel.eslesti_ok": "Associato ✓ Prima sincronizzazione avviata.",
  "tel.reddettiniz": "Hai rifiutato l'associazione.",
  "tel.tel_vazgecti": "Associazione annullata.",
- "tel.pc_reddetti": "L'associazione è stata rifiutata o non confermata in tempo sul computer."
+ "tel.pc_reddetti": "L'associazione è stata rifiutata o non confermata in tempo sul computer.",
+ "gunluk.baslik": "Registro",
+ "gunluk.kopyala": "Copia",
+ "gunluk.kopyalandi": "Registro copiato",
+ "gunluk.yenile": "Aggiorna"
 }

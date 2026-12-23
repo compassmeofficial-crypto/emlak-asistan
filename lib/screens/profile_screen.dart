@@ -16,6 +16,7 @@ import '../yedek.dart';
 import '../disa_aktar.dart';
 import '../doviz.dart';
 import '../foto.dart';
+import '../gunluk.dart';
 import '../profil_resmi.dart';
 import '../widgets.dart';
 import 'paywall.dart';
@@ -38,6 +39,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _yetkiNo = TextEditingController();
   bool _loaded = false;
   final _kaydir = ScrollController();
+
+  // Sürüm yazısına 7 kez art arda dokununca gizli günlük ekranı açılır.
+  int _surumDokunus = 0;
+  DateTime _sonDokunus = DateTime(0);
 
   @override
   void initState() {
@@ -428,8 +433,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 16),
           Center(
-            child: Text(L.t('profile.derleme', {'surum': kSurum}),
-                style: TextStyle(fontSize: 12, color: Renk.soluk)),
+            child: GestureDetector(
+              key: const ValueKey('surum-yazisi'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                final simdi = DateTime.now();
+                _surumDokunus = simdi.difference(_sonDokunus).inSeconds < 2 ? _surumDokunus + 1 : 1;
+                _sonDokunus = simdi;
+                if (_surumDokunus >= 7) {
+                  _surumDokunus = 0;
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GunlukEkrani()));
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(L.t('profile.derleme', {'surum': kSurum}),
+                    style: TextStyle(fontSize: 12, color: Renk.soluk)),
+              ),
+            ),
           ),
         ]),
         ListView(controller: _kaydir, padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [

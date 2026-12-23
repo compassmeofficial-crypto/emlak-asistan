@@ -1703,5 +1703,9 @@
  "tel.eslesti_ok": "Gekoppeld ✓ Eerste synchronisatie gestart.",
  "tel.reddettiniz": "U heeft de koppeling geweigerd.",
  "tel.tel_vazgecti": "Koppeling geannuleerd.",
- "tel.pc_reddetti": "De koppeling is op de computer geweigerd of niet op tijd bevestigd."
+ "tel.pc_reddetti": "De koppeling is op de computer geweigerd of niet op tijd bevestigd.",
+ "gunluk.baslik": "Logboek",
+ "gunluk.kopyala": "Kopiëren",
+ "gunluk.kopyalandi": "Logboek gekopieerd",
+ "gunluk.yenile": "Vernieuwen"
 }
