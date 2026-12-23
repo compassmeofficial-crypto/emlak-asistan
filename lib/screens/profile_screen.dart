@@ -388,7 +388,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               title: Text(s.isPro ? L.t('profile.pro_aktif') : L.t('profile.ucretsiz_plan')),
               subtitle: Text(s.isPro
                   ? L.t('profile.tum_sinirlar_kaldirildi')
-                  : L.t('profile.ucretsiz_limitler', {'m': AppState.freeMulkLimit, 'c': AppState.freeMusteriLimit, 'd': AppState.freeDegerlemeAylik})),
+                  : L.t('profile.ucretsiz_limitler', {'m': AppState.freeMulkLimit, 'c': AppState.freeMusteriLimit, 'd': AppState.freeDegerleme})),
               trailing: s.isPro
                   ? null
                   : FilledButton(
