@@ -357,7 +357,7 @@
  "ortak.satilik": "Dijual",
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "Langganan dapat dibatalkan kapan saja dari akun Google Play Anda. Harga dan syarat perpanjangan ditampilkan di layar pembelian.",
+ "paywall.abonelik_google_play_hesabinizdan_": "Langganan diperpanjang otomatis di akhir setiap periode (bulanan atau tahunan) dan jumlah yang sama ditagihkan ke akun Google Play Anda. Anda dapat membatalkan perpanjangan kapan saja sebelum periode berakhir di Google Play › Langganan; Pro tetap aktif hingga akhir periode yang dibayar.",
  "paywall.abonelik_urunleri_bulunamadi": "Produk langganan tidak ditemukan.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Produk langganan tidak dapat dimuat saat ini. Pastikan aplikasi dipasang dari Google Play dan Anda terhubung ke internet.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "Isi formulir",
  "ilan.aktarildi": "{n} kolom terisi. Periksa sebelum menyimpan.",
  "gelir.tahmini_bekleyen": "Perkiraan tertunda",
- "gelir.tahmini_alt": "Komisi belum diisi, diperkirakan dari tarif"
+ "gelir.tahmini_alt": "Komisi belum diisi, diperkirakan dari tarif",
+ "paywall.plan_aylik": "Bulanan · {fiyat} / bulan",
+ "paywall.plan_yillik": "Tahunan · {fiyat} / tahun",
+ "paywall.fiyat_ay": "{fiyat} per bulan",
+ "paywall.fiyat_yil": "{fiyat} per tahun",
+ "paywall.deneme_gun": "{n} hari pertama gratis. Setelah uji coba berakhir, {fiyat} ditagih otomatis; batalkan sebelum berakhir agar tidak ditagih.",
+ "paywall.deneme_ay": "{n} bulan pertama gratis. Setelah uji coba berakhir, {fiyat} ditagih otomatis; batalkan sebelum berakhir agar tidak ditagih.",
+ "profile.gizlilik": "Kebijakan privasi"
 }

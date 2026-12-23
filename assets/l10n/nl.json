@@ -357,7 +357,7 @@
  "ortak.satilik": "Te koop",
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "Het abonnement kan op elk moment worden opgezegd via je Google Play-account. Prijs en verlengingsvoorwaarden staan op het aankoopscherm.",
+ "paywall.abonelik_google_play_hesabinizdan_": "Het abonnement wordt aan het einde van elke periode (maandelijks of jaarlijks) automatisch verlengd en hetzelfde bedrag wordt via je Google Play-account afgeschreven. Je kunt de verlenging altijd vóór het einde van de periode opzeggen via Google Play › Abonnementen; Pro blijft actief tot het einde van de betaalde periode.",
  "paywall.abonelik_urunleri_bulunamadi": "Geen abonnementsproducten gevonden.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "De abonnementsproducten konden nu niet worden geladen. Controleer of de app via Google Play is geïnstalleerd en of je verbonden bent met internet.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "Formulier invullen",
  "ilan.aktarildi": "{n} velden ingevuld. Controleer voor het opslaan.",
  "gelir.tahmini_bekleyen": "Geschat openstaand",
- "gelir.tahmini_alt": "Geen commissie ingevoerd, geschat op tarief"
+ "gelir.tahmini_alt": "Geen commissie ingevoerd, geschat op tarief",
+ "paywall.plan_aylik": "Maandelijks · {fiyat} / maand",
+ "paywall.plan_yillik": "Jaarlijks · {fiyat} / jaar",
+ "paywall.fiyat_ay": "{fiyat} per maand",
+ "paywall.fiyat_yil": "{fiyat} per jaar",
+ "paywall.deneme_gun": "Eerste {n} dagen gratis. Na de proefperiode wordt automatisch {fiyat} in rekening gebracht; zeg je eerder op, dan betaal je niets.",
+ "paywall.deneme_ay": "Eerste {n} maand(en) gratis. Na de proefperiode wordt automatisch {fiyat} in rekening gebracht; zeg je eerder op, dan betaal je niets.",
+ "profile.gizlilik": "Privacybeleid"
 }

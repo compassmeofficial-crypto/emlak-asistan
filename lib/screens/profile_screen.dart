@@ -436,7 +436,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: const Icon(Icons.tour_outlined),
             label: Text(L.t('profile.turu_yeniden_goster')),
           ),
-          const SizedBox(height: 16),
+          TextButton.icon(
+            onPressed: () => openUri(context, Uri.parse(kGizlilikAdresi)),
+            icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+            label: Text(L.t('profile.gizlilik')),
+          ),
           Center(
             child: Text(L.t('profile.derleme', {'surum': kSurum}),
                 style: TextStyle(fontSize: 12, color: Renk.soluk)),

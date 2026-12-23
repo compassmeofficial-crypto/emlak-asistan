@@ -357,7 +357,7 @@
  "ortak.satilik": "出售",
  "ortak.virgul": "、",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "您可以随时在 Google Play 账户中取消订阅。价格和续订条款显示在购买页面。",
+ "paywall.abonelik_google_play_hesabinizdan_": "订阅会在每个周期（按月或按年）结束时自动续订，并从您的 Google Play 账户扣除相同金额。您可以在周期结束前随时在 Google Play › 订阅中取消续订；Pro 将保持有效直至已付费周期结束。",
  "paywall.abonelik_urunleri_bulunamadi": "未找到订阅产品。",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "目前无法加载订阅产品。请确认应用是从 Google Play 安装的，并且已连接互联网。",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "填入表单",
  "ilan.aktarildi": "已填写{n}项，保存前请检查。",
  "gelir.tahmini_bekleyen": "预计待收",
- "gelir.tahmini_alt": "未填佣金，按比例估算"
+ "gelir.tahmini_alt": "未填佣金，按比例估算",
+ "paywall.plan_aylik": "按月 · {fiyat} / 月",
+ "paywall.plan_yillik": "按年 · {fiyat} / 年",
+ "paywall.fiyat_ay": "每月{fiyat}",
+ "paywall.fiyat_yil": "每年{fiyat}",
+ "paywall.deneme_gun": "前{n}天免费。试用结束后将自动扣费{fiyat}；在试用结束前取消则不会扣费。",
+ "paywall.deneme_ay": "前{n}个月免费。试用结束后将自动扣费{fiyat}；在试用结束前取消则不会扣费。",
+ "profile.gizlilik": "隐私政策"
 }

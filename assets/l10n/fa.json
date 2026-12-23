@@ -357,7 +357,7 @@
  "ortak.satilik": "فروشی",
  "ortak.virgul": "، ",
  "ortak.yuzde": "{n}٪",
- "paywall.abonelik_google_play_hesabinizdan_": "اشتراک را می‌توانید هر زمان از حساب Google Play خود لغو کنید. قیمت و شرایط تمدید در صفحهٔ خرید نشان داده می‌شود.",
+ "paywall.abonelik_google_play_hesabinizdan_": "اشتراک در پایان هر دوره (ماهانه یا سالانه) به‌طور خودکار تمدید می‌شود و همان مبلغ از حساب Google Play شما کسر می‌شود. می‌توانید تمدید را هر زمان پیش از پایان دوره از Google Play › اشتراک‌ها لغو کنید؛ Pro تا پایان دوره پرداخت‌شده فعال می‌ماند.",
  "paywall.abonelik_urunleri_bulunamadi": "محصول اشتراکی یافت نشد.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "محصولات اشتراک در حال حاضر بارگذاری نشدند. بررسی کنید که برنامه از Google Play نصب شده و به اینترنت وصل هستید.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "پر کردن فرم",
  "ilan.aktarildi": "{n} فیلد پر شد. پیش از ذخیره بررسی کنید.",
  "gelir.tahmini_bekleyen": "در انتظار (تخمینی)",
- "gelir.tahmini_alt": "کمیسیون وارد نشده، با نرخ تخمین زده شد"
+ "gelir.tahmini_alt": "کمیسیون وارد نشده، با نرخ تخمین زده شد",
+ "paywall.plan_aylik": "ماهانه · {fiyat} / ماه",
+ "paywall.plan_yillik": "سالانه · {fiyat} / سال",
+ "paywall.fiyat_ay": "ماهانه {fiyat}",
+ "paywall.fiyat_yil": "سالانه {fiyat}",
+ "paywall.deneme_gun": "{n} روز اول رایگان. پس از پایان دوره آزمایشی {fiyat} به‌طور خودکار کسر می‌شود؛ اگر پیش از پایان لغو کنید، هزینه‌ای کسر نمی‌شود.",
+ "paywall.deneme_ay": "{n} ماه اول رایگان. پس از پایان دوره آزمایشی {fiyat} به‌طور خودکار کسر می‌شود؛ اگر پیش از پایان لغو کنید، هزینه‌ای کسر نمی‌شود.",
+ "profile.gizlilik": "سیاست حفظ حریم خصوصی"
 }

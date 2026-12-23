@@ -74,6 +74,10 @@ void snack(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
+/// Gizlilik politikası (Play: mağaza sayfasında ve uygulama içinde bağlantı zorunlu).
+const kGizlilikAdresi =
+    'https://github.com/compassmeofficial-crypto/emlak-asistan/blob/main/docs/play-store/gizlilik-politikasi.md';
+
 Future<void> openUri(BuildContext context, Uri uri) async {
   try {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);

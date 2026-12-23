@@ -357,7 +357,7 @@
  "ortak.satilik": "In vendita",
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "L'abbonamento può essere annullato in qualsiasi momento dal tuo account Google Play. Prezzo e condizioni di rinnovo sono mostrati nella schermata di acquisto.",
+ "paywall.abonelik_google_play_hesabinizdan_": "L'abbonamento si rinnova automaticamente alla fine di ogni periodo (mensile o annuale) e lo stesso importo viene addebitato sul tuo account Google Play. Puoi annullare il rinnovo in qualsiasi momento prima della scadenza in Google Play › Abbonamenti; Pro resta attivo fino alla fine del periodo pagato.",
  "paywall.abonelik_urunleri_bulunamadi": "Nessun prodotto in abbonamento trovato.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Al momento non è stato possibile caricare i prodotti in abbonamento. Verifica che l'app sia stata installata da Google Play e che tu sia connesso a internet.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "Inserisci nel modulo",
  "ilan.aktarildi": "{n} campi compilati. Controlla prima di salvare.",
  "gelir.tahmini_bekleyen": "In attesa stimato",
- "gelir.tahmini_alt": "Provvigione non inserita, stimata col tasso"
+ "gelir.tahmini_alt": "Provvigione non inserita, stimata col tasso",
+ "paywall.plan_aylik": "Mensile · {fiyat} / mese",
+ "paywall.plan_yillik": "Annuale · {fiyat} / anno",
+ "paywall.fiyat_ay": "{fiyat} al mese",
+ "paywall.fiyat_yil": "{fiyat} all'anno",
+ "paywall.deneme_gun": "Primi {n} giorni gratis. Al termine della prova vengono addebitati automaticamente {fiyat}; se annulli prima, non paghi nulla.",
+ "paywall.deneme_ay": "Primi {n} mesi gratis. Al termine della prova vengono addebitati automaticamente {fiyat}; se annulli prima, non paghi nulla.",
+ "profile.gizlilik": "Informativa sulla privacy"
 }

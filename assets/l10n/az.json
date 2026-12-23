@@ -357,7 +357,7 @@
  "ortak.satilik": "Satış",
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "Abunəliyi istənilən vaxt Google Play hesabınızdan ləğv edə bilərsiniz. Qiymət və yenilənmə şərtləri alış ekranında göstərilir.",
+ "paywall.abonelik_google_play_hesabinizdan_": "Abunəlik seçdiyiniz dövrün (aylıq və ya illik) sonunda avtomatik yenilənir və eyni məbləğ Google Play hesabınızdan tutulur. Yenilənməni dövr bitməmiş istənilən vaxt Google Play › Abunəliklər bölməsindən ləğv edə bilərsiniz; Pro ödədiyiniz dövrün sonunadək aktiv qalır.",
  "paywall.abonelik_urunleri_bulunamadi": "Abunə məhsulları tapılmadı.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Abunə məhsulları hazırda yüklənə bilmədi. Tətbiqin Google Play-dən quraşdırıldığını və internetə qoşulduğunuzu yoxlayın.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "Formaya köçür",
  "ilan.aktarildi": "{n} sahə dolduruldu. Saxlamazdan əvvəl yoxla.",
  "gelir.tahmini_bekleyen": "Təxmini gözlənilən",
- "gelir.tahmini_alt": "Komissiya daxil edilməyib, faizlə hesablanıb"
+ "gelir.tahmini_alt": "Komissiya daxil edilməyib, faizlə hesablanıb",
+ "paywall.plan_aylik": "Aylıq · {fiyat} / ay",
+ "paywall.plan_yillik": "İllik · {fiyat} / il",
+ "paywall.fiyat_ay": "ayda {fiyat}",
+ "paywall.fiyat_yil": "ildə {fiyat}",
+ "paywall.deneme_gun": "İlk {n} gün pulsuzdur. Sınaq bitdikdə {fiyat} avtomatik tutulur; bitməmiş ləğv etsəniz, ödəniş alınmır.",
+ "paywall.deneme_ay": "İlk {n} ay pulsuzdur. Sınaq bitdikdə {fiyat} avtomatik tutulur; bitməmiş ləğv etsəniz, ödəniş alınmır.",
+ "profile.gizlilik": "Məxfilik siyasəti"
 }

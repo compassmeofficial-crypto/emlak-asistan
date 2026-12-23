@@ -357,7 +357,7 @@
  "ortak.satilik": "À vendre",
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n} %",
- "paywall.abonelik_google_play_hesabinizdan_": "L'abonnement peut être résilié à tout moment depuis votre compte Google Play. Le prix et les conditions de renouvellement sont indiqués sur l'écran d'achat.",
+ "paywall.abonelik_google_play_hesabinizdan_": "L'abonnement se renouvelle automatiquement à la fin de chaque période (mensuelle ou annuelle) et le même montant est débité de votre compte Google Play. Vous pouvez annuler le renouvellement à tout moment avant la fin de la période dans Google Play › Abonnements ; Pro reste actif jusqu'à la fin de la période payée.",
  "paywall.abonelik_urunleri_bulunamadi": "Aucun produit d'abonnement trouvé.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Les produits d'abonnement n'ont pas pu être chargés pour le moment. Vérifiez que l'application a été installée via Google Play et que vous êtes connecté à Internet.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "Remplir le formulaire",
  "ilan.aktarildi": "{n} champs remplis. Vérifiez avant d’enregistrer.",
  "gelir.tahmini_bekleyen": "Estimé en attente",
- "gelir.tahmini_alt": "Commission non saisie, estimée au taux"
+ "gelir.tahmini_alt": "Commission non saisie, estimée au taux",
+ "paywall.plan_aylik": "Mensuel · {fiyat} / mois",
+ "paywall.plan_yillik": "Annuel · {fiyat} / an",
+ "paywall.fiyat_ay": "{fiyat} par mois",
+ "paywall.fiyat_yil": "{fiyat} par an",
+ "paywall.deneme_gun": "{n} premiers jours gratuits. À la fin de l'essai, {fiyat} sont prélevés automatiquement ; annulez avant la fin pour ne rien payer.",
+ "paywall.deneme_ay": "{n} premier(s) mois gratuit(s). À la fin de l'essai, {fiyat} sont prélevés automatiquement ; annulez avant la fin pour ne rien payer.",
+ "profile.gizlilik": "Politique de confidentialité"
 }

@@ -357,7 +357,7 @@
  "ortak.satilik": "Para venda",
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "A subscrição pode ser cancelada a qualquer momento na sua conta Google Play. O preço e as condições de renovação são mostrados no ecrã de compra.",
+ "paywall.abonelik_google_play_hesabinizdan_": "A assinatura é renovada automaticamente ao fim de cada período (mensal ou anual) e o mesmo valor é cobrado na sua conta Google Play. Você pode cancelar a renovação a qualquer momento antes do fim do período em Google Play › Assinaturas; o Pro continua ativo até o fim do período pago.",
  "paywall.abonelik_urunleri_bulunamadi": "Nenhum produto de subscrição encontrado.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Não foi possível carregar os produtos de subscrição neste momento. Verifique se a aplicação foi instalada a partir do Google Play e se está ligado à internet.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "Preencher o formulário",
  "ilan.aktarildi": "{n} campos preenchidos. Confira antes de salvar.",
  "gelir.tahmini_bekleyen": "Pendente estimado",
- "gelir.tahmini_alt": "Comissão não informada, estimada pela taxa"
+ "gelir.tahmini_alt": "Comissão não informada, estimada pela taxa",
+ "paywall.plan_aylik": "Mensal · {fiyat} / mês",
+ "paywall.plan_yillik": "Anual · {fiyat} / ano",
+ "paywall.fiyat_ay": "{fiyat} por mês",
+ "paywall.fiyat_yil": "{fiyat} por ano",
+ "paywall.deneme_gun": "Primeiros {n} dias grátis. Ao fim do teste, {fiyat} é cobrado automaticamente; cancele antes e nada será cobrado.",
+ "paywall.deneme_ay": "Primeiro(s) {n} mês(es) grátis. Ao fim do teste, {fiyat} é cobrado automaticamente; cancele antes e nada será cobrado.",
+ "profile.gizlilik": "Política de privacidade"
 }

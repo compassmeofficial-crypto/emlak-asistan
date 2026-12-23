@@ -357,7 +357,7 @@
  "ortak.satilik": "للبيع",
  "ortak.virgul": "، ",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "يمكن إلغاء الاشتراك في أي وقت من حسابك في Google Play. يظهر السعر وشروط التجديد في شاشة الشراء.",
+ "paywall.abonelik_google_play_hesabinizdan_": "يتجدد الاشتراك تلقائيًا في نهاية كل فترة (شهرية أو سنوية) ويُخصم المبلغ نفسه من حسابك في Google Play. يمكنك إلغاء التجديد في أي وقت قبل انتهاء الفترة من Google Play › الاشتراكات؛ ويبقى Pro مفعّلًا حتى نهاية الفترة المدفوعة.",
  "paywall.abonelik_urunleri_bulunamadi": "لم يتم العثور على منتجات اشتراك.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "تعذّر تحميل منتجات الاشتراك حاليًا. تأكد من أن التطبيق مثبّت من Google Play وأنك متصل بالإنترنت.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "تعبئة النموذج",
  "ilan.aktarildi": "تمت تعبئة {n} حقول. راجع قبل الحفظ.",
  "gelir.tahmini_bekleyen": "مُعلّق تقديري",
- "gelir.tahmini_alt": "لم تُدخل العمولة، محسوبة بالنسبة"
+ "gelir.tahmini_alt": "لم تُدخل العمولة، محسوبة بالنسبة",
+ "paywall.plan_aylik": "شهري · {fiyat} / شهر",
+ "paywall.plan_yillik": "سنوي · {fiyat} / سنة",
+ "paywall.fiyat_ay": "{fiyat} شهريًا",
+ "paywall.fiyat_yil": "{fiyat} سنويًا",
+ "paywall.deneme_gun": "أول {n} يومًا مجانًا. عند انتهاء التجربة يُخصم {fiyat} تلقائيًا؛ ألغِ قبل انتهائها ولن يُخصم شيء.",
+ "paywall.deneme_ay": "أول {n} شهر مجانًا. عند انتهاء التجربة يُخصم {fiyat} تلقائيًا؛ ألغِ قبل انتهائها ولن يُخصم شيء.",
+ "profile.gizlilik": "سياسة الخصوصية"
 }

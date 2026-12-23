@@ -357,7 +357,7 @@
  "ortak.satilik": "Zu verkaufen",
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n} %",
- "paywall.abonelik_google_play_hesabinizdan_": "Das Abonnement kann jederzeit in Ihrem Google-Play-Konto gekündigt werden. Preis und Verlängerungsbedingungen werden auf dem Kaufbildschirm angezeigt.",
+ "paywall.abonelik_google_play_hesabinizdan_": "Das Abo verlängert sich am Ende jedes Zeitraums (monatlich oder jährlich) automatisch und derselbe Betrag wird Ihrem Google-Play-Konto belastet. Sie können die Verlängerung jederzeit vor Ablauf unter Google Play › Abos kündigen; Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
  "paywall.abonelik_urunleri_bulunamadi": "Keine Abonnementprodukte gefunden.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Die Abonnementprodukte konnten derzeit nicht geladen werden. Stellen Sie sicher, dass die App über Google Play installiert wurde und Sie mit dem Internet verbunden sind.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "Ins Formular übernehmen",
  "ilan.aktarildi": "{n} Felder ausgefüllt. Vor dem Speichern prüfen.",
  "gelir.tahmini_bekleyen": "Geschätzt ausstehend",
- "gelir.tahmini_alt": "Keine Provision eingetragen, per Satz geschätzt"
+ "gelir.tahmini_alt": "Keine Provision eingetragen, per Satz geschätzt",
+ "paywall.plan_aylik": "Monatlich · {fiyat} / Monat",
+ "paywall.plan_yillik": "Jährlich · {fiyat} / Jahr",
+ "paywall.fiyat_ay": "{fiyat} pro Monat",
+ "paywall.fiyat_yil": "{fiyat} pro Jahr",
+ "paywall.deneme_gun": "Die ersten {n} Tage kostenlos. Nach dem Test werden automatisch {fiyat} berechnet; kündigen Sie vorher, entstehen keine Kosten.",
+ "paywall.deneme_ay": "Die ersten {n} Monat(e) kostenlos. Nach dem Test werden automatisch {fiyat} berechnet; kündigen Sie vorher, entstehen keine Kosten.",
+ "profile.gizlilik": "Datenschutzerklärung"
 }

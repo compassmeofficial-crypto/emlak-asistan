@@ -357,7 +357,7 @@
  "ortak.satilik": "売買",
  "ortak.virgul": "、",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "サブスクリプションは、Google Play アカウントからいつでも解約できます。価格と更新条件は購入画面に表示されます。",
+ "paywall.abonelik_google_play_hesabinizdan_": "サブスクリプションは各期間（月額または年額）の終了時に自動更新され、同じ金額がGoogle Playアカウントに請求されます。期間終了前ならいつでもGoogle Play › 定期購入から更新を解約できます。解約後も支払済み期間の終了まではProをご利用いただけます。",
  "paywall.abonelik_urunleri_bulunamadi": "サブスクリプション商品が見つかりません。",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "現在、サブスクリプション商品を読み込めませんでした。アプリが Google Play からインストールされていること、インターネットに接続していることをご確認ください。",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "フォームに入力",
  "ilan.aktarildi": "{n}項目を入力しました。保存前に確認してください。",
  "gelir.tahmini_bekleyen": "見込み（未確定）",
- "gelir.tahmini_alt": "手数料未入力・料率で概算"
+ "gelir.tahmini_alt": "手数料未入力・料率で概算",
+ "paywall.plan_aylik": "月額 · {fiyat} / 月",
+ "paywall.plan_yillik": "年額 · {fiyat} / 年",
+ "paywall.fiyat_ay": "月額{fiyat}",
+ "paywall.fiyat_yil": "年額{fiyat}",
+ "paywall.deneme_gun": "最初の{n}日間無料。無料期間終了後、{fiyat}が自動的に請求されます。終了前に解約すれば請求されません。",
+ "paywall.deneme_ay": "最初の{n}か月無料。無料期間終了後、{fiyat}が自動的に請求されます。終了前に解約すれば請求されません。",
+ "profile.gizlilik": "プライバシーポリシー"
 }

@@ -357,7 +357,7 @@
  "ortak.satilik": "Satılık",
  "ortak.virgul": ", ",
  "ortak.yuzde": "%{n}",
- "paywall.abonelik_google_play_hesabinizdan_": "Abonelik Google Play hesabınızdan istediğiniz zaman iptal edilebilir. Fiyat ve yenileme koşulları satın alma ekranında gösterilir.",
+ "paywall.abonelik_google_play_hesabinizdan_": "Abonelik, seçtiğiniz dönemin (aylık ya da yıllık) sonunda otomatik olarak yenilenir ve aynı ücret Google Play hesabınızdan tahsil edilir. Yenilemeyi dönem bitmeden Google Play › Abonelikler'den istediğiniz zaman iptal edebilirsiniz; iptal ederseniz Pro, ödediğiniz dönemin sonuna kadar açık kalır.",
  "paywall.abonelik_urunleri_bulunamadi": "Abonelik ürünleri bulunamadı.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Abonelik ürünleri şu an yüklenemedi. Uygulamanın Google Play üzerinden kurulduğundan ve internete bağlı olduğunuzdan emin olun.",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "Forma aktar",
  "ilan.aktarildi": "{n} alan dolduruldu. Kaydetmeden önce kontrol et.",
  "gelir.tahmini_bekleyen": "Tahmini bekleyen",
- "gelir.tahmini_alt": "Komisyon girilmedi, oranla hesaplandı"
+ "gelir.tahmini_alt": "Komisyon girilmedi, oranla hesaplandı",
+ "paywall.plan_aylik": "Aylık · {fiyat} / ay",
+ "paywall.plan_yillik": "Yıllık · {fiyat} / yıl",
+ "paywall.fiyat_ay": "ayda {fiyat}",
+ "paywall.fiyat_yil": "yılda {fiyat}",
+ "paywall.deneme_gun": "İlk {n} gün ücretsiz. Deneme bitince {fiyat} otomatik olarak tahsil edilir; deneme bitmeden iptal ederseniz ücret alınmaz.",
+ "paywall.deneme_ay": "İlk {n} ay ücretsiz. Deneme bitince {fiyat} otomatik olarak tahsil edilir; deneme bitmeden iptal ederseniz ücret alınmaz.",
+ "profile.gizlilik": "Gizlilik politikası"
 }

@@ -357,7 +357,7 @@
  "ortak.satilik": "बिक्री के लिए",
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n}%",
- "paywall.abonelik_google_play_hesabinizdan_": "आप अपनी सदस्यता कभी भी अपने Google Play खाते से रद्द कर सकते हैं। कीमत और नवीनीकरण की शर्तें खरीदारी पृष्ठ पर दिखाई जाती हैं।",
+ "paywall.abonelik_google_play_hesabinizdan_": "सदस्यता हर अवधि (मासिक या वार्षिक) के अंत में अपने-आप नवीनीकृत होती है और वही राशि आपके Google Play खाते से ली जाती है। अवधि समाप्त होने से पहले कभी भी Google Play › सदस्यताएँ में नवीनीकरण रद्द कर सकते हैं; Pro भुगतान की गई अवधि के अंत तक सक्रिय रहता है।",
  "paywall.abonelik_urunleri_bulunamadi": "सदस्यता उत्पाद नहीं मिले।",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "अभी सदस्यता उत्पाद लोड नहीं हो सके। जाँचें कि ऐप Google Play से इंस्टॉल है और इंटरनेट जुड़ा है।",
  "paywall.pro": "Pro",
@@ -1255,5 +1255,12 @@
  "ilan.forma_aktar": "फ़ॉर्म भरें",
  "ilan.aktarildi": "{n} फ़ील्ड भरे गए। सहेजने से पहले जाँचें।",
  "gelir.tahmini_bekleyen": "अनुमानित बकाया",
- "gelir.tahmini_alt": "कमीशन दर्ज नहीं, दर से अनुमानित"
+ "gelir.tahmini_alt": "कमीशन दर्ज नहीं, दर से अनुमानित",
+ "paywall.plan_aylik": "मासिक · {fiyat} / माह",
+ "paywall.plan_yillik": "वार्षिक · {fiyat} / वर्ष",
+ "paywall.fiyat_ay": "{fiyat} प्रति माह",
+ "paywall.fiyat_yil": "{fiyat} प्रति वर्ष",
+ "paywall.deneme_gun": "पहले {n} दिन मुफ़्त। ट्रायल खत्म होने पर {fiyat} अपने-आप लिया जाता है; पहले रद्द करें तो कोई शुल्क नहीं।",
+ "paywall.deneme_ay": "पहले {n} महीने मुफ़्त। ट्रायल खत्म होने पर {fiyat} अपने-आप लिया जाता है; पहले रद्द करें तो कोई शुल्क नहीं।",
+ "profile.gizlilik": "गोपनीयता नीति"
 }
