@@ -1682,5 +1682,7 @@
  "ag.yetki_komisyon": "Edit commission split",
  "ag.yetki_kira": "Rent tracking",
  "ag.yetki_yedek": "Back up / restore",
- "ag.yetki_gecmis": "See record history"
+ "ag.yetki_gecmis": "See record history",
+ "masaustu.farkli_kaydet": "Save as",
+ "masaustu.ilan_kopyalandi": "Listing text copied to the clipboard. Paste it into WhatsApp, email or a listing site."
 }

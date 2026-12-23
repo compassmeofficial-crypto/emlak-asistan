@@ -1682,5 +1682,7 @@
  "ag.yetki_komisyon": "编辑佣金分配",
  "ag.yetki_kira": "租金跟踪",
  "ag.yetki_yedek": "备份 / 恢复",
- "ag.yetki_gecmis": "查看记录历史"
+ "ag.yetki_gecmis": "查看记录历史",
+ "masaustu.farkli_kaydet": "另存为",
+ "masaustu.ilan_kopyalandi": "房源文案已复制，可粘贴到 WhatsApp、邮件或房源网站。"
 }

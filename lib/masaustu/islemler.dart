@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
@@ -45,7 +46,9 @@ class MulkIslem {
         imza: !s.isPro,
         yetkiNo: s.yetkiNo,
       );
-      await Share.share(t, subject: m.baslik);
+      // Windows'ta paylaş penceresi yerine panoya kopyalanır; WhatsApp Web, e-posta vb. yapıştırılır.
+      await Clipboard.setData(ClipboardData(text: t));
+      if (context.mounted) snack(context, L.t('masaustu.ilan_kopyalandi'));
     } catch (e) {
       if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
     }

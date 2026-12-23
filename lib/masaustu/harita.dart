@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
+import '../cevre.dart';
 import '../cevre_analizi.dart';
+import '../il_merkezleri.dart';
+import '../kfe_yukle.dart' show ilceYukle;
+import '../ilce_bul.dart';
 import '../foto.dart';
 import '../kesif.dart';
 import '../l10n.dart';
 import '../matching.dart';
 import '../models.dart';
+import '../screens/devlet_karti.dart';
+import '../screens/portfolio_screen.dart' show MulkFormScreen;
 import '../widgets.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
@@ -39,6 +46,10 @@ class _MHaritaState extends State<MHarita> {
   bool _cevre = true;
   String _filtre = 'tumu';
 
+  /// Haritada boş bir yere tıklanınca seçilen nokta (telefondaki bölge analizi gibi).
+  LatLng? _nokta;
+  IlceYeri? _yer;
+
   @override
   void initState() {
     super.initState();
@@ -64,7 +75,25 @@ class _MHaritaState extends State<MHarita> {
     }
   }
 
+  void _noktaSec(LatLng p) {
+    if (!_turkiye.contains(p)) {
+      snack(context, L.t('map.veri_yalnizca_turkiye_icindeki_nok'));
+      return;
+    }
+    setState(() {
+      _nokta = p;
+      _yer = null;
+    });
+    ilceYukle().then((v) {
+      if (!mounted || _nokta != p) return;
+      setState(() => _yer = v.bul(p.latitude, p.longitude));
+    }).catchError((Object _) {});
+  }
+
+  static final _turkiye = LatLngBounds(const LatLng(35.7, 25.6), const LatLng(42.3, 44.9));
+
   void _git(Mulk m) {
+    if (_nokta != null) setState(() => _nokta = null);
     MasaustuSecim.mulk.value = m.id;
     if (m.enlem != null && m.boylam != null) {
       _harita.move(LatLng(m.enlem!, m.boylam!), _harita.camera.zoom < 13 ? 14 : _harita.camera.zoom);
@@ -140,6 +169,7 @@ class _MHaritaState extends State<MHarita> {
                               initialZoom: konumlu.isEmpty ? 6 : 13,
                               minZoom: 5,
                               backgroundColor: const Color(0xFF0A1A30),
+                              onTap: (_, p) => _noktaSec(p),
                             ),
                             children: [
                               _uydu
@@ -157,7 +187,7 @@ class _MHaritaState extends State<MHarita> {
                                       maxNativeZoom: 19,
                                     ),
                                   ),
-                              if (_cevre && secili?.enlem != null)
+                              if (_cevre && _nokta == null && secili?.enlem != null)
                                 CircleLayer(
                                   circles: [
                                     CircleMarker(
@@ -178,8 +208,20 @@ class _MHaritaState extends State<MHarita> {
                                       width: 96,
                                       height: 32,
                                       child: Center(
-                                        child: _Pin(m: m, secili: m.id == secili?.id, onTap: () => _git(m)),
+                                        child: _Pin(
+                                          m: m,
+                                          secili: _nokta == null && m.id == secili?.id,
+                                          onTap: () => _git(m),
+                                        ),
                                       ),
+                                    ),
+                                  if (_nokta != null)
+                                    Marker(
+                                      point: _nokta!,
+                                      width: 40,
+                                      height: 40,
+                                      alignment: Alignment.topCenter,
+                                      child: const Icon(Icons.location_on, color: MR.altin, size: 40),
                                     ),
                                 ],
                               ),
@@ -297,7 +339,14 @@ class _MHaritaState extends State<MHarita> {
                   SizedBox(
                     width: 360,
                     child:
-                        secili == null
+                        _nokta != null
+                            ? _NoktaPaneli(
+                              key: ValueKey(_nokta),
+                              nokta: _nokta!,
+                              yer: _yer,
+                              onKapat: () => setState(() => _nokta = null),
+                            )
+                            : secili == null
                             ? Panel(child: Bosluk(L.t('masaustu.mulk_sec'), ikon: Icons.place_outlined))
                             : _SagSutun(key: ValueKey(secili.id), m: secili),
                   ),
@@ -594,4 +643,172 @@ class _SagSutunState extends State<_SagSutun> {
     'market': (Color(0xFF3B3324), Color(0xFFFDE68A)),
     'ulasim': (Color(0xFF2B2A5E), Color(0xFFC4B5FD)),
   };
+}
+
+/// Haritada seçilen noktanın bölge analizi: konum, TCMB fiyat tahmini, yakındaki emsaller ve
+/// portföy. Telefondaki haritanın masaüstü karşılığı.
+class _NoktaPaneli extends StatefulWidget {
+  const _NoktaPaneli({super.key, required this.nokta, required this.yer, required this.onKapat});
+  final LatLng nokta;
+  final IlceYeri? yer;
+  final VoidCallback onKapat;
+  @override
+  State<_NoktaPaneli> createState() => _NoktaPaneliState();
+}
+
+class _NoktaPaneliState extends State<_NoktaPaneli> {
+  String _tur = 'daire';
+  String _islem = 'satilik';
+  String? _ilSecim;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final p = widget.nokta;
+    final koord = '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}';
+    final il = _ilSecim ?? widget.yer?.il ?? enYakinIl(p.latitude, p.longitude);
+    final o = Cevre.analiz(lat: p.latitude, lon: p.longitude, tur: _tur, islem: _islem, m2: 0, pool: s.mulkler);
+    Widget secim(String deger, String etiket, String grup) {
+      final secili = (grup == 'tur' ? _tur : _islem) == deger;
+      return Padding(
+        padding: const EdgeInsets.only(right: 6, bottom: 6),
+        child: Cip(etiket, secili: secili, onTap: () => setState(() => grup == 'tur' ? _tur = deger : _islem = deger)),
+      );
+    }
+
+    return ListView(
+      children: [
+        Panel(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.location_on, color: MR.altin, size: 22),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      widget.yer?.metin ?? il,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: L.t('veri.kapat'),
+                    onPressed: widget.onKapat,
+                    icon: const Icon(Icons.close_rounded, color: MR.soluk, size: 20),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(child: SolukYazi(L.t('map.secilen_nokta', {'koord': koord}))),
+                  IconButton(
+                    tooltip: L.t('map.koordinati_kopyala'),
+                    icon: const Icon(Icons.copy_rounded, color: MR.soluk, size: 18),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: koord));
+                      if (context.mounted) snack(context, L.t('map.koordinat_kopyalandi'));
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                children: [
+                  secim('arsa', L.t('map.arsa'), 'tur'),
+                  secim('daire', L.t('map.daire'), 'tur'),
+                  secim('isyeri', L.t('map.isyeri'), 'tur'),
+                ],
+              ),
+              Wrap(
+                children: [
+                  secim('satilik', L.t('map.satilik'), 'islem'),
+                  secim('kiralik', L.t('map.kiralik'), 'islem'),
+                ],
+              ),
+              const SizedBox(height: 8),
+              AltinDugme(
+                L.t('portfolio.yeni_mulk'),
+                ikon: Icons.add_home_outlined,
+                onTap:
+                    () => masaustuAc(
+                      context,
+                      MulkFormScreen(
+                        mulk: Mulk(
+                          tur: _tur,
+                          islem: _islem,
+                          il: il,
+                          ilce: widget.yer?.ilce ?? '',
+                          enlem: p.latitude,
+                          boylam: p.longitude,
+                        ),
+                      ),
+                    ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        DevletKarti(
+          il: il,
+          otomatikIl: _ilSecim == null,
+          tur: _tur,
+          islem: _islem,
+          m2: 0,
+          onIl: (i) => setState(() => _ilSecim = i),
+        ),
+        const SizedBox(height: 12),
+        Panel(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (o.emsaller.isEmpty)
+                Text(
+                  L.t('map.bu_cevrede_kapanmis_koordinati_gir'),
+                  style: const TextStyle(fontSize: 12, color: MR.soluk, height: 1.35),
+                )
+              else ...[
+                Text(
+                  L.t('map.n_emsal_3km', {'n': o.emsaller.length}),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  L.t('map.ortanca_birim', {'tutar': tl(o.medyanBirim!)}),
+                  style: const TextStyle(color: MR.altin, fontWeight: FontWeight.w800, fontSize: 15),
+                ),
+                SolukYazi(L.t('map.aralik', {'min': tl(o.minBirim!), 'max': tl(o.maxBirim!)})),
+                if (o.azVeri) SolukYazi(L.t('map.az_veri_3_emsalin_alti'), renk: MR.kirmizi),
+              ],
+              if (o.aktifler.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                SolukYazi(L.t('map.yakindaki_aktif_portfoyun'), kalin: true),
+                for (final a in o.aktifler.take(6))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            a.mulk.baslik,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                          ),
+                        ),
+                        SolukYazi('${a.km.toStringAsFixed(1)} km · ${tl(a.mulk.fiyat)}'),
+                      ],
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

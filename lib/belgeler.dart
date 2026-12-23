@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'masaustu_kaydet.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -256,8 +257,9 @@ class _ImzaPenceresiState extends State<ImzaPenceresi> {
     return AlertDialog(
       title: Text(widget.baslik),
       content: SizedBox(
-        width: 320,
-        height: 180,
+        // Masaüstünde fareyle atılan imza için daha geniş alan.
+        width: MasaustuKaydet.gerekli ? 560 : 320,
+        height: MasaustuKaydet.gerekli ? 240 : 180,
         child: LayoutBuilder(builder: (context, k) {
           _boyut = k.biggest;
           return Container(
@@ -266,9 +268,15 @@ class _ImzaPenceresiState extends State<ImzaPenceresi> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.black26),
             ),
-            child: GestureDetector(
-              onPanStart: (d) => setState(() => _cizgiler.add([d.localPosition])),
-              onPanUpdate: (d) => setState(() => _cizgiler.last.add(d.localPosition)),
+            // Ham işaretçi olayları: fare, dokunmatik ekran ve kalem aynı şekilde çizer;
+            // üstteki pencere ya da sayfa hareketleri imzayı yutamaz.
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (d) => setState(() => _cizgiler.add([d.localPosition])),
+              onPointerMove: (d) {
+                if (_cizgiler.isEmpty || d.buttons == 0) return;
+                setState(() => _cizgiler.last.add(d.localPosition));
+              },
               child: CustomPaint(
                 painter: _ImzaRessami(_cizgiler, Colors.black),
                 child: _cizgiler.isEmpty

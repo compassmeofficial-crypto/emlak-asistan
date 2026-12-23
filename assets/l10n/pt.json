@@ -1682,5 +1682,7 @@
  "ag.yetki_komisyon": "Editar divisão de comissão",
  "ag.yetki_kira": "Controle de aluguéis",
  "ag.yetki_yedek": "Backup / restaurar",
- "ag.yetki_gecmis": "Ver histórico"
+ "ag.yetki_gecmis": "Ver histórico",
+ "masaustu.farkli_kaydet": "Salvar como",
+ "masaustu.ilan_kopyalandi": "Texto do anúncio copiado. Cole no WhatsApp, e-mail ou site de anúncios."
 }

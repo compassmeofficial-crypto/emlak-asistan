@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models.dart';
 import '../valuation.dart';
 import 'pdf_imza.dart';
+import '../masaustu_kaydet.dart';
 import '../cevre_analizi.dart';
 import '../deprem.dart';
 import '../doviz.dart';
@@ -246,6 +247,10 @@ class PdfService {
           ));
       return;
     }
+    if (MasaustuKaydet.gerekli) {
+      await L.pdfDisinda(() => MasaustuKaydet.kaydet(bytes, dosyaAdi));
+      return;
+    }
     final f = await pdfDosyasi(bytes, dosyaAdi);
     await L.pdfDisinda(() => Share.shareXFiles(
           [XFile(f.path, mimeType: 'application/pdf', name: dosyaAdi)],
@@ -262,6 +267,10 @@ class PdfService {
   }
 
   static Future<void> share(File file, {String? text}) async {
+    if (MasaustuKaydet.gerekli) {
+      await MasaustuKaydet.kaydet(await file.readAsBytes(), file.uri.pathSegments.last);
+      return;
+    }
     await Share.shareXFiles([XFile(file.path, mimeType: 'application/pdf')], text: text);
   }
 }

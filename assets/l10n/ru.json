@@ -1682,5 +1682,7 @@
  "ag.yetki_komisyon": "Изменять распределение комиссии",
  "ag.yetki_kira": "Учёт аренды",
  "ag.yetki_yedek": "Резервная копия / восстановление",
- "ag.yetki_gecmis": "Видеть историю записей"
+ "ag.yetki_gecmis": "Видеть историю записей",
+ "masaustu.farkli_kaydet": "Сохранить как",
+ "masaustu.ilan_kopyalandi": "Текст объявления скопирован. Вставьте его в WhatsApp, письмо или на сайт объявлений."
 }

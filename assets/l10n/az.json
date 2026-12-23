@@ -1682,5 +1682,7 @@
  "ag.yetki_komisyon": "Komissiya bölgüsünü redaktə et",
  "ag.yetki_kira": "Kirayə izləmə",
  "ag.yetki_yedek": "Ehtiyat nüsxə / bərpa",
- "ag.yetki_gecmis": "Qeyd tarixçəsini gör"
+ "ag.yetki_gecmis": "Qeyd tarixçəsini gör",
+ "masaustu.farkli_kaydet": "Fərqli saxla",
+ "masaustu.ilan_kopyalandi": "Elan mətni kopyalandı. WhatsApp, e-poçt və ya elan saytına yapışdıra bilərsiniz."
 }

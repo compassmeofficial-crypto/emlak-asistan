@@ -1682,5 +1682,7 @@
  "ag.yetki_komisyon": "Modifier le partage de commission",
  "ag.yetki_kira": "Suivi des loyers",
  "ag.yetki_yedek": "Sauvegarder / restaurer",
- "ag.yetki_gecmis": "Voir l’historique"
+ "ag.yetki_gecmis": "Voir l’historique",
+ "masaustu.farkli_kaydet": "Enregistrer sous",
+ "masaustu.ilan_kopyalandi": "Texte de l'annonce copié. Collez-le dans WhatsApp, un e-mail ou un site d'annonces."
 }

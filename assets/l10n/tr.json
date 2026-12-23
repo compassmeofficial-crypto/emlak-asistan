@@ -1682,5 +1682,7 @@
  "ag.yetki_komisyon": "Komisyon paylaşımını düzenle",
  "ag.yetki_kira": "Kira takibi",
  "ag.yetki_yedek": "Yedek al / geri yükle",
- "ag.yetki_gecmis": "Kayıt geçmişini gör"
+ "ag.yetki_gecmis": "Kayıt geçmişini gör",
+ "masaustu.farkli_kaydet": "Farklı kaydet",
+ "masaustu.ilan_kopyalandi": "İlan metni panoya kopyalandı. WhatsApp, e-posta ya da ilan sitesine yapıştırabilirsiniz."
 }

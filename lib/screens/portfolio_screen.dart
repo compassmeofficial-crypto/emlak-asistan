@@ -1025,7 +1025,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     final owner = s.musteriById(_m.sahipMusteriId);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.mulk == null ? L.t('portfolio.yeni_mulk') : L.t('portfolio.mulku_duzenle')),
+        title: Text(widget.mulk?.id == null ? L.t('portfolio.yeni_mulk') : L.t('portfolio.mulku_duzenle')),
         actions: [
           IconButton(
               tooltip: L.t('ilan.baslik'), icon: const Icon(Icons.content_paste_go_rounded), onPressed: _ilandanAktar),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'masaustu_kaydet.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -71,6 +72,12 @@ class DisaAktar {
     final musteri = File('${klasor.path}/CompassPro-musteriler.csv');
     await mulk.writeAsString(mulkCsv(s.mulkler, sahip), encoding: utf8);
     await musteri.writeAsString(musteriCsv(s.musteriler), encoding: utf8);
+    if (MasaustuKaydet.gerekli) {
+      // İki dosya: biri kaydedilip açılmadan önce diğeri de kaydedilir.
+      await MasaustuKaydet.kaydet(await mulk.readAsBytes(), 'CompassPro-portfoy.csv', ac: false);
+      await MasaustuKaydet.kaydet(await musteri.readAsBytes(), 'CompassPro-musteriler.csv', ac: false);
+      return;
+    }
     await Share.shareXFiles([
       XFile(mulk.path, mimeType: 'text/csv'),
       XFile(musteri.path, mimeType: 'text/csv'),

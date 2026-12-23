@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'masaustu_kaydet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
@@ -196,6 +197,10 @@ class PaylasimGorseli {
     String? metin,
   }) async {
     final b = await olustur(m, danisman: danisman, ofis: ofis, telefon: telefon, yetkiNo: yetkiNo, imza: imza);
+    if (MasaustuKaydet.gerekli) {
+      await MasaustuKaydet.kaydet(b, 'compass_pro_${m.id ?? 0}.png');
+      return;
+    }
     final dosya = File('${(await getTemporaryDirectory()).path}/compass_pro_${m.id ?? 0}.png');
     await dosya.writeAsBytes(b);
     await Share.shareXFiles([XFile(dosya.path, mimeType: 'image/png')], text: metin ?? m.baslik);

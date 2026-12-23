@@ -1682,5 +1682,7 @@
  "ag.yetki_komisyon": "Επιμερισμός προμήθειας",
  "ag.yetki_kira": "Παρακολούθηση ενοικίων",
  "ag.yetki_yedek": "Αντίγραφο / επαναφορά",
- "ag.yetki_gecmis": "Ιστορικό εγγραφών"
+ "ag.yetki_gecmis": "Ιστορικό εγγραφών",
+ "masaustu.farkli_kaydet": "Αποθήκευση ως",
+ "masaustu.ilan_kopyalandi": "Το κείμενο της αγγελίας αντιγράφηκε. Επικολλήστε το σε WhatsApp, email ή ιστότοπο αγγελιών."
 }

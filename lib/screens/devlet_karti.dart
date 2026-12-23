@@ -50,7 +50,8 @@ class DevletKarti extends StatelessWidget {
                     fontSize: 17,
                     color: Renk.lacivert)),
             const SizedBox(height: 8),
-            Row(children: [
+            // Dar panelde (masaüstü harita) taşmasın diye satır sığmazsa alta iner.
+            Wrap(crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 4, children: [
               Text(L.t('devlet.bolge'), style: TextStyle(color: Renk.soluk)),
               DropdownButton<String>(
                 value: v.iller.contains(il) ? il : null,
