@@ -13,12 +13,12 @@ String get kSlogan => L.t('acilis_ekrani.dogru_fiyat_dogru_karar');
 const String kImza = 'by Raina Kara';
 
 /// Açılış animasyonunun toplam süresi (tek yerden).
-const Duration kAcilisSuresi = Duration(milliseconds: 5800);
+const Duration kAcilisSuresi = Duration(milliseconds: 2500);
 
-/// Logo animasyonu 3,4 sn'lik zaman çizelgesine göre yazıldı; toplam süre imza için uzatıldı.
-final double _logoOlcek = kAcilisSuresi.inMilliseconds / 3400;
+/// Logo, imza ve parıltı aynı oranlarda kalır; toplam süre kısalınca hepsi birlikte hızlanır.
+const double _logoOlcek = 5800 / 3400;
 
-/// Açılışta ~5,8 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
+/// Açılışta ~2,5 sn'lik animasyon gösterir, sonra [child]'a yumuşakça geçer.
 /// Ekrana dokunmak animasyonu atlar.
 class AcilisKapisi extends StatefulWidget {
   const AcilisKapisi({super.key, required this.child, this.sure = kAcilisSuresi, this.onBitti});

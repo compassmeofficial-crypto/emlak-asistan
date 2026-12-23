@@ -35,9 +35,15 @@ class Tufe {
   }
 
   /// Uygulamadaki ve telefondaki kayıttan yenisini okur, sonra internetten günceller.
+  static DateTime? _sonIndirme;
+
   static Future<Tufe?> yukle() async {
     _son ??= coz(await rootBundle.loadString('assets/data/tufe.json'));
     if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return _son;
+    // Veri ayda bir değişir; ekran her açıldığında indirmeye gerek yok, 30 dakikada bir yeter.
+    final simdi = DateTime.now();
+    if (_sonIndirme != null && simdi.difference(_sonIndirme!) < const Duration(minutes: 30)) return _son;
+    _sonIndirme = simdi;
     File? f;
     try {
       f = File('${(await getApplicationSupportDirectory()).path}/tufe.json');
