@@ -128,9 +128,13 @@ class Gunluk {
     String? yazi;
     // Önce tam dokunulan yazı; yoksa dokunulan düğmenin/satırın içindeki ilk yazı.
     var bakilan = 0;
+    final ekran = WidgetsBinding.instance.platformDispatcher.views.first;
+    final ekranAlani = ekran.physicalSize.width * ekran.physicalSize.height / (ekran.devicePixelRatio * ekran.devicePixelRatio);
     for (final h in sonuc.path) {
       final t = h.target;
       if (t is! RenderObject) continue;
+      // Harita, liste gibi büyük alanların içindeki rastgele bir yazıyı (ör. harita atfı) dokunulan şey sanma.
+      if (t is RenderBox && t.hasSize && t.size.width * t.size.height > ekranAlani * 0.2) break;
       yazi = _yaziBul(t);
       if (yazi != null || ++bakilan >= 8) break;
     }
