@@ -33,6 +33,8 @@ import 'masaustu/ag/ag_kapi.dart';
 /// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
 const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
 
+final _gozcu = GunlukGozcu();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Gunluk.baslat();
@@ -186,6 +188,7 @@ class EmlakApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         title: L.t('main.compass_pro'),
         debugShowCheckedModeBanner: false,
+        navigatorObservers: [_gozcu],
         // Dil değişince tüm ekranlar yeni metinlerle yeniden kurulsun diye anahtar dile bağlıdır.
         builder: (c, child) => TemaKoprusu(
             builder: (_) => KeyedSubtree(key: ValueKey(L.kod), child: altGuvenli(c, child))),

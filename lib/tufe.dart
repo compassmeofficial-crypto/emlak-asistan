@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'gunluk.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
@@ -46,8 +47,10 @@ class Tufe {
       }
     } catch (_) {}
     final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+    final sw = Stopwatch()..start();
     try {
       final yanit = await (await istemci.getUrl(Uri.parse(adres))).close().timeout(const Duration(seconds: 8));
+      Gunluk.ag('GET', adres, sw, durum: yanit.statusCode);
       if (yanit.statusCode == 200) {
         final metin = await yanit.transform(utf8.decoder).join();
         final y = coz(metin);
@@ -56,7 +59,8 @@ class Tufe {
           await f?.writeAsString(metin);
         }
       }
-    } catch (_) {
+    } catch (e) {
+      Gunluk.ag('GET', adres, sw, hata: e);
     } finally {
       istemci.close(force: true);
     }

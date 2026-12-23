@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'gunluk.dart';
 import 'l10n.dart';
 import 'kira.dart';
 import 'models.dart';
@@ -225,6 +226,7 @@ class Bildirimler {
     List<Kira> kiralar = const [],
   }) async {
     if (!desteklenir) return;
+    Gunluk.yaz('BİLDİRİM yeniden kuruluyor: ${randevular.length} randevu, ${hatirlaticilar.length} hatırlatıcı, ${kiralar.length} kira');
     try {
       await baslat();
       if (!_hazir) return;

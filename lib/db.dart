@@ -1,6 +1,8 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import 'gunluk.dart';
+
 /// Masaüstü ofis ağı için kayıt değişikliklerini izleyen kanca. Telefonda hiç kurulmaz (null).
 abstract class DbKanca {
   /// Yeni kaydın numarası (ofiste çakışmasın diye); null ise SQLite kendisi verir.
@@ -59,8 +61,9 @@ CREATE TABLE kira(
 
   static Future<Db> open({String? path}) async {
     final dbPath = path ?? p.join(await getDatabasesPath(), 'emlak.db');
-    final d = await openDatabase(
+    final d = await Gunluk.vtFabrikasi(databaseFactory).openDatabase(
       dbPath,
+      options: OpenDatabaseOptions(
       version: 11,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -163,6 +166,7 @@ CREATE TABLE degerleme(
         await db.execute(kiraTablosu);
         await db.execute('CREATE TABLE ayar(anahtar TEXT PRIMARY KEY, deger TEXT)');
       },
+      ),
     );
     return Db._(d, dbPath);
   }

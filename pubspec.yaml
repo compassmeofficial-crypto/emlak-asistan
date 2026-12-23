@@ -38,6 +38,8 @@ dependencies:
   gal: '>=2.1.0 <3.0.0'
   # Windows'ta telefon eşleştirme karekodunu çizmek için (pdf paketiyle zaten geliyor).
   barcode: any
+  # Gizli günlük ekranı için veritabanı komutlarını yazan sarmalayıcı; zaten dolaylı olarak geliyor.
+  sqflite_common: any
 
 dev_dependencies:
   flutter_test:

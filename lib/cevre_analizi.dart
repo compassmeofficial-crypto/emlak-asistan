@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'gunluk.dart';
 import 'package:flutter/material.dart';
 
 import 'l10n.dart';
@@ -80,17 +81,20 @@ class CevreAnalizi {
     if (m.id == null || e == null || b == null) return null;
     for (final adres in adresler) {
       final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+      final sw = Stopwatch()..start();
       try {
         final istek = await istemci.postUrl(Uri.parse(adres));
         istek.headers.contentType = ContentType('application', 'x-www-form-urlencoded', charset: 'utf-8');
         istek.headers.set(HttpHeaders.userAgentHeader, 'CompassPro (Android)');
         istek.write('data=${Uri.encodeQueryComponent(sorgu(e, b))}');
         final yanit = await istek.close().timeout(const Duration(seconds: 30));
+        Gunluk.ag('POST', adres, sw, durum: yanit.statusCode);
         if (yanit.statusCode != 200) continue;
         final sonuc = coz(await yanit.transform(utf8.decoder).join(), e, b);
         _onbellek[m.id!] = ('$e,$b', sonuc);
         return sonuc;
-      } catch (_) {
+      } catch (e) {
+        Gunluk.ag('POST', adres, sw, hata: e);
         // Sıradaki sunucu denenir.
       } finally {
         istemci.close(force: true);
