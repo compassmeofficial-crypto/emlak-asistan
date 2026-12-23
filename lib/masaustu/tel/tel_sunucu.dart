@@ -27,6 +27,9 @@ class TelSunucu extends ChangeNotifier {
   /// Yetkisiz eşleşme denemesi olunca dolar; masaüstü kabuğu kilit ekranını açar.
   final kilit = ValueNotifier<DateTime?>(null);
 
+  /// Süren eşleşme isteği: telefon bilgileri iki tarafta da gösterilir, iki taraf da onaylar.
+  final talep = ValueNotifier<EslesmeTalebi?>(null);
+
   /// Son eşitlemenin özeti (gelen, giden); kısa bildirim için.
   final bildirim = ValueNotifier<(int, int)?>(null);
 
@@ -151,9 +154,48 @@ class TelSunucu extends ChangeNotifier {
       if (!await _yetkili(r)) return;
       final cihaz = (r.headers.value('x-tel-cihaz') ?? '').trim();
       if (cihaz.isEmpty) return await _yaz(r, 400);
+      if (yol == '/tel/tanis' && r.method == 'POST') {
+        // 1. adım: telefon kendini tanıtır; bilgisayar penceresi açılır, telefona bilgisayarın
+        // bilgileri döner.
+        final j = await _govde(r);
+        talep.value?.bitir('iptal');
+        final t = EslesmeTalebi(
+          id: TelEsitleyici.yeniUuid(),
+          cihaz: cihaz,
+          kisi: '${j['kisi'] ?? ''}',
+          ofis: '${j['ofis'] ?? ''}',
+          telefon: '${j['telefon'] ?? ''}',
+          ip: r.connectionInfo?.remoteAddress.address ?? '',
+          yetki: _s!.yetkiNo.trim(),
+        );
+        talep.value = t;
+        return await _yaz(r, 200, {
+          'talep': t.id,
+          'ad': ad,
+          'kisi': _s!.adSoyad,
+          'ofis': _s!.ofis,
+          'yetki': EslesmeTalebi.son4(_s!.yetkiNo),
+        });
+      }
       if (yol == '/tel/esle' && r.method == 'POST') {
-        await _govde(r);
+        // 2. adım: telefonda "Eşleştir"e basıldı; bilgisayardaki onay beklenir (en fazla 90 sn).
+        final j = await _govde(r);
+        final t = talep.value;
+        if (t == null || t.id != j['talep'] || t.cihaz != cihaz) return await _yaz(r, 409, {'hata': 'talep'});
+        t.telefonOnayladi();
+        final karar = await t.karar.future.timeout(const Duration(seconds: 90), onTimeout: () => false);
+        if (!karar) {
+          t.bitir(t.durum.value == 'reddedildi' ? 'reddedildi' : 'iptal');
+          return await _yaz(r, 409, {'hata': t.durum.value});
+        }
+        t.bitir('eslesti');
         return await _yaz(r, 200, {'ad': ad});
+      }
+      if (yol == '/tel/iptal' && r.method == 'POST') {
+        final j = await _govde(r);
+        final t = talep.value;
+        if (t != null && t.id == j['talep']) t.bitir('iptal');
+        return await _yaz(r, 200);
       }
       if (yol == '/tel/esitle' && r.method == 'POST') {
         final j = await _govde(r);
@@ -226,5 +268,48 @@ class TelSunucu extends ChangeNotifier {
       'degisimler': [for (final d in gonder) d.toJson()],
       'eksik': eksik,
     };
+  }
+}
+
+/// Bir telefonun eşleşme isteği. Durum: bekliyor → (pc_onay | tel_onay) → eslesti | reddedildi | iptal.
+class EslesmeTalebi {
+  EslesmeTalebi({
+    required this.id,
+    required this.cihaz,
+    required this.kisi,
+    required this.ofis,
+    required this.telefon,
+    required this.ip,
+    required String yetki,
+  }) : yetki4 = son4(yetki);
+
+  final String id, cihaz, kisi, ofis, telefon, ip, yetki4;
+  final durum = ValueNotifier<String>('bekliyor');
+  final karar = Completer<bool>();
+
+  static String son4(String yetki) {
+    final t = yetki.trim();
+    return t.length <= 4 ? t : '••••${t.substring(t.length - 4)}';
+  }
+
+  bool get bitti => const ['eslesti', 'reddedildi', 'iptal'].contains(durum.value);
+
+  void telefonOnayladi() {
+    if (bitti) return;
+    durum.value = karar.isCompleted ? durum.value : 'tel_onay';
+  }
+
+  /// Bilgisayardaki düğmeler.
+  void bilgisayarKarari(bool evet) {
+    if (bitti || karar.isCompleted) return;
+    if (!evet) durum.value = 'reddedildi';
+    if (evet && durum.value == 'bekliyor') durum.value = 'pc_onay';
+    karar.complete(evet);
+  }
+
+  void bitir(String son) {
+    if (bitti) return;
+    if (!karar.isCompleted) karar.complete(false);
+    durum.value = son;
   }
 }

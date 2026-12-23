@@ -82,6 +82,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     _motor.baglam = () => mounted ? context : null;
     // Ofis ağında yetkisiz ya da iptal edilen kayıt işlemleri kullanıcıya kısa uyarıyla gösterilir.
     TelSunucu.ornek.kilit.addListener(_kilitle);
+    TelSunucu.ornek.talep.addListener(_talepGeldi);
     _motor.mesajAc = (k) {
       acikKonusma.value = k;
       sec(MS.mesajlar);
@@ -99,6 +100,13 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   }
 
   OverlayEntry? _kilit;
+
+  /// Telefon eşleşmek isteyince telefonun bilgileriyle onay penceresi açılır.
+  void _talepGeldi() {
+    final t = TelSunucu.ornek.talep.value;
+    if (t == null || t.bitti || !mounted) return;
+    showDialog<void>(context: context, barrierDismissible: false, builder: (_) => TelEslesmePenceresi(talep: t));
+  }
 
   /// Yetkisiz telefon eşleşmek isterse program kilitlenir; açık pencereler ve yarım işler kaybolmaz.
   void _kilitle() {
@@ -147,6 +155,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   @override
   void dispose() {
     TelSunucu.ornek.kilit.removeListener(_kilitle);
+    TelSunucu.ornek.talep.removeListener(_talepGeldi);
     HardwareKeyboard.instance.removeHandler(_tus);
     _bosta?.cancel();
     _motor.mesajAc = null;

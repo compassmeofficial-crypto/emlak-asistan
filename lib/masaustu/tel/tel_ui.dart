@@ -282,3 +282,100 @@ class _TelKilitEkraniState extends State<TelKilitEkrani> {
     );
   }
 }
+
+/// Bilgisayardaki eşleşme penceresi: telefonun bilgileri, "Eşleştir / Vazgeç".
+class TelEslesmePenceresi extends StatefulWidget {
+  const TelEslesmePenceresi({super.key, required this.talep});
+  final EslesmeTalebi talep;
+  @override
+  State<TelEslesmePenceresi> createState() => _TelEslesmePenceresiState();
+}
+
+class _TelEslesmePenceresiState extends State<TelEslesmePenceresi> {
+  @override
+  void initState() {
+    super.initState();
+    widget.talep.durum.addListener(_degisti);
+  }
+
+  @override
+  void dispose() {
+    widget.talep.durum.removeListener(_degisti);
+    super.dispose();
+  }
+
+  void _degisti() {
+    if (!mounted) return;
+    setState(() {});
+    if (widget.talep.bitti) {
+      Timer(const Duration(seconds: 3), () {
+        if (mounted) Navigator.of(context).pop();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.talep;
+    final d = t.durum.value;
+    Widget satir(String etiket, String deger) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 110, child: Text(etiket, style: const TextStyle(color: MR.soluk, fontSize: 13))),
+          Expanded(child: Text(deger.isEmpty ? '—' : deger, style: const TextStyle(color: Colors.white, fontSize: 13.5))),
+        ],
+      ),
+    );
+    final (renk, metin) = switch (d) {
+      'eslesti' => (MR.yesil, L.t('tel.eslesti_ok')),
+      'reddedildi' => (MR.kirmizi, L.t('tel.reddettiniz')),
+      'iptal' => (MR.kirmizi, L.t('tel.tel_vazgecti')),
+      'pc_onay' => (MR.altin, L.t('tel.tel_onay_bekleniyor')),
+      'tel_onay' => (MR.altin, L.t('tel.tel_onayladi')),
+      _ => (MR.altin, L.t('tel.iki_taraf_onay')),
+    };
+    final bekliyor = d == 'bekliyor' || d == 'tel_onay';
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Icon(Icons.phone_android_rounded, color: MR.altin),
+          const SizedBox(width: 10),
+          Expanded(child: Text(L.t('tel.tel_eslestiriliyor'))),
+        ],
+      ),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            satir(L.t('tel.l_kisi'), t.kisi),
+            satir(L.t('tel.l_ofis'), t.ofis),
+            satir(L.t('tel.l_telefon'), t.telefon),
+            satir(L.t('tel.l_yetki'), L.t('tel.yetki_eslesiyor', {'no': t.yetki4})),
+            satir(L.t('tel.l_ag'), t.ip),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: renk.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: renk.withValues(alpha: 0.5)),
+              ),
+              child: Text(metin, style: TextStyle(color: renk, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        if (bekliyor) ...[
+          TextButton(onPressed: () => t.bilgisayarKarari(false), child: Text(L.t('tel.vazgec'))),
+          FilledButton(onPressed: () => t.bilgisayarKarari(true), child: Text(L.t('tel.eslestir_dugme'))),
+        ] else if (t.bitti)
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(L.t('veri.kapat'))),
+      ],
+    );
+  }
+}
