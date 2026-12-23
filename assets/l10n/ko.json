@@ -1684,5 +1684,6 @@
  "ag.yetki_yedek": "백업 / 복원",
  "ag.yetki_gecmis": "기록 내역 보기",
  "masaustu.farkli_kaydet": "다른 이름으로 저장",
- "masaustu.ilan_kopyalandi": "매물 문구가 복사되었습니다. WhatsApp, 이메일 또는 매물 사이트에 붙여넣으세요."
+ "masaustu.ilan_kopyalandi": "매물 문구가 복사되었습니다. WhatsApp, 이메일 또는 매물 사이트에 붙여넣으세요.",
+ "tel.qr_buyut": "클릭하여 확대"
 }

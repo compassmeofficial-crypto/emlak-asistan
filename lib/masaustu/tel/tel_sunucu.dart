@@ -80,11 +80,21 @@ class TelSunucu extends ChangeNotifier {
   static Future<List<String>> _adresler() async {
     try {
       final l = await NetworkInterface.list(type: InternetAddressType.IPv4);
-      return [
+      // Yalnızca yerel ağ adresleri, en fazla 3 tane: sanal bağdaştırıcılar (VPN, Hyper-V) ve
+      // otomatik adresler (169.254) karekodu büyütüp okunmaz hale getiriyordu.
+      bool ozel(String a) {
+        if (a.startsWith('192.168.') || a.startsWith('10.')) return true;
+        final p = a.split('.');
+        final b = p.length == 4 ? int.tryParse(p[1]) ?? 0 : 0;
+        return a.startsWith('172.') && b >= 16 && b <= 31;
+      }
+      final hepsi = [
         for (final i in l)
           for (final a in i.addresses)
-            if (!a.isLoopback) a.address,
+            if (!a.isLoopback && !a.address.startsWith('169.254.')) a.address,
       ];
+      final yerel = hepsi.where(ozel).toList()..sort((x, y) => (y.startsWith('192.168.') ? 1 : 0) - (x.startsWith('192.168.') ? 1 : 0));
+      return (yerel.isNotEmpty ? yerel : hepsi).take(3).toList();
     } catch (_) {
       return const [];
     }

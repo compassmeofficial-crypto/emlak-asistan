@@ -1684,5 +1684,6 @@
  "ag.yetki_yedek": "Back up / restore",
  "ag.yetki_gecmis": "See record history",
  "masaustu.farkli_kaydet": "Save as",
- "masaustu.ilan_kopyalandi": "Listing text copied to the clipboard. Paste it into WhatsApp, email or a listing site."
+ "masaustu.ilan_kopyalandi": "Listing text copied to the clipboard. Paste it into WhatsApp, email or a listing site.",
+ "tel.qr_buyut": "Click to enlarge"
 }

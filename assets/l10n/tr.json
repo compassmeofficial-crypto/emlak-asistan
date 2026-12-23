@@ -1684,5 +1684,6 @@
  "ag.yetki_yedek": "Yedek al / geri yükle",
  "ag.yetki_gecmis": "Kayıt geçmişini gör",
  "masaustu.farkli_kaydet": "Farklı kaydet",
- "masaustu.ilan_kopyalandi": "İlan metni panoya kopyalandı. WhatsApp, e-posta ya da ilan sitesine yapıştırabilirsiniz."
+ "masaustu.ilan_kopyalandi": "İlan metni panoya kopyalandı. WhatsApp, e-posta ya da ilan sitesine yapıştırabilirsiniz.",
+ "tel.qr_buyut": "Büyütmek için tıklayın"
 }

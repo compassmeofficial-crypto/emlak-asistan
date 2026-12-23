@@ -1684,5 +1684,6 @@
  "ag.yetki_yedek": "Backup / ripristino",
  "ag.yetki_gecmis": "Vedere lo storico",
  "masaustu.farkli_kaydet": "Salva con nome",
- "masaustu.ilan_kopyalandi": "Testo dell'annuncio copiato. Incollalo su WhatsApp, e-mail o un portale."
+ "masaustu.ilan_kopyalandi": "Testo dell'annuncio copiato. Incollalo su WhatsApp, e-mail o un portale.",
+ "tel.qr_buyut": "Clicca per ingrandire"
 }

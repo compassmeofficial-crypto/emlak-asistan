@@ -1684,5 +1684,6 @@
  "ag.yetki_yedek": "बैकअप / पुनर्स्थापना",
  "ag.yetki_gecmis": "रिकॉर्ड इतिहास देखें",
  "masaustu.farkli_kaydet": "इस रूप में सहेजें",
- "masaustu.ilan_kopyalandi": "विज्ञापन टेक्स्ट कॉपी हुआ। इसे WhatsApp, ईमेल या लिस्टिंग साइट में पेस्ट करें।"
+ "masaustu.ilan_kopyalandi": "विज्ञापन टेक्स्ट कॉपी हुआ। इसे WhatsApp, ईमेल या लिस्टिंग साइट में पेस्ट करें।",
+ "tel.qr_buyut": "बड़ा करने के लिए क्लिक करें"
 }

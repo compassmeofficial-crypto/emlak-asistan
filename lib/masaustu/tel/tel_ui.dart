@@ -21,7 +21,8 @@ class Karekod extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: boyut,
     height: boyut,
-    padding: const EdgeInsets.all(5),
+    // Okunabilmesi için kodun çevresinde beyaz boşluk (sessiz bölge) gerekir.
+    padding: EdgeInsets.all(boyut * 0.07),
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
     child: CustomPaint(painter: _KarekodBoya(veri)),
   );
@@ -72,7 +73,10 @@ class TelKarekodKarti extends StatelessWidget {
                   ),
                 ],
               )
-              : Row(
+              : InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _buyukGoster(context, t),
+                child: Row(
                 children: [
                   Karekod(t.karekod),
                   const SizedBox(width: 12),
@@ -89,6 +93,11 @@ class TelKarekodKarti extends StatelessWidget {
                         Text(
                           L.t('tel.qr_alt'),
                           style: const TextStyle(color: MR.ikincil, fontSize: 11.5, height: 1.35),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          L.t('tel.qr_buyut'),
+                          style: const TextStyle(color: MR.altin, fontSize: 11, fontWeight: FontWeight.w700),
                         ),
                         if (saat != null) ...[
                           const SizedBox(height: 4),
@@ -114,6 +123,27 @@ class TelKarekodKarti extends StatelessWidget {
                   ),
                 ],
               ),
+              ),
+    );
+  }
+
+  /// Menüdeki küçük kod telefonla zor okunur; tıklayınca büyük hâli açılır.
+  static void _buyukGoster(BuildContext context, TelSunucu t) {
+    showDialog<void>(
+      context: context,
+      builder:
+          (c) => AlertDialog(
+            title: Text(L.t('tel.qr_baslik'), textAlign: TextAlign.center),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Karekod(t.karekod, boyut: 340),
+                const SizedBox(height: 14),
+                SizedBox(width: 340, child: Text(L.t('tel.qr_alt'), textAlign: TextAlign.center)),
+              ],
+            ),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(L.t('veri.kapat')))],
+          ),
     );
   }
 }
