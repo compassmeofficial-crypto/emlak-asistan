@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'gunluk.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier, kIsWeb, visibleForTesting;
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:intl/intl.dart';
@@ -113,13 +114,16 @@ class Doviz {
   /// kimlik başlığı eklenir.
   static Future<String?> _getir(String adres) async {
     final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+    final sw = Stopwatch()..start();
     try {
       final istek = await istemci.getUrl(Uri.parse(adres));
       istek.headers.set(HttpHeaders.userAgentHeader, 'Mozilla/5.0 (Linux; Android) CompassPro');
       final yanit = await istek.close().timeout(const Duration(seconds: 8));
+      Gunluk.ag('GET', adres, sw, durum: yanit.statusCode);
       if (yanit.statusCode != 200) return null;
       return await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 8));
-    } catch (_) {
+    } catch (e) {
+      Gunluk.ag('GET', adres, sw, hata: e);
       return null;
     } finally {
       istemci.close(force: true);

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'gunluk.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
@@ -63,8 +64,10 @@ Future<KfeGuncelleme> kfeGuncelle() async {
   if (kIsWeb) return const KfeGuncelleme(basarili: false, yeniVeri: false, son: null);
   final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
   try {
+    final sw = Stopwatch()..start();
     final istek = await istemci.getUrl(Uri.parse(kfeAdresi));
     final yanit = await istek.close().timeout(const Duration(seconds: 15));
+    Gunluk.ag('GET', kfeAdresi, sw, durum: yanit.statusCode);
     if (yanit.statusCode != 200) throw HttpException('${yanit.statusCode}');
     final metin = await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 20));
     final yeni = KfeVeri.coz(metin);

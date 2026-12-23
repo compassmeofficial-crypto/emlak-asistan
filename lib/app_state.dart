@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
 import 'db.dart';
+import 'gunluk.dart';
 import 'foto.dart';
 import 'kira.dart';
 import 'emsal_bank.dart';
@@ -14,6 +15,12 @@ import 'valuation.dart';
 
 /// Uygulamanın tek durum nesnesi: yerel veritabanı + bellek önbelleği.
 class AppState extends ChangeNotifier {
+  @override
+  void notifyListeners() {
+    Gunluk.cagiran('AppState');
+    super.notifyListeners();
+  }
+
   AppState(this.db);
 
   final Db db;

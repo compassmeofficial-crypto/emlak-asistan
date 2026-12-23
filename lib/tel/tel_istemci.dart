@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 import '../app_state.dart';
 import '../foto.dart';
+import '../gunluk.dart';
 import 'tel_esitleyici.dart';
 
 /// Telefon tarafı: bilgisayardaki karekodu taratınca o bilgisayarla eşleşir, sonra aynı
@@ -68,6 +69,7 @@ class TelIstemci extends ChangeNotifier {
     Duration sure = const Duration(seconds: 20),
   }) async {
     final c = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    final sw = Stopwatch()..start();
     try {
       final r = await c.openUrl(yontem, Uri.parse('http://$adres$yol')).timeout(sure);
       (basliklar ?? _basliklar).forEach(r.headers.set);
@@ -79,8 +81,10 @@ class TelIstemci extends ChangeNotifier {
         final x = jsonDecode(metin);
         if (x is Map) j = Map<String, dynamic>.from(x);
       } catch (_) {}
+      Gunluk.ag(yontem, 'http://$adres$yol', sw, durum: y.statusCode);
       return (y.statusCode, j);
-    } catch (_) {
+    } catch (e) {
+      Gunluk.ag(yontem, 'http://$adres$yol', sw, hata: e);
       return (0, <String, dynamic>{});
     } finally {
       c.close(force: true);
@@ -245,6 +249,7 @@ class TelIstemci extends ChangeNotifier {
       return _bitis?.future;
     }
     _calisiyor = true;
+    Gunluk.yaz('EŞİTLEME başladı');
     final bitis = _bitis = Completer<void>();
     try {
       do {
@@ -350,7 +355,9 @@ class TelIstemci extends ChangeNotifier {
       r.contentLength = await f.length();
       await r.addStream(f.openRead());
       await (await r.close()).drain<void>();
-    } catch (_) {
+      Gunluk.yaz('AĞ PUT medya $ad gönderildi');
+    } catch (e) {
+      Gunluk.yaz('AĞ PUT medya $ad HATA $e');
     } finally {
       c.close(force: true);
     }
@@ -369,7 +376,9 @@ class TelIstemci extends ChangeNotifier {
       }
       await y.pipe(gecici.openWrite());
       await gecici.rename(f.path);
-    } catch (_) {
+      Gunluk.yaz('AĞ GET medya $ad indirildi');
+    } catch (e) {
+      Gunluk.yaz('AĞ GET medya $ad HATA $e');
       if (await gecici.exists()) await gecici.delete();
     } finally {
       c.close(force: true);

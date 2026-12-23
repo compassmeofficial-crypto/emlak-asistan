@@ -1,3 +1,4 @@
+import '../gunluk.dart';
 import '../l10n.dart';
 import 'dart:async';
 
@@ -75,6 +76,7 @@ class BillingService extends ChangeNotifier {
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
+      Gunluk.yaz('SATIN ALMA ${p.productID}: ${p.status.name}${p.error != null ? ' HATA ${p.error!.message}' : ''}');
       if (p.status == PurchaseStatus.purchased ||
           p.status == PurchaseStatus.restored) {
         if (p.productID == monthlyId || p.productID == yearlyId) {

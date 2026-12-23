@@ -1,8 +1,12 @@
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:sqflite_common/sqflite_logger.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 
 import 'l10n.dart';
 import 'main.dart' show kSurum;
@@ -13,7 +17,7 @@ import 'widgets.dart';
 /// Uygulama açıldığından beri olanların kaydı (yalnızca bellekte, telefondan dışarı çıkmaz).
 /// Profil'de sürüm yazısına 7 kez dokununca açılan gizli ekranda görünür ve kopyalanır.
 class Gunluk {
-  static const _enCok = 3000;
+  static const _enCok = 5000;
   static final _satirlar = ListQueue<String>();
   static DateTime _acilis = DateTime.now();
 
@@ -25,6 +29,87 @@ class Gunluk {
       _satirlar.removeFirst();
     }
   }
+
+  /// Ağ isteği: yöntem, adres, süre, durum kodu ya da hata.
+  static void ag(String yontem, String adres, Stopwatch sw, {int? durum, Object? hata}) {
+    final ne = hata != null ? 'HATA $hata' : '$durum';
+    yaz('AĞ $yontem $adres → $ne (${sw.elapsedMilliseconds} ms)');
+  }
+
+  static String _kisalt(String m, [int n = 160]) {
+    final t = m.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return t.length > n ? '${t.substring(0, n)}…' : t;
+  }
+
+  /// Veritabanı fabrikasını sarar: her SQL komutu, süresi ve satır sayısı yazılır.
+  /// Kişisel bilgi taşıyabileceği için komutun değerleri ve sonuçları yazılmaz.
+  static DatabaseFactory vtFabrikasi(DatabaseFactory f) => SqfliteDatabaseFactoryLogger(
+        f,
+        options: SqfliteLoggerOptions(
+          type: SqfliteDatabaseFactoryLoggerType.all,
+          log: (e) {
+            final ms = e.sw?.elapsedMilliseconds;
+            final sure = ms == null ? '' : ' ($ms ms)';
+            final hata = e.error == null ? '' : ' HATA ${e.error}';
+            if (e is SqfliteLoggerSqlEvent) {
+              final r = e.result;
+              final adet = r is List ? ' → ${r.length} satır' : (r is int ? ' → $r' : '');
+              yaz('VT ${_kisalt(e.sql)}$adet$sure$hata');
+            } else if (e is SqfliteLoggerBatchEvent) {
+              yaz('VT toplu işlem: ${e.operations.length} komut$sure$hata');
+            } else if (e is SqfliteLoggerDatabaseOpenEvent) {
+              yaz('VT açıldı$sure$hata');
+            } else if (e is SqfliteLoggerDatabaseCloseEvent) {
+              yaz('VT kapandı$sure$hata');
+            } else if (e.error != null) {
+              yaz('VT$hata');
+            }
+          },
+        ),
+      );
+
+  /// Durumu değiştiren AppState fonksiyonunun adını yazar.
+  static void cagiran(String sinif) {
+    final satirlar = StackTrace.current.toString().split('\n');
+    // 0: cagiran, 1: notifyListeners, 2: asıl fonksiyon.
+    if (satirlar.length < 3) return;
+    final m = RegExp(r'^#\d+\s+(\S+)').firstMatch(satirlar[2]);
+    yaz('DURUM ${m?.group(1) ?? sinif}');
+  }
+
+  static Offset? _basilan;
+
+  /// Dokunulan yerdeki yazıyı bulur (düğme, sekme, satır).
+  static void _dokunma(PointerEvent e) {
+    if (e is PointerDownEvent) {
+      _basilan = e.position;
+      return;
+    }
+    if (e is! PointerUpEvent || _basilan == null) return;
+    final kaydirma = (e.position - _basilan!).distance > 18;
+    _basilan = null;
+    if (kaydirma) {
+      yaz('KAYDIRMA');
+      return;
+    }
+    final sonuc = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(sonuc, e.position, e.viewId);
+    String? yazi;
+    for (final h in sonuc.path) {
+      final t = h.target;
+      if (t is RenderParagraph) {
+        final m = t.text.toPlainText().trim();
+        // Simge yazı tipindeki karakterleri (ikonlar) atla.
+        if (m.isNotEmpty && !m.runes.every((r) => r >= 0xE000 && r <= 0xF8FF)) {
+          yazi = m;
+          break;
+        }
+      }
+    }
+    yaz('DOKUNMA ${yazi != null ? '"${_kisalt(yazi, 60)}"' : '(${e.position.dx.round()},${e.position.dy.round()})'}');
+  }
+
+  static AppLifecycleListener? _yasam;
 
   /// Hataları ve debugPrint çıktısını yakalamaya başlar; main() içinde ilk iş çağrılır.
   static void baslat() {
@@ -40,6 +125,8 @@ class Gunluk {
       yaz('HATA ${d.exceptionAsString()}\n${d.stack ?? ''}'.trimRight());
       eskiHata?.call(d);
     };
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_dokunma);
+    _yasam = AppLifecycleListener(onStateChange: (d) => yaz('UYGULAMA ${d.name}'));
     final eskiPlatform = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = (e, st) {
       yaz('HATA $e\n$st'.trimRight());
@@ -61,6 +148,43 @@ class Gunluk {
     }
     return b.toString();
   }
+}
+
+/// Açılan ve kapanan ekranları yazar.
+class GunlukGozcu extends NavigatorObserver {
+  static final _ekranAdi = RegExp(r'(Screen|Ekrani|Ekran|Sayfasi|Sayfalari|Penceresi|Paywall|Formu|Detay)\$');
+
+  static String _ad(Route<dynamic>? r) {
+    if (r == null) return '-';
+    if (r is PopupRoute) return 'açılır pencere (${r.runtimeType})';
+    String? bulunan;
+    void ara(Element e, int derinlik) {
+      if (bulunan != null || derinlik > 60) return;
+      final ad = e.widget.runtimeType.toString();
+      if (_ekranAdi.hasMatch(ad)) {
+        bulunan = ad;
+        return;
+      }
+      e.visitChildElements((c) => ara(c, derinlik + 1));
+    }
+
+    final c = r is ModalRoute ? r.subtreeContext : null;
+    if (c is Element) ara(c, 0);
+    return bulunan ?? r.settings.name ?? r.runtimeType.toString();
+  }
+
+  void _yaz(String ne, Route<dynamic>? r) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => Gunluk.yaz('EKRAN $ne ${_ad(r)}'));
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _yaz('açıldı', route);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => Gunluk.yaz('EKRAN kapandı → ${_ad(previousRoute)}');
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _yaz('değişti', newRoute);
 }
 
 class GunlukEkrani extends StatefulWidget {

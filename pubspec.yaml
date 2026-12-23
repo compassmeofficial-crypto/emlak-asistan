@@ -36,6 +36,8 @@ dependencies:
   mobile_scanner: 7.4.4
   # Eşitleme parmak izi (sha256) için; zaten dolaylı olarak geliyor.
   crypto: any
+  # Gizli günlük ekranı için veritabanı komutlarını yazan sarmalayıcı; zaten dolaylı olarak geliyor.
+  sqflite_common: any
   # Eşleşmede bilgisayarda telefonun marka/modeli gösterilir.
   device_info_plus: ^12.4.0
 
