@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -27,6 +28,24 @@ class Gunluk {
     while (_satirlar.length > _enCok) {
       _satirlar.removeFirst();
     }
+  }
+
+  /// Açılış zaman çizelgesi: uygulama koda girdiğinden beri geçen süreyle yazar.
+  static void acilis(String ne) => yaz('AÇILIŞ +${DateTime.now().difference(_acilis).inMilliseconds} ms: $ne');
+
+  /// Simgeye dokunuştan (Android sürecin başlamasından) Dart koduna kadar geçen süre.
+  static void _surecYasi() {
+    if (kIsWeb) return;
+    try {
+      if (!Platform.isAndroid && !Platform.isLinux) return;
+      final stat = File('/proc/self/stat').readAsStringSync();
+      // ')' sonrasındaki ilk alan 3. alandır; sürecin başlama zamanı 22. alan (saat tıkı, saniyede 100).
+      final alanlar = stat.substring(stat.lastIndexOf(')') + 2).split(' ');
+      final baslangic = int.parse(alanlar[19]);
+      final acik = double.parse(File('/proc/uptime').readAsStringSync().split(' ').first);
+      final ms = ((acik - baslangic / 100) * 1000).round();
+      yaz('AÇILIŞ simgeye dokunuştan koda kadar $ms ms geçti (Android süreci başlattı, Flutter motoru yüklendi)');
+    } catch (_) {}
   }
 
   /// Ağ isteği: yöntem, adres, süre, durum kodu ya da hata.
@@ -114,6 +133,8 @@ class Gunluk {
   static void baslat() {
     _acilis = DateTime.now();
     yaz('Uygulama açıldı · sürüm $kSurum · ${defaultTargetPlatform.name}');
+    _surecYasi();
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) => acilis('ilk kare ekrana çizildi'));
     final eskiPrint = debugPrint;
     debugPrint = (String? m, {int? wrapWidth}) {
       if (m != null) yaz(m);

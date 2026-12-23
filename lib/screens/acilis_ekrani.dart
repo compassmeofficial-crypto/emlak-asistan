@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../gunluk.dart';
+
 /// Uygulama adı; tek yerden değişsin diye burada.
 const String kUygulamaAdi = 'Compass Pro';
 String get kSlogan => L.t('acilis_ekrani.dogru_fiyat_dogru_karar');
@@ -51,11 +53,13 @@ class _AcilisKapisiState extends State<AcilisKapisi> with SingleTickerProviderSt
     super.didChangeDependencies();
     if (_basladi) return;
     _basladi = true;
+    Gunluk.acilis('animasyon başladı (süresi ${widget.sure.inMilliseconds} ms)');
     _c.forward();
   }
 
   void _bitir() {
     if (!mounted || _bitti) return;
+    Gunluk.acilis(_c.isCompleted ? 'animasyon bitti' : 'animasyon dokunarak geçildi');
     setState(() => _bitti = true);
     widget.onBitti?.call();
   }
