@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "جفت شد ✓ نخستین همگام‌سازی آغاز شد.",
  "tel.reddettiniz": "جفت شدن را رد کردید.",
  "tel.tel_vazgecti": "جفت شدن لغو شد.",
- "tel.pc_reddetti": "جفت شدن در رایانه رد شد یا به‌موقع تأیید نشد."
+ "tel.pc_reddetti": "جفت شدن در رایانه رد شد یا به‌موقع تأیید نشد.",
+ "gunluk.baslik": "گزارش",
+ "gunluk.kopyala": "کپی",
+ "gunluk.kopyalandi": "گزارش کپی شد",
+ "gunluk.yenile": "تازه‌سازی"
 }

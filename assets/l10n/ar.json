@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "تم الإقران ✓ بدأت أول مزامنة.",
  "tel.reddettiniz": "رفضت الإقران.",
  "tel.tel_vazgecti": "تم إلغاء الإقران.",
- "tel.pc_reddetti": "رُفض الإقران أو لم يُؤكَّد في الوقت المحدد على الحاسوب."
+ "tel.pc_reddetti": "رُفض الإقران أو لم يُؤكَّد في الوقت المحدد على الحاسوب.",
+ "gunluk.baslik": "السجل",
+ "gunluk.kopyala": "نسخ",
+ "gunluk.kopyalandi": "تم نسخ السجل",
+ "gunluk.yenile": "تحديث"
 }

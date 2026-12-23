@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "ペアリング完了 ✓ 最初の同期を開始しました。",
  "tel.reddettiniz": "ペアリングを拒否しました。",
  "tel.tel_vazgecti": "ペアリングはキャンセルされました。",
- "tel.pc_reddetti": "パソコンでペアリングが拒否されたか、時間内に確認されませんでした。"
+ "tel.pc_reddetti": "パソコンでペアリングが拒否されたか、時間内に確認されませんでした。",
+ "gunluk.baslik": "ログ",
+ "gunluk.kopyala": "コピー",
+ "gunluk.kopyalandi": "ログをコピーしました",
+ "gunluk.yenile": "更新"
 }

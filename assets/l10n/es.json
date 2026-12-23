@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "Vinculado ✓ Comenzó la primera sincronización.",
  "tel.reddettiniz": "Rechazaste la vinculación.",
  "tel.tel_vazgecti": "Vinculación cancelada.",
- "tel.pc_reddetti": "La vinculación se rechazó o no se confirmó a tiempo en el ordenador."
+ "tel.pc_reddetti": "La vinculación se rechazó o no se confirmó a tiempo en el ordenador.",
+ "gunluk.baslik": "Registro",
+ "gunluk.kopyala": "Copiar",
+ "gunluk.kopyalandi": "Registro copiado",
+ "gunluk.yenile": "Actualizar"
 }

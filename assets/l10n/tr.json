@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "Eşleşti ✓ İlk eşitleme başladı.",
  "tel.reddettiniz": "Eşleşmeyi reddettiniz.",
  "tel.tel_vazgecti": "Eşleşme iptal edildi.",
- "tel.pc_reddetti": "Bilgisayarda eşleşme reddedildi ya da zamanında onaylanmadı."
+ "tel.pc_reddetti": "Bilgisayarda eşleşme reddedildi ya da zamanında onaylanmadı.",
+ "gunluk.baslik": "Günlük",
+ "gunluk.kopyala": "Kopyala",
+ "gunluk.kopyalandi": "Günlük kopyalandı",
+ "gunluk.yenile": "Yenile"
 }

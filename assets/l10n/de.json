@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "Gekoppelt ✓ Erste Synchronisierung läuft.",
  "tel.reddettiniz": "Sie haben die Kopplung abgelehnt.",
  "tel.tel_vazgecti": "Kopplung abgebrochen.",
- "tel.pc_reddetti": "Die Kopplung wurde am Computer abgelehnt oder nicht rechtzeitig bestätigt."
+ "tel.pc_reddetti": "Die Kopplung wurde am Computer abgelehnt oder nicht rechtzeitig bestätigt.",
+ "gunluk.baslik": "Protokoll",
+ "gunluk.kopyala": "Kopieren",
+ "gunluk.kopyalandi": "Protokoll kopiert",
+ "gunluk.yenile": "Aktualisieren"
 }

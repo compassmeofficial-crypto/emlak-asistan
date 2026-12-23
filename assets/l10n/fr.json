@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "Associé ✓ Première synchronisation lancée.",
  "tel.reddettiniz": "Vous avez refusé l'association.",
  "tel.tel_vazgecti": "Association annulée.",
- "tel.pc_reddetti": "L'association a été refusée ou non confirmée à temps sur l'ordinateur."
+ "tel.pc_reddetti": "L'association a été refusée ou non confirmée à temps sur l'ordinateur.",
+ "gunluk.baslik": "Journal",
+ "gunluk.kopyala": "Copier",
+ "gunluk.kopyalandi": "Journal copié",
+ "gunluk.yenile": "Actualiser"
 }

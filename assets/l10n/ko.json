@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "페어링 완료 ✓ 첫 동기화를 시작했습니다.",
  "tel.reddettiniz": "페어링을 거부했습니다.",
  "tel.tel_vazgecti": "페어링이 취소되었습니다.",
- "tel.pc_reddetti": "컴퓨터에서 페어링이 거부되었거나 제시간에 확인되지 않았습니다."
+ "tel.pc_reddetti": "컴퓨터에서 페어링이 거부되었거나 제시간에 확인되지 않았습니다.",
+ "gunluk.baslik": "로그",
+ "gunluk.kopyala": "복사",
+ "gunluk.kopyalandi": "로그를 복사했어요",
+ "gunluk.yenile": "새로고침"
 }

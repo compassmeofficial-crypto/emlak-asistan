@@ -1280,5 +1280,9 @@
  "tel.eslesti_ok": "Sparowano ✓ Rozpoczęto pierwszą synchronizację.",
  "tel.reddettiniz": "Odrzucono parowanie.",
  "tel.tel_vazgecti": "Parowanie anulowane.",
- "tel.pc_reddetti": "Parowanie odrzucono lub nie potwierdzono na czas w komputerze."
+ "tel.pc_reddetti": "Parowanie odrzucono lub nie potwierdzono na czas w komputerze.",
+ "gunluk.baslik": "Dziennik",
+ "gunluk.kopyala": "Kopiuj",
+ "gunluk.kopyalandi": "Skopiowano dziennik",
+ "gunluk.yenile": "Odśwież"
 }

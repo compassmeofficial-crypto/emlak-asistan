@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'filigran.dart';
+import 'gunluk.dart';
 import 'kitap_cevirici.dart';
 import 'bildirim.dart';
 import 'kfe_yukle.dart';
@@ -33,6 +34,7 @@ const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  Gunluk.baslat();
   await L.baslat();
   await TemaModu.baslat();
   await Bildirimler.baslat();
@@ -54,7 +56,11 @@ class _BaslatState extends State<_Baslat> {
 
   Future<T> _sureli<T>(String ad, Future<T> is_) {
     _adim.value = ad;
-    return is_.timeout(const Duration(seconds: 20),
+    Gunluk.yaz('Açılış adımı: $ad');
+    return is_.catchError((Object e, StackTrace st) {
+      Gunluk.yaz('HATA ($ad) $e\n$st');
+      throw e;
+    }).timeout(const Duration(seconds: 20),
         onTimeout: () => throw StateError(L.t('main.adim_bitmedi', {'ad': ad})));
   }
 
