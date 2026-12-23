@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
@@ -120,46 +121,108 @@ class TelIstemci extends ChangeNotifier {
     return bulunan;
   }
 
-  /// Karekodla eşleşir. Dönen: null (tamam) | 'gecersiz' | 'ulasilamadi' | 'yetkisiz' | 'yetki_yok'.
-  Future<String?> eslestir(String karekod) async {
+  /// Süren eşleşme: 1. adımda bilgisayardan gelen bilgiler, 2. adım onayı için saklanır.
+  ({String adres, String anahtar, List<String> adresler, String talep, String karekodAd})? _bekleyen;
+
+  /// Telefonun marka, model ve Android sürümü (bilgisayarda gösterilir).
+  static Future<String> telefonAdi() async {
+    try {
+      if (Platform.isAndroid) {
+        final a = await DeviceInfoPlugin().androidInfo;
+        final marka = a.manufacturer.isEmpty ? '' : '${a.manufacturer[0].toUpperCase()}${a.manufacturer.substring(1)} ';
+        return '$marka${a.model} · Android ${a.version.release}';
+      }
+      if (Platform.isIOS) {
+        final i = await DeviceInfoPlugin().iosInfo;
+        return '${i.utsname.machine} · iOS ${i.systemVersion}';
+      }
+    } catch (_) {}
+    return Platform.operatingSystem;
+  }
+
+  /// 1. adım: karekoddaki bilgisayara bağlanır ve kendini tanıtır. Bilgisayarda onay penceresi
+  /// açılır. Dönen: (hata, bilgisayar bilgileri). Hata: 'gecersiz' | 'ulasilamadi' | 'yetkisiz' | 'yetki_yok'.
+  Future<(String?, Map<String, String>?)> tanis(String karekod) async {
     final s = _s;
-    if (s == null) return 'ulasilamadi';
+    if (s == null) return ('ulasilamadi', null);
     final u = Uri.tryParse(karekod.trim());
-    if (u == null || u.scheme != TelSabit.sema || u.host != 'eslestir') return 'gecersiz';
+    if (u == null || u.scheme != TelSabit.sema || u.host != 'eslestir') return ('gecersiz', null);
     final anahtar = u.queryParameters['k'] ?? '';
-    if (anahtar.length < 16) return 'gecersiz';
-    if (s.yetkiNo.trim().isEmpty) return 'yetki_yok';
+    if (anahtar.length < 16) return ('gecersiz', null);
+    if (s.yetkiNo.trim().isEmpty) return ('yetki_yok', null);
     final port = u.queryParameters['p'] ?? '${TelSabit.port}';
     final adresler = [
       for (final a in (u.queryParameters['a'] ?? '').split(','))
         if (a.isNotEmpty) '$a:$port',
     ];
     final adres = await _bul(anahtar, adresler);
-    if (adres == null) return 'ulasilamadi';
+    if (adres == null) return ('ulasilamadi', null);
     if ((s.ayar['tel_cihaz'] ?? '').isEmpty) await s.setAyar('tel_cihaz', TelEsitleyici.yeniUuid());
     final r = await _istek(
       adres,
       'POST',
-      '/tel/esle',
-      json: const {},
+      '/tel/tanis',
+      json: {'kisi': s.adSoyad, 'ofis': s.ofis, 'telefon': await telefonAdi()},
       basliklar: {..._basliklar, 'x-tel-anahtar': anahtar},
     );
     if (r.$1 == 403) {
       durum = 'yetkisiz';
       notifyListeners();
-      return 'yetkisiz';
+      return ('yetkisiz', null);
     }
+    if (r.$1 != 200 || r.$2['talep'] is! String) return ('ulasilamadi', null);
+    _bekleyen = (
+      adres: adres,
+      anahtar: anahtar,
+      adresler: adresler,
+      talep: r.$2['talep'] as String,
+      karekodAd: u.queryParameters['c'] ?? '',
+    );
+    return (
+      null,
+      {
+        'ad': '${r.$2['ad'] ?? u.queryParameters['c'] ?? ''}',
+        'kisi': '${r.$2['kisi'] ?? ''}',
+        'ofis': '${r.$2['ofis'] ?? ''}',
+        'yetki': '${r.$2['yetki'] ?? ''}',
+        'ag': adres.split(':').first,
+      },
+    );
+  }
+
+  /// 2. adım: telefonda "Eşleştir"e basıldı; bilgisayarın da onaylaması beklenir.
+  /// Dönen: null (eşleşti) | 'reddedildi' | 'ulasilamadi'.
+  Future<String?> onayla() async {
+    final s = _s, b = _bekleyen;
+    if (s == null || b == null) return 'ulasilamadi';
+    final r = await _istek(
+      b.adres,
+      'POST',
+      '/tel/esle',
+      json: {'talep': b.talep},
+      basliklar: {..._basliklar, 'x-tel-anahtar': b.anahtar},
+    );
+    _bekleyen = null;
+    if (r.$1 == 409) return 'reddedildi';
     if (r.$1 != 200) return 'ulasilamadi';
     // Başka bir bilgisayardan bu bilgisayara geçiliyorsa eski anlaşma özetleri unutulur.
-    if ((s.ayar['tel_pc_anahtar'] ?? '') != anahtar) await _e!.unut(_cihaz);
-    await s.setAyar('tel_pc_anahtar', anahtar);
-    await s.setAyar('tel_pc_ad', (r.$2['ad'] as String?) ?? u.queryParameters['c'] ?? '');
-    await s.setAyar('tel_pc_adres', adres);
-    await s.setAyar('tel_pc_adresler', adresler.join(','));
+    if ((s.ayar['tel_pc_anahtar'] ?? '') != b.anahtar) await _e!.unut(_cihaz);
+    await s.setAyar('tel_pc_anahtar', b.anahtar);
+    await s.setAyar('tel_pc_ad', (r.$2['ad'] as String?) ?? b.karekodAd);
+    await s.setAyar('tel_pc_adres', b.adres);
+    await s.setAyar('tel_pc_adresler', b.adresler.join(','));
     durum = 'bagli';
     notifyListeners();
     unawaited(esitle());
     return null;
+  }
+
+  /// Telefonda "Vazgeç": bilgisayardaki pencere de kapanır.
+  Future<void> vazgec() async {
+    final b = _bekleyen;
+    _bekleyen = null;
+    if (b == null) return;
+    await _istek(b.adres, 'POST', '/tel/iptal', json: {'talep': b.talep}, basliklar: {..._basliklar, 'x-tel-anahtar': b.anahtar});
   }
 
   Future<void> kaldir() async {

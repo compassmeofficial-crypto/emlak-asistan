@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
@@ -16,8 +18,12 @@ class EslestirEkrani extends StatefulWidget {
 }
 
 class _EslestirEkraniState extends State<EslestirEkrani> {
-  String? _sonuc; // null | yetkisiz | ulasilamadi | gecersiz | yetki_yok
+  String? _sonuc; // null | yetkisiz | ulasilamadi | gecersiz | yetki_yok | reddedildi
   bool _bekliyor = false;
+
+  /// Karekod okununca bilgisayardan gelen bilgiler; kullanıcı onaylayana kadar gösterilir.
+  Map<String, String>? _pc;
+  bool _pcBekleniyor = false;
 
   Future<void> _tarat() async {
     final kod = await Navigator.of(
@@ -28,12 +34,36 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
       _bekliyor = true;
       _sonuc = null;
     });
-    final r = await TelIstemci.ornek.eslestir(kod);
+    final (hata, pc) = await TelIstemci.ornek.tanis(kod);
     if (!mounted) return;
     setState(() {
       _bekliyor = false;
+      _sonuc = hata;
+      _pc = pc;
+    });
+  }
+
+  Future<void> _onayla() async {
+    setState(() => _pcBekleniyor = true);
+    final r = await TelIstemci.ornek.onayla();
+    if (!mounted) return;
+    setState(() {
+      _pcBekleniyor = false;
+      _pc = null;
       _sonuc = r;
     });
+    if (r == null) snack(context, L.t('tel.eslesti_ok'));
+  }
+
+  Future<void> _vazgec() async {
+    setState(() => _pc = null);
+    await TelIstemci.ornek.vazgec();
+  }
+
+  @override
+  void dispose() {
+    if (_pc != null && !_pcBekleniyor) unawaited(TelIstemci.ornek.vazgec());
+    super.dispose();
   }
 
   @override
@@ -57,7 +87,60 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (_bekliyor) ...[
+          if (_pc != null) ...[
+            Kart(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Icon(Icons.desktop_windows_outlined, size: 40, color: Renk.lacivertOrta),
+                  const SizedBox(height: 6),
+                  Text(
+                    L.t('tel.pc_eslestiriliyor'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const Divider(height: 24),
+                  for (final (k, v) in [
+                    ('tel.l_bilgisayar', _pc!['ad']!),
+                    ('tel.l_kisi', _pc!['kisi']!),
+                    ('tel.l_ofis', _pc!['ofis']!),
+                    ('tel.l_yetki', L.t('tel.yetki_eslesiyor', {'no': _pc!['yetki']!})),
+                    ('tel.l_ag', _pc!['ag']!),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(width: 104, child: Text(L.t(k), style: TextStyle(color: Renk.soluk))),
+                          Expanded(
+                            child: Text(v.isEmpty ? '—' : v, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _pcBekleniyor ? L.t('tel.pc_onay_bekleniyor') : L.t('tel.iki_taraf_onay'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Renk.soluk, height: 1.4),
+                  ),
+                  if (_pcBekleniyor) ...[
+                    const SizedBox(height: 12),
+                    const Center(child: CircularProgressIndicator()),
+                  ],
+                ],
+              ),
+            ),
+            if (!_pcBekleniyor)
+              Row(
+                children: [
+                  Expanded(child: OutlinedButton(onPressed: _vazgec, child: Text(L.t('tel.vazgec')))),
+                  const SizedBox(width: 10),
+                  Expanded(child: FilledButton(onPressed: _onayla, child: Text(L.t('tel.eslestir_dugme')))),
+                ],
+              ),
+          ] else if (_bekliyor) ...[
             const SizedBox(height: 40),
             const Center(child: CircularProgressIndicator()),
             const SizedBox(height: 12),
@@ -65,13 +148,17 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
           ] else if (_sonuc == 'yetkisiz' || (t.durum == 'yetkisiz' && _sonuc == null)) ...[
             uyari(Icons.block_rounded, L.t('tel.yetkisiz'), L.t('tel.yetkisiz_metin')),
             FilledButton(onPressed: () => setState(() => _sonuc = 'tamam'), child: Text(L.t('tel.tamam'))),
-          ] else if (_sonuc == 'ulasilamadi' || _sonuc == 'gecersiz' || _sonuc == 'yetki_yok') ...[
+          ] else if (_sonuc == 'ulasilamadi' ||
+              _sonuc == 'gecersiz' ||
+              _sonuc == 'yetki_yok' ||
+              _sonuc == 'reddedildi') ...[
             uyari(
               Icons.wifi_off_rounded,
               L.t('tel.olmadi'),
               L.t(switch (_sonuc) {
                 'gecersiz' => 'tel.gecersiz',
                 'yetki_yok' => 'tel.yetki_gir',
+                'reddedildi' => 'tel.pc_reddetti',
                 _ => 'tel.ulasilamadi',
               }),
             ),
