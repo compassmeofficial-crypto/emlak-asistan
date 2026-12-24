@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "В этом районе нет завершённых сделок-аналогов с координатами. Официальные данные выше — оценочное среднее по провинции; по мере ввода ваших собственных продаж заполнится и анализ аналогов по району.",
  "map.daire": "Квартира",
  "map.eslesen_il_veya_ilce_bulunamadi": "Подходящая провинция или район не найдены.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "Анализ карты",
  "map.harita_gorunumu": "Вид карты",
  "map.haritada_bir_noktaya_dokun_cevresi": "Коснитесь точки на карте. Здесь я покажу сделки, которые вы закрыли в радиусе 3 км, и ваш портфель.",

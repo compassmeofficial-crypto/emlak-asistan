@@ -41,6 +41,11 @@ class _MapScreenState extends State<MapScreen> {
   String? _ilSecim;
   IlceYeri? _konum; // dokunulan noktanın ilçe/il bilgisi
   bool _uydu = false;
+  int _uyduHata = 0;
+
+  // ArcGIS anahtarı derlemede GitHub Secret'tan gelir (--dart-define).
+  // Boşsa uydu düğmesi gizlenir.
+  static const _arcgisAnahtar = String.fromEnvironment('ARCGIS_API_KEY');
 
   @override
   void dispose() {
@@ -83,11 +88,17 @@ class _MapScreenState extends State<MapScreen> {
       appBar: AppBar(
         title: Text(L.t('map.harita_analizi')),
         actions: [
-          IconButton(
-            tooltip: _uydu ? L.t('map.harita_gorunumu') : L.t('map.uydu_gorunumu'),
-            icon: Icon(_uydu ? Icons.map_outlined : Icons.satellite_alt_outlined),
-            onPressed: () => setState(() => _uydu = !_uydu),
-          ),
+          if (_arcgisAnahtar.isNotEmpty)
+            IconButton(
+              tooltip:
+                  _uydu ? L.t('map.harita_gorunumu') : L.t('map.uydu_gorunumu'),
+              icon: Icon(
+                  _uydu ? Icons.map_outlined : Icons.satellite_alt_outlined),
+              onPressed: () => setState(() {
+                _uydu = !_uydu;
+                _uyduHata = 0;
+              }),
+            ),
         ],
       ),
       body: Column(
@@ -124,11 +135,15 @@ class _MapScreenState extends State<MapScreen> {
               ),
               children: [
                 TileLayer(
-                  // Uydu: Esri World Imagery. Yayına almadan önce Esri kullanım
-                  // koşulları (ticari kullanım/anahtar) kontrol edilmelidir.
+                  // Uydu: ArcGIS Location Platform (World Imagery, anahtarlı).
                   urlTemplate: _uydu
-                      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                      ? 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=$_arcgisAnahtar'
                       : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  // Anahtar geçersiz/süresi dolmuşsa normal haritaya dön.
+                  errorTileCallback: (_, __, ___) {
+                    if (!_uydu || ++_uyduHata < 5 || !mounted) return;
+                    setState(() => _uydu = false);
+                  },
                   userAgentPackageName: 'com.compasspro.app',
                   maxNativeZoom: _uydu ? 18 : 19,
                 ),

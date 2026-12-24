@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "Di area ini tidak ada pembanding transaksi selesai yang berkoordinat. Data resmi di atas adalah perkiraan rata-rata provinsi; seiring Anda memasukkan penjualan sendiri, analisis pembanding per area juga akan terisi.",
  "map.daire": "Apartemen",
  "map.eslesen_il_veya_ilce_bulunamadi": "Tidak ada provinsi atau kecamatan yang cocok.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "Analisis peta",
  "map.harita_gorunumu": "Tampilan peta",
  "map.haritada_bir_noktaya_dokun_cevresi": "Sentuh sebuah titik di peta. Di sini saya akan menampilkan transaksi yang Anda selesaikan dalam radius 3 km dan portofolio Anda.",

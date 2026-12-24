@@ -70,7 +70,7 @@ jobs:
             }
           }
           EOF
-          flutter build apk --release --target-platform android-arm64 --dart-define=SURUM=${GITHUB_SHA::7}
+          flutter build apk --release --target-platform android-arm64 --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: emlak-asistan-debug-apk

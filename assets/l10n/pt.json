@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "Não há comparáveis fechados com coordenadas nesta zona. Os dados oficiais acima são uma média provincial estimada; à medida que introduzir as suas próprias vendas, a análise de comparáveis da zona também será preenchida.",
  "map.daire": "Apartamento",
  "map.eslesen_il_veya_ilce_bulunamadi": "Nenhuma província ou distrito correspondente.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "Análise do mapa",
  "map.harita_gorunumu": "Vista de mapa",
  "map.haritada_bir_noktaya_dokun_cevresi": "Toque num ponto do mapa. Mostro-lhe aqui os negócios que fechou num raio de 3 km e a sua carteira.",

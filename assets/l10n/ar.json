@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "لا توجد في هذه المنطقة صفقات مقارِنة منجزة بإحداثيات. البيانات الرسمية أعلاه متوسط تقديري للمحافظة؛ وكلما أدخلت مبيعاتك الخاصة سيمتلئ أيضًا تحليل الصفقات المقارِنة الخاص بالمنطقة.",
  "map.daire": "شقة",
  "map.eslesen_il_veya_ilce_bulunamadi": "لم يتم العثور على محافظة أو منطقة مطابقة.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "تحليل الخريطة",
  "map.harita_gorunumu": "عرض الخريطة",
  "map.haritada_bir_noktaya_dokun_cevresi": "المس نقطة على الخريطة. سأعرض لك هنا الصفقات التي أنجزتها ضمن نصف قطر 3 كم ومحفظتك.",

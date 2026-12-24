@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "در این محدوده معامله مشابه تکمیل‌شده‌ای با مختصات وجود ندارد. داده‌های رسمی بالا میانگین برآوردی استان است؛ با ثبت فروش‌های خودتان تحلیل معاملات مشابه محدوده نیز تکمیل می‌شود.",
  "map.daire": "آپارتمان",
  "map.eslesen_il_veya_ilce_bulunamadi": "استان یا منطقهٔ مطابق یافت نشد.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "تحلیل نقشه",
  "map.harita_gorunumu": "نمای نقشه",
  "map.haritada_bir_noktaya_dokun_cevresi": "روی یک نقطه از نقشه بزنید. معاملاتی را که در شعاع ۳ کیلومتری بسته‌اید و سبد خود را اینجا نشان می‌دهم.",
