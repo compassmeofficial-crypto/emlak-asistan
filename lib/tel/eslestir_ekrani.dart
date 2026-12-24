@@ -58,26 +58,7 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
     });
     if (r == null) {
       // Bilgisayarda da aynı anda "Eşleşme tamamlandı" gösterisi oynar.
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: true,
-        builder: (c) {
-          Future.delayed(const Duration(milliseconds: 3600), () {
-            if (c.mounted) Navigator.of(c).pop();
-          });
-          return Dialog(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 28, 16, 28),
-              child: EslesmeGosterisi(
-                tamam: true,
-                boyut: 170,
-                baslik: L.t('tel.g_tamam'),
-                alt: L.t('tel.g_merhaba', {'ad': context.read<AppState>().adSoyad.trim()}),
-              ),
-            ),
-          );
-        },
-      );
+      await eslesmeKutlamasi(context, ad: context.read<AppState>().adSoyad.trim());
       if (!mounted) return;
       // Bilgisayar Pro, telefon değilse: "telefonda da Pro ister misiniz?" Pro kendiliğinden taşınmaz.
       await eslesmeProSorusu(context,
