@@ -80,6 +80,7 @@ class TodayScreen extends StatelessWidget {
               child: AnaKart(
               profilAnahtari: turProfilAnahtari,
               profilFoto: s.ayar['profil_foto'] ?? '',
+              pro: s.isPro,
               kurPaneli: s.modul('kur_paneli'),
               ad: ad, // tam ad; sığmazsa kayan yazı olur
               selam: selam(now),

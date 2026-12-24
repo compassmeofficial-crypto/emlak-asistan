@@ -339,7 +339,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(children: [
                 GestureDetector(
                   onTap: () => _fotoSec(s),
-                  child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 104),
+                  child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 104, pro: s.isPro),
                 ),
                 const SizedBox(height: 8),
                 Row(mainAxisSize: MainAxisSize.min, children: [

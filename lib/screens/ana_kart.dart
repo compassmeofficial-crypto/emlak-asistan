@@ -39,6 +39,7 @@ class AnaKart extends StatefulWidget {
     this.onProfil,
     this.profilAnahtari,
     this.profilFoto = '',
+    this.pro = false,
     this.kurPaneli = true,
     this.simdi = _varsayilanSimdi,
   });
@@ -49,6 +50,7 @@ class AnaKart extends StatefulWidget {
 
   /// Profil resminin dosya adı; boşsa simge gösterilir.
   final String profilFoto;
+  final bool pro;
 
   /// Modül kapalıysa kayan kur paneli ve dipnotu gösterilmez.
   final bool kurPaneli;
@@ -154,7 +156,7 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                     onTap: widget.onProfil,
                     // Basılı tutunca resim büyük açılır.
                     onLongPress: widget.profilFoto.isEmpty ? null : () => profilResmiBuyut(context, widget.profilFoto),
-                    child: ProfilResmi(ad: widget.profilFoto, boyut: 80),
+                    child: ProfilResmi(ad: widget.profilFoto, boyut: 80, pro: widget.pro),
                   ),
                 ),
                 const SizedBox(width: 12),

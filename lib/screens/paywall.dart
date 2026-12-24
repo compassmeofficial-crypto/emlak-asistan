@@ -4,6 +4,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:provider/provider.dart';
 
+import '../app_state.dart';
 import '../plan.dart';
 import '../services/billing.dart';
 import '../theme.dart';
@@ -70,7 +71,10 @@ class _Paywall extends StatelessWidget {
             ],
             const SizedBox(height: 18),
             const _Karsilastirma(),
-            const SizedBox(height: 18),
+            const SizedBox(height: 8),
+            Text(L.t('paywall.pro_kapsam'),
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: Renk.soluk, height: 1.4)),
+            const SizedBox(height: 14),
             if (!billing.available)
               Text(
                 L.t('paywall.abonelik_urunleri_su_an_yuklenemed'),
@@ -109,6 +113,13 @@ class _Paywall extends StatelessWidget {
                   label: Text(L.t('paywall.davet_kodu_soru')),
                 ),
               ),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => ofisPaketiMaili(context),
+                icon: const Icon(Icons.apartment_rounded, size: 18),
+                label: Text(L.t('paywall.ofis_bize_yazin'), textAlign: TextAlign.center),
+              ),
+            ),
             if (billing.error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -321,4 +332,14 @@ void _davetKoduBilgisi(BuildContext context) {
       ),
     ),
   );
+}
+
+/// Ofis paketi (5'ten fazla bilgisayar) için hazır doldurulmuş e-posta açar.
+const ofisPaketiAdresi = 'compassme.official@gmail.com';
+Future<void> ofisPaketiMaili(BuildContext context) {
+  final s = context.read<AppState>();
+  final konu = L.t('paywall.ofis_mail_konu');
+  final govde = L.t('paywall.ofis_mail_govde', {'ofis': s.ofis, 'ad': s.adSoyad, 'telefon': s.telefon});
+  return openUri(context,
+      Uri.parse('mailto:$ofisPaketiAdresi?subject=${Uri.encodeComponent(konu)}&body=${Uri.encodeComponent(govde)}'));
 }

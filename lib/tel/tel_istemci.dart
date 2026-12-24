@@ -57,6 +57,8 @@ class TelIstemci extends ChangeNotifier {
     'x-tel-anahtar': _ayar['tel_pc_anahtar'] ?? '',
     'x-tel-yetki': _s?.yetkiNo.trim() ?? '',
     'x-tel-cihaz': _ayar['tel_cihaz'] ?? '',
+    // Bilgisayar Pro'yu bu telefondan alır (1 telefon = 1 bilgisayar).
+    'x-tel-pro': (_s?.isPro ?? false) ? '1' : '0',
     'content-type': 'application/json; charset=utf-8',
   };
 
