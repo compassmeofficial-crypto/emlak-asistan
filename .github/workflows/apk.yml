@@ -61,6 +61,8 @@ jobs:
           keytool -list -keystore ~/.android/debug.keystore -storepass android | tail -2
       - run: flutter pub get
       - name: Release APK derle
+        env:
+          YEDEK_ANAHTARI: ${{ secrets.YEDEK_ANAHTARI }}
         run: |
           mkdir -p ~/.gradle/init.d
           cat > ~/.gradle/init.d/lint-kapat.gradle <<'EOF'
@@ -70,8 +72,8 @@ jobs:
             }
           }
           EOF
-          test -n "${{ secrets.YEDEK_ANAHTARI }}" || { echo "::error::YEDEK_ANAHTARI secret eksik"; exit 1; }
-          flutter build apk --release --target-platform android-arm64 --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }} --dart-define=YEDEK_ANAHTARI=${{ secrets.YEDEK_ANAHTARI }}
+          test -n "$YEDEK_ANAHTARI" || { echo "::error::YEDEK_ANAHTARI secret eksik"; exit 1; }
+          flutter build apk --release --target-platform android-arm64 --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }} --dart-define="YEDEK_ANAHTARI=$YEDEK_ANAHTARI"
       - uses: actions/upload-artifact@v4
         with:
           name: emlak-asistan-debug-apk
