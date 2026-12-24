@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "Telefonunuz ve bilgisayarınız Pro. İyi çalışmalar! 🎉",
  "paywall.ofis_bize_yazin": "Programın Pro'su için bize yazın",
  "paywall.ofis_mail_konu": "Compass Pro program Pro'su (ofis paketi)",
- "paywall.ofis_mail_govde": "Merhaba,\n\nCompass Pro programı için Pro (ofis paketi) hakkında bilgi almak istiyorum.\n\nOfis adı: {ofis}\nAd soyad: {ad}\nTelefon: {telefon}\nBilgisayar sayısı: "
+ "paywall.ofis_mail_govde": "Merhaba,\n\nCompass Pro programı için Pro (ofis paketi) hakkında bilgi almak istiyorum.\n\nOfis adı: {ofis}\nAd soyad: {ad}\nTelefon: {telefon}\nBilgisayar sayısı: ",
+ "tel.farkli_metin": "Profil bilgilerin bilgisayardakiyle aynı değil: {alanlar}. İki tarafta da Profil'de aynı bilgileri yaz, sonra tekrar tarat. Hiçbir veri eşitlenmedi.",
+ "tel.g_taraniyor": "Taranıyor…",
+ "tel.g_tamam": "Eşleşme tamamlandı",
+ "tel.g_merhaba": "Merhaba, {ad}! 👋"
 }

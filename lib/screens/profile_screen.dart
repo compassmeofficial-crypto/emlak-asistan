@@ -307,6 +307,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (adlar.isEmpty) return;
     final eski = s.ayar['profil_foto'] ?? '';
     await s.setAyar('profil_foto', adlar.first);
+    await s.setAyar('profil_foto_zaman', '${DateTime.now().millisecondsSinceEpoch}'); // eşleşen cihaza en yenisi geçer
     if (eski.isNotEmpty) await FotoDeposu.sil(eski);
   }
 
@@ -353,6 +354,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onPressed: () async {
                         final eski = s.ayar['profil_foto'] ?? '';
                         await s.setAyar('profil_foto', '');
+                        await s.setAyar('profil_foto_zaman', '${DateTime.now().millisecondsSinceEpoch}'); // eşleşen cihaza en yenisi geçer
                         if (eski.isNotEmpty) await FotoDeposu.sil(eski);
                       },
                       icon: const Icon(Icons.delete_outline),

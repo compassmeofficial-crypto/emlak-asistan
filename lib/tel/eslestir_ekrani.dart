@@ -11,6 +11,7 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
+import 'eslesme_gosterisi.dart';
 import 'tel_istemci.dart';
 
 /// Ayarlar › Eşleştir: bilgisayardaki karekodu taratır, eşleşme ve eşitleme durumunu gösterir.
@@ -56,7 +57,28 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
       _sonuc = r;
     });
     if (r == null) {
-      snack(context, L.t('tel.eslesti_ok'));
+      // Bilgisayarda da aynı anda "Eşleşme tamamlandı" gösterisi oynar.
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        builder: (c) {
+          Future.delayed(const Duration(milliseconds: 3600), () {
+            if (c.mounted) Navigator.of(c).pop();
+          });
+          return Dialog(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 28, 16, 28),
+              child: EslesmeGosterisi(
+                tamam: true,
+                boyut: 170,
+                baslik: L.t('tel.g_tamam'),
+                alt: L.t('tel.g_merhaba', {'ad': context.read<AppState>().adSoyad.trim()}),
+              ),
+            ),
+          );
+        },
+      );
+      if (!mounted) return;
       // Bilgisayar Pro, telefon değilse: "telefonda da Pro ister misiniz?" Pro kendiliğinden taşınmaz.
       await eslesmeProSorusu(context,
           buCihazPro: context.read<AppState>().isPro,
@@ -137,8 +159,8 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
                     style: TextStyle(color: Renk.soluk, height: 1.4),
                   ),
                   if (_pcBekleniyor) ...[
-                    const SizedBox(height: 12),
-                    const Center(child: CircularProgressIndicator()),
+                    const SizedBox(height: 16),
+                    Center(child: EslesmeGosterisi(tamam: false, boyut: 120, baslik: L.t('tel.g_taraniyor'))),
                   ],
                 ],
               ),
@@ -153,11 +175,15 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
               ),
           ] else if (_bekliyor) ...[
             const SizedBox(height: 40),
-            const Center(child: CircularProgressIndicator()),
-            const SizedBox(height: 12),
-            Center(child: Text(L.t('tel.baglaniyor'))),
+            Center(child: EslesmeGosterisi(tamam: false, boyut: 170, baslik: L.t('tel.g_taraniyor'), alt: L.t('tel.baglaniyor'))),
           ] else if (_sonuc == 'yetkisiz' || (t.durum == 'yetkisiz' && _sonuc == null)) ...[
-            uyari(Icons.block_rounded, L.t('tel.yetkisiz'), L.t('tel.yetkisiz_metin')),
+            uyari(
+              Icons.block_rounded,
+              L.t('tel.yetkisiz'),
+              t.farkliAlanlar.isEmpty
+                  ? L.t('tel.yetkisiz_metin')
+                  : L.t('tel.farkli_metin', {'alanlar': t.farkliAlanlar.map((a) => L.t(const {'ad': 'profile.ad_soyad', 'ofis': 'profile.ofis_adi'}[a] ?? 'profile.telefon')).join(', ')}),
+            ),
             FilledButton(onPressed: () => setState(() => _sonuc = 'tamam'), child: Text(L.t('tel.tamam'))),
           ] else if (_sonuc == 'ulasilamadi' ||
               _sonuc == 'gecersiz' ||

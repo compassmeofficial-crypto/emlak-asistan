@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "Uw telefoon en computer zijn allebei Pro. Veel succes! 🎉",
  "paywall.ofis_bize_yazin": "Schrijf ons over Pro voor het programma",
  "paywall.ofis_mail_konu": "Compass Pro – Pro voor het programma (kantoorpakket)",
- "paywall.ofis_mail_govde": "Hallo,\n\nIk wil graag informatie over Pro (kantoorpakket) voor het Compass Pro-programma.\n\nNaam kantoor: {ofis}\nNaam: {ad}\nTelefoon: {telefon}\nAantal computers: "
+ "paywall.ofis_mail_govde": "Hallo,\n\nIk wil graag informatie over Pro (kantoorpakket) voor het Compass Pro-programma.\n\nNaam kantoor: {ofis}\nNaam: {ad}\nTelefoon: {telefon}\nAantal computers: ",
+ "tel.farkli_metin": "Je profiel komt niet overeen met de computer: {alanlar}. Vul aan beide kanten dezelfde gegevens in bij Profiel en scan opnieuw. Er zijn geen gegevens gesynchroniseerd.",
+ "tel.g_taraniyor": "Zoeken…",
+ "tel.g_tamam": "Koppeling voltooid",
+ "tel.g_merhaba": "Hallo, {ad}! 👋"
 }

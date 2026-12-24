@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "Votre téléphone et votre ordinateur sont en Pro. Bon travail ! 🎉",
  "paywall.ofis_bize_yazin": "Écrivez-nous pour Pro sur le logiciel",
  "paywall.ofis_mail_konu": "Compass Pro – Pro pour le logiciel (pack bureau)",
- "paywall.ofis_mail_govde": "Bonjour,\n\nJe souhaite des informations sur Pro (pack bureau) pour le logiciel Compass Pro.\n\nNom de l'agence : {ofis}\nNom et prénom : {ad}\nTéléphone : {telefon}\nNombre d'ordinateurs : "
+ "paywall.ofis_mail_govde": "Bonjour,\n\nJe souhaite des informations sur Pro (pack bureau) pour le logiciel Compass Pro.\n\nNom de l'agence : {ofis}\nNom et prénom : {ad}\nTéléphone : {telefon}\nNombre d'ordinateurs : ",
+ "tel.farkli_metin": "Ton profil ne correspond pas à l'ordinateur : {alanlar}. Saisis les mêmes informations dans Profil des deux côtés, puis scanne à nouveau. Aucune donnée n'a été synchronisée.",
+ "tel.g_taraniyor": "Recherche…",
+ "tel.g_tamam": "Association terminée",
+ "tel.g_merhaba": "Bonjour, {ad} ! 👋"
 }

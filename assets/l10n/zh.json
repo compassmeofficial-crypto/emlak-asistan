@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "您的手机和电脑都是 Pro。工作愉快！🎉",
  "paywall.ofis_bize_yazin": "联系我们开通程序版 Pro",
  "paywall.ofis_mail_konu": "Compass Pro – 程序版 Pro（办公套餐）",
- "paywall.ofis_mail_govde": "您好：\n\n我想了解 Compass Pro 程序版 Pro（办公套餐）的信息。\n\n办公室名称：{ofis}\n姓名：{ad}\n电话：{telefon}\n电脑数量："
+ "paywall.ofis_mail_govde": "您好：\n\n我想了解 Compass Pro 程序版 Pro（办公套餐）的信息。\n\n办公室名称：{ofis}\n姓名：{ad}\n电话：{telefon}\n电脑数量：",
+ "tel.farkli_metin": "你的资料与电脑上的不一致：{alanlar}。请在两边的“个人资料”中填写相同信息，然后重新扫描。未同步任何数据。",
+ "tel.g_taraniyor": "正在扫描…",
+ "tel.g_tamam": "配对完成",
+ "tel.g_merhaba": "你好，{ad}！👋"
 }

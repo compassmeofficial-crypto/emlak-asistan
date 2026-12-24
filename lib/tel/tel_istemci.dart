@@ -33,6 +33,9 @@ class TelIstemci extends ChangeNotifier {
   /// Son eşleşmede bilgisayar Pro muydu ("telefonda da Pro ister misiniz?" sorusu için).
   bool pcPro = false;
 
+  /// Son eşleşme denemesinde bilgisayardakinden farklı çıkan profil alanları (ad, ofis, telefon).
+  List<String> farkliAlanlar = const [];
+
   Map<String, String> get _ayar => _s?.ayar ?? const {};
   bool get eslesti => (_ayar['tel_pc_anahtar'] ?? '').isNotEmpty;
   String get pcAd => _ayar['tel_pc_ad'] ?? '';
@@ -171,10 +174,11 @@ class TelIstemci extends ChangeNotifier {
       adres,
       'POST',
       '/tel/tanis',
-      json: {'kisi': s.adSoyad, 'ofis': s.ofis, 'telefon': await telefonAdi()},
+      json: {'kisi': s.adSoyad, 'ofis': s.ofis, 'tel': s.telefon, 'telefon': await telefonAdi()},
       basliklar: {..._basliklar, 'x-tel-anahtar': anahtar},
     );
     if (r.$1 == 403) {
+      farkliAlanlar = [for (final a in r.$2['alanlar'] as List? ?? const []) '$a'];
       durum = 'yetkisiz';
       notifyListeners();
       return ('yetkisiz', null);
@@ -293,8 +297,9 @@ class TelIstemci extends ChangeNotifier {
     esitleniyor = true;
     notifyListeners();
     final klasor = await FotoDeposu.klasor();
+    final foto = _ayar['profil_foto'] ?? '';
     final bende = <String>[
-      for (final ad in await e.medyaAdlari())
+      for (final ad in [...await e.medyaAdlari(), if (foto.isNotEmpty) foto])
         if (await File(p.join(klasor.path, ad)).exists()) ad,
     ];
     r = await _istek(
@@ -304,6 +309,8 @@ class TelIstemci extends ChangeNotifier {
       json: {
         'degisimler': [for (final d in giden) d.toJson()],
         'medya': bende,
+        // Profil resmi: daha yeni değişen taraf kazanır (bilgisayar karar verir).
+        'profil': {'foto': foto, 'zaman': int.tryParse(_ayar['profil_foto_zaman'] ?? '') ?? 0},
       },
     );
     if (r.$1 == 403) {
@@ -346,6 +353,20 @@ class TelIstemci extends ChangeNotifier {
     for (final ad in await e.medyaAdlari()) {
       final f = File(p.join(klasor.path, ad));
       if (!await f.exists()) await _indir(adres, ad, f);
+    }
+    final profil = r.$2['profil'];
+    if (profil is Map) {
+      final yeni = '${profil['foto'] ?? ''}';
+      if (yeni.isEmpty || TelEsitleyici.guvenliAd(yeni)) {
+        final f = File(p.join(klasor.path, yeni));
+        if (yeni.isNotEmpty && !await f.exists()) await _indir(adres, yeni, f);
+        // İndirilemediyse değiştirilmez; sonraki eşitlemede yeniden denenir.
+        if (yeni.isEmpty || await f.exists()) {
+          await s.setAyar('profil_foto', yeni);
+          await s.setAyar('profil_foto_zaman', '${profil['zaman'] ?? 0}');
+          if (foto.isNotEmpty && foto != yeni) await FotoDeposu.sil(foto);
+        }
+      }
     }
     if (uygulanan.isNotEmpty) await s.load();
     bekleyen = 0;

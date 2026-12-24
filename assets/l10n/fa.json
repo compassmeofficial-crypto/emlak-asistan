@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "گوشی و رایانه شما هر دو Pro هستند. موفق باشید! 🎉",
  "paywall.ofis_bize_yazin": "درباره Pro برنامه به ما بنویسید",
  "paywall.ofis_mail_konu": "Compass Pro – Pro برنامه (بسته دفتر)",
- "paywall.ofis_mail_govde": "سلام،\n\nمی‌خواهم درباره Pro (بسته دفتر) برای برنامه Compass Pro اطلاعات بگیرم.\n\nنام دفتر: {ofis}\nنام و نام خانوادگی: {ad}\nتلفن: {telefon}\nتعداد رایانه‌ها: "
+ "paywall.ofis_mail_govde": "سلام،\n\nمی‌خواهم درباره Pro (بسته دفتر) برای برنامه Compass Pro اطلاعات بگیرم.\n\nنام دفتر: {ofis}\nنام و نام خانوادگی: {ad}\nتلفن: {telefon}\nتعداد رایانه‌ها: ",
+ "tel.farkli_metin": "پروفایل شما با کامپیوتر یکی نیست: {alanlar}. در هر دو طرف همان اطلاعات را در پروفایل وارد کنید و دوباره اسکن کنید. هیچ داده‌ای همگام نشد.",
+ "tel.g_taraniyor": "در حال جستجو…",
+ "tel.g_tamam": "اتصال کامل شد",
+ "tel.g_merhaba": "سلام، {ad}! 👋"
 }

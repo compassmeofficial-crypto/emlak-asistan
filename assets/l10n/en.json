@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "Your phone and computer are both Pro. Enjoy! 🎉",
  "paywall.ofis_bize_yazin": "Write to us about Pro for the program",
  "paywall.ofis_mail_konu": "Compass Pro program Pro (office package)",
- "paywall.ofis_mail_govde": "Hello,\n\nI'd like information about Pro (office package) for the Compass Pro program.\n\nOffice name: {ofis}\nFull name: {ad}\nPhone: {telefon}\nNumber of computers: "
+ "paywall.ofis_mail_govde": "Hello,\n\nI'd like information about Pro (office package) for the Compass Pro program.\n\nOffice name: {ofis}\nFull name: {ad}\nPhone: {telefon}\nNumber of computers: ",
+ "tel.farkli_metin": "Your profile does not match the computer: {alanlar}. Enter the same details in Profile on both sides, then scan again. No data was synced.",
+ "tel.g_taraniyor": "Scanning…",
+ "tel.g_tamam": "Pairing complete",
+ "tel.g_merhaba": "Hello, {ad}! 👋"
 }

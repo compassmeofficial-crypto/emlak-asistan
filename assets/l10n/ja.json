@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "スマートフォンもパソコンもProです。お仕事がんばってください！🎉",
  "paywall.ofis_bize_yazin": "プログラムのProについて問い合わせる",
  "paywall.ofis_mail_konu": "Compass Pro – プログラムのPro（オフィスパッケージ）",
- "paywall.ofis_mail_govde": "こんにちは。\n\nCompass ProプログラムのPro（オフィスパッケージ）について詳しく知りたいです。\n\n事務所名: {ofis}\n氏名: {ad}\n電話: {telefon}\nパソコンの台数: "
+ "paywall.ofis_mail_govde": "こんにちは。\n\nCompass ProプログラムのPro（オフィスパッケージ）について詳しく知りたいです。\n\n事務所名: {ofis}\n氏名: {ad}\n電話: {telefon}\nパソコンの台数: ",
+ "tel.farkli_metin": "プロフィールがパソコンと一致しません: {alanlar}。両方のプロフィールに同じ情報を入力して、もう一度スキャンしてください。データは同期されていません。",
+ "tel.g_taraniyor": "スキャン中…",
+ "tel.g_tamam": "ペアリング完了",
+ "tel.g_merhaba": "こんにちは、{ad}さん！👋"
 }

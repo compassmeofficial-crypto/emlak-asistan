@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "هاتفك والكمبيوتر كلاهما Pro. عملًا موفقًا! 🎉",
  "paywall.ofis_bize_yazin": "راسلنا بشأن Pro للبرنامج",
  "paywall.ofis_mail_konu": "Compass Pro – Pro للبرنامج (باقة المكتب)",
- "paywall.ofis_mail_govde": "مرحبًا،\n\nأود الحصول على معلومات حول Pro (باقة المكتب) لبرنامج Compass Pro.\n\nاسم المكتب: {ofis}\nالاسم الكامل: {ad}\nالهاتف: {telefon}\nعدد أجهزة الكمبيوتر: "
+ "paywall.ofis_mail_govde": "مرحبًا،\n\nأود الحصول على معلومات حول Pro (باقة المكتب) لبرنامج Compass Pro.\n\nاسم المكتب: {ofis}\nالاسم الكامل: {ad}\nالهاتف: {telefon}\nعدد أجهزة الكمبيوتر: ",
+ "tel.farkli_metin": "ملفك الشخصي لا يطابق الكمبيوتر: {alanlar}. اكتب البيانات نفسها في الملف الشخصي على الجهازين ثم امسح مرة أخرى. لم تتم مزامنة أي بيانات.",
+ "tel.g_taraniyor": "جارٍ البحث…",
+ "tel.g_tamam": "اكتمل الاقتران",
+ "tel.g_merhaba": "مرحبًا، {ad}! 👋"
 }

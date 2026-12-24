@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "Telefon und Computer sind beide Pro. Viel Erfolg! 🎉",
  "paywall.ofis_bize_yazin": "Schreiben Sie uns wegen Pro für das Programm",
  "paywall.ofis_mail_konu": "Compass Pro – Pro für das Programm (Office-Paket)",
- "paywall.ofis_mail_govde": "Hallo,\n\nich möchte Informationen zu Pro (Office-Paket) für das Compass-Pro-Programm.\n\nBüroname: {ofis}\nName: {ad}\nTelefon: {telefon}\nAnzahl der Computer: "
+ "paywall.ofis_mail_govde": "Hallo,\n\nich möchte Informationen zu Pro (Office-Paket) für das Compass-Pro-Programm.\n\nBüroname: {ofis}\nName: {ad}\nTelefon: {telefon}\nAnzahl der Computer: ",
+ "tel.farkli_metin": "Dein Profil stimmt nicht mit dem Computer überein: {alanlar}. Trage auf beiden Seiten im Profil dieselben Angaben ein und scanne erneut. Es wurden keine Daten abgeglichen.",
+ "tel.g_taraniyor": "Suche läuft…",
+ "tel.g_tamam": "Kopplung abgeschlossen",
+ "tel.g_merhaba": "Hallo, {ad}! 👋"
 }

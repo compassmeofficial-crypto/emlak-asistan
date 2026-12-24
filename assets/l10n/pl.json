@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "Telefon i komputer mają Pro. Owocnej pracy! 🎉",
  "paywall.ofis_bize_yazin": "Napisz do nas w sprawie Pro dla programu",
  "paywall.ofis_mail_konu": "Compass Pro – Pro dla programu (pakiet biurowy)",
- "paywall.ofis_mail_govde": "Dzień dobry,\n\nproszę o informacje na temat Pro (pakiet biurowy) dla programu Compass Pro.\n\nNazwa biura: {ofis}\nImię i nazwisko: {ad}\nTelefon: {telefon}\nLiczba komputerów: "
+ "paywall.ofis_mail_govde": "Dzień dobry,\n\nproszę o informacje na temat Pro (pakiet biurowy) dla programu Compass Pro.\n\nNazwa biura: {ofis}\nImię i nazwisko: {ad}\nTelefon: {telefon}\nLiczba komputerów: ",
+ "tel.farkli_metin": "Twój profil nie zgadza się z komputerem: {alanlar}. Wpisz te same dane w Profilu po obu stronach i zeskanuj ponownie. Żadne dane nie zostały zsynchronizowane.",
+ "tel.g_taraniyor": "Wyszukiwanie…",
+ "tel.g_tamam": "Parowanie zakończone",
+ "tel.g_merhaba": "Cześć, {ad}! 👋"
 }

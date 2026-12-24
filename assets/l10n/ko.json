@@ -1302,5 +1302,9 @@
  "pro.ikisi_pro": "휴대폰과 컴퓨터 모두 Pro입니다. 즐겁게 일하세요! 🎉",
  "paywall.ofis_bize_yazin": "프로그램용 Pro 문의하기",
  "paywall.ofis_mail_konu": "Compass Pro – 프로그램용 Pro (오피스 패키지)",
- "paywall.ofis_mail_govde": "안녕하세요,\n\nCompass Pro 프로그램용 Pro(오피스 패키지)에 대해 안내받고 싶습니다.\n\n사무실 이름: {ofis}\n이름: {ad}\n전화: {telefon}\n컴퓨터 수: "
+ "paywall.ofis_mail_govde": "안녕하세요,\n\nCompass Pro 프로그램용 Pro(오피스 패키지)에 대해 안내받고 싶습니다.\n\n사무실 이름: {ofis}\n이름: {ad}\n전화: {telefon}\n컴퓨터 수: ",
+ "tel.farkli_metin": "프로필이 컴퓨터와 일치하지 않습니다: {alanlar}. 양쪽 프로필에 같은 정보를 입력한 뒤 다시 스캔하세요. 동기화된 데이터는 없습니다.",
+ "tel.g_taraniyor": "검색 중…",
+ "tel.g_tamam": "페어링 완료",
+ "tel.g_merhaba": "안녕하세요, {ad}님! 👋"
 }
