@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Logboek",
  "gunluk.kopyala": "Kopiëren",
  "gunluk.kopyalandi": "Logboek gekopieerd",
- "gunluk.yenile": "Vernieuwen"
+ "gunluk.yenile": "Vernieuwen",
+ "paywall.davet_kodu_soru": "Heeft u een persoonlijke uitnodigingscode?",
+ "paywall.davet_kodu_baslik": "Gebruik uw uitnodigingscode",
+ "paywall.davet_kodu_adim1": "Kies het abonnement waarvoor uw code geldt.",
+ "paywall.davet_kodu_adim2": "Tik in het betaalscherm van Google Play op de pijl naast de betaalmethode, kies 'Code inwisselen' en voer uw code in.",
+ "paywall.davet_kodu_not": "Met de code probeert u Pro een vaste periode gratis. U kunt op elk moment vóór het einde van de proefperiode opzeggen in Google Play."
 }

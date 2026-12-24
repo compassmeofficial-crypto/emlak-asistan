@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Log",
  "gunluk.kopyala": "Salin",
  "gunluk.kopyalandi": "Log disalin",
- "gunluk.yenile": "Muat ulang"
+ "gunluk.yenile": "Muat ulang",
+ "paywall.davet_kodu_soru": "Punya kode undangan khusus?",
+ "paywall.davet_kodu_baslik": "Gunakan kode undangan Anda",
+ "paywall.davet_kodu_adim1": "Pilih paket tempat kode Anda berlaku.",
+ "paywall.davet_kodu_adim2": "Di layar pembayaran Google Play, ketuk panah di samping metode pembayaran, pilih \"Tukarkan kode\", lalu masukkan kode Anda.",
+ "paywall.davet_kodu_not": "Kode ini memungkinkan Anda mencoba Pro gratis selama periode tertentu. Anda dapat membatalkan kapan saja di Google Play sebelum masa uji coba berakhir."
 }

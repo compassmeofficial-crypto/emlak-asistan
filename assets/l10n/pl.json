@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Dziennik",
  "gunluk.kopyala": "Kopiuj",
  "gunluk.kopyalandi": "Skopiowano dziennik",
- "gunluk.yenile": "Odśwież"
+ "gunluk.yenile": "Odśwież",
+ "paywall.davet_kodu_soru": "Masz osobisty kod zaproszenia?",
+ "paywall.davet_kodu_baslik": "Użyj kodu zaproszenia",
+ "paywall.davet_kodu_adim1": "Wybierz plan, dla którego ważny jest Twój kod.",
+ "paywall.davet_kodu_adim2": "Na ekranie płatności Google Play dotknij strzałki obok metody płatności, wybierz „Zrealizuj kod” i wpisz swój kod.",
+ "paywall.davet_kodu_not": "Kod pozwala bezpłatnie wypróbować Pro przez określony czas. Możesz anulować w Google Play w dowolnym momencie przed końcem okresu próbnego."
 }

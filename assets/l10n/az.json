@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Jurnal",
  "gunluk.kopyala": "Kopyala",
  "gunluk.kopyalandi": "Jurnal kopyalandı",
- "gunluk.yenile": "Yenilə"
+ "gunluk.yenile": "Yenilə",
+ "paywall.davet_kodu_soru": "Sizə xüsusi dəvət kodunuz var?",
+ "paywall.davet_kodu_baslik": "Dəvət kodunuzdan istifadə edin",
+ "paywall.davet_kodu_adim1": "Kodunuzun keçərli olduğu planı seçin.",
+ "paywall.davet_kodu_adim2": "Google Play ödəniş ekranında ödəniş üsulunun yanındakı oxa toxunun, \"Kodu istifadə et\"i seçin və kodunuzu yazın.",
+ "paywall.davet_kodu_not": "Kod Pro-nu müəyyən müddət ərzində pulsuz sınamağa imkan verir. Sınaq bitmədən istədiyiniz vaxt Google Play-dən ləğv edə bilərsiniz."
 }

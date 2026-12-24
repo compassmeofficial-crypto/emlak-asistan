@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "گزارش",
  "gunluk.kopyala": "کپی",
  "gunluk.kopyalandi": "گزارش کپی شد",
- "gunluk.yenile": "تازه‌سازی"
+ "gunluk.yenile": "تازه‌سازی",
+ "paywall.davet_kodu_soru": "کد دعوت مخصوص خودتان را دارید؟",
+ "paywall.davet_kodu_baslik": "از کد دعوت خود استفاده کنید",
+ "paywall.davet_kodu_adim1": "طرحی را انتخاب کنید که کدتان برای آن معتبر است.",
+ "paywall.davet_kodu_adim2": "در صفحه پرداخت Google Play، روی فلش کنار روش پرداخت بزنید، «استفاده از کد» را انتخاب کنید و کدتان را وارد کنید.",
+ "paywall.davet_kodu_not": "این کد به شما امکان می‌دهد Pro را برای مدت مشخصی رایگان امتحان کنید. پیش از پایان دوره آزمایشی، هر زمان خواستید می‌توانید از Google Play لغو کنید."
 }

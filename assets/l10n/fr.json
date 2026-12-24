@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Journal",
  "gunluk.kopyala": "Copier",
  "gunluk.kopyalandi": "Journal copié",
- "gunluk.yenile": "Actualiser"
+ "gunluk.yenile": "Actualiser",
+ "paywall.davet_kodu_soru": "Vous avez un code d'invitation personnel ?",
+ "paywall.davet_kodu_baslik": "Utilisez votre code d'invitation",
+ "paywall.davet_kodu_adim1": "Choisissez la formule pour laquelle votre code est valable.",
+ "paywall.davet_kodu_adim2": "Sur l'écran de paiement Google Play, touchez la flèche à côté du mode de paiement, choisissez « Utiliser un code » et saisissez votre code.",
+ "paywall.davet_kodu_not": "Le code vous permet d'essayer Pro gratuitement pendant une durée définie. Vous pouvez annuler à tout moment dans Google Play avant la fin de l'essai."
 }

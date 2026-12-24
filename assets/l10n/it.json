@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Registro",
  "gunluk.kopyala": "Copia",
  "gunluk.kopyalandi": "Registro copiato",
- "gunluk.yenile": "Aggiorna"
+ "gunluk.yenile": "Aggiorna",
+ "paywall.davet_kodu_soru": "Hai un codice d'invito personale?",
+ "paywall.davet_kodu_baslik": "Usa il tuo codice d'invito",
+ "paywall.davet_kodu_adim1": "Scegli il piano per cui è valido il tuo codice.",
+ "paywall.davet_kodu_adim2": "Nella schermata di pagamento di Google Play, tocca la freccia accanto al metodo di pagamento, scegli «Utilizza codice» e inserisci il tuo codice.",
+ "paywall.davet_kodu_not": "Il codice ti permette di provare Pro gratis per un periodo stabilito. Puoi annullare in qualsiasi momento da Google Play prima della fine della prova."
 }

@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "السجل",
  "gunluk.kopyala": "نسخ",
  "gunluk.kopyalandi": "تم نسخ السجل",
- "gunluk.yenile": "تحديث"
+ "gunluk.yenile": "تحديث",
+ "paywall.davet_kodu_soru": "هل لديك رمز دعوة خاص بك؟",
+ "paywall.davet_kodu_baslik": "استخدم رمز الدعوة",
+ "paywall.davet_kodu_adim1": "اختر الخطة التي يصلح لها رمزك.",
+ "paywall.davet_kodu_adim2": "في شاشة الدفع في Google Play، اضغط على السهم بجوار طريقة الدفع، واختر \"استرداد رمز\" ثم أدخل رمزك.",
+ "paywall.davet_kodu_not": "يتيح لك الرمز تجربة Pro مجانًا لمدة محددة. يمكنك الإلغاء في أي وقت من Google Play قبل انتهاء التجربة."
 }

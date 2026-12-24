@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "日志",
  "gunluk.kopyala": "复制",
  "gunluk.kopyalandi": "日志已复制",
- "gunluk.yenile": "刷新"
+ "gunluk.yenile": "刷新",
+ "paywall.davet_kodu_soru": "有专属邀请码吗？",
+ "paywall.davet_kodu_baslik": "使用邀请码",
+ "paywall.davet_kodu_adim1": "选择您的邀请码适用的方案。",
+ "paywall.davet_kodu_adim2": "在 Google Play 付款界面，点按付款方式旁边的箭头，选择“兑换代码”，然后输入您的邀请码。",
+ "paywall.davet_kodu_not": "使用邀请码可在规定期限内免费试用 Pro。试用结束前，您可以随时在 Google Play 中取消。"
 }

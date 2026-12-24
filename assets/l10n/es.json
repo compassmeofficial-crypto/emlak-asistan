@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Registro",
  "gunluk.kopyala": "Copiar",
  "gunluk.kopyalandi": "Registro copiado",
- "gunluk.yenile": "Actualizar"
+ "gunluk.yenile": "Actualizar",
+ "paywall.davet_kodu_soru": "¿Tiene un código de invitación personal?",
+ "paywall.davet_kodu_baslik": "Use su código de invitación",
+ "paywall.davet_kodu_adim1": "Elija el plan para el que es válido su código.",
+ "paywall.davet_kodu_adim2": "En la pantalla de pago de Google Play, toque la flecha junto al método de pago, elija «Canjear código» e introduzca su código.",
+ "paywall.davet_kodu_not": "El código le permite probar Pro gratis durante un período determinado. Puede cancelar en cualquier momento en Google Play antes de que termine la prueba."
 }

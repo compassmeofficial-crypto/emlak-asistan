@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Log",
  "gunluk.kopyala": "Copy",
  "gunluk.kopyalandi": "Log copied",
- "gunluk.yenile": "Refresh"
+ "gunluk.yenile": "Refresh",
+ "paywall.davet_kodu_soru": "Have a personal invitation code?",
+ "paywall.davet_kodu_baslik": "Use your invitation code",
+ "paywall.davet_kodu_adim1": "Choose the plan your code is valid for.",
+ "paywall.davet_kodu_adim2": "On the Google Play payment screen, tap the arrow next to the payment method, choose \"Redeem code\" and enter your code.",
+ "paywall.davet_kodu_not": "The code lets you try Pro free for a set period. You can cancel anytime in Google Play before the trial ends."
 }

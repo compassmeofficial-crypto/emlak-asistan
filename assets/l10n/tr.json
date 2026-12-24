@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Günlük",
  "gunluk.kopyala": "Kopyala",
  "gunluk.kopyalandi": "Günlük kopyalandı",
- "gunluk.yenile": "Yenile"
+ "gunluk.yenile": "Yenile",
+ "paywall.davet_kodu_soru": "Size özel bir davet kodunuz mu var?",
+ "paywall.davet_kodu_baslik": "Davet kodunuzu kullanın",
+ "paywall.davet_kodu_adim1": "Kodunuzun geçerli olduğu planı seçin.",
+ "paywall.davet_kodu_adim2": "Google Play ödeme ekranında ödeme yönteminin yanındaki oka dokunun, \"Kod kullan\"ı seçin ve kodunuzu yazın.",
+ "paywall.davet_kodu_not": "Kod, Pro'yu belirlenen süre boyunca ücretsiz denemenizi sağlar. Deneme bitmeden Google Play'den dilediğiniz zaman iptal edebilirsiniz."
 }

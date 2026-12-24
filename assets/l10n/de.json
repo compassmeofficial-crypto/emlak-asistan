@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Protokoll",
  "gunluk.kopyala": "Kopieren",
  "gunluk.kopyalandi": "Protokoll kopiert",
- "gunluk.yenile": "Aktualisieren"
+ "gunluk.yenile": "Aktualisieren",
+ "paywall.davet_kodu_soru": "Haben Sie einen persönlichen Einladungscode?",
+ "paywall.davet_kodu_baslik": "Einladungscode einlösen",
+ "paywall.davet_kodu_adim1": "Wählen Sie den Tarif, für den Ihr Code gilt.",
+ "paywall.davet_kodu_adim2": "Tippen Sie im Google-Play-Zahlungsbildschirm auf den Pfeil neben der Zahlungsmethode, wählen Sie „Code einlösen“ und geben Sie Ihren Code ein.",
+ "paywall.davet_kodu_not": "Mit dem Code testen Sie Pro für einen festgelegten Zeitraum kostenlos. Sie können jederzeit vor Ablauf der Testphase in Google Play kündigen."
 }

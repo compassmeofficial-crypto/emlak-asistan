@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "Registro",
  "gunluk.kopyala": "Copiar",
  "gunluk.kopyalandi": "Registro copiado",
- "gunluk.yenile": "Atualizar"
+ "gunluk.yenile": "Atualizar",
+ "paywall.davet_kodu_soru": "Tem um código de convite pessoal?",
+ "paywall.davet_kodu_baslik": "Use seu código de convite",
+ "paywall.davet_kodu_adim1": "Escolha o plano para o qual seu código é válido.",
+ "paywall.davet_kodu_adim2": "Na tela de pagamento do Google Play, toque na seta ao lado da forma de pagamento, escolha \"Resgatar código\" e digite seu código.",
+ "paywall.davet_kodu_not": "O código permite testar o Pro gratuitamente por um período definido. Você pode cancelar a qualquer momento no Google Play antes do fim do teste."
 }

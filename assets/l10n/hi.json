@@ -1284,5 +1284,10 @@
  "gunluk.baslik": "लॉग",
  "gunluk.kopyala": "कॉपी करें",
  "gunluk.kopyalandi": "लॉग कॉपी हो गया",
- "gunluk.yenile": "रीफ़्रेश करें"
+ "gunluk.yenile": "रीफ़्रेश करें",
+ "paywall.davet_kodu_soru": "क्या आपके पास निजी आमंत्रण कोड है?",
+ "paywall.davet_kodu_baslik": "अपना आमंत्रण कोड इस्तेमाल करें",
+ "paywall.davet_kodu_adim1": "वह प्लान चुनें जिसके लिए आपका कोड मान्य है।",
+ "paywall.davet_kodu_adim2": "Google Play भुगतान स्क्रीन पर भुगतान के तरीके के पास वाले तीर पर टैप करें, \"कोड रिडीम करें\" चुनें और अपना कोड डालें।",
+ "paywall.davet_kodu_not": "कोड से आप तय समय तक Pro मुफ़्त में आज़मा सकते हैं। ट्रायल खत्म होने से पहले आप कभी भी Google Play से रद्द कर सकते हैं।"
 }

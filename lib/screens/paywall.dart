@@ -101,6 +101,14 @@ class _Paywall extends StatelessWidget {
                       ),
                   ]),
                 ),
+            if (billing.available && billing.products.isNotEmpty)
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => _davetKoduBilgisi(context),
+                  icon: const Icon(Icons.card_giftcard_rounded, size: 18),
+                  label: Text(L.t('paywall.davet_kodu_soru')),
+                ),
+              ),
             if (billing.error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -273,4 +281,44 @@ class AbonelikPlani {
   }
 
   String fiyatDonemli() => L.t(yillik ? 'paywall.fiyat_yil' : 'paywall.fiyat_ay', {'fiyat': fiyat});
+}
+
+/// Davet kodu nasıl kullanılır: Google Play kodu yalnızca kendi ödeme ekranında alır.
+void _davetKoduBilgisi(BuildContext context) {
+  Widget adim(String no, String metin) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          CircleAvatar(
+            radius: 11,
+            backgroundColor: Renk.lacivertAcik,
+            child: Text(no, style: TextStyle(fontSize: 12, color: Renk.lacivert)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Text(metin, style: const TextStyle(height: 1.45))),
+        ]),
+      );
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: Renk.yuzey,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Icon(Icons.card_giftcard_rounded, color: Renk.lacivertOrta),
+            const SizedBox(width: 8),
+            Expanded(child: Text(L.t('paywall.davet_kodu_baslik'), style: Yazi.baslik)),
+          ]),
+          const SizedBox(height: 14),
+          adim('1', L.t('paywall.davet_kodu_adim1')),
+          adim('2', L.t('paywall.davet_kodu_adim2')),
+          Text(L.t('paywall.davet_kodu_not'),
+              style: TextStyle(fontSize: 12, color: Renk.soluk, height: 1.4)),
+          const SizedBox(height: 14),
+          FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(L.t('yedekuyari.anladim'))),
+        ]),
+      ),
+    ),
+  );
 }
