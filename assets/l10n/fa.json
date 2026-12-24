@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "گزارش",
  "gunluk.kopyala": "کپی",
  "gunluk.kopyalandi": "گزارش کپی شد",
- "gunluk.yenile": "تازه‌سازی"
+ "gunluk.yenile": "تازه‌سازی",
+ "paywall.pro_kapsam": "Pro: ۱ گوشی + ۱ رایانه جفت‌شده با آن",
+ "pro.masaustu_nasil": "برای فعال کردن Pro در برنامه، Compass Pro را در گوشی خود به Pro ارتقا دهید و آن را با این رایانه جفت کنید. هر گوشی Pro، نسخه Pro را روی ۱ رایانه فعال می‌کند.",
+ "pro.tebrikler": "تبریک!",
+ "pro.eslesme_tamam": "جفت‌سازی انجام شد",
+ "pro.tel_pro_aktif": "Pro اکنون روی این رایانه هم فعال است. موفق باشید! 🎉",
+ "pro.tel_ucretsiz_bilgi": "گوشی شما با این رایانه جفت شد. این رایانه فعلاً در طرح رایگان است؛ اگر از گوشی به Pro ارتقا دهید، اینجا هم Pro فعال می‌شود.",
+ "pro.kaynak_telefon": "Pro از گوشی جفت‌شده شما می‌آید"
 }

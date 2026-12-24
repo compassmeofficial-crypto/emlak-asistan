@@ -10,6 +10,7 @@ import '../bildirim.dart';
 import '../disa_aktar.dart';
 import '../foto.dart';
 import '../l10n.dart';
+import '../pro_kaynak.dart';
 import '../main.dart' show kSurum;
 import '../profil_resmi.dart';
 import '../screens/dil_menusu.dart' show dilSec, DovizSecici;
@@ -134,11 +135,7 @@ class _MProfilState extends State<MProfil> {
                       Center(
                         child: GestureDetector(
                           onTap: FotoDeposu.destekli ? () => _fotoSec(s) : null,
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: const BoxDecoration(shape: BoxShape.circle, gradient: MR.altinGradyan),
-                            child: ProfilResmi(ad: foto, boyut: 116),
-                          ),
+                          child: ProfilResmi(ad: foto, boyut: 122, pro: s.isPro),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -304,6 +301,10 @@ class _MProfilState extends State<MProfil> {
                                 }),
                             style: const TextStyle(color: MR.ikincil, fontSize: 13),
                           ),
+                          if (ProKaynak.telefondan(s.ayar, DateTime.now())) ...[
+                            const SizedBox(height: 6),
+                            Text(L.t('pro.kaynak_telefon'), style: const TextStyle(color: MR.altin, fontSize: 12.5)),
+                          ],
                           const SizedBox(height: 12),
                           if (!s.isPro) AltinDugme(L.t('profile.pro_ya_gec'), onTap: () => showPaywall(context)),
                         ],
@@ -414,3 +415,4 @@ class _VeriSatiri extends StatelessWidget {
     ),
   );
 }
+

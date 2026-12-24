@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Log",
  "gunluk.kopyala": "Salin",
  "gunluk.kopyalandi": "Log disalin",
- "gunluk.yenile": "Muat ulang"
+ "gunluk.yenile": "Muat ulang",
+ "paywall.pro_kapsam": "Pro: 1 ponsel + 1 komputer yang dipasangkan",
+ "pro.masaustu_nasil": "Untuk membuka Pro di program, tingkatkan Compass Pro di ponsel Anda ke Pro lalu pasangkan dengan komputer ini. Setiap ponsel Pro membuka Pro di 1 komputer.",
+ "pro.tebrikler": "Selamat!",
+ "pro.eslesme_tamam": "Pemasangan selesai",
+ "pro.tel_pro_aktif": "Pro kini juga aktif di komputer ini. Selamat bekerja! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Ponsel Anda sudah dipasangkan dengan komputer ini. Komputer ini masih memakai paket gratis; tingkatkan ke Pro di ponsel dan Pro juga terbuka di sini.",
+ "pro.kaynak_telefon": "Pro berasal dari ponsel yang dipasangkan"
 }

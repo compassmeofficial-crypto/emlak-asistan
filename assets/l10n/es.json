@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Registro",
  "gunluk.kopyala": "Copiar",
  "gunluk.kopyalandi": "Registro copiado",
- "gunluk.yenile": "Actualizar"
+ "gunluk.yenile": "Actualizar",
+ "paywall.pro_kapsam": "Pro: 1 teléfono + 1 ordenador vinculado a él",
+ "pro.masaustu_nasil": "Para activar Pro en el programa, pase Compass Pro a Pro en su teléfono y vincúlelo con este ordenador. Cada teléfono Pro activa Pro en 1 ordenador.",
+ "pro.tebrikler": "¡Enhorabuena!",
+ "pro.eslesme_tamam": "Vinculación completada",
+ "pro.tel_pro_aktif": "Pro ya está activo también en este ordenador. ¡Buen trabajo! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Su teléfono está vinculado con este ordenador. Este ordenador está por ahora en el plan gratuito; pase a Pro en su teléfono y Pro se activará también aquí.",
+ "pro.kaynak_telefon": "Pro procede de su teléfono vinculado"
 }

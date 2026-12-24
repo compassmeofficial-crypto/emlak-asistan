@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Dziennik",
  "gunluk.kopyala": "Kopiuj",
  "gunluk.kopyalandi": "Skopiowano dziennik",
- "gunluk.yenile": "Odśwież"
+ "gunluk.yenile": "Odśwież",
+ "paywall.pro_kapsam": "Pro: 1 telefon + 1 sparowany z nim komputer",
+ "pro.masaustu_nasil": "Aby odblokować Pro w programie, przejdź na Pro w Compass Pro na telefonie i sparuj go z tym komputerem. Każdy telefon Pro odblokowuje Pro na 1 komputerze.",
+ "pro.tebrikler": "Gratulacje!",
+ "pro.eslesme_tamam": "Parowanie zakończone",
+ "pro.tel_pro_aktif": "Pro jest teraz aktywny także na tym komputerze. Owocnej pracy! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Telefon został sparowany z tym komputerem. Ten komputer korzysta na razie z planu bezpłatnego; przejdź na Pro w telefonie, a Pro odblokuje się także tutaj.",
+ "pro.kaynak_telefon": "Pro pochodzi ze sparowanego telefonu"
 }

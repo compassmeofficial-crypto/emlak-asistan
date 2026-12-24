@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Protokoll",
  "gunluk.kopyala": "Kopieren",
  "gunluk.kopyalandi": "Protokoll kopiert",
- "gunluk.yenile": "Aktualisieren"
+ "gunluk.yenile": "Aktualisieren",
+ "paywall.pro_kapsam": "Pro: 1 Telefon + 1 damit gekoppelter Computer",
+ "pro.masaustu_nasil": "Um Pro im Programm freizuschalten, aktualisieren Sie Compass Pro auf Ihrem Telefon und koppeln Sie es mit diesem Computer. Jedes Pro-Telefon schaltet Pro auf 1 Computer frei.",
+ "pro.tebrikler": "Glückwunsch!",
+ "pro.eslesme_tamam": "Kopplung abgeschlossen",
+ "pro.tel_pro_aktif": "Pro ist jetzt auch auf diesem Computer aktiv. Viel Erfolg! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Ihr Telefon ist mit diesem Computer gekoppelt. Dieser Computer nutzt derzeit den kostenlosen Tarif; wechseln Sie auf dem Telefon zu Pro, dann wird Pro auch hier freigeschaltet.",
+ "pro.kaynak_telefon": "Pro kommt von Ihrem gekoppelten Telefon"
 }

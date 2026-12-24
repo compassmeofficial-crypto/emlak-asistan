@@ -1,3 +1,4 @@
+import '../../pro_kaynak.dart';
 import 'dart:async';
 import '../../gunluk.dart';
 import 'dart:convert';
@@ -156,6 +157,12 @@ class TelSunucu extends ChangeNotifier {
       if (!await _yetkili(r)) return;
       final cihaz = (r.headers.value('x-tel-cihaz') ?? '').trim();
       if (cihaz.isEmpty) return await _yaz(r, 400);
+      // Telefon Pro'ysa bu bilgisayar da Pro olur (son 7 gün içinde teyit ettikçe).
+      final pro = r.headers.value('x-tel-pro');
+      if (pro != null && yol != '/tel/tanis') {
+        final yeni = ProKaynak.telefonBildirdi(_s!.ayar, cihaz, pro == '1', DateTime.now());
+        if (yeni != null) await _s!.setAyar('pro_tel', yeni);
+      }
       if (yol == '/tel/tanis' && r.method == 'POST') {
         // 1. adım: telefon kendini tanıtır; bilgisayar penceresi açılır, telefona bilgisayarın
         // bilgileri döner.
@@ -190,6 +197,7 @@ class TelSunucu extends ChangeNotifier {
           t.bitir(t.durum.value == 'reddedildi' ? 'reddedildi' : 'iptal');
           return await _yaz(r, 409, {'hata': t.durum.value});
         }
+        t.telefonPro = r.headers.value('x-tel-pro') == '1';
         t.bitir('eslesti');
         return await _yaz(r, 200, {'ad': ad});
       }
@@ -288,6 +296,9 @@ class EslesmeTalebi {
   final String id, cihaz, kisi, ofis, telefon, ip, yetki4;
   final durum = ValueNotifier<String>('bekliyor');
   final karar = Completer<bool>();
+
+  /// Eşleşen telefon Pro mu (eşleşme sonunda kutlama için).
+  bool telefonPro = false;
 
   static String son4(String yetki) {
     final t = yetki.trim();

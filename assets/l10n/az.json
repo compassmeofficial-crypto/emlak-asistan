@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Jurnal",
  "gunluk.kopyala": "Kopyala",
  "gunluk.kopyalandi": "Jurnal kopyalandı",
- "gunluk.yenile": "Yenilə"
+ "gunluk.yenile": "Yenilə",
+ "paywall.pro_kapsam": "Pro: 1 telefon + onunla qoşulmuş 1 kompüter",
+ "pro.masaustu_nasil": "Proqramda Pro-nu açmaq üçün telefonunuzdakı Compass Pro-nu Pro-ya keçirin və bu kompüterlə qoşun. Hər Pro telefon 1 kompüterdə Pro açır.",
+ "pro.tebrikler": "Təbriklər!",
+ "pro.eslesme_tamam": "Qoşulma tamamlandı",
+ "pro.tel_pro_aktif": "Pro artıq bu kompüterdə də aktivdir. Uğurlar! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Telefonunuz bu kompüterlə qoşuldu. Bu kompüter hazırda pulsuz plandadır; telefonunuzdan Pro-ya keçsəniz, burada da Pro açılacaq.",
+ "pro.kaynak_telefon": "Pro qoşulmuş telefonunuzdan gəlir"
 }

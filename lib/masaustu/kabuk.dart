@@ -27,6 +27,7 @@ import 'belgeler.dart';
 import 'bugun.dart';
 import 'gelir.dart';
 import 'harita.dart';
+import 'kutlama.dart';
 import 'mesajlar.dart';
 import 'musteriler.dart';
 import 'ortak.dart';
@@ -105,7 +106,12 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   void _talepGeldi() {
     final t = TelSunucu.ornek.talep.value;
     if (t == null || t.bitti || !mounted) return;
-    showDialog<void>(context: context, barrierDismissible: false, builder: (_) => TelEslesmePenceresi(talep: t));
+    showDialog<void>(context: context, barrierDismissible: false, builder: (_) => TelEslesmePenceresi(talep: t)).then((_) {
+      if (!mounted || t.durum.value != 'eslesti') return;
+      // Pro telefon eşleşince konfeti ve tebrik; değilse nazik bir bilgi notu.
+      proBildir(context,
+          pro: t.telefonPro, mesaj: L.t(t.telefonPro ? 'pro.tel_pro_aktif' : 'pro.tel_ucretsiz_bilgi'));
+    });
   }
 
   /// Yetkisiz telefon eşleşmek isterse program kilitlenir; açık pencereler ve yarım işler kaybolmaz.
@@ -727,7 +733,7 @@ class _ProfilKarti extends StatelessWidget {
                   gradient: MR.altinGradyan,
                   boxShadow: [BoxShadow(color: Color(0x40E9B94E), blurRadius: 16)],
                 ),
-                child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 78),
+                child: ProfilResmi(ad: s.ayar['profil_foto'] ?? '', boyut: 78, pro: s.isPro),
               ),
               const SizedBox(height: 10),
               Text(

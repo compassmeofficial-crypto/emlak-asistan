@@ -69,12 +69,10 @@ class _Paywall extends StatelessWidget {
             const SizedBox(height: 18),
             const _Karsilastirma(),
             const SizedBox(height: 18),
-            if (!billing.available)
-              Text(
-                L.t('paywall.abonelik_urunleri_su_an_yuklenemed'),
-                style: TextStyle(color: Renk.soluk, height: 1.4),
-              )
-            else if (billing.products.isEmpty)
+            if (!billing.available) ...[
+              // Bilgisayarda Google Play yok: Pro telefondan ya da ofis lisansıyla gelir.
+              Text(L.t('pro.masaustu_nasil'), style: TextStyle(color: Renk.soluk, height: 1.45)),
+            ] else if (billing.products.isEmpty)
               Text(L.t('paywall.abonelik_urunleri_bulunamadi'),
                   style: TextStyle(color: Renk.soluk))
             else
@@ -211,3 +209,4 @@ class _Karsilastirma extends StatelessWidget {
     );
   }
 }
+

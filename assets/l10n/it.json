@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Registro",
  "gunluk.kopyala": "Copia",
  "gunluk.kopyalandi": "Registro copiato",
- "gunluk.yenile": "Aggiorna"
+ "gunluk.yenile": "Aggiorna",
+ "paywall.pro_kapsam": "Pro: 1 telefono + 1 computer abbinato",
+ "pro.masaustu_nasil": "Per attivare Pro nel programma, passa a Pro Compass Pro sul telefono e abbinalo a questo computer. Ogni telefono Pro attiva Pro su 1 computer.",
+ "pro.tebrikler": "Congratulazioni!",
+ "pro.eslesme_tamam": "Abbinamento completato",
+ "pro.tel_pro_aktif": "Pro è attivo anche su questo computer. Buon lavoro! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Il tuo telefono è abbinato a questo computer. Per ora questo computer usa il piano gratuito; passa a Pro sul telefono e Pro si attiverà anche qui.",
+ "pro.kaynak_telefon": "Pro proviene dal telefono abbinato"
 }

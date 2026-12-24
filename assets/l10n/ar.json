@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "السجل",
  "gunluk.kopyala": "نسخ",
  "gunluk.kopyalandi": "تم نسخ السجل",
- "gunluk.yenile": "تحديث"
+ "gunluk.yenile": "تحديث",
+ "paywall.pro_kapsam": "Pro: هاتف واحد + كمبيوتر واحد مقترن به",
+ "pro.masaustu_nasil": "لتفعيل Pro في البرنامج، رقِّ Compass Pro على هاتفك إلى Pro واقرنه بهذا الكمبيوتر. كل هاتف Pro يفعّل Pro على كمبيوتر واحد.",
+ "pro.tebrikler": "تهانينا!",
+ "pro.eslesme_tamam": "اكتمل الاقتران",
+ "pro.tel_pro_aktif": "أصبح Pro مفعّلًا على هذا الكمبيوتر أيضًا. عملًا موفقًا! 🎉",
+ "pro.tel_ucretsiz_bilgi": "تم اقتران هاتفك بهذا الكمبيوتر. هذا الكمبيوتر على الخطة المجانية حاليًا؛ رقِّ إلى Pro من هاتفك وسيُفعَّل Pro هنا أيضًا.",
+ "pro.kaynak_telefon": "Pro مُفعَّل من هاتفك المقترن"
 }

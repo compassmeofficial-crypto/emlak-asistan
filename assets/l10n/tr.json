@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Günlük",
  "gunluk.kopyala": "Kopyala",
  "gunluk.kopyalandi": "Günlük kopyalandı",
- "gunluk.yenile": "Yenile"
+ "gunluk.yenile": "Yenile",
+ "paywall.pro_kapsam": "Pro: 1 telefon + bu telefonla eşleştirilen 1 bilgisayar",
+ "pro.masaustu_nasil": "Programda Pro'yu açmak için telefonunuzdaki Compass Pro'yu Pro'ya geçirin ve bu bilgisayarla eşleştirin. Her Pro telefon 1 bilgisayarda Pro açar.",
+ "pro.tebrikler": "Tebrikler!",
+ "pro.eslesme_tamam": "Eşleştirme tamam",
+ "pro.tel_pro_aktif": "Pro bu bilgisayarda da aktif. İyi çalışmalar! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Telefonunuz bu bilgisayarla eşleşti. Bu bilgisayar şu an ücretsiz planda; telefonunuzdan Pro'ya geçerseniz burada da Pro açılır.",
+ "pro.kaynak_telefon": "Pro, eşleşen telefonunuzdan geliyor"
 }

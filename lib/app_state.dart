@@ -8,6 +8,7 @@ import 'db.dart';
 import 'gunluk.dart';
 import 'foto.dart';
 import 'kira.dart';
+import 'pro_kaynak.dart';
 import 'emsal_bank.dart';
 import 'matching.dart';
 import 'models.dart';
@@ -99,7 +100,8 @@ class AppState extends ChangeNotifier {
   }
   Map<String, String> ayar = {};
 
-  bool get isPro => ayar['pro'] == '1';
+  /// Programda Pro: eşleşen telefon Pro ise (1 Pro telefon = 1 bilgisayar).
+  bool get isPro => ayar['pro'] == '1' || ProKaynak.telefondan(ayar, DateTime.now());
   DateTime? get sonYedek => DateTime.tryParse(ayar['son_yedek'] ?? '');
   String get adSoyad => ayar['ad'] ?? '';
   String get ofis => ayar['ofis'] ?? '';

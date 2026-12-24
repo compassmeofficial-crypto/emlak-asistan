@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Log",
  "gunluk.kopyala": "Copy",
  "gunluk.kopyalandi": "Log copied",
- "gunluk.yenile": "Refresh"
+ "gunluk.yenile": "Refresh",
+ "paywall.pro_kapsam": "Pro: 1 phone + 1 computer paired with it",
+ "pro.masaustu_nasil": "To unlock Pro in the program, upgrade Compass Pro on your phone and pair it with this computer. Each Pro phone unlocks Pro on 1 computer.",
+ "pro.tebrikler": "Congratulations!",
+ "pro.eslesme_tamam": "Pairing complete",
+ "pro.tel_pro_aktif": "Pro is now active on this computer too. Enjoy! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Your phone is paired with this computer. This computer is on the free plan for now; upgrade to Pro on your phone and Pro unlocks here too.",
+ "pro.kaynak_telefon": "Pro comes from your paired phone"
 }

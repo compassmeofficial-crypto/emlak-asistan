@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "Registro",
  "gunluk.kopyala": "Copiar",
  "gunluk.kopyalandi": "Registro copiado",
- "gunluk.yenile": "Atualizar"
+ "gunluk.yenile": "Atualizar",
+ "paywall.pro_kapsam": "Pro: 1 celular + 1 computador pareado a ele",
+ "pro.masaustu_nasil": "Para ativar o Pro no programa, assine o Pro do Compass Pro no celular e pareie-o com este computador. Cada celular Pro ativa o Pro em 1 computador.",
+ "pro.tebrikler": "Parabéns!",
+ "pro.eslesme_tamam": "Pareamento concluído",
+ "pro.tel_pro_aktif": "O Pro agora também está ativo neste computador. Bom trabalho! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Seu celular foi pareado com este computador. Por enquanto este computador está no plano gratuito; assine o Pro no celular e o Pro será ativado aqui também.",
+ "pro.kaynak_telefon": "O Pro vem do seu celular pareado"
 }

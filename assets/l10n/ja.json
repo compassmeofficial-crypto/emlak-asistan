@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "ログ",
  "gunluk.kopyala": "コピー",
  "gunluk.kopyalandi": "ログをコピーしました",
- "gunluk.yenile": "更新"
+ "gunluk.yenile": "更新",
+ "paywall.pro_kapsam": "Pro：スマートフォン1台＋連携したパソコン1台",
+ "pro.masaustu_nasil": "プログラムでProを使うには、スマートフォンのCompass ProをProにアップグレードし、このパソコンと連携してください。Proのスマートフォン1台につき、パソコン1台でProが使えます。",
+ "pro.tebrikler": "おめでとうございます！",
+ "pro.eslesme_tamam": "連携が完了しました",
+ "pro.tel_pro_aktif": "このパソコンでもProが有効になりました。お仕事がんばってください！🎉",
+ "pro.tel_ucretsiz_bilgi": "スマートフォンとこのパソコンが連携されました。このパソコンは現在無料プランです。スマートフォンでProにアップグレードすると、ここでもProが使えます。",
+ "pro.kaynak_telefon": "Proは連携中のスマートフォンから有効になっています"
 }

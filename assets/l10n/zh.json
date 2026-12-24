@@ -1707,5 +1707,12 @@
  "gunluk.baslik": "日志",
  "gunluk.kopyala": "复制",
  "gunluk.kopyalandi": "日志已复制",
- "gunluk.yenile": "刷新"
+ "gunluk.yenile": "刷新",
+ "paywall.pro_kapsam": "Pro：1 部手机 + 1 台与之配对的电脑",
+ "pro.masaustu_nasil": "要在程序中开通 Pro，请在手机上将 Compass Pro 升级为 Pro，并与这台电脑配对。每部 Pro 手机可在 1 台电脑上开通 Pro。",
+ "pro.tebrikler": "恭喜！",
+ "pro.eslesme_tamam": "配对完成",
+ "pro.tel_pro_aktif": "Pro 现已在这台电脑上启用。工作愉快！🎉",
+ "pro.tel_ucretsiz_bilgi": "您的手机已与这台电脑配对。这台电脑目前为免费方案；在手机上升级为 Pro 后，这里也会开通 Pro。",
+ "pro.kaynak_telefon": "Pro 来自您已配对的手机"
 }
