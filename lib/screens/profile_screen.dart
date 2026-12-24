@@ -169,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           fileName: f.uri.pathSegments.last,
           bytes: await f.readAsBytes(),
           type: FileType.custom,
-          allowedExtensions: ['zip'],
+          allowedExtensions: [f.path.split('.').last],
         );
         tamamlandi = yol != null;
         if (tamamlandi) {
@@ -183,7 +183,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } else {
       final r = await Share.shareXFiles(
-        [XFile(f.path, mimeType: 'application/zip', name: f.uri.pathSegments.last)],
+        [
+          XFile(f.path,
+              mimeType: f.path.endsWith('.zip') ? 'application/zip' : 'application/octet-stream',
+              name: f.uri.pathSegments.last)
+        ],
         text: L.t('profile.compass_pro_yedegi'),
       );
       tamamlandi = r.status != ShareResultStatus.dismissed;
@@ -197,7 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _geriYukle(AppState s) async {
-    final sec = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['zip']);
+    final sec = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['compass', 'zip']);
     final yol = sec?.files.single.path;
     if (yol == null || !mounted) return;
     final metin = ValueNotifier<String>(L.t('profile.yedek_aciliyor'));

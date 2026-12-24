@@ -45,7 +45,9 @@ jobs:
       - run: flutter pub get
       - name: Windows surumunu derle
         shell: bash
-        run: flutter build windows --release --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }}
+        run: |
+          test -n "${{ secrets.YEDEK_ANAHTARI }}" || { echo "::error::YEDEK_ANAHTARI secret eksik"; exit 1; }
+          flutter build windows --release --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }} --dart-define=YEDEK_ANAHTARI=${{ secrets.YEDEK_ANAHTARI }}
       - name: Zip
         shell: pwsh
         run: |
