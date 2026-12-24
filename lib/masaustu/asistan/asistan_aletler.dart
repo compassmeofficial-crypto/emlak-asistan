@@ -4,6 +4,7 @@ import '../../app_state.dart';
 import '../../arac_kaydi.dart';
 import '../../ilan_ayikla.dart';
 import '../../models.dart';
+import '../yayin_akisi.dart';
 
 /// Asistanın programda yapabildiği işler. Kabuk bunları programın kendi ekranlarına bağlar.
 class AsistanBaglam {
@@ -235,6 +236,30 @@ List<ToolDefinition> asistanAletleri(AsistanBaglam b, List<String> yapilan) {
         if (!b.aracAc(id)) return {'error': 'not allowed for this user'};
         yapilan.add('arac:$id');
         return {'started': id};
+      },
+    ),
+    ToolDefinition(
+      name: 'list_news',
+      description:
+          'Latest real estate news, regulation (Official Gazette) and ministry announcements from the program\'s news feed. '
+          'Use it to answer "what changed in regulation", "any news today" and to summarise them.',
+      parameters: [
+        ToolParam.enumType('kind', values: ['all', 'mevzuat', 'bakanlik', 'haber', 'piyasa'],
+            description: 'mevzuat = regulation, bakanlik = ministry, haber = news, piyasa = market'),
+      ],
+      handler: (p) async {
+        final tur = p.getString('kind') ?? 'all';
+        final l = [
+          for (final h in YayinAkisi.ornek.haberler)
+            if (tur == 'all' || h.tur == tur) h,
+        ];
+        yapilan.add('akis');
+        return {
+          'count': l.length,
+          'items': [
+            for (final h in l.take(12)) '${h.tarih.day}.${h.tarih.month}.${h.tarih.year} | ${h.tur} | ${h.baslik} | ${h.kaynak}',
+          ],
+        };
       },
     ),
     ToolDefinition(

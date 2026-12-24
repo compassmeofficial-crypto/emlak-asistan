@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "ブラウザーを閉じる",
  "asistan.temizle": "チャットを消去",
  "asistan.yaz_ipucu": "何でも聞いてください…(例: ヤルカヴァクの売り出し中のヴィラ)",
- "asistan.yenile": "再読み込み"
+ "asistan.yenile": "再読み込み",
+ "akis.baslik": "ニュースフィード",
+ "akis.guncellendi": "{saat} 更新",
+ "akis.yenile": "更新",
+ "akis.gizle": "隠す",
+ "akis.goster": "ニュースフィードを表示",
+ "akis.tumu": "すべて",
+ "akis.mevzuat": "法令",
+ "akis.bakanlik": "省庁",
+ "akis.haber": "ニュース",
+ "akis.piyasa": "市況",
+ "akis.bos": "現在表示できる不動産ニュースはありません。",
+ "akis.yukleniyor": "ニュースを読み込み中…",
+ "akis.hata": "ニュースを取得できませんでした。インターネット接続を確認してください。",
+ "akis.not": "見出しは各配信元から取得しています。クリックすると記事が元のサイトでプログラム内に開きます。マウスを重ねると停止します。",
+ "asistan.rozet_akis": "ニュースフィードを読みました"
 }

@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "Tarayıcıyı kapat",
  "asistan.temizle": "Sohbeti temizle",
  "asistan.yaz_ipucu": "Bir şey sorun… (ör. Yalıkavak'taki satılık villalarım)",
- "asistan.yenile": "Yenile"
+ "asistan.yenile": "Yenile",
+ "akis.baslik": "Yayın akışı",
+ "akis.guncellendi": "Güncellendi {saat}",
+ "akis.yenile": "Yenile",
+ "akis.gizle": "Gizle",
+ "akis.goster": "Yayın akışını göster",
+ "akis.tumu": "Tümü",
+ "akis.mevzuat": "Mevzuat",
+ "akis.bakanlik": "Bakanlık",
+ "akis.haber": "Haber",
+ "akis.piyasa": "Piyasa",
+ "akis.bos": "Şu an gösterilecek emlak haberi yok.",
+ "akis.yukleniyor": "Haberler yükleniyor…",
+ "akis.hata": "Haberler alınamadı. İnternet bağlantınızı kontrol edin.",
+ "akis.not": "Başlıklar kaynağından alınır; tıklayınca haber kendi sitesinde, program içinde açılır. Üzerine gelince akış durur.",
+ "asistan.rozet_akis": "Yayın akışı okundu"
 }

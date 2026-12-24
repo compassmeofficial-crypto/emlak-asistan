@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "关闭浏览器",
  "asistan.temizle": "清空对话",
  "asistan.yaz_ipucu": "问点什么…(例如:我在亚勒卡瓦克的在售别墅)",
- "asistan.yenile": "重新加载"
+ "asistan.yenile": "重新加载",
+ "akis.baslik": "新闻动态",
+ "akis.guncellendi": "{saat} 更新",
+ "akis.yenile": "刷新",
+ "akis.gizle": "隐藏",
+ "akis.goster": "显示新闻动态",
+ "akis.tumu": "全部",
+ "akis.mevzuat": "法规",
+ "akis.bakanlik": "部委",
+ "akis.haber": "新闻",
+ "akis.piyasa": "市场",
+ "akis.bos": "目前没有可显示的房产新闻。",
+ "akis.yukleniyor": "正在加载新闻…",
+ "akis.hata": "无法加载新闻。请检查网络连接。",
+ "akis.not": "标题来自各自来源;点击后在程序内打开原网站的报道。鼠标悬停即可暂停滚动。",
+ "asistan.rozet_akis": "已读取新闻动态"
 }

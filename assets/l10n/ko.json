@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "브라우저 닫기",
  "asistan.temizle": "대화 지우기",
  "asistan.yaz_ipucu": "무엇이든 물어보세요… (예: 얄르카바크의 내 매매 빌라)",
- "asistan.yenile": "새로 고침"
+ "asistan.yenile": "새로 고침",
+ "akis.baslik": "뉴스 피드",
+ "akis.guncellendi": "{saat} 업데이트",
+ "akis.yenile": "새로 고침",
+ "akis.gizle": "숨기기",
+ "akis.goster": "뉴스 피드 보기",
+ "akis.tumu": "전체",
+ "akis.mevzuat": "법령",
+ "akis.bakanlik": "부처",
+ "akis.haber": "뉴스",
+ "akis.piyasa": "시장",
+ "akis.bos": "지금 표시할 부동산 뉴스가 없습니다.",
+ "akis.yukleniyor": "뉴스를 불러오는 중…",
+ "akis.hata": "뉴스를 불러오지 못했습니다. 인터넷 연결을 확인하세요.",
+ "akis.not": "헤드라인은 각 출처에서 가져오며, 클릭하면 프로그램 안에서 원래 사이트로 열립니다. 마우스를 올리면 멈춥니다.",
+ "asistan.rozet_akis": "뉴스 피드를 읽었습니다"
 }

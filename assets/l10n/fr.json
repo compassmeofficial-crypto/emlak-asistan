@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "Fermer le navigateur",
  "asistan.temizle": "Effacer la conversation",
  "asistan.yaz_ipucu": "Posez une question… (ex. mes villas à vendre à Yalıkavak)",
- "asistan.yenile": "Actualiser"
+ "asistan.yenile": "Actualiser",
+ "akis.baslik": "Fil d'actualité",
+ "akis.guncellendi": "Mis à jour {saat}",
+ "akis.yenile": "Actualiser",
+ "akis.gizle": "Masquer",
+ "akis.goster": "Afficher le fil d'actualité",
+ "akis.tumu": "Tout",
+ "akis.mevzuat": "Réglementation",
+ "akis.bakanlik": "Ministère",
+ "akis.haber": "Actualité",
+ "akis.piyasa": "Marché",
+ "akis.bos": "Aucune actualité immobilière pour le moment.",
+ "akis.yukleniyor": "Chargement des actualités…",
+ "akis.hata": "Impossible de charger les actualités. Vérifiez votre connexion internet.",
+ "akis.not": "Les titres viennent de leurs sources ; un clic ouvre l'article sur son propre site, dans le programme. Survolez pour mettre en pause.",
+ "asistan.rozet_akis": "Fil d'actualité lu"
 }

@@ -81,7 +81,10 @@ class _AsistanKatmaniState extends State<AsistanKatmani> {
       WidgetsBinding.instance.addPostFrameCallback((_) => AsistanKatmani.panelAcik.value = false);
     }
     final acik = AsistanKatmani.panelAcik.value;
-    return Stack(
+    // Katman kabuğun Scaffold'u dışında durur; düğmeler ve dokunma efektleri için saydam Material.
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
       children: [
         if (_adim != null) Positioned.fill(child: _tanitim(context)),
         if (_adim == null && !acik)
@@ -100,6 +103,7 @@ class _AsistanKatmaniState extends State<AsistanKatmani> {
         if (acik)
           const Positioned(top: 0, right: 0, bottom: 0, width: 410, child: AsistanPaneli()),
       ],
+      ),
     );
   }
 
@@ -694,6 +698,7 @@ class _Balon extends StatelessWidget {
       'web' => 'asistan.rozet_web',
       'sayfa' => 'asistan.rozet_sayfa',
       'ilan' => 'asistan.rozet_ilan',
+      'akis' => 'asistan.rozet_akis',
       _ => 'asistan.rozet_kayit',
     });
   }

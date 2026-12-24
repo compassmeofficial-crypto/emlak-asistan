@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "Browser schließen",
  "asistan.temizle": "Chat leeren",
  "asistan.yaz_ipucu": "Fragen Sie etwas… (z. B. meine Villen zum Verkauf in Yalıkavak)",
- "asistan.yenile": "Neu laden"
+ "asistan.yenile": "Neu laden",
+ "akis.baslik": "Nachrichten",
+ "akis.guncellendi": "Aktualisiert {saat}",
+ "akis.yenile": "Aktualisieren",
+ "akis.gizle": "Ausblenden",
+ "akis.goster": "Nachrichten anzeigen",
+ "akis.tumu": "Alle",
+ "akis.mevzuat": "Vorschriften",
+ "akis.bakanlik": "Ministerium",
+ "akis.haber": "Nachrichten",
+ "akis.piyasa": "Markt",
+ "akis.bos": "Derzeit keine Immobiliennachrichten.",
+ "akis.yukleniyor": "Nachrichten werden geladen…",
+ "akis.hata": "Nachrichten konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung.",
+ "akis.not": "Schlagzeilen stammen aus ihren Quellen; ein Klick öffnet den Artikel auf der Originalseite im Programm. Mit der Maus darüber hält der Lauf an.",
+ "asistan.rozet_akis": "Nachrichten gelesen"
 }

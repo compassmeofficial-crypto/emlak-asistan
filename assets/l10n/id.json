@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "Tutup browser",
  "asistan.temizle": "Hapus obrolan",
  "asistan.yaz_ipucu": "Tanyakan sesuatu… (mis. vila dijual saya di Yalıkavak)",
- "asistan.yenile": "Muat ulang"
+ "asistan.yenile": "Muat ulang",
+ "akis.baslik": "Umpan berita",
+ "akis.guncellendi": "Diperbarui {saat}",
+ "akis.yenile": "Muat ulang",
+ "akis.gizle": "Sembunyikan",
+ "akis.goster": "Tampilkan umpan berita",
+ "akis.tumu": "Semua",
+ "akis.mevzuat": "Regulasi",
+ "akis.bakanlik": "Kementerian",
+ "akis.haber": "Berita",
+ "akis.piyasa": "Pasar",
+ "akis.bos": "Belum ada berita properti saat ini.",
+ "akis.yukleniyor": "Memuat berita…",
+ "akis.hata": "Berita tidak dapat dimuat. Periksa koneksi internet Anda.",
+ "akis.not": "Judul diambil dari sumbernya; klik untuk membuka berita di situs aslinya, di dalam program. Arahkan kursor untuk menjeda.",
+ "asistan.rozet_akis": "Umpan berita dibaca"
 }

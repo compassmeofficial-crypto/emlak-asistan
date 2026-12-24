@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "Browser sluiten",
  "asistan.temizle": "Chat wissen",
  "asistan.yaz_ipucu": "Vraag iets… (bijv. mijn villa's te koop in Yalıkavak)",
- "asistan.yenile": "Vernieuwen"
+ "asistan.yenile": "Vernieuwen",
+ "akis.baslik": "Nieuws",
+ "akis.guncellendi": "Bijgewerkt {saat}",
+ "akis.yenile": "Vernieuwen",
+ "akis.gizle": "Verbergen",
+ "akis.goster": "Nieuws tonen",
+ "akis.tumu": "Alles",
+ "akis.mevzuat": "Regelgeving",
+ "akis.bakanlik": "Ministerie",
+ "akis.haber": "Nieuws",
+ "akis.piyasa": "Markt",
+ "akis.bos": "Er is nu geen vastgoednieuws.",
+ "akis.yukleniyor": "Nieuws laden…",
+ "akis.hata": "Nieuws kon niet worden geladen. Controleer uw internetverbinding.",
+ "akis.not": "Koppen komen van hun bronnen; klikken opent het bericht op de eigen site, in het programma. Beweeg erover om te pauzeren.",
+ "asistan.rozet_akis": "Nieuws gelezen"
 }

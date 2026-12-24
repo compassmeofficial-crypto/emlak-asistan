@@ -28,6 +28,7 @@ import 'ag/ag_ortak.dart';
 import 'ag/ag_ui.dart';
 import 'tel/tel_sunucu.dart';
 import 'tel/tel_ui.dart';
+import 'yayin_akisi.dart';
 import 'ajanda.dart';
 import 'araclar.dart';
 import 'belgeler.dart';
@@ -285,6 +286,28 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
 
   void _ara() => masaustuAc(context, const AramaScreen());
 
+  /// Geniş ekran (1800+): akış kartların yanında durur. Daha darsa kartları sıkıştırmamak için
+  /// yanda ince şerit kalır, akış açılınca kartların üstüne kayan pencere olarak gelir.
+  bool get _akisGenis => MediaQuery.sizeOf(context).width >= 1800;
+
+  bool _akisAcik(BuildContext context) {
+    final tercih = context.watch<AppState>().ayar['akis_acik'];
+    return tercih == null ? _akisGenis : tercih == '1';
+  }
+
+  Widget _yayinAkisi(BuildContext context, {required bool panel}) {
+    final s = context.read<AppState>();
+    final acik = _akisAcik(context);
+    return YayinAkisiPaneli(
+      acik: panel && acik,
+      onAcKapa: () => s.setAyar('akis_acik', acik ? '0' : '1'),
+      onHaber: (u) {
+        Tarayici.ornek.ac(u);
+        sec(MS.tarayici);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -342,7 +365,11 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
                           const CevrimdisiSeridi(),
                           const SizedBox(height: 14),
                           Expanded(
-                            child: Stack(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: Stack(
                               fit: StackFit.expand,
                               children: [
                                 Positioned.fill(
@@ -376,6 +403,27 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
                                   },
                                 ),
                                 const Positioned(left: 0, bottom: 0, child: TelBildirimi()),
+                                if (_sayfa == MS.bugun && !_akisGenis && _akisAcik(context))
+                                  Positioned(
+                                    top: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(14),
+                                        boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 40)],
+                                      ),
+                                      child: _yayinAkisi(context, panel: true),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                                ),
+                                // Bugün ekranında sağda yayın akışı (dar ekranda ince şerit).
+                                if (_sayfa == MS.bugun) ...[
+                                  const SizedBox(width: 14),
+                                  _yayinAkisi(context, panel: _akisGenis),
+                                ],
                               ],
                             ),
                           ),

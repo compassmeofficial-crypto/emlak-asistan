@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "Fechar navegador",
  "asistan.temizle": "Limpar conversa",
  "asistan.yaz_ipucu": "Pergunte algo… (ex.: minhas casas à venda em Yalıkavak)",
- "asistan.yenile": "Recarregar"
+ "asistan.yenile": "Recarregar",
+ "akis.baslik": "Notícias",
+ "akis.guncellendi": "Atualizado {saat}",
+ "akis.yenile": "Atualizar",
+ "akis.gizle": "Ocultar",
+ "akis.goster": "Mostrar notícias",
+ "akis.tumu": "Todas",
+ "akis.mevzuat": "Legislação",
+ "akis.bakanlik": "Ministério",
+ "akis.haber": "Notícia",
+ "akis.piyasa": "Mercado",
+ "akis.bos": "Nenhuma notícia imobiliária no momento.",
+ "akis.yukleniyor": "Carregando notícias…",
+ "akis.hata": "Não foi possível carregar as notícias. Verifique sua conexão com a internet.",
+ "akis.not": "As manchetes vêm das suas fontes; ao clicar, a notícia abre no próprio site, dentro do programa. Passe o mouse para pausar.",
+ "asistan.rozet_akis": "Notícias lidas"
 }

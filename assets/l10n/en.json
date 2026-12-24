@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "Close browser",
  "asistan.temizle": "Clear chat",
  "asistan.yaz_ipucu": "Ask something… (e.g. my villas for sale in Yalıkavak)",
- "asistan.yenile": "Reload"
+ "asistan.yenile": "Reload",
+ "akis.baslik": "News feed",
+ "akis.guncellendi": "Updated {saat}",
+ "akis.yenile": "Refresh",
+ "akis.gizle": "Hide",
+ "akis.goster": "Show news feed",
+ "akis.tumu": "All",
+ "akis.mevzuat": "Regulation",
+ "akis.bakanlik": "Ministry",
+ "akis.haber": "News",
+ "akis.piyasa": "Market",
+ "akis.bos": "No real estate news to show right now.",
+ "akis.yukleniyor": "Loading news…",
+ "akis.hata": "News could not be loaded. Check your internet connection.",
+ "akis.not": "Headlines come from their sources; clicking opens the story on its own site, inside the program. Hover to pause the feed.",
+ "asistan.rozet_akis": "News feed read"
 }

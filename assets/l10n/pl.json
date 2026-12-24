@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "Zamknij przeglądarkę",
  "asistan.temizle": "Wyczyść czat",
  "asistan.yaz_ipucu": "Zapytaj o coś… (np. moje wille na sprzedaż w Yalıkavak)",
- "asistan.yenile": "Odśwież"
+ "asistan.yenile": "Odśwież",
+ "akis.baslik": "Wiadomości",
+ "akis.guncellendi": "Zaktualizowano {saat}",
+ "akis.yenile": "Odśwież",
+ "akis.gizle": "Ukryj",
+ "akis.goster": "Pokaż wiadomości",
+ "akis.tumu": "Wszystkie",
+ "akis.mevzuat": "Przepisy",
+ "akis.bakanlik": "Ministerstwo",
+ "akis.haber": "Wiadomość",
+ "akis.piyasa": "Rynek",
+ "akis.bos": "Brak wiadomości o nieruchomościach.",
+ "akis.yukleniyor": "Wczytywanie wiadomości…",
+ "akis.hata": "Nie udało się wczytać wiadomości. Sprawdź połączenie z internetem.",
+ "akis.not": "Nagłówki pochodzą ze źródeł; kliknięcie otwiera artykuł na jego stronie, w programie. Najedź kursorem, by zatrzymać.",
+ "asistan.rozet_akis": "Odczytano wiadomości"
 }

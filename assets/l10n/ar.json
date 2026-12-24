@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "إغلاق المتصفح",
  "asistan.temizle": "مسح المحادثة",
  "asistan.yaz_ipucu": "اسأل شيئًا… (مثل: فيلاتي المعروضة للبيع في يالي كافاك)",
- "asistan.yenile": "تحديث"
+ "asistan.yenile": "تحديث",
+ "akis.baslik": "موجز الأخبار",
+ "akis.guncellendi": "آخر تحديث {saat}",
+ "akis.yenile": "تحديث",
+ "akis.gizle": "إخفاء",
+ "akis.goster": "إظهار موجز الأخبار",
+ "akis.tumu": "الكل",
+ "akis.mevzuat": "التشريعات",
+ "akis.bakanlik": "الوزارة",
+ "akis.haber": "أخبار",
+ "akis.piyasa": "السوق",
+ "akis.bos": "لا توجد أخبار عقارية حاليًا.",
+ "akis.yukleniyor": "جارٍ تحميل الأخبار…",
+ "akis.hata": "تعذّر تحميل الأخبار. تحقق من اتصالك بالإنترنت.",
+ "akis.not": "العناوين مأخوذة من مصادرها؛ عند النقر يُفتح الخبر في موقعه داخل البرنامج. مرّر المؤشر لإيقاف التمرير.",
+ "asistan.rozet_akis": "تمت قراءة الموجز"
 }

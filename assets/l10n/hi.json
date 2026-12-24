@@ -1799,5 +1799,20 @@
  "asistan.tarayiciyi_kapat": "ब्राउज़र बंद करें",
  "asistan.temizle": "चैट साफ़ करें",
  "asistan.yaz_ipucu": "कुछ पूछें… (जैसे यालीकावाक में मेरे बिक्री वाले विला)",
- "asistan.yenile": "रीलोड करें"
+ "asistan.yenile": "रीलोड करें",
+ "akis.baslik": "समाचार फ़ीड",
+ "akis.guncellendi": "{saat} पर अपडेट",
+ "akis.yenile": "रीफ़्रेश",
+ "akis.gizle": "छिपाएँ",
+ "akis.goster": "समाचार फ़ीड दिखाएँ",
+ "akis.tumu": "सभी",
+ "akis.mevzuat": "नियम",
+ "akis.bakanlik": "मंत्रालय",
+ "akis.haber": "समाचार",
+ "akis.piyasa": "बाज़ार",
+ "akis.bos": "अभी दिखाने के लिए कोई रियल एस्टेट समाचार नहीं।",
+ "akis.yukleniyor": "समाचार लोड हो रहे हैं…",
+ "akis.hata": "समाचार नहीं मिल सके। इंटरनेट कनेक्शन जाँचें।",
+ "akis.not": "शीर्षक अपने स्रोतों से आते हैं; क्लिक करने पर ख़बर प्रोग्राम के अंदर अपनी साइट पर खुलती है। रोकने के लिए माउस ऊपर ले जाएँ।",
+ "asistan.rozet_akis": "समाचार फ़ीड पढ़ी गई"
 }
