@@ -1708,11 +1708,17 @@
  "gunluk.kopyala": "복사",
  "gunluk.kopyalandi": "로그를 복사했어요",
  "gunluk.yenile": "새로고침",
- "paywall.pro_kapsam": "Pro: 휴대폰 1대 + 연결된 컴퓨터 1대",
- "pro.masaustu_nasil": "프로그램에서 Pro를 사용하려면 휴대폰의 Compass Pro를 Pro로 업그레이드하고 이 컴퓨터와 연결하세요. Pro 휴대폰 1대당 컴퓨터 1대에서 Pro가 열립니다.",
+ "pro.masaustu_nasil": "프로그램용 Pro(오피스 패키지)는 곧 여기에서 바로 구매할 수 있습니다. 지금은 이메일을 보내 주시면 바로 연락드리겠습니다. 휴대폰의 Pro는 별도이며 Google Play에서 구매합니다.",
  "pro.tebrikler": "축하합니다!",
  "pro.eslesme_tamam": "연결 완료",
- "pro.tel_pro_aktif": "이 컴퓨터에서도 Pro가 활성화되었습니다. 즐겁게 일하세요! 🎉",
- "pro.tel_ucretsiz_bilgi": "휴대폰이 이 컴퓨터와 연결되었습니다. 이 컴퓨터는 현재 무료 요금제입니다. 휴대폰에서 Pro로 업그레이드하면 여기에서도 Pro가 열립니다.",
- "pro.kaynak_telefon": "Pro는 연결된 휴대폰에서 제공됩니다"
+ "pro.tel_pro_soru": "휴대폰이 Pro입니다. 이 컴퓨터에서도 Pro를 사용하시겠어요?",
+ "pro.pc_pro_soru": "컴퓨터가 Pro입니다. 휴대폰에서도 Pro를 사용하시겠어요?",
+ "pro.evet_istiyorum": "네, 사용할게요",
+ "pro.hayir_sinirli": "아니요, 제한된 채로 계속",
+ "pro.sinirli_baslik": "무료 요금제로 계속",
+ "pro.sinirli_bilgi": "연결이 완료되었고 데이터는 계속 동기화됩니다. 이 기기에는 무료 요금제 제한이 적용됩니다:\n• 활성 매물 최대 {m}개\n• 고객 최대 {c}명\n• 평가 총 {d}회\n• PDF에 Compass Pro 서명이 들어갑니다\n\n언제든지 Pro로 업그레이드할 수 있습니다.",
+ "pro.ikisi_pro": "휴대폰과 컴퓨터 모두 Pro입니다. 즐겁게 일하세요! 🎉",
+ "paywall.ofis_bize_yazin": "프로그램용 Pro 문의하기",
+ "paywall.ofis_mail_konu": "Compass Pro – 프로그램용 Pro (오피스 패키지)",
+ "paywall.ofis_mail_govde": "안녕하세요,\n\nCompass Pro 프로그램용 Pro(오피스 패키지)에 대해 안내받고 싶습니다.\n\n사무실 이름: {ofis}\n이름: {ad}\n전화: {telefon}\n컴퓨터 수: "
 }

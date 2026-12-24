@@ -10,7 +10,6 @@ import '../bildirim.dart';
 import '../disa_aktar.dart';
 import '../foto.dart';
 import '../l10n.dart';
-import '../pro_kaynak.dart';
 import '../main.dart' show kSurum;
 import '../profil_resmi.dart';
 import '../screens/dil_menusu.dart' show dilSec, DovizSecici;
@@ -301,10 +300,6 @@ class _MProfilState extends State<MProfil> {
                                 }),
                             style: const TextStyle(color: MR.ikincil, fontSize: 13),
                           ),
-                          if (ProKaynak.telefondan(s.ayar, DateTime.now())) ...[
-                            const SizedBox(height: 6),
-                            Text(L.t('pro.kaynak_telefon'), style: const TextStyle(color: MR.altin, fontSize: 12.5)),
-                          ],
                           const SizedBox(height: 12),
                           if (!s.isPro) AltinDugme(L.t('profile.pro_ya_gec'), onTap: () => showPaywall(context)),
                         ],

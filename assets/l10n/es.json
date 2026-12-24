@@ -1708,11 +1708,17 @@
  "gunluk.kopyala": "Copiar",
  "gunluk.kopyalandi": "Registro copiado",
  "gunluk.yenile": "Actualizar",
- "paywall.pro_kapsam": "Pro: 1 teléfono + 1 ordenador vinculado a él",
- "pro.masaustu_nasil": "Para activar Pro en el programa, pase Compass Pro a Pro en su teléfono y vincúlelo con este ordenador. Cada teléfono Pro activa Pro en 1 ordenador.",
+ "pro.masaustu_nasil": "Pro para el programa (paquete de oficina) pronto podrá comprarse aquí mismo. Por ahora, escríbanos y le contactaremos enseguida. Pro en el teléfono es aparte y se compra en Google Play.",
  "pro.tebrikler": "¡Enhorabuena!",
  "pro.eslesme_tamam": "Vinculación completada",
- "pro.tel_pro_aktif": "Pro ya está activo también en este ordenador. ¡Buen trabajo! 🎉",
- "pro.tel_ucretsiz_bilgi": "Su teléfono está vinculado con este ordenador. Este ordenador está por ahora en el plan gratuito; pase a Pro en su teléfono y Pro se activará también aquí.",
- "pro.kaynak_telefon": "Pro procede de su teléfono vinculado"
+ "pro.tel_pro_soru": "Su teléfono es Pro. ¿Quiere usar Pro también en este ordenador?",
+ "pro.pc_pro_soru": "Su ordenador es Pro. ¿Quiere usar Pro también en su teléfono?",
+ "pro.evet_istiyorum": "Sí, quiero",
+ "pro.hayir_sinirli": "No, seguir con límites",
+ "pro.sinirli_baslik": "Sigue en el plan gratuito",
+ "pro.sinirli_bilgi": "La vinculación está hecha y sus datos siguen sincronizándose. En este dispositivo rigen los límites del plan gratuito:\n• Hasta {m} inmuebles activos\n• Hasta {c} clientes\n• {d} valoraciones en total\n• Los PDF llevan la firma de Compass Pro\n\nPuede pasar a Pro cuando quiera.",
+ "pro.ikisi_pro": "Su teléfono y su ordenador son Pro. ¡Buen trabajo! 🎉",
+ "paywall.ofis_bize_yazin": "Escríbanos sobre Pro para el programa",
+ "paywall.ofis_mail_konu": "Compass Pro – Pro para el programa (paquete de oficina)",
+ "paywall.ofis_mail_govde": "Hola:\n\nMe gustaría información sobre Pro (paquete de oficina) para el programa Compass Pro.\n\nNombre de la oficina: {ofis}\nNombre y apellidos: {ad}\nTeléfono: {telefon}\nNúmero de ordenadores: "
 }

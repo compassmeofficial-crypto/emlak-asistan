@@ -11,7 +11,9 @@ import '../arac_kaydi.dart';
 import '../kesif.dart';
 import '../l10n.dart';
 import '../models.dart';
+import '../pro_sorusu.dart';
 import '../profil_resmi.dart';
+import '../screens/paywall.dart' show ofisPaketiMaili;
 import '../screens/arama_screen.dart';
 import '../screens/portfolio_screen.dart' show MulkFormScreen;
 import '../theme.dart';
@@ -27,7 +29,6 @@ import 'belgeler.dart';
 import 'bugun.dart';
 import 'gelir.dart';
 import 'harita.dart';
-import 'kutlama.dart';
 import 'mesajlar.dart';
 import 'musteriler.dart';
 import 'ortak.dart';
@@ -108,9 +109,13 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     if (t == null || t.bitti || !mounted) return;
     showDialog<void>(context: context, barrierDismissible: false, builder: (_) => TelEslesmePenceresi(talep: t)).then((_) {
       if (!mounted || t.durum.value != 'eslesti') return;
-      // Pro telefon eşleşince konfeti ve tebrik; değilse nazik bir bilgi notu.
-      proBildir(context,
-          pro: t.telefonPro, mesaj: L.t(t.telefonPro ? 'pro.tel_pro_aktif' : 'pro.tel_ucretsiz_bilgi'));
+      // Telefon Pro, bilgisayar değilse: "bilgisayarda da Pro ister misiniz?" Pro kendiliğinden taşınmaz.
+      final s = context.read<AppState>();
+      eslesmeProSorusu(context,
+          buCihazPro: s.isPro,
+          karsiPro: t.telefonPro,
+          soru: L.t('pro.tel_pro_soru'),
+          evet: () => ofisPaketiMaili(context));
     });
   }
 

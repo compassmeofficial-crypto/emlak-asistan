@@ -2,6 +2,7 @@ import '../l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../app_state.dart';
 import '../plan.dart';
 import '../services/billing.dart';
 import '../theme.dart';
@@ -72,6 +73,14 @@ class _Paywall extends StatelessWidget {
             if (!billing.available) ...[
               // Bilgisayarda Google Play yok: Pro telefondan ya da ofis lisansıyla gelir.
               Text(L.t('pro.masaustu_nasil'), style: TextStyle(color: Renk.soluk, height: 1.45)),
+              const SizedBox(height: 10),
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => ofisPaketiMaili(context),
+                  icon: const Icon(Icons.apartment_rounded, size: 18),
+                  label: Text(L.t('paywall.ofis_bize_yazin'), textAlign: TextAlign.center),
+                ),
+              ),
             ] else if (billing.products.isEmpty)
               Text(L.t('paywall.abonelik_urunleri_bulunamadi'),
                   style: TextStyle(color: Renk.soluk))
@@ -210,3 +219,12 @@ class _Karsilastirma extends StatelessWidget {
   }
 }
 
+/// Programın Pro'su (ofis paketi) için hazır doldurulmuş e-posta. Ödeme sistemi gelince satın almaya bağlanır.
+const ofisPaketiAdresi = 'compassme.official@gmail.com';
+Future<void> ofisPaketiMaili(BuildContext context) {
+  final s = context.read<AppState>();
+  final konu = L.t('paywall.ofis_mail_konu');
+  final govde = L.t('paywall.ofis_mail_govde', {'ofis': s.ofis, 'ad': s.adSoyad, 'telefon': s.telefon});
+  return openUri(context,
+      Uri.parse('mailto:$ofisPaketiAdresi?subject=${Uri.encodeComponent(konu)}&body=${Uri.encodeComponent(govde)}'));
+}

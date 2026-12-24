@@ -1708,11 +1708,17 @@
  "gunluk.kopyala": "Salin",
  "gunluk.kopyalandi": "Log disalin",
  "gunluk.yenile": "Muat ulang",
- "paywall.pro_kapsam": "Pro: 1 ponsel + 1 komputer yang dipasangkan",
- "pro.masaustu_nasil": "Untuk membuka Pro di program, tingkatkan Compass Pro di ponsel Anda ke Pro lalu pasangkan dengan komputer ini. Setiap ponsel Pro membuka Pro di 1 komputer.",
+ "pro.masaustu_nasil": "Pro untuk program (paket kantor) segera bisa dibeli langsung di sini. Untuk saat ini, kirimi kami email dan kami akan segera menghubungi Anda. Pro di ponsel terpisah dan dibeli di Google Play.",
  "pro.tebrikler": "Selamat!",
  "pro.eslesme_tamam": "Pemasangan selesai",
- "pro.tel_pro_aktif": "Pro kini juga aktif di komputer ini. Selamat bekerja! 🎉",
- "pro.tel_ucretsiz_bilgi": "Ponsel Anda sudah dipasangkan dengan komputer ini. Komputer ini masih memakai paket gratis; tingkatkan ke Pro di ponsel dan Pro juga terbuka di sini.",
- "pro.kaynak_telefon": "Pro berasal dari ponsel yang dipasangkan"
+ "pro.tel_pro_soru": "Ponsel Anda Pro. Ingin memakai Pro di komputer ini juga?",
+ "pro.pc_pro_soru": "Komputer Anda Pro. Ingin memakai Pro di ponsel juga?",
+ "pro.evet_istiyorum": "Ya, saya mau",
+ "pro.hayir_sinirli": "Tidak, lanjut terbatas",
+ "pro.sinirli_baslik": "Lanjut dengan paket gratis",
+ "pro.sinirli_bilgi": "Pemasangan selesai dan data Anda tetap disinkronkan. Batas paket gratis berlaku di perangkat ini:\n• Maksimal {m} properti aktif\n• Maksimal {c} klien\n• Total {d} penilaian\n• PDF memuat tanda tangan Compass Pro\n\nAnda bisa beralih ke Pro kapan saja.",
+ "pro.ikisi_pro": "Ponsel dan komputer Anda sama-sama Pro. Selamat bekerja! 🎉",
+ "paywall.ofis_bize_yazin": "Kirimi kami email soal Pro untuk program",
+ "paywall.ofis_mail_konu": "Compass Pro – Pro untuk program (paket kantor)",
+ "paywall.ofis_mail_govde": "Halo,\n\nSaya ingin informasi tentang Pro (paket kantor) untuk program Compass Pro.\n\nNama kantor: {ofis}\nNama lengkap: {ad}\nTelepon: {telefon}\nJumlah komputer: "
 }

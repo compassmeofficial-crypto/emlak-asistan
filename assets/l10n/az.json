@@ -1708,11 +1708,17 @@
  "gunluk.kopyala": "Kopyala",
  "gunluk.kopyalandi": "Jurnal kopyalandı",
  "gunluk.yenile": "Yenilə",
- "paywall.pro_kapsam": "Pro: 1 telefon + onunla qoşulmuş 1 kompüter",
- "pro.masaustu_nasil": "Proqramda Pro-nu açmaq üçün telefonunuzdakı Compass Pro-nu Pro-ya keçirin və bu kompüterlə qoşun. Hər Pro telefon 1 kompüterdə Pro açır.",
+ "pro.masaustu_nasil": "Proqramın Pro-su (ofis paketi) tezliklə birbaşa buradan alına biləcək. Hələlik bizə yazın, sizinlə dərhal əlaqə saxlayaq. Telefondakı Pro ayrıdır, Google Play-dən alınır.",
  "pro.tebrikler": "Təbriklər!",
  "pro.eslesme_tamam": "Qoşulma tamamlandı",
- "pro.tel_pro_aktif": "Pro artıq bu kompüterdə də aktivdir. Uğurlar! 🎉",
- "pro.tel_ucretsiz_bilgi": "Telefonunuz bu kompüterlə qoşuldu. Bu kompüter hazırda pulsuz plandadır; telefonunuzdan Pro-ya keçsəniz, burada da Pro açılacaq.",
- "pro.kaynak_telefon": "Pro qoşulmuş telefonunuzdan gəlir"
+ "pro.tel_pro_soru": "Telefonunuz Pro-dur. Pro-nu bu kompüterdə də istifadə etmək istəyirsiniz?",
+ "pro.pc_pro_soru": "Kompüteriniz Pro-dur. Pro-nu telefonunuzda da istifadə etmək istəyirsiniz?",
+ "pro.evet_istiyorum": "Bəli, istəyirəm",
+ "pro.hayir_sinirli": "Xeyr, məhdud davam et",
+ "pro.sinirli_baslik": "Pulsuz planda davam",
+ "pro.sinirli_bilgi": "Qoşulma tamamlandı, məlumatlarınız sinxronlaşmağa davam edir. Bu cihazda pulsuz planın limitləri keçərlidir:\n• Ən çox {m} aktiv əmlak\n• Ən çox {c} müştəri\n• Cəmi {d} qiymətləndirmə\n• PDF-lərdə Compass Pro imzası olur\n\nİstədiyiniz vaxt Pro-ya keçə bilərsiniz.",
+ "pro.ikisi_pro": "Telefonunuz və kompüteriniz Pro-dur. Uğurlar! 🎉",
+ "paywall.ofis_bize_yazin": "Proqramın Pro-su üçün bizə yazın",
+ "paywall.ofis_mail_konu": "Compass Pro – proqramın Pro-su (ofis paketi)",
+ "paywall.ofis_mail_govde": "Salam,\n\nCompass Pro proqramı üçün Pro (ofis paketi) haqqında məlumat almaq istəyirəm.\n\nOfisin adı: {ofis}\nAd soyad: {ad}\nTelefon: {telefon}\nKompüter sayı: "
 }

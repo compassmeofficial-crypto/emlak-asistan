@@ -1708,11 +1708,17 @@
  "gunluk.kopyala": "Kopyala",
  "gunluk.kopyalandi": "Günlük kopyalandı",
  "gunluk.yenile": "Yenile",
- "paywall.pro_kapsam": "Pro: 1 telefon + bu telefonla eşleştirilen 1 bilgisayar",
- "pro.masaustu_nasil": "Programda Pro'yu açmak için telefonunuzdaki Compass Pro'yu Pro'ya geçirin ve bu bilgisayarla eşleştirin. Her Pro telefon 1 bilgisayarda Pro açar.",
+ "pro.masaustu_nasil": "Programın Pro'su (ofis paketi) yakında doğrudan buradan satın alınabilecek. Şimdilik bize yazın, sizinle hemen iletişime geçelim. Telefondaki Pro ayrıdır, Google Play'den alınır.",
  "pro.tebrikler": "Tebrikler!",
  "pro.eslesme_tamam": "Eşleştirme tamam",
- "pro.tel_pro_aktif": "Pro bu bilgisayarda da aktif. İyi çalışmalar! 🎉",
- "pro.tel_ucretsiz_bilgi": "Telefonunuz bu bilgisayarla eşleşti. Bu bilgisayar şu an ücretsiz planda; telefonunuzdan Pro'ya geçerseniz burada da Pro açılır.",
- "pro.kaynak_telefon": "Pro, eşleşen telefonunuzdan geliyor"
+ "pro.tel_pro_soru": "Telefonunuz Pro. Pro'yu bu bilgisayarda da kullanmak ister misiniz?",
+ "pro.pc_pro_soru": "Bilgisayarınız Pro. Pro'yu telefonunuzda da kullanmak ister misiniz?",
+ "pro.evet_istiyorum": "Evet, istiyorum",
+ "pro.hayir_sinirli": "Hayır, sınırlı devam et",
+ "pro.sinirli_baslik": "Ücretsiz planda devam",
+ "pro.sinirli_bilgi": "Eşleştirme tamam, verileriniz eşitlenmeye devam eder. Bu cihazda ücretsiz plan sınırları geçerli:\n• En fazla {m} aktif mülk\n• En fazla {c} müşteri\n• Toplam {d} değerleme\n• PDF'lerde Compass Pro imzası çıkar\n\nİstediğiniz zaman Pro'ya geçebilirsiniz.",
+ "pro.ikisi_pro": "Telefonunuz ve bilgisayarınız Pro. İyi çalışmalar! 🎉",
+ "paywall.ofis_bize_yazin": "Programın Pro'su için bize yazın",
+ "paywall.ofis_mail_konu": "Compass Pro program Pro'su (ofis paketi)",
+ "paywall.ofis_mail_govde": "Merhaba,\n\nCompass Pro programı için Pro (ofis paketi) hakkında bilgi almak istiyorum.\n\nOfis adı: {ofis}\nAd soyad: {ad}\nTelefon: {telefon}\nBilgisayar sayısı: "
 }

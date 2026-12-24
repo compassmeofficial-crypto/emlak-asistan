@@ -1708,11 +1708,17 @@
  "gunluk.kopyala": "Copiar",
  "gunluk.kopyalandi": "Registro copiado",
  "gunluk.yenile": "Atualizar",
- "paywall.pro_kapsam": "Pro: 1 celular + 1 computador pareado a ele",
- "pro.masaustu_nasil": "Para ativar o Pro no programa, assine o Pro do Compass Pro no celular e pareie-o com este computador. Cada celular Pro ativa o Pro em 1 computador.",
+ "pro.masaustu_nasil": "O Pro do programa (pacote escritório) em breve poderá ser comprado aqui mesmo. Por enquanto, escreva para nós e entraremos em contato logo. O Pro do celular é separado e comprado no Google Play.",
  "pro.tebrikler": "Parabéns!",
  "pro.eslesme_tamam": "Pareamento concluído",
- "pro.tel_pro_aktif": "O Pro agora também está ativo neste computador. Bom trabalho! 🎉",
- "pro.tel_ucretsiz_bilgi": "Seu celular foi pareado com este computador. Por enquanto este computador está no plano gratuito; assine o Pro no celular e o Pro será ativado aqui também.",
- "pro.kaynak_telefon": "O Pro vem do seu celular pareado"
+ "pro.tel_pro_soru": "Seu celular é Pro. Quer usar o Pro também neste computador?",
+ "pro.pc_pro_soru": "Seu computador é Pro. Quer usar o Pro também no celular?",
+ "pro.evet_istiyorum": "Sim, quero",
+ "pro.hayir_sinirli": "Não, continuar limitado",
+ "pro.sinirli_baslik": "Continuando no plano gratuito",
+ "pro.sinirli_bilgi": "O pareamento foi feito e seus dados continuam sincronizando. Neste aparelho valem os limites do plano gratuito:\n• Até {m} imóveis ativos\n• Até {c} clientes\n• {d} avaliações no total\n• Os PDFs levam a assinatura do Compass Pro\n\nVocê pode assinar o Pro quando quiser.",
+ "pro.ikisi_pro": "Seu celular e seu computador são Pro. Bom trabalho! 🎉",
+ "paywall.ofis_bize_yazin": "Escreva para nós sobre o Pro do programa",
+ "paywall.ofis_mail_konu": "Compass Pro – Pro do programa (pacote escritório)",
+ "paywall.ofis_mail_govde": "Olá,\n\nGostaria de informações sobre o Pro (pacote escritório) para o programa Compass Pro.\n\nNome da imobiliária: {ofis}\nNome completo: {ad}\nTelefone: {telefon}\nNúmero de computadores: "
 }

@@ -1708,11 +1708,17 @@
  "gunluk.kopyala": "Kopiuj",
  "gunluk.kopyalandi": "Skopiowano dziennik",
  "gunluk.yenile": "Odśwież",
- "paywall.pro_kapsam": "Pro: 1 telefon + 1 sparowany z nim komputer",
- "pro.masaustu_nasil": "Aby odblokować Pro w programie, przejdź na Pro w Compass Pro na telefonie i sparuj go z tym komputerem. Każdy telefon Pro odblokowuje Pro na 1 komputerze.",
+ "pro.masaustu_nasil": "Pro dla programu (pakiet biurowy) wkrótce będzie można kupić bezpośrednio tutaj. Na razie napisz do nas, a szybko się odezwiemy. Pro w telefonie jest osobne i kupuje się je w Google Play.",
  "pro.tebrikler": "Gratulacje!",
  "pro.eslesme_tamam": "Parowanie zakończone",
- "pro.tel_pro_aktif": "Pro jest teraz aktywny także na tym komputerze. Owocnej pracy! 🎉",
- "pro.tel_ucretsiz_bilgi": "Telefon został sparowany z tym komputerem. Ten komputer korzysta na razie z planu bezpłatnego; przejdź na Pro w telefonie, a Pro odblokuje się także tutaj.",
- "pro.kaynak_telefon": "Pro pochodzi ze sparowanego telefonu"
+ "pro.tel_pro_soru": "Twój telefon ma Pro. Chcesz korzystać z Pro także na tym komputerze?",
+ "pro.pc_pro_soru": "Twój komputer ma Pro. Chcesz korzystać z Pro także w telefonie?",
+ "pro.evet_istiyorum": "Tak, chcę",
+ "pro.hayir_sinirli": "Nie, kontynuuj z ograniczeniami",
+ "pro.sinirli_baslik": "Dalej w planie bezpłatnym",
+ "pro.sinirli_bilgi": "Parowanie zakończone, dane nadal się synchronizują. Na tym urządzeniu obowiązują limity planu bezpłatnego:\n• Do {m} aktywnych nieruchomości\n• Do {c} klientów\n• Łącznie {d} wycen\n• PDF-y mają podpis Compass Pro\n\nNa Pro możesz przejść w każdej chwili.",
+ "pro.ikisi_pro": "Telefon i komputer mają Pro. Owocnej pracy! 🎉",
+ "paywall.ofis_bize_yazin": "Napisz do nas w sprawie Pro dla programu",
+ "paywall.ofis_mail_konu": "Compass Pro – Pro dla programu (pakiet biurowy)",
+ "paywall.ofis_mail_govde": "Dzień dobry,\n\nproszę o informacje na temat Pro (pakiet biurowy) dla programu Compass Pro.\n\nNazwa biura: {ofis}\nImię i nazwisko: {ad}\nTelefon: {telefon}\nLiczba komputerów: "
 }
