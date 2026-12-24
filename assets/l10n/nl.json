@@ -1290,11 +1290,17 @@
  "paywall.davet_kodu_adim1": "Kies het abonnement waarvoor uw code geldt.",
  "paywall.davet_kodu_adim2": "Tik in het betaalscherm van Google Play op de pijl naast de betaalmethode, kies 'Code inwisselen' en voer uw code in.",
  "paywall.davet_kodu_not": "Met de code probeert u Pro een vaste periode gratis. U kunt op elk moment vóór het einde van de proefperiode opzeggen in Google Play.",
- "paywall.pro_kapsam": "Pro: 1 telefoon + 1 gekoppelde computer",
- "pro.masaustu_nasil": "Om Pro in het programma te ontgrendelen, upgradet u Compass Pro op uw telefoon en koppelt u die aan deze computer. Elke Pro-telefoon ontgrendelt Pro op 1 computer.",
+ "pro.masaustu_nasil": "Pro voor het programma (kantoorpakket) kunt u binnenkort direct hier kopen. Schrijf ons voorlopig, dan nemen we meteen contact op. Pro op de telefoon is apart en koopt u via Google Play.",
  "pro.tebrikler": "Gefeliciteerd!",
  "pro.eslesme_tamam": "Koppeling voltooid",
- "pro.tel_pro_aktif": "Pro is nu ook actief op deze computer. Veel succes! 🎉",
- "pro.tel_ucretsiz_bilgi": "Uw telefoon is gekoppeld aan deze computer. Deze computer gebruikt nu het gratis abonnement; upgrade op uw telefoon naar Pro en Pro wordt hier ook ontgrendeld.",
- "pro.kaynak_telefon": "Pro komt van uw gekoppelde telefoon"
+ "pro.tel_pro_soru": "Uw telefoon is Pro. Wilt u Pro ook op deze computer gebruiken?",
+ "pro.pc_pro_soru": "Uw computer is Pro. Wilt u Pro ook op uw telefoon gebruiken?",
+ "pro.evet_istiyorum": "Ja, graag",
+ "pro.hayir_sinirli": "Nee, beperkt doorgaan",
+ "pro.sinirli_baslik": "Verder met het gratis abonnement",
+ "pro.sinirli_bilgi": "De koppeling is klaar en uw gegevens blijven synchroniseren. Op dit apparaat gelden de limieten van het gratis abonnement:\n• Tot {m} actieve objecten\n• Tot {c} klanten\n• In totaal {d} waarderingen\n• PDF's dragen de Compass Pro-handtekening\n\nU kunt altijd overstappen naar Pro.",
+ "pro.ikisi_pro": "Uw telefoon en computer zijn allebei Pro. Veel succes! 🎉",
+ "paywall.ofis_bize_yazin": "Schrijf ons over Pro voor het programma",
+ "paywall.ofis_mail_konu": "Compass Pro – Pro voor het programma (kantoorpakket)",
+ "paywall.ofis_mail_govde": "Hallo,\n\nIk wil graag informatie over Pro (kantoorpakket) voor het Compass Pro-programma.\n\nNaam kantoor: {ofis}\nNaam: {ad}\nTelefoon: {telefon}\nAantal computers: "
 }

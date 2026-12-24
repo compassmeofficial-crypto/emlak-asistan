@@ -1290,11 +1290,17 @@
  "paywall.davet_kodu_adim1": "选择您的邀请码适用的方案。",
  "paywall.davet_kodu_adim2": "在 Google Play 付款界面，点按付款方式旁边的箭头，选择“兑换代码”，然后输入您的邀请码。",
  "paywall.davet_kodu_not": "使用邀请码可在规定期限内免费试用 Pro。试用结束前，您可以随时在 Google Play 中取消。",
- "paywall.pro_kapsam": "Pro：1 部手机 + 1 台与之配对的电脑",
- "pro.masaustu_nasil": "要在程序中开通 Pro，请在手机上将 Compass Pro 升级为 Pro，并与这台电脑配对。每部 Pro 手机可在 1 台电脑上开通 Pro。",
+ "pro.masaustu_nasil": "程序版 Pro（办公套餐）即将可在此直接购买。目前请给我们发邮件，我们会尽快与您联系。手机上的 Pro 需单独在 Google Play 购买。",
  "pro.tebrikler": "恭喜！",
  "pro.eslesme_tamam": "配对完成",
- "pro.tel_pro_aktif": "Pro 现已在这台电脑上启用。工作愉快！🎉",
- "pro.tel_ucretsiz_bilgi": "您的手机已与这台电脑配对。这台电脑目前为免费方案；在手机上升级为 Pro 后，这里也会开通 Pro。",
- "pro.kaynak_telefon": "Pro 来自您已配对的手机"
+ "pro.tel_pro_soru": "您的手机已是 Pro。要在这台电脑上也使用 Pro 吗？",
+ "pro.pc_pro_soru": "您的电脑已是 Pro。要在手机上也使用 Pro 吗？",
+ "pro.evet_istiyorum": "是的，我要",
+ "pro.hayir_sinirli": "不，继续使用受限版",
+ "pro.sinirli_baslik": "继续使用免费方案",
+ "pro.sinirli_bilgi": "配对已完成，数据会继续同步。此设备适用免费方案的限制：\n• 最多 {m} 套在售房源\n• 最多 {c} 位客户\n• 共 {d} 次估价\n• PDF 带有 Compass Pro 签名\n\n您可以随时升级为 Pro。",
+ "pro.ikisi_pro": "您的手机和电脑都是 Pro。工作愉快！🎉",
+ "paywall.ofis_bize_yazin": "联系我们开通程序版 Pro",
+ "paywall.ofis_mail_konu": "Compass Pro – 程序版 Pro（办公套餐）",
+ "paywall.ofis_mail_govde": "您好：\n\n我想了解 Compass Pro 程序版 Pro（办公套餐）的信息。\n\n办公室名称：{ofis}\n姓名：{ad}\n电话：{telefon}\n电脑数量："
 }

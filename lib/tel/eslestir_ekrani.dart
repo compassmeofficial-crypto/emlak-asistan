@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../app_state.dart';
+import '../screens/paywall.dart';
+import '../pro_sorusu.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
@@ -52,7 +55,15 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
       _pc = null;
       _sonuc = r;
     });
-    if (r == null) snack(context, L.t('tel.eslesti_ok'));
+    if (r == null) {
+      snack(context, L.t('tel.eslesti_ok'));
+      // Bilgisayar Pro, telefon değilse: "telefonda da Pro ister misiniz?" Pro kendiliğinden taşınmaz.
+      await eslesmeProSorusu(context,
+          buCihazPro: context.read<AppState>().isPro,
+          karsiPro: TelIstemci.ornek.pcPro,
+          soru: L.t('pro.pc_pro_soru'),
+          evet: () => showPaywall(context));
+    }
   }
 
   Future<void> _vazgec() async {

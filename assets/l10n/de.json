@@ -1290,11 +1290,17 @@
  "paywall.davet_kodu_adim1": "Wählen Sie den Tarif, für den Ihr Code gilt.",
  "paywall.davet_kodu_adim2": "Tippen Sie im Google-Play-Zahlungsbildschirm auf den Pfeil neben der Zahlungsmethode, wählen Sie „Code einlösen“ und geben Sie Ihren Code ein.",
  "paywall.davet_kodu_not": "Mit dem Code testen Sie Pro für einen festgelegten Zeitraum kostenlos. Sie können jederzeit vor Ablauf der Testphase in Google Play kündigen.",
- "paywall.pro_kapsam": "Pro: 1 Telefon + 1 damit gekoppelter Computer",
- "pro.masaustu_nasil": "Um Pro im Programm freizuschalten, aktualisieren Sie Compass Pro auf Ihrem Telefon und koppeln Sie es mit diesem Computer. Jedes Pro-Telefon schaltet Pro auf 1 Computer frei.",
+ "pro.masaustu_nasil": "Pro für das Programm (Office-Paket) können Sie bald direkt hier kaufen. Schreiben Sie uns vorerst, wir melden uns umgehend. Pro auf dem Telefon ist separat und wird bei Google Play gekauft.",
  "pro.tebrikler": "Glückwunsch!",
  "pro.eslesme_tamam": "Kopplung abgeschlossen",
- "pro.tel_pro_aktif": "Pro ist jetzt auch auf diesem Computer aktiv. Viel Erfolg! 🎉",
- "pro.tel_ucretsiz_bilgi": "Ihr Telefon ist mit diesem Computer gekoppelt. Dieser Computer nutzt derzeit den kostenlosen Tarif; wechseln Sie auf dem Telefon zu Pro, dann wird Pro auch hier freigeschaltet.",
- "pro.kaynak_telefon": "Pro kommt von Ihrem gekoppelten Telefon"
+ "pro.tel_pro_soru": "Ihr Telefon ist Pro. Möchten Sie Pro auch auf diesem Computer nutzen?",
+ "pro.pc_pro_soru": "Ihr Computer ist Pro. Möchten Sie Pro auch auf Ihrem Telefon nutzen?",
+ "pro.evet_istiyorum": "Ja, gerne",
+ "pro.hayir_sinirli": "Nein, eingeschränkt weiter",
+ "pro.sinirli_baslik": "Weiter im kostenlosen Tarif",
+ "pro.sinirli_bilgi": "Die Kopplung ist abgeschlossen, Ihre Daten werden weiter abgeglichen. Auf diesem Gerät gelten die Grenzen des kostenlosen Tarifs:\n• Bis zu {m} aktive Objekte\n• Bis zu {c} Kunden\n• Insgesamt {d} Bewertungen\n• PDFs tragen die Compass-Pro-Signatur\n\nSie können jederzeit zu Pro wechseln.",
+ "pro.ikisi_pro": "Telefon und Computer sind beide Pro. Viel Erfolg! 🎉",
+ "paywall.ofis_bize_yazin": "Schreiben Sie uns wegen Pro für das Programm",
+ "paywall.ofis_mail_konu": "Compass Pro – Pro für das Programm (Office-Paket)",
+ "paywall.ofis_mail_govde": "Hallo,\n\nich möchte Informationen zu Pro (Office-Paket) für das Compass-Pro-Programm.\n\nBüroname: {ofis}\nName: {ad}\nTelefon: {telefon}\nAnzahl der Computer: "
 }

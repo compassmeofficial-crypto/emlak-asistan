@@ -70,10 +70,7 @@ class _Paywall extends StatelessWidget {
             ],
             const SizedBox(height: 18),
             const _Karsilastirma(),
-            const SizedBox(height: 8),
-            Text(L.t('paywall.pro_kapsam'),
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: Renk.soluk, height: 1.4)),
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
             if (!billing.available)
               Text(
                 L.t('paywall.abonelik_urunleri_su_an_yuklenemed'),

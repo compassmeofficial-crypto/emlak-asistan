@@ -1290,11 +1290,17 @@
  "paywall.davet_kodu_adim1": "Scegli il piano per cui è valido il tuo codice.",
  "paywall.davet_kodu_adim2": "Nella schermata di pagamento di Google Play, tocca la freccia accanto al metodo di pagamento, scegli «Utilizza codice» e inserisci il tuo codice.",
  "paywall.davet_kodu_not": "Il codice ti permette di provare Pro gratis per un periodo stabilito. Puoi annullare in qualsiasi momento da Google Play prima della fine della prova.",
- "paywall.pro_kapsam": "Pro: 1 telefono + 1 computer abbinato",
- "pro.masaustu_nasil": "Per attivare Pro nel programma, passa a Pro Compass Pro sul telefono e abbinalo a questo computer. Ogni telefono Pro attiva Pro su 1 computer.",
+ "pro.masaustu_nasil": "Pro per il programma (pacchetto ufficio) sarà presto acquistabile direttamente qui. Per ora scrivici e ti contatteremo subito. Pro sul telefono è separato e si acquista su Google Play.",
  "pro.tebrikler": "Congratulazioni!",
  "pro.eslesme_tamam": "Abbinamento completato",
- "pro.tel_pro_aktif": "Pro è attivo anche su questo computer. Buon lavoro! 🎉",
- "pro.tel_ucretsiz_bilgi": "Il tuo telefono è abbinato a questo computer. Per ora questo computer usa il piano gratuito; passa a Pro sul telefono e Pro si attiverà anche qui.",
- "pro.kaynak_telefon": "Pro proviene dal telefono abbinato"
+ "pro.tel_pro_soru": "Il tuo telefono è Pro. Vuoi usare Pro anche su questo computer?",
+ "pro.pc_pro_soru": "Il tuo computer è Pro. Vuoi usare Pro anche sul telefono?",
+ "pro.evet_istiyorum": "Sì, lo voglio",
+ "pro.hayir_sinirli": "No, continua con limiti",
+ "pro.sinirli_baslik": "Si continua con il piano gratuito",
+ "pro.sinirli_bilgi": "L'abbinamento è fatto e i dati continuano a sincronizzarsi. Su questo dispositivo valgono i limiti del piano gratuito:\n• Fino a {m} immobili attivi\n• Fino a {c} clienti\n• {d} valutazioni in totale\n• I PDF riportano la firma Compass Pro\n\nPuoi passare a Pro in qualsiasi momento.",
+ "pro.ikisi_pro": "Telefono e computer sono entrambi Pro. Buon lavoro! 🎉",
+ "paywall.ofis_bize_yazin": "Scrivici per Pro del programma",
+ "paywall.ofis_mail_konu": "Compass Pro – Pro per il programma (pacchetto ufficio)",
+ "paywall.ofis_mail_govde": "Buongiorno,\n\nvorrei informazioni su Pro (pacchetto ufficio) per il programma Compass Pro.\n\nNome dell'agenzia: {ofis}\nNome e cognome: {ad}\nTelefono: {telefon}\nNumero di computer: "
 }

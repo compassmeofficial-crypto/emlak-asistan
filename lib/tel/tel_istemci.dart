@@ -30,6 +30,9 @@ class TelIstemci extends ChangeNotifier {
   bool esitleniyor = false;
   int bekleyen = 0;
 
+  /// Son eşleşmede bilgisayar Pro muydu ("telefonda da Pro ister misiniz?" sorusu için).
+  bool pcPro = false;
+
   Map<String, String> get _ayar => _s?.ayar ?? const {};
   bool get eslesti => (_ayar['tel_pc_anahtar'] ?? '').isNotEmpty;
   String get pcAd => _ayar['tel_pc_ad'] ?? '';
@@ -57,7 +60,7 @@ class TelIstemci extends ChangeNotifier {
     'x-tel-anahtar': _ayar['tel_pc_anahtar'] ?? '',
     'x-tel-yetki': _s?.yetkiNo.trim() ?? '',
     'x-tel-cihaz': _ayar['tel_cihaz'] ?? '',
-    // Bilgisayar Pro'yu bu telefondan alır (1 telefon = 1 bilgisayar).
+    // Bilgisayar, telefon Pro ise "bilgisayarda da Pro ister misiniz?" diye sorar.
     'x-tel-pro': (_s?.isPro ?? false) ? '1' : '0',
     'content-type': 'application/json; charset=utf-8',
   };
@@ -217,6 +220,7 @@ class TelIstemci extends ChangeNotifier {
     await s.setAyar('tel_pc_ad', (r.$2['ad'] as String?) ?? b.karekodAd);
     await s.setAyar('tel_pc_adres', b.adres);
     await s.setAyar('tel_pc_adresler', b.adresler.join(','));
+    pcPro = r.$2['pro'] == true;
     durum = 'bagli';
     notifyListeners();
     unawaited(esitle());

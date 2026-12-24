@@ -1290,11 +1290,17 @@
  "paywall.davet_kodu_adim1": "Choisissez la formule pour laquelle votre code est valable.",
  "paywall.davet_kodu_adim2": "Sur l'écran de paiement Google Play, touchez la flèche à côté du mode de paiement, choisissez « Utiliser un code » et saisissez votre code.",
  "paywall.davet_kodu_not": "Le code vous permet d'essayer Pro gratuitement pendant une durée définie. Vous pouvez annuler à tout moment dans Google Play avant la fin de l'essai.",
- "paywall.pro_kapsam": "Pro : 1 téléphone + 1 ordinateur associé",
- "pro.masaustu_nasil": "Pour activer Pro dans le logiciel, passez Compass Pro en Pro sur votre téléphone et associez-le à cet ordinateur. Chaque téléphone Pro active Pro sur 1 ordinateur.",
+ "pro.masaustu_nasil": "Pro pour le logiciel (pack bureau) sera bientôt disponible à l'achat ici même. En attendant, écrivez-nous et nous vous contacterons rapidement. Pro sur le téléphone est distinct et s'achète sur Google Play.",
  "pro.tebrikler": "Félicitations !",
  "pro.eslesme_tamam": "Association terminée",
- "pro.tel_pro_aktif": "Pro est maintenant actif sur cet ordinateur aussi. Bon travail ! 🎉",
- "pro.tel_ucretsiz_bilgi": "Votre téléphone est associé à cet ordinateur. Cet ordinateur est pour l'instant en formule gratuite ; passez à Pro sur votre téléphone et Pro s'activera aussi ici.",
- "pro.kaynak_telefon": "Pro provient de votre téléphone associé"
+ "pro.tel_pro_soru": "Votre téléphone est en Pro. Voulez-vous aussi utiliser Pro sur cet ordinateur ?",
+ "pro.pc_pro_soru": "Votre ordinateur est en Pro. Voulez-vous aussi utiliser Pro sur votre téléphone ?",
+ "pro.evet_istiyorum": "Oui, je veux",
+ "pro.hayir_sinirli": "Non, continuer en limité",
+ "pro.sinirli_baslik": "Suite en formule gratuite",
+ "pro.sinirli_bilgi": "L'association est faite et vos données continuent de se synchroniser. Les limites de la formule gratuite s'appliquent sur cet appareil :\n• Jusqu'à {m} biens actifs\n• Jusqu'à {c} clients\n• {d} estimations au total\n• Les PDF portent la signature Compass Pro\n\nVous pouvez passer à Pro à tout moment.",
+ "pro.ikisi_pro": "Votre téléphone et votre ordinateur sont en Pro. Bon travail ! 🎉",
+ "paywall.ofis_bize_yazin": "Écrivez-nous pour Pro sur le logiciel",
+ "paywall.ofis_mail_konu": "Compass Pro – Pro pour le logiciel (pack bureau)",
+ "paywall.ofis_mail_govde": "Bonjour,\n\nJe souhaite des informations sur Pro (pack bureau) pour le logiciel Compass Pro.\n\nNom de l'agence : {ofis}\nNom et prénom : {ad}\nTéléphone : {telefon}\nNombre d'ordinateurs : "
 }
