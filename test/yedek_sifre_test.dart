@@ -59,7 +59,16 @@ void main() {
     final f = await yedekAl();
     expect(p.extension(f.path), '.compass');
     expect(await YedekSifre.sifreliMi(f), isTrue);
-    expect(() => ZipDecoder().decodeBytes(f.readAsBytesSync()), throwsA(anything));
+    // Zip olarak açılamaz: çözücü ya hata verir ya da tek dosya bulamaz.
+    List<ArchiveFile> zipDosyalari() {
+      try {
+        return ZipDecoder().decodeBytes(f.readAsBytesSync()).files;
+      } catch (_) {
+        return const [];
+      }
+    }
+
+    expect(zipDosyalari(), isEmpty);
     expect(String.fromCharCodes(f.readAsBytesSync()).contains('Gizli Müşteri'), isFalse);
 
     final b = await yeniDurum();

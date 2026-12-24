@@ -35,6 +35,22 @@ class _MPortfoyState extends State<MPortfoy> {
   String _sira = 'yeni';
   int _gorunum = 0; // 0 liste, 1 kart
 
+  @override
+  void initState() {
+    super.initState();
+    MasaustuSecim.asistanFiltre.addListener(_asistanDegisti);
+  }
+
+  @override
+  void dispose() {
+    MasaustuSecim.asistanFiltre.removeListener(_asistanDegisti);
+    super.dispose();
+  }
+
+  void _asistanDegisti() {
+    if (mounted) setState(() {});
+  }
+
   bool _yetkiYakin(Mulk m, DateTime simdi) =>
       !m.kapandi && m.yetkiBitis != null && m.yetkiBitis!.difference(simdi).inDays <= 30;
 
@@ -55,7 +71,8 @@ class _MPortfoyState extends State<MPortfoy> {
       'durgun' => durgun.contains(m.id),
       _ => true,
     };
-    final liste = tumu.where(uyar).toList();
+    final asistan = MasaustuSecim.asistanFiltre.value;
+    final liste = tumu.where((m) => uyar(m) && (asistan?.uyar(m) ?? true)).toList();
     final esles = {for (final m in liste) m.id: s.eslesmelerMulk(m).length};
     switch (_sira) {
       case 'fiyat':
@@ -79,6 +96,12 @@ class _MPortfoyState extends State<MPortfoy> {
               L.t('main.portfoy'),
               alt: L.t('masaustu.portfoy_ozet', {'n': tumu.length, 'a': aktif.length, 'tutar': kisaTl(toplam)}),
               orta: [
+                if (asistan != null)
+                  Cip(
+                    '${L.t('asistan.filtre_cip', {'metin': [asistan.konum, if (asistan.islem.isNotEmpty) L.t('ortak.${asistan.islem}'), if (asistan.tur.isNotEmpty) mulkTurleri[asistan.tur] ?? asistan.tur].where((e) => e.isNotEmpty).join(' · ')})}  ✕',
+                    secili: true,
+                    onTap: () => MasaustuSecim.asistanFiltre.value = null,
+                  ),
                 Cip(
                   '${L.t('masaustu.tumu')} ${tumu.length}',
                   secili: _filtre == 'tumu',

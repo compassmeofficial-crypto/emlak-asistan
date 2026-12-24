@@ -349,10 +349,12 @@ class Yedek {
       try {
         final Archive arsiv;
         try {
-          arsiv = ZipDecoder().decodeBuffer(girdi);
+          arsiv = ZipDecoder().decodeStream(girdi);
         } catch (_) {
           throw FormatException(L.t('yedek.dosya_acilamadi_bozuk_ya_da'));
         }
+        // archive 4 bozuk dosyada hata vermeden boş arşiv döndürebiliyor.
+        if (arsiv.files.isEmpty) throw FormatException(L.t('yedek.dosya_acilamadi_bozuk_ya_da'));
         for (final f in arsiv.files) {
           if (!f.isFile) continue;
           final yol = yedekGuvenliYol(f.name);

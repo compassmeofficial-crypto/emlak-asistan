@@ -10,6 +10,7 @@ import '../app_state.dart';
 import '../arac_kaydi.dart';
 import '../kesif.dart';
 import '../l10n.dart';
+import '../ilan_ayikla.dart';
 import '../models.dart';
 import '../pro_sorusu.dart';
 import '../profil_resmi.dart';
@@ -18,6 +19,10 @@ import '../screens/arama_screen.dart';
 import '../screens/portfolio_screen.dart' show MulkFormScreen;
 import '../theme.dart';
 import '../widgets.dart';
+import 'asistan/asistan_aletler.dart';
+import 'asistan/asistan_motor.dart';
+import 'asistan/asistan_ui.dart';
+import 'asistan/tarayici.dart';
 import 'ag/ag_motor.dart';
 import 'ag/ag_ortak.dart';
 import 'ag/ag_ui.dart';
@@ -47,12 +52,19 @@ bool get masaustuMu =>
 class MS {
   static const bugun = 0, portfoy = 1, musteriler = 2, ajanda = 3, harita = 4;
   static const piyasa = 5, gelir = 6, belgeler = 7, araclar = 8, profil = 9, mesajlar = 10;
+
+  /// Menüde yok; asistan ya da web araması açınca görünen program içi tarayıcı.
+  static const tarayici = 11;
+  static const sayi = 12;
 }
 
 /// Sayfalar arasında paylaşılan seçim: Bugün'de tıklanan mülk Portföy'de açık gelir.
 class MasaustuSecim {
   static final mulk = ValueNotifier<int?>(null);
   static final musteri = ValueNotifier<int?>(null);
+
+  /// Asistanın portföye uyguladığı süzgeç (ekranda çarpıyla kaldırılır).
+  static final asistanFiltre = ValueNotifier<AsistanFiltre?>(null);
 }
 
 /// Masaüstü iskeleti: solda lacivert-altın menü, üstte arama çubuğu, sağda seçili sayfa.
@@ -68,12 +80,83 @@ class MasaustuKabuk extends StatefulWidget {
 
 class MasaustuKabukState extends State<MasaustuKabuk> {
   int _sayfa = MS.bugun;
+  int _tarayicidanOnce = MS.bugun;
   final _acilan = <int>{MS.bugun};
 
   void sec(int i) => setState(() {
+    if (i == MS.tarayici && _sayfa != MS.tarayici) _tarayicidanOnce = _sayfa;
     _sayfa = i;
     _acilan.add(i);
   });
+
+  void _tarayiciyiKapat() {
+    Tarayici.ornek.kapat();
+    setState(() {
+      _acilan.remove(MS.tarayici);
+      _sayfa = _tarayicidanOnce;
+    });
+  }
+
+  /// Açık sayfadaki ilanı yeni mülk formuna doldurur; doldurulan alan sayısı (sayfa yoksa null).
+  Future<int?> _ilaniEkle() async {
+    final metin = await Tarayici.ornek.metin();
+    if (metin == null) return null;
+    final m = ilandanMulk(metin);
+    if (!mounted) return null;
+    if (m == null) {
+      snack(context, L.t('asistan.ilan_bulunamadi'));
+      return 0;
+    }
+    final n = IlanAyikla.coz(metin).dolu;
+    snack(context, L.t('ilan.aktarildi', {'n': n}));
+    masaustuAc(context, MulkFormScreen(mulk: m));
+    return n;
+  }
+
+  static const _ekranNo = {
+    'bugun': MS.bugun,
+    'portfoy': MS.portfoy,
+    'musteriler': MS.musteriler,
+    'ajanda': MS.ajanda,
+    'harita': MS.harita,
+    'mesajlar': MS.mesajlar,
+    'piyasa': MS.piyasa,
+    'gelir': MS.gelir,
+    'belgeler': MS.belgeler,
+    'araclar': MS.araclar,
+    'profil': MS.profil,
+  };
+
+  AsistanBaglam _asistanBaglami() => AsistanBaglam(
+    durum: () => context.read<AppState>(),
+    ekranAc: (e) => sec(_ekranNo[e] ?? MS.bugun),
+    mulkFiltrele: (f) {
+      MasaustuSecim.asistanFiltre.value = f.bos ? null : f;
+      sec(MS.portfoy);
+    },
+    mulkSec: (id) {
+      MasaustuSecim.mulk.value = id;
+      sec(MS.portfoy);
+    },
+    musteriSec: (id) {
+      MasaustuSecim.musteri.value = id;
+      sec(MS.musteriler);
+    },
+    aracAc: (id) {
+      if (id == 'yedek' && !_motor.yetkili('yedek')) return false;
+      final a = aracBul(id);
+      if (a == null) return false;
+      a.ac(context, context.read<AppState>());
+      return true;
+    },
+    internetAcik: () => context.read<AppState>().ayar['asistan_internet'] != '0',
+    webAc: (u) {
+      Tarayici.ornek.ac(u);
+      sec(MS.tarayici);
+    },
+    sayfaMetni: Tarayici.ornek.metin,
+    ilaniPortfoyeEkle: _ilaniEkle,
+  );
 
   final _motor = AgMotor.ornek;
   bool Function(Object, StackTrace)? _eskiHata;
@@ -82,6 +165,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   void initState() {
     super.initState();
     _motor.baglam = () => mounted ? context : null;
+    AsistanMotor.ornek.baglam = _asistanBaglami();
     // Ofis ağında yetkisiz ya da iptal edilen kayıt işlemleri kullanıcıya kısa uyarıyla gösterilir.
     TelSunucu.ornek.kilit.addListener(_kilitle);
     TelSunucu.ornek.talep.addListener(_talepGeldi);
@@ -170,6 +254,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     HardwareKeyboard.instance.removeHandler(_tus);
     _bosta?.cancel();
     _motor.mesajAc = null;
+    AsistanMotor.ornek.baglam = null;
     _kilit?.remove();
     PlatformDispatcher.instance.onError = _eskiHata;
     _motor.baglam = null;
@@ -194,6 +279,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     MS.belgeler => const MBelgeler(),
     MS.araclar => const MAraclar(),
     MS.mesajlar => const MMesajlar(),
+    MS.tarayici => TarayiciSayfasi(onKapat: _tarayiciyiKapat, ilaniEkle: _ilaniEkle),
     _ => const MProfil(),
   };
 
@@ -222,10 +308,15 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): _ara,
         const SingleActivator(LogicalKeyboardKey.keyN, control: true):
             () => masaustuAc(context, const MulkFormScreen()),
+        const SingleActivator(LogicalKeyboardKey.keyJ, control: true):
+            () => AsistanKatmani.panelAcik.value = !AsistanKatmani.panelAcik.value,
       },
       child: Focus(
         autofocus: true,
-        child: Scaffold(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Scaffold(
           backgroundColor: MR.zemin,
           body: DefaultTextStyle.merge(
             style: const TextStyle(color: MR.yazi),
@@ -258,7 +349,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
                                   child: IndexedStack(
                                     index: _sayfa,
                                     children: [
-                                      for (var i = 0; i < 11; i++)
+                                      for (var i = 0; i < MS.sayi; i++)
                                         KeyedSubtree(
                                           key: ValueKey('${L.kod}-ms$i'),
                                           child: _acilan.contains(i) ? _olustur(i) : const SizedBox.shrink(),
@@ -296,6 +387,11 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
               ),
             ),
           ),
+              ),
+            ),
+            // Yardım asistanı: tanıtım, köşedeki asistan ve sohbet paneli.
+            const Positioned.fill(child: AsistanKatmani()),
+          ],
         ),
       ),
     );
