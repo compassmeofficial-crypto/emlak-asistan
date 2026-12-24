@@ -27,6 +27,7 @@ import 'ag/ag_motor.dart';
 import 'ag/ag_ortak.dart';
 import 'ag/ag_ui.dart';
 import 'tel/tel_sunucu.dart';
+import 'tel/eslesme_gosterisi.dart';
 import 'tel/tel_ui.dart';
 import 'yayin_akisi.dart';
 import 'ajanda.dart';
@@ -192,8 +193,10 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   void _talepGeldi() {
     final t = TelSunucu.ornek.talep.value;
     if (t == null || t.bitti || !mounted) return;
-    showDialog<void>(context: context, barrierDismissible: false, builder: (_) => TelEslesmePenceresi(talep: t)).then((_) {
+    showDialog<void>(context: context, barrierDismissible: false, builder: (_) => TelEslesmePenceresi(talep: t)).then((_) async {
       if (!mounted || t.durum.value != 'eslesti') return;
+      await eslesmeKutlamasi(context, ad: t.kisi.trim().isEmpty ? context.read<AppState>().adSoyad.trim() : t.kisi.trim());
+      if (!mounted) return;
       // Telefon Pro, bilgisayar değilse: "bilgisayarda da Pro ister misiniz?" Pro kendiliğinden taşınmaz.
       final s = context.read<AppState>();
       eslesmeProSorusu(context,

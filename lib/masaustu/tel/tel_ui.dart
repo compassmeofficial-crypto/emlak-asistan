@@ -308,8 +308,11 @@ class _TelEslesmePenceresiState extends State<TelEslesmePenceresi> {
   void _degisti() {
     if (!mounted) return;
     setState(() {});
-    if (widget.talep.bitti) {
-      Timer(Duration(milliseconds: widget.talep.durum.value == 'eslesti' ? 3600 : 3000), () {
+    if (widget.talep.durum.value == 'eslesti') {
+      // Kutlama tam ekran oynar (telefonda da aynı anda).
+      Navigator.of(context).pop();
+    } else if (widget.talep.bitti) {
+      Timer(const Duration(seconds: 3), () {
         if (mounted) Navigator.of(context).pop();
       });
     }
@@ -338,19 +341,6 @@ class _TelEslesmePenceresiState extends State<TelEslesmePenceresi> {
       _ => (MR.altin, L.t('tel.iki_taraf_onay')),
     };
     final bekliyor = d == 'bekliyor' || d == 'tel_onay';
-    if (d == 'eslesti') {
-      // Telefonda da aynı anda oynar.
-      return Dialog(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 36, 32, 36),
-          child: EslesmeGosterisi(
-            tamam: true,
-            baslik: L.t('tel.g_tamam'),
-            alt: L.t('tel.g_merhaba', {'ad': (t.kisi.trim().isEmpty ? context.read<AppState>().adSoyad : t.kisi).trim()}),
-          ),
-        ),
-      );
-    }
     return AlertDialog(
       title: Row(
         children: [

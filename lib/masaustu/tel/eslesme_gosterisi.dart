@@ -2,16 +2,21 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../l10n.dart';
+
 /// Eşleşme gösterisi: telefon ve bilgisayar arasında akan ışık + radar halkaları ("Taranıyor…"),
 /// eşleşince altın onay işareti patlaması ve "Merhaba, Ad Soyad!". Telefonda ve bilgisayarda aynı.
 class EslesmeGosterisi extends StatefulWidget {
-  const EslesmeGosterisi({super.key, required this.tamam, required this.baslik, this.alt, this.boyut = 220});
+  const EslesmeGosterisi({super.key, required this.tamam, required this.baslik, this.alt, this.boyut = 220, this.buyuk = false});
 
   /// false: taranıyor (sürekli döner); true: eşleşme tamamlandı (bir kez oynar).
   final bool tamam;
   final String baslik;
   final String? alt;
   final double boyut;
+
+  /// Tam ekran kutlamada büyük yazı.
+  final bool buyuk;
 
   static const lacivert = Color(0xFF0B1E3F);
   static const altin = Color(0xFFE9B94E);
@@ -96,7 +101,7 @@ class _EslesmeGosterisiState extends State<EslesmeGosterisi> with TickerProvider
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: widget.buyuk ? 28 : 14),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 450),
           transitionBuilder: (c, a) => FadeTransition(
@@ -111,14 +116,14 @@ class _EslesmeGosterisiState extends State<EslesmeGosterisi> with TickerProvider
                 widget.baslik,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: widget.tamam ? 22 : 18,
+                  fontSize: widget.buyuk ? 40 : (widget.tamam ? 22 : 18),
                   fontWeight: FontWeight.w800,
                   color: widget.tamam ? EslesmeGosterisi.altin : null,
                 ),
               ),
               if (widget.alt != null) ...[
-                const SizedBox(height: 6),
-                Text(widget.alt!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.35)),
+                SizedBox(height: widget.buyuk ? 14 : 6),
+                Text(widget.alt!, textAlign: TextAlign.center, style: TextStyle(fontSize: widget.buyuk ? 28 : 16, height: 1.35, fontWeight: widget.buyuk ? FontWeight.w600 : null)),
               ],
             ],
           ),
@@ -209,4 +214,133 @@ class _Cizim extends CustomPainter {
 
   @override
   bool shouldRepaint(_Cizim e) => e.tarama != tarama || e.bitis != bitis || e.tamam != tamam;
+}
+
+/// Tam ekran kutlama: lacivert zemin, büyük gösteri, yağan konfeti; ~4 sn sonra kendiliğinden kapanır.
+Future<void> eslesmeKutlamasi(BuildContext context, {required String ad}) {
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'eslesme',
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 350),
+    transitionBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: 1.06, end: 1.0).animate(a), child: c)),
+    pageBuilder: (c, _, _) => _Kutlama(ad: ad),
+  );
+}
+
+class _Kutlama extends StatefulWidget {
+  const _Kutlama({required this.ad});
+  final String ad;
+  @override
+  State<_Kutlama> createState() => _KutlamaState();
+}
+
+class _KutlamaState extends State<_Kutlama> with SingleTickerProviderStateMixin {
+  late final _k = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+  final _parcalar = List.generate(140, (i) => _Parca(math.Random(i * 7919 + 13)));
+
+  @override
+  void initState() {
+    super.initState();
+    final sakin = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+    sakin ? _k.value = 0.6 : _k.forward();
+    Future.delayed(const Duration(milliseconds: 4400), () {
+      if (mounted) Navigator.of(context).maybePop();
+    });
+  }
+
+  @override
+  void dispose() {
+    _k.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final boy = MediaQuery.sizeOf(context);
+    final b = math.min(320.0, math.min(boy.width / 1.7, boy.height * 0.36));
+    return GestureDetector(
+      onTap: () => Navigator.of(context).maybePop(),
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(0, -0.2),
+              radius: 1.1,
+              colors: [Color(0xFF1C3A6E), EslesmeGosterisi.lacivert, Color(0xFF060F22)],
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _k,
+                  builder: (_, _) => CustomPaint(painter: _Konfeti(_parcalar, _k.value)),
+                ),
+              ),
+              Center(
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: DefaultTextStyle.merge(
+                      style: const TextStyle(color: Colors.white),
+                      child: EslesmeGosterisi(tamam: true, boyut: b, baslik: L.t('tel.g_tamam'), alt: L.t('tel.g_merhaba', {'ad': widget.ad}), buyuk: true),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Parca {
+  _Parca(math.Random r)
+      : x = r.nextDouble(),
+        gecikme = r.nextDouble() * 0.35,
+        hiz = 0.55 + r.nextDouble() * 0.6,
+        salinim = r.nextDouble() * math.pi * 2,
+        donus = (r.nextDouble() - 0.5) * 14,
+        boy = 6 + r.nextDouble() * 8,
+        renk = const [Color(0xFFE9B94E), Color(0xFFF6D98B), Colors.white, Color(0xFFE5484D), Color(0xFF4F8CFF)][r.nextInt(5)],
+        serit = r.nextBool();
+  final double x, gecikme, hiz, salinim, donus, boy;
+  final Color renk;
+  final bool serit;
+}
+
+class _Konfeti extends CustomPainter {
+  _Konfeti(this.parcalar, this.t);
+  final List<_Parca> parcalar;
+  final double t;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final p = Paint();
+    for (final k in parcalar) {
+      final z = ((t - k.gecikme) / (1 - k.gecikme)).clamp(0.0, 1.0);
+      if (z <= 0) continue;
+      final y = -20 + (s.height + 40) * z * k.hiz * 1.4;
+      if (y > s.height + 20) continue;
+      final x = k.x * s.width + math.sin(k.salinim + z * 9) * 26;
+      p.color = k.renk.withValues(alpha: z > 0.85 ? (1 - z) / 0.15 : 1);
+      c.save();
+      c.translate(x, y);
+      c.rotate(k.donus * z);
+      if (k.serit) {
+        c.drawRect(Rect.fromCenter(center: Offset.zero, width: k.boy * 0.45, height: k.boy * 1.3), p);
+      } else {
+        c.drawCircle(Offset.zero, k.boy * 0.38, p);
+      }
+      c.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Konfeti e) => e.t != t;
 }
