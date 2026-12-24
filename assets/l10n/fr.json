@@ -1815,5 +1815,7 @@
  "akis.hata": "Impossible de charger les actualités. Vérifiez votre connexion internet.",
  "akis.not": "Les titres viennent de leurs sources ; un clic ouvre l'article sur son propre site, dans le programme. Survolez pour mettre en pause.",
  "asistan.rozet_akis": "Fil d'actualité lu",
- "asistan.kisayol_acildi": "J'ai ouvert « {ad} » pour vous."
+ "asistan.kisayol_acildi": "J'ai ouvert « {ad} » pour vous.",
+ "gunluk.kaydet": "Enregistrer sur le bureau",
+ "gunluk.kaydedildi": "Enregistré : {dosya}"
 }

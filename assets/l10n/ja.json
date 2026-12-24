@@ -1815,5 +1815,7 @@
  "akis.hata": "ニュースを取得できませんでした。インターネット接続を確認してください。",
  "akis.not": "見出しは各配信元から取得しています。クリックすると記事が元のサイトでプログラム内に開きます。マウスを重ねると停止します。",
  "asistan.rozet_akis": "ニュースフィードを読みました",
- "asistan.kisayol_acildi": "「{ad}」を開きました。"
+ "asistan.kisayol_acildi": "「{ad}」を開きました。",
+ "gunluk.kaydet": "デスクトップに保存",
+ "gunluk.kaydedildi": "保存しました: {dosya}"
 }

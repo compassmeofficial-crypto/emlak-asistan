@@ -1815,5 +1815,7 @@
  "akis.hata": "Xəbərlər alınmadı. İnternet bağlantınızı yoxlayın.",
  "akis.not": "Başlıqlar mənbəyindən alınır; klikləyəndə xəbər öz saytında, proqramın içində açılır. Üzərinə gələndə axın dayanır.",
  "asistan.rozet_akis": "Xəbər axını oxundu",
- "asistan.kisayol_acildi": "“{ad}” ekranını sizin üçün açdım."
+ "asistan.kisayol_acildi": "“{ad}” ekranını sizin üçün açdım.",
+ "gunluk.kaydet": "İş masasına saxla",
+ "gunluk.kaydedildi": "Saxlanıldı: {dosya}"
 }

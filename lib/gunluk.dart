@@ -280,11 +280,49 @@ Future<void> gunlukPenceresiAc(BuildContext context) async {
             if (c.mounted) snack(c, L.t('gunluk.kopyalandi'));
           },
         ),
+        OutlinedButton.icon(
+          key: const ValueKey('gunluk-kaydet'),
+          icon: const Icon(Icons.save_alt, size: 18),
+          label: Text(L.t('gunluk.kaydet')),
+          onPressed: () async {
+            final f = await gunlukDosyayaKaydet(metin);
+            if (c.mounted) snack(c, L.t('gunluk.kaydedildi', {'dosya': f.path}));
+          },
+        ),
         TextButton(onPressed: () => Navigator.pop(c), child: Text(L.t('veri.kapat'))),
       ],
     ),
   );
   kaydir.dispose();
+}
+
+/// Windows: günlüğü masaüstüne .txt olarak yazar ve dosyayı Gezgin'de seçili gösterir
+/// (WhatsApp'a belge olarak sürüklenebilsin; kopyala-yapıştır çok uzun metinde çalışmıyor).
+Future<File> gunlukDosyayaKaydet(String metin, {Directory? klasor}) async {
+  klasor ??= await _masaustu();
+  final z = DateTime.now();
+  String iki(int n) => n.toString().padLeft(2, '0');
+  final f = File('${klasor.path}${Platform.pathSeparator}CompassPro-gunluk-${z.year}${iki(z.month)}${iki(z.day)}-${iki(z.hour)}${iki(z.minute)}.txt');
+  await f.writeAsString(metin, flush: true);
+  if (Platform.isWindows) {
+    try {
+      await Process.start('explorer.exe', ['/select,', f.path]);
+    } catch (_) {}
+  }
+  return f;
+}
+
+Future<Directory> _masaustu() async {
+  if (Platform.isWindows) {
+    try {
+      final r = await Process.run('powershell', ['-NoProfile', '-Command', "[Environment]::GetFolderPath('Desktop')"]);
+      final yol = '${r.stdout}'.trim();
+      if (yol.isNotEmpty && await Directory(yol).exists()) return Directory(yol);
+    } catch (_) {}
+    final ev = Platform.environment['USERPROFILE'];
+    if (ev != null && await Directory('$ev\\Desktop').exists()) return Directory('$ev\\Desktop');
+  }
+  return Directory.systemTemp;
 }
 
 class GunlukEkrani extends StatefulWidget {

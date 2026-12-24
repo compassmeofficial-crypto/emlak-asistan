@@ -1815,5 +1815,7 @@
  "akis.hata": "Nieuws kon niet worden geladen. Controleer uw internetverbinding.",
  "akis.not": "Koppen komen van hun bronnen; klikken opent het bericht op de eigen site, in het programma. Beweeg erover om te pauzeren.",
  "asistan.rozet_akis": "Nieuws gelezen",
- "asistan.kisayol_acildi": "Ik heb “{ad}” voor u geopend."
+ "asistan.kisayol_acildi": "Ik heb “{ad}” voor u geopend.",
+ "gunluk.kaydet": "Opslaan op bureaublad",
+ "gunluk.kaydedildi": "Opgeslagen: {dosya}"
 }

@@ -1815,5 +1815,7 @@
  "akis.hata": "无法加载新闻。请检查网络连接。",
  "akis.not": "标题来自各自来源;点击后在程序内打开原网站的报道。鼠标悬停即可暂停滚动。",
  "asistan.rozet_akis": "已读取新闻动态",
- "asistan.kisayol_acildi": "已为您打开“{ad}”。"
+ "asistan.kisayol_acildi": "已为您打开“{ad}”。",
+ "gunluk.kaydet": "保存到桌面",
+ "gunluk.kaydedildi": "已保存：{dosya}"
 }

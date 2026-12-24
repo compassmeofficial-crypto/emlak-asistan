@@ -1815,5 +1815,7 @@
  "akis.hata": "Nie udało się wczytać wiadomości. Sprawdź połączenie z internetem.",
  "akis.not": "Nagłówki pochodzą ze źródeł; kliknięcie otwiera artykuł na jego stronie, w programie. Najedź kursorem, by zatrzymać.",
  "asistan.rozet_akis": "Odczytano wiadomości",
- "asistan.kisayol_acildi": "Otworzyłem dla Ciebie „{ad}”."
+ "asistan.kisayol_acildi": "Otworzyłem dla Ciebie „{ad}”.",
+ "gunluk.kaydet": "Zapisz na pulpicie",
+ "gunluk.kaydedildi": "Zapisano: {dosya}"
 }

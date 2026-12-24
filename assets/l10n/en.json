@@ -1815,5 +1815,7 @@
  "akis.hata": "News could not be loaded. Check your internet connection.",
  "akis.not": "Headlines come from their sources; clicking opens the story on its own site, inside the program. Hover to pause the feed.",
  "asistan.rozet_akis": "News feed read",
- "asistan.kisayol_acildi": "I opened “{ad}” for you."
+ "asistan.kisayol_acildi": "I opened “{ad}” for you.",
+ "gunluk.kaydet": "Save to desktop",
+ "gunluk.kaydedildi": "Saved: {dosya}"
 }
