@@ -16,6 +16,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
 import 'app_state.dart';
+import 'cevre_analizi.dart';
 import 'db.dart';
 import 'screens/acilis_ekrani.dart';
 import 'screens/customers_screen.dart';
@@ -72,6 +73,7 @@ class _BaslatState extends State<_Baslat> {
       final db = await _sureli(L.t('main.veritabani_aciliyor'), Db.open());
       final state = AppState(db);
       await _sureli(L.t('main.veriler_okunuyor'), state.load());
+      await CevreAnalizi.yukle();
       Gunluk.acilis('veriler okundu');
       _adim.value = L.t('main.satin_alma_servisi');
       final billing = BillingService(onProChanged: state.setPro);

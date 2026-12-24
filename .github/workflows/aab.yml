@@ -38,19 +38,20 @@ jobs:
           grep -n INTERNET android/app/src/main/AndroidManifest.xml
           python3 tool/bildirim_yama.py
           grep -n "uses-permission" android/app/src/main/AndroidManifest.xml
-      - name: Paket kimligini com.compasspro.app yap
+      - name: Paket kimligini com.rainakara.compasspro yap
         run: |
           # Dart paketi emlak_asistan kalir (ic ad); yalnizca Android kimligi degisir.
-          OLD=com.compasspro.emlak_asistan; NEW=com.compasspro.app
+          OLD=com.compasspro.emlak_asistan; NEW=com.rainakara.compasspro
           sed -i "s/$OLD/$NEW/g" android/app/build.gradle*
           KOTLIN=android/app/src/main/kotlin/com/compasspro
-          mkdir -p $KOTLIN/app
-          mv $KOTLIN/emlak_asistan/MainActivity.kt $KOTLIN/app/MainActivity.kt
+          YENI=android/app/src/main/kotlin/com/rainakara/compasspro
+          mkdir -p $YENI
+          mv $KOTLIN/emlak_asistan/MainActivity.kt $YENI/MainActivity.kt
           rmdir $KOTLIN/emlak_asistan
-          sed -i "s/$OLD/$NEW/" $KOTLIN/app/MainActivity.kt
+          sed -i "s/$OLD/$NEW/" $YENI/MainActivity.kt
           echo "--- eski kimlik kalan yerler (bos olmali):"; grep -rn "$OLD" android || true
           grep -n "applicationId\|namespace" android/app/build.gradle*
-          head -3 $KOTLIN/app/MainActivity.kt
+          head -3 $YENI/MainActivity.kt
       - name: Uygulama adini ayarla
         run: |
           sed -i 's#android:label="[^"]*"#android:label="Compass Pro"#' android/app/src/main/AndroidManifest.xml

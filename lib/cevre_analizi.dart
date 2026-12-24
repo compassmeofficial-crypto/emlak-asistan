@@ -3,7 +3,9 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'gunluk.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'l10n.dart';
 import 'models.dart';
@@ -16,16 +18,53 @@ class CevreAnalizi {
   static const adresler = [
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
   ];
 
-  /// Mülk kimliğine göre son sonuçlar ve sorgulandığı konum.
-  static final _onbellek = <int, (String, Map<String, CevreOgesi>)>{};
+  /// Konuma göre alınmış sonuçlar. Cihazda saklanır: sunucular cevap vermese de görünür.
+  static final _onbellek = <String, Map<String, CevreOgesi>>{};
+  static const _enCok = 500;
+  static File? _dosya;
+
+  /// Açılışta bir kez: kayıtlı sonuçları okur.
+  static Future<void> yukle({@visibleForTesting Directory? klasor}) async {
+    if (kIsWeb) return;
+    try {
+      final k = klasor ?? await getApplicationSupportDirectory();
+      _dosya = File('${k.path}${Platform.pathSeparator}cevre_analizi.json');
+      _onbellek.clear();
+      if (!await _dosya!.exists()) return;
+      final j = jsonDecode(await _dosya!.readAsString()) as Map<String, dynamic>;
+      for (final x in j.entries) {
+        final v = x.value as Map;
+        _onbellek[x.key] = {
+          for (final k in kategoriler)
+            k: v[k] is List
+                ? CevreOgesi(((v[k] as List)[0] as num).toInt(), ((v[k] as List)[1] as num?)?.toDouble())
+                : const CevreOgesi(0, null),
+        };
+      }
+    } catch (e) {
+      Gunluk.yaz('ÇEVRE kayıtları okunamadı: $e');
+    }
+  }
+
+  static Future<void> _kaydet() async {
+    final f = _dosya;
+    if (f == null) return;
+    try {
+      final gecici = File('${f.path}.yeni');
+      await gecici.writeAsString(jsonEncode({
+        for (final x in _onbellek.entries) x.key: {for (final o in x.value.entries) o.key: [o.value.sayi, o.value.enYakin]},
+      }), flush: true);
+      await gecici.rename(f.path);
+    } catch (e) {
+      Gunluk.yaz('ÇEVRE kaydedilemedi: $e');
+    }
+  }
 
   /// Mülkün kayıtlı sonucu (PDF de buradan okur); konum değiştiyse eski sonuç kullanılmaz.
-  static Map<String, CevreOgesi>? sonuc(Mulk m) {
-    final k = m.id == null ? null : _onbellek[m.id!];
-    return k != null && k.$1 == '${m.enlem},${m.boylam}' ? k.$2 : null;
-  }
+  static Map<String, CevreOgesi>? sonuc(Mulk m) => _onbellek['${m.enlem},${m.boylam}'];
 
   static String sorgu(double enlem, double boylam) {
     final a = 'around:$yaricap,$enlem,$boylam';
@@ -60,6 +99,8 @@ class CevreAnalizi {
   @visibleForTesting
   static Map<String, CevreOgesi> coz(String metin, double enlem, double boylam) {
     final j = jsonDecode(metin) as Map<String, dynamic>;
+    // Yetişemeyen sunucu 200 ile yarım/boş liste ve "remark" yollar: "0 okul" sanılmasın.
+    if ('${j['remark'] ?? ''}'.contains('error')) throw FormatException('${j['remark']}');
     final out = <String, CevreOgesi>{for (final k in kategoriler) k: const CevreOgesi(0, null)};
     for (final e in (j['elements'] as List? ?? const [])) {
       if (e is! Map) continue;
@@ -75,11 +116,11 @@ class CevreAnalizi {
     return out;
   }
 
-  /// Sorgular; olmazsa null. Sonuç önbelleğe yazılır.
-  static Future<Map<String, CevreOgesi>?> analiz(Mulk m) async {
+  /// Sorgular; olmazsa null (eski sonuç durur). Sonuç cihaza kaydedilir.
+  static Future<Map<String, CevreOgesi>?> analiz(Mulk m, {@visibleForTesting List<String>? sunucular}) async {
     final e = m.enlem, b = m.boylam;
     if (m.id == null || e == null || b == null) return null;
-    for (final adres in adresler) {
+    for (final adres in sunucular ?? adresler) {
       final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
       final sw = Stopwatch()..start();
       try {
@@ -91,7 +132,12 @@ class CevreAnalizi {
         Gunluk.ag('POST', adres, sw, durum: yanit.statusCode);
         if (yanit.statusCode != 200) continue;
         final sonuc = coz(await yanit.transform(utf8.decoder).join(), e, b);
-        _onbellek[m.id!] = ('$e,$b', sonuc);
+        _onbellek.remove('$e,$b');
+        _onbellek['$e,$b'] = sonuc;
+        while (_onbellek.length > _enCok) {
+          _onbellek.remove(_onbellek.keys.first);
+        }
+        await _kaydet();
         return sonuc;
       } catch (e) {
         Gunluk.ag('POST', adres, sw, hata: e);
@@ -179,11 +225,13 @@ class _CevreKartiState extends State<CevreKarti> {
           ]),
           if (konumYok)
             Text(L.t('cevre.konum_yok'), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 13))
-          else if (_hata)
-            Text(L.t('cevre.hata'), style: const TextStyle(color: Color(0xFFDC2626), fontSize: 13))
-          else if (sonuc == null)
-            Text(L.t('cevre.aciklama'), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 13))
           else ...[
+            if (_hata)
+              Text(L.t('cevre.hata'), style: const TextStyle(color: Color(0xFFDC2626), fontSize: 13))
+            else if (sonuc == null)
+              Text(L.t('cevre.aciklama'), style: TextStyle(color: Theme.of(context).hintColor, fontSize: 13)),
+          ],
+          if (!konumYok && sonuc != null) ...[
             const SizedBox(height: 6),
             for (final k in CevreAnalizi.kategoriler)
               Padding(

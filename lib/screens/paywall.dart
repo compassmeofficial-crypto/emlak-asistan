@@ -130,7 +130,7 @@ class _Paywall extends StatelessWidget {
                 onPressed: () => openUri(
                     context,
                     Uri.parse(
-                        'https://play.google.com/store/account/subscriptions?package=com.compasspro.app')),
+                        'https://play.google.com/store/account/subscriptions?package=com.rainakara.compasspro')),
                 child: Text(L.t('paywall.aboneligi_yonet')),
               ),
             ),

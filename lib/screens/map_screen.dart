@@ -144,7 +144,7 @@ class _MapScreenState extends State<MapScreen> {
                     if (!_uydu || ++_uyduHata < 5 || !mounted) return;
                     setState(() => _uydu = false);
                   },
-                  userAgentPackageName: 'com.compasspro.app',
+                  userAgentPackageName: 'com.rainakara.compasspro',
                   maxNativeZoom: _uydu ? 18 : 19,
                 ),
                 if (nokta != null)
