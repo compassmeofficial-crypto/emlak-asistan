@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Ricerca in corso…",
  "tel.g_tamam": "Abbinamento completato",
  "tel.g_merhaba": "Ciao, {ad}! 👋",
- "tel.vazgec": "Annulla"
+ "tel.vazgec": "Annulla",
+ "ilan.aliniyor": "Importazione annuncio…",
+ "ilan.resim_aliniyor": "Foto {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} campi, {r}/{toplam} foto, {v} video importati. Controlla prima di salvare.",
+ "ilan.satici_telefon_yok": "Il telefono del venditore non è visibile; mostralo nella pagina e aggiungi di nuovo.",
+ "ilan.satici_kaydedilecek": "{ad} (aggiunto ai clienti al salvataggio)",
+ "ilan.webden_ekle": "Aggiungi dal web",
+ "ilan.link_ipucu": "Incolla il link dell’annuncio",
+ "ilan.getir": "Recupera",
+ "ilan.link_gecersiz": "Non è un link. Copia e incolla l’indirizzo dell’annuncio.",
+ "ilan.sayfa_bekleniyor": "Lettura della pagina… Se appare un controllo anti-robot, completalo qui sotto; il resto è automatico."
 }

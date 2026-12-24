@@ -97,12 +97,17 @@ class IlanAyikla {
     if (parsel != null) b.parsel = parsel;
 
     // İşlem ve tür
-    if (RegExp(r'kiralık').hasMatch(k)) {
-      b.islem = 'kiralik';
-    } else if (RegExp(r'satılık').hasMatch(k)) {
-      b.islem = 'satilik';
-    }
     final tip = _bul(k, r'(?:emlak\s*tipi|konut\s*tipi|kategori)' + ay + r'([^\n]+)') ?? k;
+    // Önce "Emlak Tipi: Satılık Daire" satırına bakılır; sayfanın başka yerinde geçen
+    // "kiralık" (menü, benzer ilanlar) yanıltmasın.
+    for (final y in [tip, k]) {
+      if (y.contains('kiralık')) {
+        b.islem = 'kiralik';
+      } else if (y.contains('satılık')) {
+        b.islem = 'satilik';
+      }
+      if (b.islem != null) break;
+    }
     const turler = [
       ('villa', 'villa'),
       ('müstakil', 'mustakil'),

@@ -109,7 +109,24 @@ class AsistanMotor extends ChangeNotifier {
     metin = metin.trim();
     if (o == null || b == null || dusunuyor || metin.isEmpty) return;
     mesajlar.add(AsistanMesaj(true, metin));
-    final kisayol = asistanKisayol(metin);
+    final kisayol = asistanKisayol(metin, tarayicida: b.tarayicida?.call() ?? false);
+    if (kisayol == 'sayfadan') {
+      dusunuyor = true;
+      notifyListeners();
+      int? n;
+      try {
+        n = await b.ilaniPortfoyeEkle();
+      } catch (_) {}
+      dusunuyor = false;
+      final oldu = (n ?? 0) > 0;
+      mesajlar.add(AsistanMesaj(
+        false,
+        oldu ? L.t('ilan.aktarildi', {'n': n}) : L.t('asistan.ilan_bulunamadi'),
+        yapilan: oldu ? const ['ilan'] : const [],
+      ));
+      notifyListeners();
+      return;
+    }
     if (kisayol != null && aracBul(kisayol) != null) {
       final ok = b.aracAc(kisayol);
       mesajlar.add(AsistanMesaj(

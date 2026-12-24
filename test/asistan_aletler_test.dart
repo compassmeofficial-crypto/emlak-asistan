@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/masaustu/asistan/asistan_aletler.dart';
-import 'package:emlak_asistan/masaustu/asistan/tarayici.dart';
+import 'package:emlak_asistan/masaustu/asistan/ilan_cek.dart';
 import 'package:emlak_asistan/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:llamadart/llamadart.dart';
@@ -114,11 +114,11 @@ void main() {
   });
 
   test('sayfadaki ilan yazısı yeni mülk formuna dönüşür', () {
-    final m = ilandanMulk('Satılık Villa\n4+1\n250 m²\nFiyat: 12.500.000 TL\nBodrum / Yalıkavak');
+    final m = ilanAktarimi({'metin': 'Satılık Villa\n4+1\n250 m²\nFiyat: 12.500.000 TL\nBodrum / Yalıkavak'})?.mulk;
     expect(m, isNotNull);
     expect(m!.id, isNull);
     expect(m.fiyat, 12500000);
-    expect(ilandanMulk('Merhaba dünya'), isNull);
+    expect(ilanAktarimi({'metin': 'Merhaba dünya'}), isNull);
   });
 
   test('sık işler modele sorulmadan tanınır', () {

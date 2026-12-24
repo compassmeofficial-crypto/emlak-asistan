@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Axtarılır…",
  "tel.g_tamam": "Qoşulma tamamlandı",
  "tel.g_merhaba": "Salam, {ad}! 👋",
- "tel.vazgec": "İmtina"
+ "tel.vazgec": "İmtina",
+ "ilan.aliniyor": "Elan götürülür…",
+ "ilan.resim_aliniyor": "Şəkillər {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} sahə, {r}/{toplam} şəkil, {v} video götürüldü. Saxlamazdan əvvəl yoxla.",
+ "ilan.satici_telefon_yok": "Satıcının telefonu səhifədə görünmür; gizlidirsə əvvəl göstər, sonra yenidən əlavə et.",
+ "ilan.satici_kaydedilecek": "{ad} (saxlayanda müştərilərə əlavə olunur)",
+ "ilan.webden_ekle": "Vebdən əlavə et",
+ "ilan.link_ipucu": "Elanın linkini yapışdır",
+ "ilan.getir": "Gətir",
+ "ilan.link_gecersiz": "Bu link deyil. Elanın ünvanını kopyalayıb yapışdır.",
+ "ilan.sayfa_bekleniyor": "Səhifə oxunur… Robot yoxlaması çıxsa aşağıda keç, qalanı özü gələcək."
 }

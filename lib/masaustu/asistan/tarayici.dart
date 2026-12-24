@@ -9,11 +9,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter_windows/webview_flutter_windows.dart';
 
 import '../../app_state.dart';
-import '../../ilan_ayikla.dart';
 import '../../l10n.dart';
-import '../../models.dart';
 import '../../widgets.dart';
 import '../ortak.dart';
+import 'ilan_cek.dart';
 
 /// Program içi tarayıcının tek örneği: asistan açık sayfayı okuyabilsin diye kabuktan bağımsız durur.
 class Tarayici extends ChangeNotifier {
@@ -92,6 +91,25 @@ class Tarayici extends ChangeNotifier {
     }
   }
 
+  /// İlan alınırken düğmede gösterilen ilerleme yazısı; boşsa iş yok.
+  String aliniyor = '';
+  void aliniyorYaz(String s) {
+    aliniyor = s;
+    notifyListeners();
+  }
+
+  /// Açık sayfadaki ilanın bütün bilgileri; açık sayfa yoksa null.
+  Future<Map<String, dynamic>?> ilanVerisi() async {
+    final c = _c;
+    if (c == null || !acik || adres.isEmpty) return null;
+    try {
+      final r = await c.executeScript(ilanSayfaBetigi);
+      return r is Map ? Map<String, dynamic>.from(r) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> kapat() async {
     for (final a in _abonelikler) {
       await a.cancel();
@@ -104,31 +122,6 @@ class Tarayici extends ChangeNotifier {
     notifyListeners();
     await c?.dispose();
   }
-}
-
-/// Sayfadaki ilan yazısından doldurulmuş, henüz kaydedilmemiş mülk (bulunamayan alanlar boş).
-Mulk? ilandanMulk(String metin) {
-  final b = IlanAyikla.coz(metin);
-  // Başlık her yazıdan çıkar; fiyat ya da m² yoksa sayfa bir ilan değildir.
-  if (b.fiyat == null && b.m2 == null) return null;
-  return Mulk(
-    baslik: b.baslik ?? '',
-    tur: b.tur ?? 'daire',
-    islem: b.islem ?? 'satilik',
-    il: b.il ?? '',
-    ilce: b.ilce ?? '',
-    mahalle: b.mahalle ?? '',
-    ada: b.ada ?? '',
-    parsel: b.parsel ?? '',
-    m2: b.m2 ?? 0,
-    oda: b.oda ?? 0,
-    kat: b.kat ?? 1,
-    toplamKat: b.toplamKat,
-    binaYasi: b.binaYasi ?? 0,
-    asansor: b.asansor ?? false,
-    otopark: b.otopark ?? false,
-    fiyat: b.fiyat ?? 0,
-  );
 }
 
 /// İndirilen belgeyi "Belgelerim/Compass Pro/<hedef>" klasörüne kopyalar.
@@ -278,8 +271,9 @@ class _TarayiciSayfasiState extends State<TarayiciSayfasi> {
               ),
             ),
             const SizedBox(width: 10),
-            CizgiDugme(L.t('asistan.portfoye_ekle'), ikon: Icons.add_home_work_outlined, yukseklik: 38,
-                onTap: c == null ? null : widget.ilaniEkle),
+            AltinDugme(t.aliniyor.isEmpty ? L.t('asistan.portfoye_ekle') : t.aliniyor,
+                ikon: t.aliniyor.isEmpty ? Icons.add_home_work_outlined : Icons.hourglass_top_rounded, yukseklik: 38,
+                onTap: c == null || t.aliniyor.isNotEmpty ? null : widget.ilaniEkle),
             const SizedBox(width: 6),
             IconButton(
               tooltip: L.t('asistan.tarayiciyi_kapat'),

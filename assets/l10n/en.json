@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Scanning…",
  "tel.g_tamam": "Pairing complete",
  "tel.g_merhaba": "Hello, {ad}! 👋",
- "tel.vazgec": "Cancel"
+ "tel.vazgec": "Cancel",
+ "ilan.aliniyor": "Importing listing…",
+ "ilan.resim_aliniyor": "Photos {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} fields, {r}/{toplam} photos, {v} videos imported. Check before saving.",
+ "ilan.satici_telefon_yok": "The seller’s phone is not visible on the page; if hidden, reveal it on the page and add again.",
+ "ilan.satici_kaydedilecek": "{ad} (added to customers when saved)",
+ "ilan.webden_ekle": "Add from web",
+ "ilan.link_ipucu": "Paste the listing link",
+ "ilan.getir": "Fetch",
+ "ilan.link_gecersiz": "This is not a link. Copy and paste the listing address.",
+ "ilan.sayfa_bekleniyor": "Reading the page… If a robot check appears, complete it below; the rest is automatic."
 }

@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "スキャン中…",
  "tel.g_tamam": "ペアリング完了",
  "tel.g_merhaba": "こんにちは、{ad}さん！👋",
- "tel.vazgec": "キャンセル"
+ "tel.vazgec": "キャンセル",
+ "ilan.aliniyor": "物件情報を取り込み中…",
+ "ilan.resim_aliniyor": "写真 {i}/{n}",
+ "ilan.sayfadan_ozet": "{n}項目、写真{r}/{toplam}枚、動画{v}本を取り込みました。保存前に確認してください。",
+ "ilan.satici_telefon_yok": "売主の電話番号が表示されていません。ページで表示してからもう一度追加してください。",
+ "ilan.satici_kaydedilecek": "{ad}（保存すると顧客に追加）",
+ "ilan.webden_ekle": "ウェブから追加",
+ "ilan.link_ipucu": "物件ページのリンクを貼り付け",
+ "ilan.getir": "取得",
+ "ilan.link_gecersiz": "リンクではありません。物件ページのアドレスを貼り付けてください。",
+ "ilan.sayfa_bekleniyor": "ページを読み込み中… ロボット確認が出たら下で完了してください。残りは自動です。"
 }

@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "در حال جستجو…",
  "tel.g_tamam": "اتصال کامل شد",
  "tel.g_merhaba": "سلام، {ad}! 👋",
- "tel.vazgec": "انصراف"
+ "tel.vazgec": "انصراف",
+ "ilan.aliniyor": "در حال دریافت آگهی…",
+ "ilan.resim_aliniyor": "عکس‌ها {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} فیلد، {r}/{toplam} عکس، {v} ویدیو دریافت شد. پیش از ذخیره بررسی کنید.",
+ "ilan.satici_telefon_yok": "تلفن فروشنده در صفحه دیده نمی‌شود؛ آن را نمایش دهید و دوباره اضافه کنید.",
+ "ilan.satici_kaydedilecek": "{ad} (با ذخیره به مشتریان افزوده می‌شود)",
+ "ilan.webden_ekle": "افزودن از وب",
+ "ilan.link_ipucu": "پیوند آگهی را بچسبانید",
+ "ilan.getir": "دریافت",
+ "ilan.link_gecersiz": "این پیوند نیست. نشانی آگهی را کپی و جای‌گذاری کنید.",
+ "ilan.sayfa_bekleniyor": "در حال خواندن صفحه… اگر بررسی ربات ظاهر شد پایین آن را انجام دهید؛ بقیه خودکار است."
 }

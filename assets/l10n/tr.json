@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Taranıyor…",
  "tel.g_tamam": "Eşleşme tamamlandı",
  "tel.g_merhaba": "Merhaba, {ad}! 👋",
- "tel.vazgec": "Vazgeç"
+ "tel.vazgec": "Vazgeç",
+ "ilan.aliniyor": "İlan alınıyor…",
+ "ilan.resim_aliniyor": "Resimler {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} alan, {r}/{toplam} resim, {v} video alındı. Kaydetmeden önce kontrol et.",
+ "ilan.satici_telefon_yok": "Satıcının telefonu sayfada görünmüyor; gizliyse önce sayfada göster, sonra tekrar ekle.",
+ "ilan.satici_kaydedilecek": "{ad} (kaydedince müşterilere eklenir)",
+ "ilan.webden_ekle": "Webden ekle",
+ "ilan.link_ipucu": "İlanın linkini yapıştır",
+ "ilan.getir": "Getir",
+ "ilan.link_gecersiz": "Bu bir link değil. İlanın adresini kopyalayıp yapıştır.",
+ "ilan.sayfa_bekleniyor": "Sayfa okunuyor… Robot kontrolü çıkarsa aşağıda geç, gerisi kendiliğinden gelir."
 }

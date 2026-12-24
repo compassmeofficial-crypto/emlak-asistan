@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Buscando…",
  "tel.g_tamam": "Vinculación completada",
  "tel.g_merhaba": "¡Hola, {ad}! 👋",
- "tel.vazgec": "Cancelar"
+ "tel.vazgec": "Cancelar",
+ "ilan.aliniyor": "Importando anuncio…",
+ "ilan.resim_aliniyor": "Fotos {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} campos, {r}/{toplam} fotos, {v} vídeos importados. Revise antes de guardar.",
+ "ilan.satici_telefon_yok": "El teléfono del vendedor no se ve en la página; muéstrelo y añada de nuevo.",
+ "ilan.satici_kaydedilecek": "{ad} (se añade a clientes al guardar)",
+ "ilan.webden_ekle": "Añadir desde la web",
+ "ilan.link_ipucu": "Pegue el enlace del anuncio",
+ "ilan.getir": "Obtener",
+ "ilan.link_gecersiz": "Esto no es un enlace. Copie y pegue la dirección del anuncio.",
+ "ilan.sayfa_bekleniyor": "Leyendo la página… Si aparece un control de robots, complételo abajo; el resto es automático."
 }

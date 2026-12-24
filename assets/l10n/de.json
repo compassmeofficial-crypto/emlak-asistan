@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Suche läuft…",
  "tel.g_tamam": "Kopplung abgeschlossen",
  "tel.g_merhaba": "Hallo, {ad}! 👋",
- "tel.vazgec": "Abbrechen"
+ "tel.vazgec": "Abbrechen",
+ "ilan.aliniyor": "Anzeige wird übernommen…",
+ "ilan.resim_aliniyor": "Fotos {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} Felder, {r}/{toplam} Fotos, {v} Videos übernommen. Vor dem Speichern prüfen.",
+ "ilan.satici_telefon_yok": "Die Telefonnummer ist auf der Seite nicht sichtbar; erst dort anzeigen, dann erneut hinzufügen.",
+ "ilan.satici_kaydedilecek": "{ad} (wird beim Speichern zu Kunden hinzugefügt)",
+ "ilan.webden_ekle": "Aus dem Web hinzufügen",
+ "ilan.link_ipucu": "Link der Anzeige einfügen",
+ "ilan.getir": "Abrufen",
+ "ilan.link_gecersiz": "Das ist kein Link. Adresse der Anzeige kopieren und einfügen.",
+ "ilan.sayfa_bekleniyor": "Seite wird gelesen… Falls eine Roboterprüfung erscheint, unten abschließen; der Rest läuft automatisch."
 }

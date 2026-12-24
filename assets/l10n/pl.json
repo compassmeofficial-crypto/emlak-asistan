@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Wyszukiwanie…",
  "tel.g_tamam": "Parowanie zakończone",
  "tel.g_merhaba": "Cześć, {ad}! 👋",
- "tel.vazgec": "Anuluj"
+ "tel.vazgec": "Anuluj",
+ "ilan.aliniyor": "Importowanie ogłoszenia…",
+ "ilan.resim_aliniyor": "Zdjęcia {i}/{n}",
+ "ilan.sayfadan_ozet": "Pobrano: pola {n}, zdjęcia {r}/{toplam}, filmy {v}. Sprawdź przed zapisaniem.",
+ "ilan.satici_telefon_yok": "Telefon sprzedawcy nie jest widoczny; pokaż go na stronie i dodaj ponownie.",
+ "ilan.satici_kaydedilecek": "{ad} (dodany do klientów po zapisaniu)",
+ "ilan.webden_ekle": "Dodaj z internetu",
+ "ilan.link_ipucu": "Wklej link do ogłoszenia",
+ "ilan.getir": "Pobierz",
+ "ilan.link_gecersiz": "To nie jest link. Skopiuj i wklej adres ogłoszenia.",
+ "ilan.sayfa_bekleniyor": "Odczytywanie strony… Jeśli pojawi się test robota, wykonaj go poniżej; reszta jest automatyczna."
 }

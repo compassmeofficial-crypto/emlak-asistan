@@ -19,6 +19,7 @@ class AsistanBaglam {
     required this.webAc,
     required this.sayfaMetni,
     required this.ilaniPortfoyeEkle,
+    this.tarayicida,
   });
 
   final AppState Function() durum;
@@ -41,6 +42,9 @@ class AsistanBaglam {
 
   /// Açık sayfadaki ilanı yeni mülk formuna doldurur; doldurulan alan sayısı.
   final Future<int?> Function() ilaniPortfoyeEkle;
+
+  /// Şu an tarayıcı sayfası mı görünüyor ("mülkü ekle" açık ilanı mı kastediyor).
+  final bool Function()? tarayicida;
 }
 
 /// Asistanın portföye uyguladığı süzgeç; kullanıcı ekranda tek dokunuşla kaldırabilir.
@@ -308,16 +312,19 @@ List<ToolDefinition> asistanAletleri(AsistanBaglam b, List<String> yapilan) {
 }
 
 /// Sık istenen işler modele sorulmadan tanınır (küçük model "nasıl eklerim" sorusunda yalnızca
-/// anlatabiliyor). Türkçe ve İngilizce kalıplar; bulunamazsa null döner ve soru modele gider.
-String? asistanKisayol(String metin) {
+/// anlatabiliyor). Tarayıcı açıkken "mülkü ekle" sayfadaki ilanı ekler ('sayfadan'). Türkçe ve
+/// İngilizce kalıplar; bulunamazsa null döner ve soru modele gider.
+String? asistanKisayol(String metin, {bool tarayicida = false}) {
   final k = ' ${IlanAyikla.kucuk(metin)} ';
   bool var_(List<String> l) => l.any(k.contains);
   final ekle = var_(['ekle', 'eklen', 'yeni ', 'oluştur', ' add', ' new ', ' create']);
   if (ekle && var_(['mülk', 'portföy', 'portfoy', 'ilan', 'daire', 'villa', 'arsa', 'property', 'listing'])) {
-    return 'yeni_mulk';
+    return tarayicida && !k.contains('yeni ') && !k.contains(' new ') ? 'sayfadan' : 'yeni_mulk';
   }
   if (ekle && var_(['müşteri', 'musteri', 'alıcı', 'kiracı', 'customer', 'client'])) return 'yeni_musteri';
   if (ekle && var_(['randevu', 'gösterim', 'appointment', 'meeting'])) return 'randevu';
+  // Tarayıcıda bir ilan açıkken "bunu ekle", "programa aktar".
+  if (tarayicida && (ekle || k.contains('aktar')) && var_([' bunu ', ' şunu ', 'programa', 'listeye', ' this '])) return 'sayfadan';
   if (var_(['yedek al', 'yedekle', 'yedek nasıl', 'backup', 'back up'])) return 'yedek';
   return null;
 }

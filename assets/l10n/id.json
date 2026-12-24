@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Memindai…",
  "tel.g_tamam": "Penyandingan selesai",
  "tel.g_merhaba": "Halo, {ad}! 👋",
- "tel.vazgec": "Batal"
+ "tel.vazgec": "Batal",
+ "ilan.aliniyor": "Mengimpor iklan…",
+ "ilan.resim_aliniyor": "Foto {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} kolom, {r}/{toplam} foto, {v} video diimpor. Periksa sebelum menyimpan.",
+ "ilan.satici_telefon_yok": "Telepon penjual tidak terlihat; tampilkan dulu di halaman, lalu tambahkan lagi.",
+ "ilan.satici_kaydedilecek": "{ad} (ditambahkan ke pelanggan saat disimpan)",
+ "ilan.webden_ekle": "Tambah dari web",
+ "ilan.link_ipucu": "Tempel tautan iklan",
+ "ilan.getir": "Ambil",
+ "ilan.link_gecersiz": "Ini bukan tautan. Salin dan tempel alamat iklan.",
+ "ilan.sayfa_bekleniyor": "Membaca halaman… Jika muncul pemeriksaan robot, selesaikan di bawah; sisanya otomatis."
 }

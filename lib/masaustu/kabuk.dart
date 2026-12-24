@@ -10,7 +10,7 @@ import '../app_state.dart';
 import '../arac_kaydi.dart';
 import '../kesif.dart';
 import '../l10n.dart';
-import '../ilan_ayikla.dart';
+import '../foto.dart';
 import '../models.dart';
 import '../pro_sorusu.dart';
 import '../profil_resmi.dart';
@@ -22,7 +22,9 @@ import '../widgets.dart';
 import 'asistan/asistan_aletler.dart';
 import 'asistan/asistan_motor.dart';
 import 'asistan/asistan_ui.dart';
+import 'asistan/ilan_cek.dart';
 import 'asistan/tarayici.dart';
+import 'asistan/webden_ekle.dart';
 import 'ag/ag_motor.dart';
 import 'ag/ag_ortak.dart';
 import 'ag/ag_ui.dart';
@@ -101,18 +103,32 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
 
   /// Açık sayfadaki ilanı yeni mülk formuna doldurur; doldurulan alan sayısı (sayfa yoksa null).
   Future<int?> _ilaniEkle() async {
-    final metin = await Tarayici.ornek.metin();
-    if (metin == null) return null;
-    final m = ilandanMulk(metin);
-    if (!mounted) return null;
-    if (m == null) {
-      snack(context, L.t('asistan.ilan_bulunamadi'));
-      return 0;
+    final t = Tarayici.ornek;
+    if (t.aliniyor.isNotEmpty) return null;
+    t.aliniyorYaz(L.t('ilan.aliniyor'));
+    try {
+      final veri = await t.ilanVerisi();
+      if (veri == null) return null;
+      final a = ilanAktarimi(veri);
+      if (!mounted) return null;
+      if (a == null) {
+        snack(context, L.t('asistan.ilan_bulunamadi'));
+        return 0;
+      }
+      await ilanMedyasiniIndir(a, ilerleme: (i) => t.aliniyorYaz(L.t('ilan.resim_aliniyor', {'i': i, 'n': a.medyaSayisi})));
+      if (!mounted) {
+        await FotoDeposu.silHepsini([...a.fotoAdlari, ...a.videoAdlari]);
+        return null;
+      }
+      final tur = medyaTurleri.keys.first;
+      a.mulk.fotolar.addAll([for (final x in a.fotoAdlari) MedyaKaydi(x, tur)]);
+      a.mulk.videolar.addAll([for (final x in a.videoAdlari) MedyaKaydi(x, tur)]);
+      snack(context, a.ozet);
+      unawaited(masaustuAc(context, MulkFormScreen(mulk: a.mulk, sayfadan: true, satici: a.satici, yasBos: !a.yasVar)));
+      return a.dolu;
+    } finally {
+      t.aliniyorYaz('');
     }
-    final n = IlanAyikla.coz(metin).dolu;
-    snack(context, L.t('ilan.aktarildi', {'n': n}));
-    masaustuAc(context, MulkFormScreen(mulk: m));
-    return n;
   }
 
   static const _ekranNo = {
@@ -158,6 +174,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     },
     sayfaMetni: Tarayici.ornek.metin,
     ilaniPortfoyeEkle: _ilaniEkle,
+    tarayicida: () => mounted && _sayfa == MS.tarayici,
   );
 
   final _motor = AgMotor.ornek;
@@ -168,6 +185,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     super.initState();
     _motor.baglam = () => mounted ? context : null;
     AsistanMotor.ornek.baglam = _asistanBaglami();
+    MulkFormScreen.webdenAl = webdenEkle;
     // Ofis ağında yetkisiz ya da iptal edilen kayıt işlemleri kullanıcıya kısa uyarıyla gösterilir.
     TelSunucu.ornek.kilit.addListener(_kilitle);
     TelSunucu.ornek.talep.addListener(_talepGeldi);

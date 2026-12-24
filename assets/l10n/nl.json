@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "Zoeken…",
  "tel.g_tamam": "Koppeling voltooid",
  "tel.g_merhaba": "Hallo, {ad}! 👋",
- "tel.vazgec": "Annuleren"
+ "tel.vazgec": "Annuleren",
+ "ilan.aliniyor": "Advertentie importeren…",
+ "ilan.resim_aliniyor": "Foto’s {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} velden, {r}/{toplam} foto’s, {v} video’s overgenomen. Controleer voor het opslaan.",
+ "ilan.satici_telefon_yok": "Het telefoonnummer is niet zichtbaar; toon het op de pagina en voeg opnieuw toe.",
+ "ilan.satici_kaydedilecek": "{ad} (wordt bij opslaan aan klanten toegevoegd)",
+ "ilan.webden_ekle": "Toevoegen van web",
+ "ilan.link_ipucu": "Plak de link van de advertentie",
+ "ilan.getir": "Ophalen",
+ "ilan.link_gecersiz": "Dit is geen link. Kopieer en plak het adres van de advertentie.",
+ "ilan.sayfa_bekleniyor": "Pagina wordt gelezen… Verschijnt er een robotcontrole, voltooi die hieronder; de rest gaat vanzelf."
 }

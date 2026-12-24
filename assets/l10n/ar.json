@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "جارٍ البحث…",
  "tel.g_tamam": "اكتمل الاقتران",
  "tel.g_merhaba": "مرحبًا، {ad}! 👋",
- "tel.vazgec": "إلغاء"
+ "tel.vazgec": "إلغاء",
+ "ilan.aliniyor": "جارٍ استيراد الإعلان…",
+ "ilan.resim_aliniyor": "الصور {i}/{n}",
+ "ilan.sayfadan_ozet": "تم استيراد {n} حقول و{r}/{toplam} صور و{v} فيديو. تحقق قبل الحفظ.",
+ "ilan.satici_telefon_yok": "هاتف البائع غير ظاهر في الصفحة؛ أظهره ثم أضف مرة أخرى.",
+ "ilan.satici_kaydedilecek": "{ad} (يُضاف إلى العملاء عند الحفظ)",
+ "ilan.webden_ekle": "إضافة من الويب",
+ "ilan.link_ipucu": "الصق رابط الإعلان",
+ "ilan.getir": "جلب",
+ "ilan.link_gecersiz": "هذا ليس رابطًا. انسخ عنوان الإعلان والصقه.",
+ "ilan.sayfa_bekleniyor": "جارٍ قراءة الصفحة… إذا ظهر تحقق من الروبوت فأكمله أدناه، والباقي تلقائي."
 }

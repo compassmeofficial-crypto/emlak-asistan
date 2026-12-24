@@ -1,5 +1,6 @@
 import 'dil_menusu.dart';
 import '../ilan_ayikla.dart';
+import '../masaustu/asistan/ilan_cek.dart';
 import 'ilan_aktar_screen.dart';
 import 'kira_screen.dart';
 import 'toplu_mesaj_screen.dart';
@@ -840,8 +841,20 @@ class MulkDetailScreen extends StatelessWidget {
 }
 
 class MulkFormScreen extends StatefulWidget {
-  const MulkFormScreen({super.key, this.mulk});
+  const MulkFormScreen({super.key, this.mulk, this.sayfadan = false, this.satici, this.yasBos = false});
   final Mulk? mulk;
+
+  /// Bir ilan sayfasından dolduruldu: fotoğraflar yeni sayılır, kaydedilmezse silinir.
+  final bool sayfadan;
+
+  /// İlandaki satıcı: kaydedince müşterilere eklenir ve mülkün sahibi olur.
+  final Musteri? satici;
+
+  /// Sayfada bina yaşı yoktu: alan boş gelir, kullanıcı girer.
+  final bool yasBos;
+
+  /// "Webden ekle": linki sorup ilanı getirir. Yalnızca Windows programı doldurur; boşsa düğme çıkmaz.
+  static Future<IlanAktarimi?> Function(BuildContext context)? webdenAl;
 
   @override
   State<MulkFormScreen> createState() => _MulkFormScreenState();
@@ -871,6 +884,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   late final List<String> _ilkFotolar; // düzenleme açıldığındaki fotoğraflar
   final _yeniFotolar = <String>[]; // bu oturumda eklenenler (kaydedilmezse silinir)
   bool _kaydedildi = false;
+  late Musteri? _satici = widget.satici;
 
   @override
   void initState() {
@@ -882,8 +896,12 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _il.text = _m.il;
     _ilce.text = _m.ilce;
     _mahalle.text = _m.mahalle;
-    _ilkFotolar = [for (final f in _m.fotolar) f.ad];
-    _ilkVideolar = [for (final v in _m.videolar) v.ad];
+    _ilkFotolar = [if (!widget.sayfadan) for (final f in _m.fotolar) f.ad];
+    _ilkVideolar = [if (!widget.sayfadan) for (final v in _m.videolar) v.ad];
+    if (widget.sayfadan) {
+      _yeniFotolar.addAll([for (final f in _m.fotolar) f.ad]);
+      _yeniVideolar.addAll([for (final v in _m.videolar) v.ad]);
+    }
     _sokak.text = _m.sokak;
     _ada.text = _m.ada;
     _parsel.text = _m.parsel;
@@ -892,7 +910,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _kat.text = '${_m.kat}';
     _toplamKat.text = _m.toplamKat == null ? '' : '${_m.toplamKat}';
     // Yeni mülkte boş gelir: bina yaşı girilmeden kaydedilemez (deprem kartı buna dayanır).
-    _yas.text = widget.mulk == null ? '' : '${_m.binaYasi}';
+    _yas.text = widget.mulk == null || widget.yasBos ? '' : '${_m.binaYasi}';
     _fiyat.text = _numText(_m.fiyat);
     _kapanis.text = _m.kapanisFiyat == null ? '' : _numText(_m.kapanisFiyat!);
     _koord.text =
@@ -942,7 +960,10 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       ),
     );
     if (picked == null || !mounted) return;
-    setState(() => _m.sahipMusteriId = picked == -1 ? null : picked);
+    setState(() {
+      _m.sahipMusteriId = picked == -1 ? null : picked;
+      _satici = null;
+    });
   }
 
   Future<void> _save() async {
@@ -985,6 +1006,8 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       return;
     }
     _kaydedildi = true;
+    await _saticiyiEkle(s);
+    if (!mounted) return;
     // Düzenlemede kaldırılan fotoğrafların dosyaları silinir.
     await FotoDeposu.silHepsini([
       ..._ilkFotolar.where((a) => !_m.fotolar.any((f) => f.ad == a)),
@@ -994,28 +1017,78 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     Navigator.pop(context);
   }
 
+  /// İlandaki satıcı aynı telefonla kayıtlıysa o kullanılır, değilse müşterilere eklenir; mülkün
+  /// sahibi yapılır. Müşteri sınırı dolduysa mülk yine kayıtlı kalır, kullanıcıya söylenir.
+  Future<void> _saticiyiEkle(AppState s) async {
+    final k = _satici;
+    if (k == null || _m.sahipMusteriId != null) return;
+    String son10(String t) {
+      final r = t.replaceAll(RegExp(r'\D'), '');
+      return r.length > 10 ? r.substring(r.length - 10) : r;
+    }
+
+    final tel = son10(k.telefon);
+    final eski = tel.isEmpty ? null : s.musteriler.where((x) => son10(x.telefon) == tel).firstOrNull;
+    if (eski == null) {
+      final hata = await s.saveMusteri(k);
+      if (hata != null) {
+        if (mounted) snack(context, hata);
+        return;
+      }
+    }
+    _m.sahipMusteriId = eski?.id ?? k.id;
+    await s.saveMulk(_m);
+  }
+
+  /// Linkteki ilanın bütün bilgilerini, resimlerini, videolarını ve satıcısını bu forma koyar.
+  Future<void> _webdenEkle() async {
+    final a = await MulkFormScreen.webdenAl!(context);
+    if (a == null) return;
+    if (!mounted) {
+      await FotoDeposu.silHepsini([...a.fotoAdlari, ...a.videoAdlari]);
+      return;
+    }
+    final tur = medyaTurleri.keys.first;
+    final foto = a.fotoAdlari.take(FotoDeposu.enCok - _m.fotolar.length).toList();
+    final video = a.videoAdlari.take(FotoDeposu.enCokVideo - _m.videolar.length).toList();
+    setState(() {
+      if (a.bilgi != null) _doldur(a.bilgi!);
+      if (a.mulk.enlem != null) _koord.text = '${a.mulk.enlem}, ${a.mulk.boylam}';
+      if (a.mulk.notlar.isNotEmpty) _notlar.text = a.mulk.notlar;
+      _m.fotolar.addAll([for (final x in foto) MedyaKaydi(x, tur)]);
+      _m.videolar.addAll([for (final x in video) MedyaKaydi(x, tur)]);
+      _yeniFotolar.addAll(foto);
+      _yeniVideolar.addAll(video);
+      if (a.satici != null && _m.sahipMusteriId == null) _satici = a.satici;
+    });
+    await FotoDeposu.silHepsini([...a.fotoAdlari.skip(foto.length), ...a.videoAdlari.skip(video.length)]);
+    if (mounted) snack(context, a.ozet);
+  }
+
+  void _doldur(IlanBilgi b) {
+    if (b.baslik != null) _baslik.text = b.baslik!;
+    if (b.tur != null) _m.tur = b.tur!;
+    if (b.islem != null) _m.islem = b.islem!;
+    if (b.fiyat != null) _fiyat.text = _numText(b.fiyat!);
+    if (b.il != null) _il.text = b.il!;
+    if (b.ilce != null) _ilce.text = b.ilce!;
+    if (b.mahalle != null) _mahalle.text = b.mahalle!;
+    if (b.m2 != null) _m2.text = _numText(b.m2!);
+    if (b.oda != null) _oda.text = '${b.oda}';
+    if (b.kat != null) _kat.text = '${b.kat}';
+    if (b.toplamKat != null) _toplamKat.text = '${b.toplamKat}';
+    if (b.binaYasi != null) _yas.text = '${b.binaYasi}';
+    if (b.asansor != null) _m.asansor = b.asansor!;
+    if (b.otopark != null) _m.otopark = b.otopark!;
+    if (b.ada != null) _ada.text = b.ada!;
+    if (b.parsel != null) _parsel.text = b.parsel!;
+  }
+
   /// İlan yazısından ayıklanan bilgileri forma koyar; bulunamayan alanlara dokunmaz.
   Future<void> _ilandanAktar() async {
     final b = await Navigator.push<IlanBilgi>(context, MaterialPageRoute(builder: (_) => const IlanAktarScreen()));
     if (b == null || !mounted) return;
-    setState(() {
-      if (b.baslik != null) _baslik.text = b.baslik!;
-      if (b.tur != null) _m.tur = b.tur!;
-      if (b.islem != null) _m.islem = b.islem!;
-      if (b.fiyat != null) _fiyat.text = _numText(b.fiyat!);
-      if (b.il != null) _il.text = b.il!;
-      if (b.ilce != null) _ilce.text = b.ilce!;
-      if (b.mahalle != null) _mahalle.text = b.mahalle!;
-      if (b.m2 != null) _m2.text = _numText(b.m2!);
-      if (b.oda != null) _oda.text = '${b.oda}';
-      if (b.kat != null) _kat.text = '${b.kat}';
-      if (b.toplamKat != null) _toplamKat.text = '${b.toplamKat}';
-      if (b.binaYasi != null) _yas.text = '${b.binaYasi}';
-      if (b.asansor != null) _m.asansor = b.asansor!;
-      if (b.otopark != null) _m.otopark = b.otopark!;
-      if (b.ada != null) _ada.text = b.ada!;
-      if (b.parsel != null) _parsel.text = b.parsel!;
-    });
+    setState(() => _doldur(b));
     snack(context, L.t('ilan.aktarildi', {'n': b.dolu}));
   }
 
@@ -1037,6 +1110,21 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (MulkFormScreen.webdenAl != null && widget.mulk?.id == null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: FilledButton.icon(
+                  key: const ValueKey('webden-ekle'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFE9B94E),
+                    foregroundColor: const Color(0xFF0B1E3F),
+                    minimumSize: const Size.fromHeight(50),
+                  ),
+                  onPressed: _webdenEkle,
+                  icon: const Icon(Icons.travel_explore_rounded),
+                  label: Text(L.t('ilan.webden_ekle')),
+                ),
+              ),
             textField(_baslik, L.t('portfolio.baslik'), required: true),
             MedyaBaslik(L.t('portfolio.fotograflar'), _m.fotolar.length, FotoDeposu.enCok),
             Padding(
@@ -1177,7 +1265,12 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(L.t('portfolio.mulk_sahibi')),
-              subtitle: Text(owner?.ad ?? L.t('portfolio.secilmedi')),
+              subtitle: Text(owner?.ad ??
+                  (_satici == null
+                      ? L.t('portfolio.secilmedi')
+                      : L.t('ilan.satici_kaydedilecek', {
+                          'ad': [_satici!.ad, if (_satici!.telefon.isNotEmpty) _satici!.telefon].toSet().join(' · '),
+                        }))),
               trailing: const Icon(Icons.person_search_outlined),
               onTap: _pickOwner,
             ),

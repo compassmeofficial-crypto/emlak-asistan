@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "खोज रहे हैं…",
  "tel.g_tamam": "जोड़ना पूरा हुआ",
  "tel.g_merhaba": "नमस्ते, {ad}! 👋",
- "tel.vazgec": "रद्द करें"
+ "tel.vazgec": "रद्द करें",
+ "ilan.aliniyor": "विज्ञापन लिया जा रहा है…",
+ "ilan.resim_aliniyor": "फ़ोटो {i}/{n}",
+ "ilan.sayfadan_ozet": "{n} फ़ील्ड, {r}/{toplam} फ़ोटो, {v} वीडियो लिए गए। सहेजने से पहले जाँचें।",
+ "ilan.satici_telefon_yok": "विक्रेता का फ़ोन पेज पर नहीं दिख रहा; पहले उसे दिखाएँ, फिर दोबारा जोड़ें।",
+ "ilan.satici_kaydedilecek": "{ad} (सहेजने पर ग्राहकों में जुड़ेगा)",
+ "ilan.webden_ekle": "वेब से जोड़ें",
+ "ilan.link_ipucu": "विज्ञापन का लिंक पेस्ट करें",
+ "ilan.getir": "लाएँ",
+ "ilan.link_gecersiz": "यह लिंक नहीं है। विज्ञापन का पता कॉपी करके पेस्ट करें।",
+ "ilan.sayfa_bekleniyor": "पेज पढ़ा जा रहा है… रोबोट जाँच आए तो नीचे पूरी करें, बाकी अपने आप होगा।"
 }

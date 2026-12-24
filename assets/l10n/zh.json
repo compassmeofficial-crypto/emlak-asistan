@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "正在扫描…",
  "tel.g_tamam": "配对完成",
  "tel.g_merhaba": "你好，{ad}！👋",
- "tel.vazgec": "取消"
+ "tel.vazgec": "取消",
+ "ilan.aliniyor": "正在导入房源…",
+ "ilan.resim_aliniyor": "照片 {i}/{n}",
+ "ilan.sayfadan_ozet": "已导入{n}个字段、{r}/{toplam}张照片、{v}个视频。保存前请检查。",
+ "ilan.satici_telefon_yok": "页面上看不到卖家电话；请先在页面上显示，再重新添加。",
+ "ilan.satici_kaydedilecek": "{ad}（保存后加入客户）",
+ "ilan.webden_ekle": "从网页添加",
+ "ilan.link_ipucu": "粘贴房源链接",
+ "ilan.getir": "获取",
+ "ilan.link_gecersiz": "这不是链接。请复制并粘贴房源地址。",
+ "ilan.sayfa_bekleniyor": "正在读取页面… 如出现机器人验证，请在下方完成，其余自动进行。"
 }

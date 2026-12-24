@@ -1821,5 +1821,15 @@
  "tel.g_taraniyor": "검색 중…",
  "tel.g_tamam": "페어링 완료",
  "tel.g_merhaba": "안녕하세요, {ad}님! 👋",
- "tel.vazgec": "취소"
+ "tel.vazgec": "취소",
+ "ilan.aliniyor": "매물 가져오는 중…",
+ "ilan.resim_aliniyor": "사진 {i}/{n}",
+ "ilan.sayfadan_ozet": "{n}개 항목, 사진 {r}/{toplam}장, 동영상 {v}개를 가져왔습니다. 저장 전에 확인하세요.",
+ "ilan.satici_telefon_yok": "판매자 전화번호가 보이지 않습니다. 페이지에서 표시한 뒤 다시 추가하세요.",
+ "ilan.satici_kaydedilecek": "{ad} (저장하면 고객에 추가)",
+ "ilan.webden_ekle": "웹에서 추가",
+ "ilan.link_ipucu": "매물 링크를 붙여넣으세요",
+ "ilan.getir": "가져오기",
+ "ilan.link_gecersiz": "링크가 아닙니다. 매물 주소를 복사해 붙여넣으세요.",
+ "ilan.sayfa_bekleniyor": "페이지를 읽는 중… 로봇 확인이 나오면 아래에서 완료하세요. 나머지는 자동입니다."
 }
