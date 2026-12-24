@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_state.dart';
 import 'foto.dart';
+import 'yedek_sifre.dart';
 
 /// Yedeğin sürümü; ileride düzen değişirse eski yedekler yine okunabilsin diye saklanır.
 const yedekSurumu = 1;
@@ -314,7 +315,14 @@ class Yedek {
     // close() dosyayı diske yazıp kapatır; beklenmezse paylaşılan zip yarım kalabilir.
     await enc.close();
 
-    final f = File(zipYol);
+    // Anahtar varsa zip şifrelenir (.compass); yalnızca Compass Pro açabilir.
+    var f = File(zipYol);
+    if (YedekSifre.anahtarVar) {
+      final sifreli = File(p.join(tmp.path, '$kok.${YedekSifre.uzanti}'));
+      await YedekSifre.sifrele(f, sifreli);
+      await f.delete();
+      f = sifreli;
+    }
     return YedekSonuc(
       mulk: mulkler.length,
       musteri: musteriler.length,
@@ -332,6 +340,11 @@ class Yedek {
     final gecici = Directory(p.join(tmp.path, 'yedek_ac_${DateTime.now().microsecondsSinceEpoch}'));
     await gecici.create(recursive: true);
     try {
+      if (await YedekSifre.sifreliMi(zip)) {
+        final cozulmus = File(p.join(gecici.path, '_yedek.zip'));
+        await YedekSifre.coz(zip, cozulmus, hataMetni: L.t('yedek.dosya_acilamadi_bozuk_ya_da'));
+        zip = cozulmus;
+      }
       final girdi = InputFileStream(zip.path);
       try {
         final Archive arsiv;
