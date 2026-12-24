@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Incolla il link dell’annuncio",
  "ilan.getir": "Recupera",
  "ilan.link_gecersiz": "Non è un link. Copia e incolla l’indirizzo dell’annuncio.",
- "ilan.sayfa_bekleniyor": "Lettura della pagina… Se appare un controllo anti-robot, completalo qui sotto; il resto è automatico."
+ "ilan.sayfa_bekleniyor": "Lettura della pagina… Se appare un controllo anti-robot, completalo qui sotto; il resto è automatico.",
+ "asistan.link_iste": "Incolla qui il link dell’annuncio e lo aggiungo. Per inserirlo da solo scrivi “manual”.",
+ "asistan.link_ekliyorum": "Lo aggiungo…",
+ "asistan.link_vazgecildi": "Non aggiunto. Puoi incollare di nuovo il link quando vuoi."
 }

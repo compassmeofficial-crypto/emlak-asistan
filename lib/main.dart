@@ -31,6 +31,8 @@ import 'masaustu/kabuk.dart';
 import 'masaustu/ag/ag_kapi.dart';
 
 /// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
+/// Kullanıcının gördüğü sürüm (ör. 27.11.122026); yerel denemede boş.
+const kSurumNo = String.fromEnvironment('SURUM_NO');
 const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
 
 final _gozcu = GunlukGozcu();

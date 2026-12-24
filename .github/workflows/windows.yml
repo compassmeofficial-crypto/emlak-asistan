@@ -50,7 +50,9 @@ jobs:
           YEDEK_ANAHTARI: ${{ secrets.YEDEK_ANAHTARI }}
         run: |
           test -n "$YEDEK_ANAHTARI" || { echo "::error::YEDEK_ANAHTARI secret eksik"; exit 1; }
-          flutter build windows --release --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }} --dart-define="YEDEK_ANAHTARI=$YEDEK_ANAHTARI"
+          # Sürüm numarası (ör. 27.11.122026): ekranda ve exe'nin dosya sürümünde (27.11.0).
+          NO=$(tr -d '\r\n ' < tool/win_surum.txt)
+          flutter build windows --release --build-name=${NO%.*}.0 --dart-define=SURUM_NO=$NO --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }} --dart-define="YEDEK_ANAHTARI=$YEDEK_ANAHTARI"
       - name: Zip
         shell: pwsh
         run: |

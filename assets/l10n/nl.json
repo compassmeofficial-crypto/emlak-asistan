@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Plak de link van de advertentie",
  "ilan.getir": "Ophalen",
  "ilan.link_gecersiz": "Dit is geen link. Kopieer en plak het adres van de advertentie.",
- "ilan.sayfa_bekleniyor": "Pagina wordt gelezen… Verschijnt er een robotcontrole, voltooi die hieronder; de rest gaat vanzelf."
+ "ilan.sayfa_bekleniyor": "Pagina wordt gelezen… Verschijnt er een robotcontrole, voltooi die hieronder; de rest gaat vanzelf.",
+ "asistan.link_iste": "Plak hier de link van de advertentie en ik voeg hem toe. Zelf invullen? Typ “manual”.",
+ "asistan.link_ekliyorum": "Ik voeg hem toe…",
+ "asistan.link_vazgecildi": "Niet toegevoegd. Je kunt de link later opnieuw plakken."
 }

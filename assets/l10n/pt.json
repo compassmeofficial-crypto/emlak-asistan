@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Cole o link do anúncio",
  "ilan.getir": "Buscar",
  "ilan.link_gecersiz": "Isto não é um link. Copie e cole o endereço do anúncio.",
- "ilan.sayfa_bekleniyor": "Lendo a página… Se aparecer uma verificação de robô, conclua abaixo; o resto é automático."
+ "ilan.sayfa_bekleniyor": "Lendo a página… Se aparecer uma verificação de robô, conclua abaixo; o resto é automático.",
+ "asistan.link_iste": "Cole aqui o link do anúncio e eu adiciono. Para preencher você mesmo, escreva “manual”.",
+ "asistan.link_ekliyorum": "Adicionando…",
+ "asistan.link_vazgecildi": "Não adicionei. Você pode colar o link de novo quando quiser."
 }

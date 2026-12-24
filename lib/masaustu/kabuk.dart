@@ -11,6 +11,7 @@ import '../arac_kaydi.dart';
 import '../kesif.dart';
 import '../l10n.dart';
 import '../foto.dart';
+import '../main.dart' show kSurumNo;
 import '../models.dart';
 import '../pro_sorusu.dart';
 import '../profil_resmi.dart';
@@ -120,15 +121,31 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
         await FotoDeposu.silHepsini([...a.fotoAdlari, ...a.videoAdlari]);
         return null;
       }
-      final tur = medyaTurleri.keys.first;
-      a.mulk.fotolar.addAll([for (final x in a.fotoAdlari) MedyaKaydi(x, tur)]);
-      a.mulk.videolar.addAll([for (final x in a.videoAdlari) MedyaKaydi(x, tur)]);
-      snack(context, a.ozet);
-      unawaited(masaustuAc(context, MulkFormScreen(mulk: a.mulk, sayfadan: true, satici: a.satici, yasBos: !a.yasVar)));
+      _ilanFormuAc(a);
       return a.dolu;
     } finally {
       t.aliniyorYaz('');
     }
+  }
+
+  /// Asistana yapıştırılan linkteki ilanı okur, dolu formu açar.
+  Future<String?> _linktenEkle(Uri link) async {
+    final a = await webdenEkle(context, link: link);
+    if (a == null) return null;
+    if (!mounted) {
+      await FotoDeposu.silHepsini([...a.fotoAdlari, ...a.videoAdlari]);
+      return null;
+    }
+    _ilanFormuAc(a);
+    return a.ozet;
+  }
+
+  void _ilanFormuAc(IlanAktarimi a) {
+    final tur = medyaTurleri.keys.first;
+    a.mulk.fotolar.addAll([for (final x in a.fotoAdlari) MedyaKaydi(x, tur)]);
+    a.mulk.videolar.addAll([for (final x in a.videoAdlari) MedyaKaydi(x, tur)]);
+    snack(context, a.ozet);
+    unawaited(masaustuAc(context, MulkFormScreen(mulk: a.mulk, sayfadan: true, satici: a.satici, yasBos: !a.yasVar)));
   }
 
   static const _ekranNo = {
@@ -175,6 +192,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     sayfaMetni: Tarayici.ornek.metin,
     ilaniPortfoyeEkle: _ilaniEkle,
     tarayicida: () => mounted && _sayfa == MS.tarayici,
+    linktenEkle: _linktenEkle,
   );
 
   final _motor = AgMotor.ornek;
@@ -687,6 +705,11 @@ class _Menu extends StatelessWidget {
           const SizedBox(height: 10),
           const _KesifOzeti(),
           const TelKarekodKarti(),
+          if (kSurumNo.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('v$kSurumNo', textAlign: TextAlign.center, style: TextStyle(color: MR.soluk, fontSize: 11)),
+            ),
         ],
       ),
     );

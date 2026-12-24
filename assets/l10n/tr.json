@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "İlanın linkini yapıştır",
  "ilan.getir": "Getir",
  "ilan.link_gecersiz": "Bu bir link değil. İlanın adresini kopyalayıp yapıştır.",
- "ilan.sayfa_bekleniyor": "Sayfa okunuyor… Robot kontrolü çıkarsa aşağıda geç, gerisi kendiliğinden gelir."
+ "ilan.sayfa_bekleniyor": "Sayfa okunuyor… Robot kontrolü çıkarsa aşağıda geç, gerisi kendiliğinden gelir.",
+ "asistan.link_iste": "İlanın linkini buraya yapıştır, ekliyorum. Kendin gireceksen “elle” yaz.",
+ "asistan.link_ekliyorum": "Ekliyorum…",
+ "asistan.link_vazgecildi": "Eklemedim. Hazır olunca linki tekrar yapıştırabilirsin."
 }

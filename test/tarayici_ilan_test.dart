@@ -145,6 +145,20 @@ void main() {
     expect((a.satici!.ad, a.yasVar, a.mulk.tur), ('Ayşe Deneme', false, 'villa'));
   });
 
+  test('sekme başlığı tutmasa da site menüsü başlık sanılmaz', () {
+    final a = ilanAktarimi({'metin': 'sahibinden.com anasayfasına dön\nDetaylı Arama\nGümbet merkezde satılık daire\n5.000.000 TL'})!;
+    expect(a.mulk.baslik, 'Gümbet merkezde satılık daire');
+  });
+
+  test('sekme başlığı farklıysa ana başlık alınır, logo yazısı alınmaz', () {
+    final a = ilanAktarimi({
+      'metin': 'sahibinden.com anasayfasına dön\nÖRNEK KOLEJ KARŞISINDA SATILIK 3+1\n5.700.000 TL',
+      'baslik': 'Emlak ilanları',
+      'h1': 'sahibinden.com anasayfasına dön\nÖRNEK KOLEJ KARŞISINDA SATILIK 3+1',
+    })!;
+    expect(a.mulk.baslik, 'ÖRNEK KOLEJ KARŞISINDA SATILIK 3+1');
+  });
+
   test('ilan olmayan sayfa null döner', () {
     expect(ilanAktarimi({'metin': 'Bugün hava çok güzel, herkese günaydın'}), isNull);
   });

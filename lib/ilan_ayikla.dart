@@ -162,6 +162,7 @@ class IlanAyikla {
       if (RegExp(r'(tl|₺)\s*$').hasMatch(kt) || kt.contains('/') || kt.contains('ilan no')) continue;
       if (RegExp(r'sahibinden|hepsiemlak|emlakjet|zingat').hasMatch(kt) && t.length < 25) continue;
       if (kt.contains(':')) continue;
+      if (kt.contains('anasayfa') || kt.contains('ana sayfa') || kt == 'detaylı arama') continue; // site menüsü
       final harf = t.replaceAll(RegExp(r'[^A-Za-zÇĞİÖŞÜçğıöşü]'), '');
       b.baslik = harf.isNotEmpty && harf == harf.toUpperCase() ? _buyukBas(t) : t;
       break;

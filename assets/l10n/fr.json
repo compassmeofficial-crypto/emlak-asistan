@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Collez le lien de l’annonce",
  "ilan.getir": "Récupérer",
  "ilan.link_gecersiz": "Ce n’est pas un lien. Copiez et collez l’adresse de l’annonce.",
- "ilan.sayfa_bekleniyor": "Lecture de la page… Si un contrôle anti-robot apparaît, validez-le ci-dessous ; le reste est automatique."
+ "ilan.sayfa_bekleniyor": "Lecture de la page… Si un contrôle anti-robot apparaît, validez-le ci-dessous ; le reste est automatique.",
+ "asistan.link_iste": "Collez ici le lien de l’annonce et je l’ajoute. Pour saisir vous-même, écrivez « manual ».",
+ "asistan.link_ekliyorum": "Je l’ajoute…",
+ "asistan.link_vazgecildi": "Non ajouté. Vous pourrez recoller le lien quand vous voulez."
 }

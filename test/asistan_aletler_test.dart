@@ -1,3 +1,5 @@
+import 'package:emlak_asistan/l10n.dart';
+import 'package:emlak_asistan/masaustu/asistan/asistan_motor.dart';
 // Windows yardım asistanının aletleri: model olmadan, aletlerin programda doğru işi yapıp yapmadığı.
 import 'dart:io';
 
@@ -126,9 +128,60 @@ void main() {
     expect(asistanKisayol('yeni ilan girmek istiyorum, ekle'), 'yeni_mulk');
     expect(asistanKisayol('müşteri nasıl eklenir'), 'yeni_musteri');
     expect(asistanKisayol('randevu ekle'), 'randevu');
+    expect(asistanKisayol('Yalıkavak villa için randevu ekle'), 'randevu');
     expect(asistanKisayol('Yedek nasıl alınır?'), 'yedek');
     expect(asistanKisayol('add a new customer'), 'yeni_musteri');
     expect(asistanKisayol('Bu hafta neler var?'), isNull);
     expect(asistanKisayol('müşterilerimi göster'), isNull);
+  });
+
+  test('linkten ekleme: "mülk ekle" link ister, yapıştırılınca ekler', () async {
+    final m = AsistanMotor.ornek;
+    final linkler = <Uri>[];
+    String? sonuc = '9 alan alındı';
+    final bl = AsistanBaglam(
+      durum: () => s,
+      ekranAc: (_) {},
+      mulkFiltrele: (_) {},
+      mulkSec: (_) {},
+      musteriSec: (_) {},
+      aracAc: (i) {
+        olay.add('arac $i');
+        return true;
+      },
+      internetAcik: () => true,
+      webAc: (_) {},
+      sayfaMetni: () async => null,
+      ilaniPortfoyeEkle: () async => null,
+      linktenEkle: (u) async {
+        linkler.add(u);
+        return sonuc;
+      },
+    );
+    expect(await m.hizliYol('mülk ekle', bl), isTrue);
+    expect(m.mesajlar.last.metin, L.t('asistan.link_iste'));
+    expect(olay, isEmpty, reason: 'boş form açılmaz');
+    expect(await m.hizliYol('al bakalım www.sahibinden.com/ilan/1234567890/detay', bl), isTrue);
+    expect(linkler.single.host, 'www.sahibinden.com');
+    expect(m.mesajlar.last.metin, sonuc);
+
+    // Elle girmek isterse boş form.
+    await m.hizliYol('mülk ekle', bl);
+    expect(await m.hizliYol('elle gireceğim', bl), isTrue);
+    expect(olay, ['arac yeni_mulk']);
+
+    // İstemeden de: tek başına link ya da "şunu ekle <link>". Vazgeçilirse söyler.
+    sonuc = null;
+    expect(await m.hizliYol('https://www.hepsiemlak.com/x/123', bl), isTrue);
+    expect(m.mesajlar.last.metin, L.t('asistan.link_vazgecildi'));
+    expect(await m.hizliYol('şunu ekle https://a.com/1', bl), isTrue);
+    expect(linkler, hasLength(3));
+
+    // Link istemişken konu değişirse ve özet isteyen linkler modele gider.
+    await m.hizliYol('mülk ekle', bl);
+    expect(await m.hizliYol('bu hafta neler var?', bl), isFalse);
+    expect(await m.hizliYol('özetle https://a.com/haber', bl), isFalse);
+    expect(linkler, hasLength(3));
+    m.mesajlar.clear();
   });
 }

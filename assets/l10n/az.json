@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Elanın linkini yapışdır",
  "ilan.getir": "Gətir",
  "ilan.link_gecersiz": "Bu link deyil. Elanın ünvanını kopyalayıb yapışdır.",
- "ilan.sayfa_bekleniyor": "Səhifə oxunur… Robot yoxlaması çıxsa aşağıda keç, qalanı özü gələcək."
+ "ilan.sayfa_bekleniyor": "Səhifə oxunur… Robot yoxlaması çıxsa aşağıda keç, qalanı özü gələcək.",
+ "asistan.link_iste": "Elanın linkini bura yapışdır, əlavə edirəm. Özün yazacaqsansa “manual” yaz.",
+ "asistan.link_ekliyorum": "Əlavə edirəm…",
+ "asistan.link_vazgecildi": "Əlavə etmədim. Hazır olanda linki yenidən yapışdıra bilərsən."
 }

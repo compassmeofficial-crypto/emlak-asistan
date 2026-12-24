@@ -11,7 +11,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import 'acilis_saati.dart' if (dart.library.ffi) 'acilis_saati_ffi.dart';
 import 'l10n.dart';
-import 'main.dart' show kSurum;
+import 'main.dart' show kSurum, kSurumNo;
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -195,7 +195,7 @@ class Gunluk {
     final cihaz = kIsWeb ? 'web' : '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
     final b = StringBuffer()
       ..writeln('Compass Pro günlüğü')
-      ..writeln('Sürüm: $kSurum · Cihaz: $cihaz · Dil: ${L.kod}')
+      ..writeln('Sürüm: ${kSurumNo.isEmpty ? '' : '$kSurumNo · '}$kSurum · Cihaz: $cihaz · Dil: ${L.kod}')
       ..writeln('Açılış: $_acilis · Şimdi: ${DateTime.now()}')
       ..writeln('---');
     for (final s in _satirlar) {

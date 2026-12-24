@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Tempel tautan iklan",
  "ilan.getir": "Ambil",
  "ilan.link_gecersiz": "Ini bukan tautan. Salin dan tempel alamat iklan.",
- "ilan.sayfa_bekleniyor": "Membaca halaman… Jika muncul pemeriksaan robot, selesaikan di bawah; sisanya otomatis."
+ "ilan.sayfa_bekleniyor": "Membaca halaman… Jika muncul pemeriksaan robot, selesaikan di bawah; sisanya otomatis.",
+ "asistan.link_iste": "Tempel tautan iklan di sini, saya tambahkan. Untuk mengisi sendiri, ketik “manual”.",
+ "asistan.link_ekliyorum": "Menambahkan…",
+ "asistan.link_vazgecildi": "Tidak ditambahkan. Anda bisa menempel tautannya lagi nanti."
 }

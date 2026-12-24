@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Pegue el enlace del anuncio",
  "ilan.getir": "Obtener",
  "ilan.link_gecersiz": "Esto no es un enlace. Copie y pegue la dirección del anuncio.",
- "ilan.sayfa_bekleniyor": "Leyendo la página… Si aparece un control de robots, complételo abajo; el resto es automático."
+ "ilan.sayfa_bekleniyor": "Leyendo la página… Si aparece un control de robots, complételo abajo; el resto es automático.",
+ "asistan.link_iste": "Pegue aquí el enlace del anuncio y lo añado. Para rellenarlo usted, escriba «manual».",
+ "asistan.link_ekliyorum": "Lo estoy añadiendo…",
+ "asistan.link_vazgecildi": "No se añadió. Puede volver a pegar el enlace cuando quiera."
 }

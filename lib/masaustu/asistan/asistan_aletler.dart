@@ -20,6 +20,7 @@ class AsistanBaglam {
     required this.sayfaMetni,
     required this.ilaniPortfoyeEkle,
     this.tarayicida,
+    this.linktenEkle,
   });
 
   final AppState Function() durum;
@@ -45,6 +46,9 @@ class AsistanBaglam {
 
   /// Şu an tarayıcı sayfası mı görünüyor ("mülkü ekle" açık ilanı mı kastediyor).
   final bool Function()? tarayicida;
+
+  /// Linkteki ilanı okuyup dolu mülk formunu açar; sonucun kısa özeti, vazgeçilirse null.
+  final Future<String?> Function(Uri link)? linktenEkle;
 }
 
 /// Asistanın portföye uyguladığı süzgeç; kullanıcı ekranda tek dokunuşla kaldırabilir.
@@ -318,15 +322,26 @@ String? asistanKisayol(String metin, {bool tarayicida = false}) {
   final k = ' ${IlanAyikla.kucuk(metin)} ';
   bool var_(List<String> l) => l.any(k.contains);
   final ekle = var_(['ekle', 'eklen', 'yeni ', 'oluştur', ' add', ' new ', ' create']);
+  if (ekle && var_(['randevu', 'gösterim', 'appointment', 'meeting'])) return 'randevu';
   if (ekle && var_(['mülk', 'portföy', 'portfoy', 'ilan', 'daire', 'villa', 'arsa', 'property', 'listing'])) {
     return tarayicida && !k.contains('yeni ') && !k.contains(' new ') ? 'sayfadan' : 'yeni_mulk';
   }
   if (ekle && var_(['müşteri', 'musteri', 'alıcı', 'kiracı', 'customer', 'client'])) return 'yeni_musteri';
-  if (ekle && var_(['randevu', 'gösterim', 'appointment', 'meeting'])) return 'randevu';
   // Tarayıcıda bir ilan açıkken "bunu ekle", "programa aktar".
   if (tarayicida && (ekle || k.contains('aktar')) && var_([' bunu ', ' şunu ', 'programa', 'listeye', ' this '])) return 'sayfadan';
   if (var_(['yedek al', 'yedekle', 'yedek nasıl', 'backup', 'back up'])) return 'yedek';
   return null;
+}
+
+/// Mesajdaki ilan linki. [bekleniyor]: asistan az önce link istedi, "www." ile başlayan da alınır.
+/// Beklenmiyorken yalnızca tek başına yapıştırılan ya da "ekle" denen link sayılır (ör. "şu haberi
+/// özetle https://…" modele gider).
+Uri? asistanIlanLinki(String metin, {required bool bekleniyor}) {
+  final t = metin.trim();
+  final s = RegExp(bekleniyor ? r'(?:https?://|www\.)\S+' : r'https?://\S+', caseSensitive: false).stringMatch(t);
+  if (s == null) return null;
+  if (!bekleniyor && s != t && !RegExp(r'\b(ekle|add)').hasMatch(IlanAyikla.kucuk(t))) return null;
+  return asistanWebAdresi(s, '');
 }
 
 /// Adres ya da arama sözcüklerinden tarayıcı adresi. Yalnızca http(s) kabul edilir.

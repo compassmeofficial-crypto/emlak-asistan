@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "매물 링크를 붙여넣으세요",
  "ilan.getir": "가져오기",
  "ilan.link_gecersiz": "링크가 아닙니다. 매물 주소를 복사해 붙여넣으세요.",
- "ilan.sayfa_bekleniyor": "페이지를 읽는 중… 로봇 확인이 나오면 아래에서 완료하세요. 나머지는 자동입니다."
+ "ilan.sayfa_bekleniyor": "페이지를 읽는 중… 로봇 확인이 나오면 아래에서 완료하세요. 나머지는 자동입니다.",
+ "asistan.link_iste": "매물 링크를 여기에 붙여넣으면 추가할게요. 직접 입력하려면 “manual”이라고 쓰세요.",
+ "asistan.link_ekliyorum": "추가하는 중…",
+ "asistan.link_vazgecildi": "추가하지 않았습니다. 언제든 링크를 다시 붙여넣으세요."
 }

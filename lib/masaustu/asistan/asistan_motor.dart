@@ -102,13 +102,42 @@ class AsistanMotor extends ChangeNotifier {
 
   void indirmeyiDurdur() => _iptal?.cancel();
 
-  /// Kullanıcının mesajını gönderir; model gerekirse aletleri kullanır.
-  Future<void> gonder(String metin) async {
-    final o = _oturum;
-    final b = baglam;
-    metin = metin.trim();
-    if (o == null || b == null || dusunuyor || metin.isEmpty) return;
-    mesajlar.add(AsistanMesaj(true, metin));
+  /// "Mülk ekle" dendi, ilanın linki bekleniyor.
+  bool _linkBekliyor = false;
+
+  void _soyle(String metin, [List<String> yapilan = const []]) {
+    mesajlar.add(AsistanMesaj(false, metin, yapilan: yapilan));
+    notifyListeners();
+  }
+
+  /// Modele sorulmadan yapılan işler: "mülk ekle" → link iste → yapıştırılan linkten ekle; sık
+  /// istenen ekranları aç. Yapıldıysa true.
+  @visibleForTesting
+  Future<bool> hizliYol(String metin, AsistanBaglam b) async {
+    final bekliyordu = _linkBekliyor;
+    _linkBekliyor = false;
+    final link = b.linktenEkle == null ? null : asistanIlanLinki(metin, bekleniyor: bekliyordu);
+    if (link != null) {
+      dusunuyor = true;
+      _soyle(L.t('asistan.link_ekliyorum'));
+      String? ozet;
+      try {
+        ozet = await b.linktenEkle!(link);
+      } catch (e) {
+        debugPrint('Asistan link: $e');
+      }
+      dusunuyor = false;
+      _soyle(ozet ?? L.t('asistan.link_vazgecildi'), ozet == null ? const [] : const ['ilan']);
+      return true;
+    }
+    if (bekliyordu && RegExp(r'(^|\s)(elle|kendim|manuel|manual|by hand)').hasMatch(metin.toLowerCase())) {
+      final ok = b.aracAc('yeni_mulk');
+      _soyle(
+        ok ? L.t('asistan.kisayol_acildi', {'ad': aracBul('yeni_mulk')!.ad}) : L.t('ag.yetki_yok'),
+        ok ? const ['arac:yeni_mulk'] : const [],
+      );
+      return true;
+    }
     final kisayol = asistanKisayol(metin, tarayicida: b.tarayicida?.call() ?? false);
     if (kisayol == 'sayfadan') {
       dusunuyor = true;
@@ -125,7 +154,12 @@ class AsistanMotor extends ChangeNotifier {
         yapilan: oldu ? const ['ilan'] : const [],
       ));
       notifyListeners();
-      return;
+      return true;
+    }
+    if (kisayol == 'yeni_mulk' && b.linktenEkle != null) {
+      _linkBekliyor = true;
+      _soyle(L.t('asistan.link_iste'));
+      return true;
     }
     if (kisayol != null && aracBul(kisayol) != null) {
       final ok = b.aracAc(kisayol);
@@ -135,8 +169,19 @@ class AsistanMotor extends ChangeNotifier {
         yapilan: ok ? ['arac:$kisayol'] : const [],
       ));
       notifyListeners();
-      return;
+      return true;
     }
+    return false;
+  }
+
+  /// Kullanıcının mesajını gönderir; model gerekirse aletleri kullanır.
+  Future<void> gonder(String metin) async {
+    final o = _oturum;
+    final b = baglam;
+    metin = metin.trim();
+    if (o == null || b == null || dusunuyor || metin.isEmpty) return;
+    mesajlar.add(AsistanMesaj(true, metin));
+    if (await hizliYol(metin, b)) return;
     dusunuyor = true;
     notifyListeners();
     final yapilan = <String>[];
@@ -165,6 +210,7 @@ class AsistanMotor extends ChangeNotifier {
   void temizle() {
     if (dusunuyor) return;
     mesajlar.clear();
+    _linkBekliyor = false;
     _oturum?.reset();
     notifyListeners();
   }

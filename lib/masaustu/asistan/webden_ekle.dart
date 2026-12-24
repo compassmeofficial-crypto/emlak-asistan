@@ -55,15 +55,18 @@ class WebviewIlanSayfasi implements IlanSayfasi {
 
 /// "Webden ekle": link ister, sayfayı küçük pencerede açar, ilan okunur okunmaz resim ve videolarıyla
 /// döner. Vazgeçilirse null.
-Future<IlanAktarimi?> webdenEkle(BuildContext context, {IlanSayfasi? sayfa}) => showDialog<IlanAktarimi>(
+Future<IlanAktarimi?> webdenEkle(BuildContext context, {IlanSayfasi? sayfa, Uri? link}) => showDialog<IlanAktarimi>(
   context: context,
   barrierDismissible: false,
-  builder: (_) => _WebdenEkle(sayfa ?? WebviewIlanSayfasi()),
+  builder: (_) => _WebdenEkle(sayfa ?? WebviewIlanSayfasi(), link),
 );
 
 class _WebdenEkle extends StatefulWidget {
-  const _WebdenEkle(this.sayfa);
+  const _WebdenEkle(this.sayfa, this.link);
   final IlanSayfasi sayfa;
+
+  /// Asistana yapıştırılan link: pencere açılınca kendiliğinden okunur.
+  final Uri? link;
 
   @override
   State<_WebdenEkle> createState() => _WebdenEkleState();
@@ -79,7 +82,14 @@ class _WebdenEkleState extends State<_WebdenEkle> {
   @override
   void initState() {
     super.initState();
-    unawaited(_panodan());
+    if (widget.link == null) {
+      unawaited(_panodan());
+    } else {
+      _link.text = '${widget.link}';
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_getir());
+      });
+    }
   }
 
   @override

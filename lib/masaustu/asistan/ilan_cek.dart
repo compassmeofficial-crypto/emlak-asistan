@@ -55,7 +55,7 @@ const ilanSayfaBetigi = r'''
   const h = document.querySelector('[data-lat][data-lon],[data-lat][data-lng],[data-latitude][data-longitude]');
   const d = h ? h.dataset : {};
   return {
-    metin: metin, baslik: document.title || '', h1: yazi(document.querySelector('h1')), adres: location.href, no: no, resimler: r, videolar: v,
+    metin: metin, baslik: document.title || '', h1: [...document.querySelectorAll('h1')].map(yazi).join('\n'), adres: location.href, no: no, resimler: r, videolar: v,
     satici: yazi(satici), saticiAd: yazi(saticiAd), aciklama: yazi(aciklama),
     teller: [...document.querySelectorAll('a[href^="tel:"]')].filter((a) => !a.closest('header,footer')).map((a) => decodeURIComponent(a.href.slice(4))),
     enlem: d.lat || d.latitude || '', boylam: d.lon || d.lng || d.longitude || '', tarayici: navigator.userAgent
@@ -190,7 +190,13 @@ String? _baslik(String metin, String sekme, String h1) {
     if (t.length < 12 || t.length > 120 || t.length <= (en?.length ?? 0)) continue;
     if (s.contains(IlanAyikla.kucuk(t))) en = t;
   }
-  return en;
+  if (en != null) return en;
+  // Sekme başlığı tutmuyorsa sayfanın ana başlığı (logo yazısı değil).
+  for (final satir in h1.split('\n')) {
+    final t = satir.trim();
+    if (t.length >= 8 && t.length <= 120 && !IlanAyikla.kucuk(t).contains(RegExp(r'ana\s?sayfa|\.com'))) return t;
+  }
+  return null;
 }
 
 /// İlana ait resimler. Adresinde ilan numarası geçenler varsa yalnızca onlar; yoksa galeridekiler;

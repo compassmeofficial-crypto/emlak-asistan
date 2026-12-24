@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Wklej link do ogłoszenia",
  "ilan.getir": "Pobierz",
  "ilan.link_gecersiz": "To nie jest link. Skopiuj i wklej adres ogłoszenia.",
- "ilan.sayfa_bekleniyor": "Odczytywanie strony… Jeśli pojawi się test robota, wykonaj go poniżej; reszta jest automatyczna."
+ "ilan.sayfa_bekleniyor": "Odczytywanie strony… Jeśli pojawi się test robota, wykonaj go poniżej; reszta jest automatyczna.",
+ "asistan.link_iste": "Wklej tu link do ogłoszenia, a je dodam. Aby wpisać samodzielnie, napisz „manual”.",
+ "asistan.link_ekliyorum": "Dodaję…",
+ "asistan.link_vazgecildi": "Nie dodano. Możesz wkleić link ponownie."
 }

@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "粘贴房源链接",
  "ilan.getir": "获取",
  "ilan.link_gecersiz": "这不是链接。请复制并粘贴房源地址。",
- "ilan.sayfa_bekleniyor": "正在读取页面… 如出现机器人验证，请在下方完成，其余自动进行。"
+ "ilan.sayfa_bekleniyor": "正在读取页面… 如出现机器人验证，请在下方完成，其余自动进行。",
+ "asistan.link_iste": "把房源链接粘贴到这里，我来添加。想自己填写请输入“manual”。",
+ "asistan.link_ekliyorum": "正在添加…",
+ "asistan.link_vazgecildi": "未添加。准备好后可再次粘贴链接。"
 }

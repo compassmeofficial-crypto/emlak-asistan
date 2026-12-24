@@ -1831,5 +1831,8 @@
  "ilan.link_ipucu": "Paste the listing link",
  "ilan.getir": "Fetch",
  "ilan.link_gecersiz": "This is not a link. Copy and paste the listing address.",
- "ilan.sayfa_bekleniyor": "Reading the page… If a robot check appears, complete it below; the rest is automatic."
+ "ilan.sayfa_bekleniyor": "Reading the page… If a robot check appears, complete it below; the rest is automatic.",
+ "asistan.link_iste": "Paste the listing link here and I’ll add it. To fill it in yourself, type “manual”.",
+ "asistan.link_ekliyorum": "Adding it…",
+ "asistan.link_vazgecildi": "Not added. You can paste the link again when ready."
 }
