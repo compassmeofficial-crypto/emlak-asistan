@@ -6,6 +6,7 @@ import 'package:llamadart/llamadart.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../arac_kaydi.dart';
 import '../../l10n.dart';
 import 'asistan_aletler.dart';
 import 'asistan_kilavuz.dart';
@@ -108,6 +109,17 @@ class AsistanMotor extends ChangeNotifier {
     metin = metin.trim();
     if (o == null || b == null || dusunuyor || metin.isEmpty) return;
     mesajlar.add(AsistanMesaj(true, metin));
+    final kisayol = asistanKisayol(metin);
+    if (kisayol != null && aracBul(kisayol) != null) {
+      final ok = b.aracAc(kisayol);
+      mesajlar.add(AsistanMesaj(
+        false,
+        ok ? L.t('asistan.kisayol_acildi', {'ad': aracBul(kisayol)!.ad}) : L.t('ag.yetki_yok'),
+        yapilan: ok ? ['arac:$kisayol'] : const [],
+      ));
+      notifyListeners();
+      return;
+    }
     dusunuyor = true;
     notifyListeners();
     final yapilan = <String>[];

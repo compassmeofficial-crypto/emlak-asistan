@@ -1814,5 +1814,6 @@
  "akis.yukleniyor": "Haberler yükleniyor…",
  "akis.hata": "Haberler alınamadı. İnternet bağlantınızı kontrol edin.",
  "akis.not": "Başlıklar kaynağından alınır; tıklayınca haber kendi sitesinde, program içinde açılır. Üzerine gelince akış durur.",
- "asistan.rozet_akis": "Yayın akışı okundu"
+ "asistan.rozet_akis": "Yayın akışı okundu",
+ "asistan.kisayol_acildi": "“{ad}” ekranını sizin için açtım."
 }

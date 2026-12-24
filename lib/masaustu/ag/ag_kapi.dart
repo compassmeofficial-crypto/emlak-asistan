@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../app_state.dart';
+import '../../gunluk.dart';
 import '../../l10n.dart';
 import '../giris.dart';
 import 'ag_motor.dart';
@@ -60,8 +61,13 @@ class _MotorBaslaticiState extends State<_MotorBaslatici> {
   Future<void> _baslat() async {
     final m = AgMotor.ornek;
     final s = context.read<AppState>();
-    await m.baslat(s);
-    await tepsiGuncelle();
+    // Telefon eşleşmesi ofis ağından bağımsızdır: ağ hata verse de başlar.
+    try {
+      await m.baslat(s);
+      await tepsiGuncelle();
+    } catch (e) {
+      Gunluk.yaz('OFİS AĞI başlatılamadı: $e');
+    }
     await TelSunucu.ornek.baslat(s);
   }
 

@@ -120,4 +120,15 @@ void main() {
     expect(m.fiyat, 12500000);
     expect(ilandanMulk('Merhaba dünya'), isNull);
   });
+
+  test('sık işler modele sorulmadan tanınır', () {
+    expect(asistanKisayol('PORTFÖY NASIL EKLERİM'), 'yeni_mulk');
+    expect(asistanKisayol('yeni ilan girmek istiyorum, ekle'), 'yeni_mulk');
+    expect(asistanKisayol('müşteri nasıl eklenir'), 'yeni_musteri');
+    expect(asistanKisayol('randevu ekle'), 'randevu');
+    expect(asistanKisayol('Yedek nasıl alınır?'), 'yedek');
+    expect(asistanKisayol('add a new customer'), 'yeni_musteri');
+    expect(asistanKisayol('Bu hafta neler var?'), isNull);
+    expect(asistanKisayol('müşterilerimi göster'), isNull);
+  });
 }

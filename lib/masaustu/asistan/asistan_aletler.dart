@@ -307,6 +307,21 @@ List<ToolDefinition> asistanAletleri(AsistanBaglam b, List<String> yapilan) {
   ];
 }
 
+/// Sık istenen işler modele sorulmadan tanınır (küçük model "nasıl eklerim" sorusunda yalnızca
+/// anlatabiliyor). Türkçe ve İngilizce kalıplar; bulunamazsa null döner ve soru modele gider.
+String? asistanKisayol(String metin) {
+  final k = ' ${IlanAyikla.kucuk(metin)} ';
+  bool var_(List<String> l) => l.any(k.contains);
+  final ekle = var_(['ekle', 'eklen', 'yeni ', 'oluştur', ' add', ' new ', ' create']);
+  if (ekle && var_(['mülk', 'portföy', 'portfoy', 'ilan', 'daire', 'villa', 'arsa', 'property', 'listing'])) {
+    return 'yeni_mulk';
+  }
+  if (ekle && var_(['müşteri', 'musteri', 'alıcı', 'kiracı', 'customer', 'client'])) return 'yeni_musteri';
+  if (ekle && var_(['randevu', 'gösterim', 'appointment', 'meeting'])) return 'randevu';
+  if (var_(['yedek al', 'yedekle', 'yedek nasıl', 'backup', 'back up'])) return 'yedek';
+  return null;
+}
+
 /// Adres ya da arama sözcüklerinden tarayıcı adresi. Yalnızca http(s) kabul edilir.
 Uri? asistanWebAdresi(String url, String ara) {
   if (url.isNotEmpty) {

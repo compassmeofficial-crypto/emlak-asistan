@@ -25,6 +25,10 @@ class TelSunucu extends ChangeNotifier {
   Future<void> _sira = Future.value();
   List<String> adresler = [];
 
+  /// Telefonun bağlandığı port. 47830 doluysa (ör. başka bir program) yedek port kullanılır;
+  /// karekod ve ağ cevabı gerçek portu taşır, telefon tarafı değişmez.
+  int port = TelSabit.port;
+
   /// Yetkisiz eşleşme denemesi olunca dolar; masaüstü kabuğu kilit ekranını açar.
   final kilit = ValueNotifier<DateTime?>(null);
 
@@ -42,7 +46,7 @@ class TelSunucu extends ChangeNotifier {
   /// Karekod yalnızca profilde ad ve yetki numarası dolunca oluşur.
   bool get hazir => (_s?.adSoyad.trim().isNotEmpty ?? false) && (_s?.yetkiNo.trim().isNotEmpty ?? false);
 
-  String get karekod => TelSabit.karekod(anahtar: anahtar, ad: ad, adresler: adresler);
+  String get karekod => TelSabit.karekod(anahtar: anahtar, ad: ad, adresler: adresler, port: port);
 
   Future<void> baslat(AppState s) async {
     if (_s != null) return;
@@ -51,10 +55,14 @@ class TelSunucu extends ChangeNotifier {
     await _e!.kur();
     if (anahtar.isEmpty) await s.setAyar('tel_anahtar', TelEsitleyici.yeniUuid());
     adresler = await _adresler();
-    try {
-      _http = await HttpServer.bind(InternetAddress.anyIPv4, TelSabit.port, shared: true);
+    _http = await portAc([TelSabit.port, for (var i = 2; i < 10; i++) TelSabit.port + i, 0]);
+    if (_http != null) {
+      port = _http!.port;
       _http!.listen((r) => unawaited(_istek(r)));
-    } catch (_) {}
+      Gunluk.yaz('TELEFON sunucusu port $port');
+    } else {
+      Gunluk.yaz('TELEFON sunucusu açılamadı');
+    }
     try {
       _udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, TelSabit.udpPort, reuseAddress: true);
       _udp!.listen((e) {
@@ -63,7 +71,7 @@ class TelSunucu extends ChangeNotifier {
         if (d == null || !hazir) return;
         final parca = utf8.decode(d.data, allowMalformed: true).split('|');
         if (parca.length >= 2 && parca[0] == TelSabit.araMesaji && parca[1] == TelSabit.anahtarOzeti(anahtar)) {
-          _udp?.send(utf8.encode('${TelSabit.cevapMesaji}|${parca[1]}|${TelSabit.port}'), d.address, d.port);
+          _udp?.send(utf8.encode('${TelSabit.cevapMesaji}|${parca[1]}|$port'), d.address, d.port);
         }
       });
     } catch (_) {}
@@ -79,6 +87,17 @@ class TelSunucu extends ChangeNotifier {
     _http = null;
     _udp = null;
     _s = null;
+  }
+
+  /// Sırayla dener, ilk açılan sunucuyu döner (0: Windows'un verdiği boş port).
+  @visibleForTesting
+  static Future<HttpServer?> portAc(List<int> portlar) async {
+    for (final no in portlar) {
+      try {
+        return await HttpServer.bind(InternetAddress.anyIPv4, no);
+      } catch (_) {}
+    }
+    return null;
   }
 
   static Future<List<String>> _adresler() async {

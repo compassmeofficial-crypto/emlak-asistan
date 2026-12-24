@@ -287,12 +287,12 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   void _ara() => masaustuAc(context, const AramaScreen());
 
   /// Geniş ekran (1800+): akış kartların yanında durur. Daha darsa kartları sıkıştırmamak için
-  /// yanda ince şerit kalır, akış açılınca kartların üstüne kayan pencere olarak gelir.
+  /// yanda ince şerit kalır, akış açıkken kartların üstüne kayan pencere olarak gelir.
   bool get _akisGenis => MediaQuery.sizeOf(context).width >= 1800;
 
   bool _akisAcik(BuildContext context) {
-    final tercih = context.watch<AppState>().ayar['akis_acik'];
-    return tercih == null ? _akisGenis : tercih == '1';
+    // İlk açılışta herkes görsün diye açık başlar; kapatınca tercih hatırlanır.
+    return context.watch<AppState>().ayar['akis_acik'] != '0';
   }
 
   Widget _yayinAkisi(BuildContext context, {required bool panel}) {

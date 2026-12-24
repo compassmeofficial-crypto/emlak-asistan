@@ -1814,5 +1814,6 @@
  "akis.yukleniyor": "Caricamento notizie…",
  "akis.hata": "Impossibile caricare le notizie. Controlla la connessione a internet.",
  "akis.not": "I titoli provengono dalle loro fonti; un clic apre la notizia sul sito originale, nel programma. Passa il mouse per fermare lo scorrimento.",
- "asistan.rozet_akis": "Notizie lette"
+ "asistan.rozet_akis": "Notizie lette",
+ "asistan.kisayol_acildi": "Ho aperto «{ad}» per te."
 }

@@ -1814,5 +1814,6 @@
  "akis.yukleniyor": "뉴스를 불러오는 중…",
  "akis.hata": "뉴스를 불러오지 못했습니다. 인터넷 연결을 확인하세요.",
  "akis.not": "헤드라인은 각 출처에서 가져오며, 클릭하면 프로그램 안에서 원래 사이트로 열립니다. 마우스를 올리면 멈춥니다.",
- "asistan.rozet_akis": "뉴스 피드를 읽었습니다"
+ "asistan.rozet_akis": "뉴스 피드를 읽었습니다",
+ "asistan.kisayol_acildi": "“{ad}” 화면을 열었습니다."
 }

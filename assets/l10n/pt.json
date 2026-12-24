@@ -1814,5 +1814,6 @@
  "akis.yukleniyor": "Carregando notícias…",
  "akis.hata": "Não foi possível carregar as notícias. Verifique sua conexão com a internet.",
  "akis.not": "As manchetes vêm das suas fontes; ao clicar, a notícia abre no próprio site, dentro do programa. Passe o mouse para pausar.",
- "asistan.rozet_akis": "Notícias lidas"
+ "asistan.rozet_akis": "Notícias lidas",
+ "asistan.kisayol_acildi": "Abri “{ad}” para você."
 }

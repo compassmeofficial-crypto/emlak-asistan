@@ -34,6 +34,7 @@ jobs:
           # Ofis ağı: pencere kapatılınca sistem tepsisi, bekleme modu ve kapanış bildirimi.
           cp tool/windows_runner/flutter_window.h tool/windows_runner/flutter_window.cpp windows/runner/
           sed -i 's/Win32Window::Size size(1280, 720);/Win32Window::Size size(1600, 900);/' windows/runner/main.cpp
+          python tool/win_tek_kopya.py
           grep -n "SW_SHOWMAXIMIZED" windows/runner/win32_window.cpp
           # Yeni Visual Studio, bildirim eklentisinin eski C++ coroutine basligini reddediyor.
           sed -i '/^project(/a add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)' windows/CMakeLists.txt
