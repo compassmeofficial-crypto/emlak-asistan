@@ -270,8 +270,10 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     try {
       await sunucu!.baslat();
       hata = '';
-    } catch (_) {
+      Gunluk.yaz('OFİS AĞI port ${sunucu!.port}');
+    } catch (e) {
       hata = 'port';
+      Gunluk.yaz('OFİS AĞI açılamadı: $e');
     }
     sunucu!.anaDurum = _pencere;
     mesajlar = await depo!.mesajlar(0, ben);

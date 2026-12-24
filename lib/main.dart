@@ -71,6 +71,11 @@ class _BaslatState extends State<_Baslat> {
   Future<(AppState, BillingService)> _yukle() async {
     final veri = () async {
       await _sureli(L.t('main.tarih_bicimleri'), initializeDateFormatting());
+      try {
+        await masaustuDbYolu(); // yalnızca Windows: veritabanı AppData'da
+      } catch (e) {
+        Gunluk.yaz('VT yolu ayarlanamadı: $e');
+      }
       final db = await _sureli(L.t('main.veritabani_aciliyor'), Db.open());
       final state = AppState(db);
       await _sureli(L.t('main.veriler_okunuyor'), state.load());

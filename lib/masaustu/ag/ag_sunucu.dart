@@ -36,7 +36,10 @@ class AgSunucu {
   final AgDepo depo;
   final String ofisId;
   String ofisAd;
-  final int port, udpPort;
+  /// İstenen port doluysa (ör. arkada eski bir kopya açık) yedek porta geçilir; bağlı
+  /// bilgisayarlar portu ağ cevabından öğrenir.
+  int port;
+  final int udpPort;
 
   /// Bağlı bilgisayardan değişiklik geldi: ana bilgisayardaki ekranlar yenilensin.
   final Future<void> Function() onDegisim;
@@ -61,7 +64,15 @@ class AgSunucu {
   int get bagliSayisi => {for (final b in _baglantilar) b.oturum.kullanici}.length;
 
   Future<void> baslat() async {
-    _http = await HttpServer.bind(InternetAddress.anyIPv4, port, shared: true);
+    final denenecek = port == 0 ? [0] : [port, for (var i = 2; i < 10; i++) port + i, 0];
+    for (final no in denenecek) {
+      try {
+        _http = await HttpServer.bind(InternetAddress.anyIPv4, no);
+        break;
+      } catch (_) {}
+    }
+    if (_http == null) throw const SocketException('ofis ağı portu açılamadı');
+    port = _http!.port;
     _http!.listen(_istek, onError: (_) {});
     try {
       _udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, udpPort, reuseAddress: true);
