@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
@@ -313,6 +314,16 @@ class TelEsitleyici {
       'zaman': d.zaman,
       'silindi': 0,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  /// Resim dosyasının tarihi (ms); dosya yoksa 0.
+  static Future<int> dosyaZamani(String klasor, String ad) async {
+    if (ad.isEmpty) return 0;
+    try {
+      return (await File('$klasor${Platform.pathSeparator}$ad').lastModified()).millisecondsSinceEpoch;
+    } catch (_) {
+      return 0;
+    }
   }
 
   /// Mülklerin fotoğraf ve video dosya adları.

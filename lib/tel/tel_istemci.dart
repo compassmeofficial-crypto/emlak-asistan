@@ -298,6 +298,9 @@ class TelIstemci extends ChangeNotifier {
     notifyListeners();
     final klasor = await FotoDeposu.klasor();
     final foto = _ayar['profil_foto'] ?? '';
+    // Değişme zamanı kayıtlı değilse (eski sürüm) resim dosyasının tarihi kullanılır.
+    var fotoZaman = int.tryParse(_ayar['profil_foto_zaman'] ?? '') ?? 0;
+    if (fotoZaman == 0) fotoZaman = await TelEsitleyici.dosyaZamani(klasor.path, foto);
     final bende = <String>[
       for (final ad in [...await e.medyaAdlari(), if (foto.isNotEmpty) foto])
         if (await File(p.join(klasor.path, ad)).exists()) ad,
@@ -309,12 +312,16 @@ class TelIstemci extends ChangeNotifier {
       json: {
         'degisimler': [for (final d in giden) d.toJson()],
         'medya': bende,
+        'kisi': s.adSoyad,
+        'ofis': s.ofis,
+        'tel': s.telefon,
         // Profil resmi: daha yeni değişen taraf kazanır (bilgisayar karar verir).
-        'profil': {'foto': foto, 'zaman': int.tryParse(_ayar['profil_foto_zaman'] ?? '') ?? 0},
+        'profil': {'foto': foto, 'zaman': fotoZaman},
       },
     );
     if (r.$1 == 403) {
-      // Yetki numarası eşleşmiyor: hiçbir veri eşitlenmez.
+      // Yetki numarası ya da profil bilgileri eşleşmiyor: hiçbir veri eşitlenmez.
+      farkliAlanlar = [for (final a in r.$2['alanlar'] as List? ?? const []) '$a'];
       durum = 'yetkisiz';
       return;
     }
