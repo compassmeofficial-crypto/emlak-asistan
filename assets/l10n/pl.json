@@ -1720,5 +1720,6 @@
  "pro.ikisi_pro": "Telefon i komputer mają Pro. Owocnej pracy! 🎉",
  "paywall.ofis_bize_yazin": "Napisz do nas w sprawie Pro dla programu",
  "paywall.ofis_mail_konu": "Compass Pro – Pro dla programu (pakiet biurowy)",
- "paywall.ofis_mail_govde": "Dzień dobry,\n\nproszę o informacje na temat Pro (pakiet biurowy) dla programu Compass Pro.\n\nNazwa biura: {ofis}\nImię i nazwisko: {ad}\nTelefon: {telefon}\nLiczba komputerów: "
+ "paywall.ofis_mail_govde": "Dzień dobry,\n\nproszę o informacje na temat Pro (pakiet biurowy) dla programu Compass Pro.\n\nNazwa biura: {ofis}\nImię i nazwisko: {ad}\nTelefon: {telefon}\nLiczba komputerów: ",
+ "pro.coklu_bilgisayar": "Jeśli w biurze jest więcej niż 1 komputer, skontaktuj się z nami – przygotujemy pakiet biurowy dla Ciebie."
 }

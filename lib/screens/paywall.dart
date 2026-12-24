@@ -74,6 +74,20 @@ class _Paywall extends StatelessWidget {
               // Bilgisayarda Google Play yok: Pro telefondan ya da ofis lisansıyla gelir.
               Text(L.t('pro.masaustu_nasil'), style: TextStyle(color: Renk.soluk, height: 1.45)),
               const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0x1FE9B94E),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0x66E9B94E)),
+                ),
+                child: Row(children: [
+                  const Icon(Icons.groups_rounded, color: Color(0xFFE9B94E)),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(L.t('pro.coklu_bilgisayar'), style: const TextStyle(height: 1.4, fontWeight: FontWeight.w600))),
+                ]),
+              ),
+              const SizedBox(height: 6),
               Center(
                 child: TextButton.icon(
                   onPressed: () => ofisPaketiMaili(context),

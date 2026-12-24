@@ -1720,5 +1720,6 @@
  "pro.ikisi_pro": "هاتفك والكمبيوتر كلاهما Pro. عملًا موفقًا! 🎉",
  "paywall.ofis_bize_yazin": "راسلنا بشأن Pro للبرنامج",
  "paywall.ofis_mail_konu": "Compass Pro – Pro للبرنامج (باقة المكتب)",
- "paywall.ofis_mail_govde": "مرحبًا،\n\nأود الحصول على معلومات حول Pro (باقة المكتب) لبرنامج Compass Pro.\n\nاسم المكتب: {ofis}\nالاسم الكامل: {ad}\nالهاتف: {telefon}\nعدد أجهزة الكمبيوتر: "
+ "paywall.ofis_mail_govde": "مرحبًا،\n\nأود الحصول على معلومات حول Pro (باقة المكتب) لبرنامج Compass Pro.\n\nاسم المكتب: {ofis}\nالاسم الكامل: {ad}\nالهاتف: {telefon}\nعدد أجهزة الكمبيوتر: ",
+ "pro.coklu_bilgisayar": "إذا كان في مكتبك أكثر من كمبيوتر واحد، فتواصل معنا لنُعدّ لك باقة مكتب خاصة."
 }

@@ -1720,5 +1720,6 @@
  "pro.ikisi_pro": "Telefonunuz ve bilgisayarınız Pro. İyi çalışmalar! 🎉",
  "paywall.ofis_bize_yazin": "Programın Pro'su için bize yazın",
  "paywall.ofis_mail_konu": "Compass Pro program Pro'su (ofis paketi)",
- "paywall.ofis_mail_govde": "Merhaba,\n\nCompass Pro programı için Pro (ofis paketi) hakkında bilgi almak istiyorum.\n\nOfis adı: {ofis}\nAd soyad: {ad}\nTelefon: {telefon}\nBilgisayar sayısı: "
+ "paywall.ofis_mail_govde": "Merhaba,\n\nCompass Pro programı için Pro (ofis paketi) hakkında bilgi almak istiyorum.\n\nOfis adı: {ofis}\nAd soyad: {ad}\nTelefon: {telefon}\nBilgisayar sayısı: ",
+ "pro.coklu_bilgisayar": "Ofisinizde 1'den fazla bilgisayar varsa bize ulaşın, size özel ofis paketi hazırlayalım."
 }

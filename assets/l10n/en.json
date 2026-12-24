@@ -1720,5 +1720,6 @@
  "pro.ikisi_pro": "Your phone and computer are both Pro. Enjoy! 🎉",
  "paywall.ofis_bize_yazin": "Write to us about Pro for the program",
  "paywall.ofis_mail_konu": "Compass Pro program Pro (office package)",
- "paywall.ofis_mail_govde": "Hello,\n\nI'd like information about Pro (office package) for the Compass Pro program.\n\nOffice name: {ofis}\nFull name: {ad}\nPhone: {telefon}\nNumber of computers: "
+ "paywall.ofis_mail_govde": "Hello,\n\nI'd like information about Pro (office package) for the Compass Pro program.\n\nOffice name: {ofis}\nFull name: {ad}\nPhone: {telefon}\nNumber of computers: ",
+ "pro.coklu_bilgisayar": "If your office has more than 1 computer, contact us and we'll prepare an office package for you."
 }

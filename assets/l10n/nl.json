@@ -1720,5 +1720,6 @@
  "pro.ikisi_pro": "Uw telefoon en computer zijn allebei Pro. Veel succes! 🎉",
  "paywall.ofis_bize_yazin": "Schrijf ons over Pro voor het programma",
  "paywall.ofis_mail_konu": "Compass Pro – Pro voor het programma (kantoorpakket)",
- "paywall.ofis_mail_govde": "Hallo,\n\nIk wil graag informatie over Pro (kantoorpakket) voor het Compass Pro-programma.\n\nNaam kantoor: {ofis}\nNaam: {ad}\nTelefoon: {telefon}\nAantal computers: "
+ "paywall.ofis_mail_govde": "Hallo,\n\nIk wil graag informatie over Pro (kantoorpakket) voor het Compass Pro-programma.\n\nNaam kantoor: {ofis}\nNaam: {ad}\nTelefoon: {telefon}\nAantal computers: ",
+ "pro.coklu_bilgisayar": "Heeft uw kantoor meer dan 1 computer? Neem contact op, dan stellen we een kantoorpakket voor u samen."
 }

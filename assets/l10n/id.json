@@ -1720,5 +1720,6 @@
  "pro.ikisi_pro": "Ponsel dan komputer Anda sama-sama Pro. Selamat bekerja! 🎉",
  "paywall.ofis_bize_yazin": "Kirimi kami email soal Pro untuk program",
  "paywall.ofis_mail_konu": "Compass Pro – Pro untuk program (paket kantor)",
- "paywall.ofis_mail_govde": "Halo,\n\nSaya ingin informasi tentang Pro (paket kantor) untuk program Compass Pro.\n\nNama kantor: {ofis}\nNama lengkap: {ad}\nTelepon: {telefon}\nJumlah komputer: "
+ "paywall.ofis_mail_govde": "Halo,\n\nSaya ingin informasi tentang Pro (paket kantor) untuk program Compass Pro.\n\nNama kantor: {ofis}\nNama lengkap: {ad}\nTelepon: {telefon}\nJumlah komputer: ",
+ "pro.coklu_bilgisayar": "Jika kantor Anda punya lebih dari 1 komputer, hubungi kami dan kami siapkan paket kantor khusus untuk Anda."
 }
