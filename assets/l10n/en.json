@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "There are no closed comparables with coordinates around here. The official data above is an estimated province average; as you enter your own closings, location-specific comparable analysis will fill in too.",
  "map.daire": "Apartment",
  "map.eslesen_il_veya_ilce_bulunamadi": "No matching province or district was found.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "Map analysis",
  "map.harita_gorunumu": "Map view",
  "map.haritada_bir_noktaya_dokun_cevresi": "Tap a point on the map. I'll show the deals you closed within 3 km and your portfolio here.",

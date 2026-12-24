@@ -43,6 +43,11 @@ class _MHaritaState extends State<MHarita> {
   final _harita = MapController();
   final _ara = TextEditingController();
   bool _uydu = false;
+  int _uyduHata = 0;
+
+  // ArcGIS anahtarı derlemede GitHub Secret'tan gelir (--dart-define).
+  // Boşsa uydu düğmesi gizlenir.
+  static const _arcgisAnahtar = String.fromEnvironment('ARCGIS_API_KEY');
   bool _cevre = true;
   String _filtre = 'tumu';
 
@@ -142,10 +147,14 @@ class _MHaritaState extends State<MHarita> {
                     },
                   ),
                 ),
-                CizgiDugme(
-                  _uydu ? L.t('masaustu.sokak') : L.t('masaustu.uydu'),
-                  onTap: () => setState(() => _uydu = !_uydu),
-                ),
+                if (_arcgisAnahtar.isNotEmpty)
+                  CizgiDugme(
+                    _uydu ? L.t('masaustu.sokak') : L.t('masaustu.uydu'),
+                    onTap: () => setState(() {
+                      _uydu = !_uydu;
+                      _uyduHata = 0;
+                    }),
+                  ),
               ],
             ),
             const SizedBox(height: 14),
@@ -174,10 +183,16 @@ class _MHaritaState extends State<MHarita> {
                             children: [
                               _uydu
                                   ? TileLayer(
+                                    // ArcGIS Location Platform (anahtarlı).
                                     urlTemplate:
-                                        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                                        'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=$_arcgisAnahtar',
                                     userAgentPackageName: 'com.compasspro.app',
                                     maxNativeZoom: 18,
+                                    // Anahtar geçersizse normal haritaya dön.
+                                    errorTileCallback: (_, __, ___) {
+                                      if (!_uydu || ++_uyduHata < 5 || !mounted) return;
+                                      setState(() => _uydu = false);
+                                    },
                                   )
                                   : ColorFiltered(
                                     colorFilter: _gece,

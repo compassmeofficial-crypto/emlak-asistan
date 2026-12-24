@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "该区域没有带坐标的已成交可比案例。上面的官方数据是估计的省平均值；随着您录入自己的成交，区域可比案例分析也会逐步充实。",
  "map.daire": "公寓",
  "map.eslesen_il_veya_ilce_bulunamadi": "未找到匹配的省或区。",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "地图分析",
  "map.harita_gorunumu": "地图视图",
  "map.haritada_bir_noktaya_dokun_cevresi": "点击地图上的一个点。我会在这里显示您在 3 公里半径内完成的交易以及您的投资组合。",

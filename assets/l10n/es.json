@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "No hay comparables cerrados con coordenadas en esta zona. Los datos oficiales de arriba son un promedio provincial estimado; a medida que introduzcas tus propios cierres, también se completará el análisis de comparables de la zona.",
  "map.daire": "Piso",
  "map.eslesen_il_veya_ilce_bulunamadi": "No se encontró ninguna provincia o distrito coincidente.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "Análisis del mapa",
  "map.harita_gorunumu": "Vista de mapa",
  "map.haritada_bir_noktaya_dokun_cevresi": "Toca un punto del mapa. Aquí te mostraré los negocios que cerraste en 3 km a la redonda y tu cartera.",

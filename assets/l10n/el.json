@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "Σε αυτή την περιοχή δεν υπάρχουν ολοκληρωμένες συγκριτικές συναλλαγές με συντεταγμένες. Τα επίσημα δεδομένα παραπάνω είναι εκτιμώμενος μέσος όρος επαρχίας· καθώς εισάγετε τις δικές σας πωλήσεις, θα συμπληρωθεί και η ανάλυση συγκριτικών ανά περιοχή.",
  "map.daire": "Διαμέρισμα",
  "map.eslesen_il_veya_ilce_bulunamadi": "Δεν βρέθηκε αντίστοιχη επαρχία ή περιοχή.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "Ανάλυση χάρτη",
  "map.harita_gorunumu": "Προβολή χάρτη",
  "map.haritada_bir_noktaya_dokun_cevresi": "Πατήστε ένα σημείο στον χάρτη. Εδώ θα σας δείξω τις συμφωνίες που κλείσατε σε ακτίνα 3 km και το χαρτοφυλάκιό σας.",

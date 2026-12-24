@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "この地域には座標付きの成約済み比較事例がありません。上の公式データは県平均の推定値です。ご自身の成約を入力するにつれて、地域ごとの比較事例分析も充実していきます。",
  "map.daire": "マンション",
  "map.eslesen_il_veya_ilce_bulunamadi": "一致する県または区が見つかりません。",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "地図分析",
  "map.harita_gorunumu": "地図表示",
  "map.haritada_bir_noktaya_dokun_cevresi": "地図上の1点をタップしてください。半径3km以内で成約した取引とポートフォリオをここに表示します。",

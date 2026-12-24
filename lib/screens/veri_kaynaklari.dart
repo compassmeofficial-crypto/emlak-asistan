@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// Kullanılan veri ve harita kaynaklarının atıfları (lisans gereği görünür olmalı).
 List<MapEntry<String, String>> get kVeriKaynaklari => [
   MapEntry(L.t('veri.harita'), L.t('veri.osm_katki')),
-  MapEntry(L.t('veri.uydu'), 'Esri, Maxar, Earthstar Geographics'),
+  MapEntry(L.t('veri.uydu'), 'Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community'),
   MapEntry(L.t('veri.ilce_sinirlari'), '© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)'),
   MapEntry(L.t('veri.adlar'), L.t('veri.adlar_kaynak')),
   MapEntry(L.t('veri.fotograflar'), L.t('veri.unsplash')),

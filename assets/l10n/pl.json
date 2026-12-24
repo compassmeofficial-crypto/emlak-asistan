@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "W tym obszarze nie ma sfinalizowanych transakcji porównawczych ze współrzędnymi. Dane oficjalne powyżej to szacunkowa średnia dla prowincji; w miarę wpisywania własnych sprzedaży uzupełni się także analiza porównawcza dla obszaru.",
  "map.daire": "Mieszkanie",
  "map.eslesen_il_veya_ilce_bulunamadi": "Nie znaleziono pasującej prowincji ani dzielnicy.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "Analiza mapy",
  "map.harita_gorunumu": "Widok mapy",
  "map.haritada_bir_noktaya_dokun_cevresi": "Dotknij punktu na mapie. Pokażę tu transakcje sfinalizowane w promieniu 3 km oraz Twój portfel.",

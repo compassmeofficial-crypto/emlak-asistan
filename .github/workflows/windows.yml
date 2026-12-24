@@ -45,7 +45,7 @@ jobs:
       - run: flutter pub get
       - name: Windows surumunu derle
         shell: bash
-        run: flutter build windows --release --dart-define=SURUM=${GITHUB_SHA::7}
+        run: flutter build windows --release --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }}
       - name: Zip
         shell: pwsh
         run: |

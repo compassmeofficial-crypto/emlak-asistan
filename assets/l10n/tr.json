@@ -299,7 +299,7 @@
  "map.bu_cevrede_kapanmis_koordinati_gir": "Bu çevrede kapanmış, koordinatı girilmiş emsal yok. Yukarıdaki devlet verisi tahmini il ortalamasıdır; kendi kapanışlarını girdikçe çevreye özel emsal analizi de dolar.",
  "map.daire": "Daire",
  "map.eslesen_il_veya_ilce_bulunamadi": "Eşleşen il veya ilçe bulunamadı.",
- "map.esri_maxar_earthstar_geographics": "© Esri, Maxar, Earthstar Geographics",
+ "map.esri_maxar_earthstar_geographics": "Powered by Esri · Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community",
  "map.harita_analizi": "Harita analizi",
  "map.harita_gorunumu": "Harita görünümü",
  "map.haritada_bir_noktaya_dokun_cevresi": "Haritada bir noktaya dokun. Çevresindeki 3 km içinde kapattığın işleri ve portföyünü burada göstereceğim.",
