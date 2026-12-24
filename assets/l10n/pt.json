@@ -1289,5 +1289,12 @@
  "paywall.davet_kodu_baslik": "Use seu código de convite",
  "paywall.davet_kodu_adim1": "Escolha o plano para o qual seu código é válido.",
  "paywall.davet_kodu_adim2": "Na tela de pagamento do Google Play, toque na seta ao lado da forma de pagamento, escolha \"Resgatar código\" e digite seu código.",
- "paywall.davet_kodu_not": "O código permite testar o Pro gratuitamente por um período definido. Você pode cancelar a qualquer momento no Google Play antes do fim do teste."
+ "paywall.davet_kodu_not": "O código permite testar o Pro gratuitamente por um período definido. Você pode cancelar a qualquer momento no Google Play antes do fim do teste.",
+ "paywall.pro_kapsam": "Pro: 1 celular + 1 computador pareado a ele",
+ "pro.masaustu_nasil": "Para ativar o Pro no programa, assine o Pro do Compass Pro no celular e pareie-o com este computador. Cada celular Pro ativa o Pro em 1 computador.",
+ "pro.tebrikler": "Parabéns!",
+ "pro.eslesme_tamam": "Pareamento concluído",
+ "pro.tel_pro_aktif": "O Pro agora também está ativo neste computador. Bom trabalho! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Seu celular foi pareado com este computador. Por enquanto este computador está no plano gratuito; assine o Pro no celular e o Pro será ativado aqui também.",
+ "pro.kaynak_telefon": "O Pro vem do seu celular pareado"
 }

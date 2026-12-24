@@ -1289,5 +1289,12 @@
  "paywall.davet_kodu_baslik": "초대 코드 사용하기",
  "paywall.davet_kodu_adim1": "코드가 적용되는 요금제를 선택하세요.",
  "paywall.davet_kodu_adim2": "Google Play 결제 화면에서 결제 수단 옆의 화살표를 탭하고 '코드 사용'을 선택한 다음 코드를 입력하세요.",
- "paywall.davet_kodu_not": "코드로 정해진 기간 동안 Pro를 무료로 체험할 수 있습니다. 체험 기간이 끝나기 전에 Google Play에서 언제든지 취소할 수 있습니다."
+ "paywall.davet_kodu_not": "코드로 정해진 기간 동안 Pro를 무료로 체험할 수 있습니다. 체험 기간이 끝나기 전에 Google Play에서 언제든지 취소할 수 있습니다.",
+ "paywall.pro_kapsam": "Pro: 휴대폰 1대 + 연결된 컴퓨터 1대",
+ "pro.masaustu_nasil": "프로그램에서 Pro를 사용하려면 휴대폰의 Compass Pro를 Pro로 업그레이드하고 이 컴퓨터와 연결하세요. Pro 휴대폰 1대당 컴퓨터 1대에서 Pro가 열립니다.",
+ "pro.tebrikler": "축하합니다!",
+ "pro.eslesme_tamam": "연결 완료",
+ "pro.tel_pro_aktif": "이 컴퓨터에서도 Pro가 활성화되었습니다. 즐겁게 일하세요! 🎉",
+ "pro.tel_ucretsiz_bilgi": "휴대폰이 이 컴퓨터와 연결되었습니다. 이 컴퓨터는 현재 무료 요금제입니다. 휴대폰에서 Pro로 업그레이드하면 여기에서도 Pro가 열립니다.",
+ "pro.kaynak_telefon": "Pro는 연결된 휴대폰에서 제공됩니다"
 }

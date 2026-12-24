@@ -1289,5 +1289,12 @@
  "paywall.davet_kodu_baslik": "Use your invitation code",
  "paywall.davet_kodu_adim1": "Choose the plan your code is valid for.",
  "paywall.davet_kodu_adim2": "On the Google Play payment screen, tap the arrow next to the payment method, choose \"Redeem code\" and enter your code.",
- "paywall.davet_kodu_not": "The code lets you try Pro free for a set period. You can cancel anytime in Google Play before the trial ends."
+ "paywall.davet_kodu_not": "The code lets you try Pro free for a set period. You can cancel anytime in Google Play before the trial ends.",
+ "paywall.pro_kapsam": "Pro: 1 phone + 1 computer paired with it",
+ "pro.masaustu_nasil": "To unlock Pro in the program, upgrade Compass Pro on your phone and pair it with this computer. Each Pro phone unlocks Pro on 1 computer.",
+ "pro.tebrikler": "Congratulations!",
+ "pro.eslesme_tamam": "Pairing complete",
+ "pro.tel_pro_aktif": "Pro is now active on this computer too. Enjoy! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Your phone is paired with this computer. This computer is on the free plan for now; upgrade to Pro on your phone and Pro unlocks here too.",
+ "pro.kaynak_telefon": "Pro comes from your paired phone"
 }

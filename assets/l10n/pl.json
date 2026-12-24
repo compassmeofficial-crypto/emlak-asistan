@@ -1289,5 +1289,12 @@
  "paywall.davet_kodu_baslik": "Użyj kodu zaproszenia",
  "paywall.davet_kodu_adim1": "Wybierz plan, dla którego ważny jest Twój kod.",
  "paywall.davet_kodu_adim2": "Na ekranie płatności Google Play dotknij strzałki obok metody płatności, wybierz „Zrealizuj kod” i wpisz swój kod.",
- "paywall.davet_kodu_not": "Kod pozwala bezpłatnie wypróbować Pro przez określony czas. Możesz anulować w Google Play w dowolnym momencie przed końcem okresu próbnego."
+ "paywall.davet_kodu_not": "Kod pozwala bezpłatnie wypróbować Pro przez określony czas. Możesz anulować w Google Play w dowolnym momencie przed końcem okresu próbnego.",
+ "paywall.pro_kapsam": "Pro: 1 telefon + 1 sparowany z nim komputer",
+ "pro.masaustu_nasil": "Aby odblokować Pro w programie, przejdź na Pro w Compass Pro na telefonie i sparuj go z tym komputerem. Każdy telefon Pro odblokowuje Pro na 1 komputerze.",
+ "pro.tebrikler": "Gratulacje!",
+ "pro.eslesme_tamam": "Parowanie zakończone",
+ "pro.tel_pro_aktif": "Pro jest teraz aktywny także na tym komputerze. Owocnej pracy! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Telefon został sparowany z tym komputerem. Ten komputer korzysta na razie z planu bezpłatnego; przejdź na Pro w telefonie, a Pro odblokuje się także tutaj.",
+ "pro.kaynak_telefon": "Pro pochodzi ze sparowanego telefonu"
 }

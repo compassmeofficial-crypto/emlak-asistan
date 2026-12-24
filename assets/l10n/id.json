@@ -1289,5 +1289,12 @@
  "paywall.davet_kodu_baslik": "Gunakan kode undangan Anda",
  "paywall.davet_kodu_adim1": "Pilih paket tempat kode Anda berlaku.",
  "paywall.davet_kodu_adim2": "Di layar pembayaran Google Play, ketuk panah di samping metode pembayaran, pilih \"Tukarkan kode\", lalu masukkan kode Anda.",
- "paywall.davet_kodu_not": "Kode ini memungkinkan Anda mencoba Pro gratis selama periode tertentu. Anda dapat membatalkan kapan saja di Google Play sebelum masa uji coba berakhir."
+ "paywall.davet_kodu_not": "Kode ini memungkinkan Anda mencoba Pro gratis selama periode tertentu. Anda dapat membatalkan kapan saja di Google Play sebelum masa uji coba berakhir.",
+ "paywall.pro_kapsam": "Pro: 1 ponsel + 1 komputer yang dipasangkan",
+ "pro.masaustu_nasil": "Untuk membuka Pro di program, tingkatkan Compass Pro di ponsel Anda ke Pro lalu pasangkan dengan komputer ini. Setiap ponsel Pro membuka Pro di 1 komputer.",
+ "pro.tebrikler": "Selamat!",
+ "pro.eslesme_tamam": "Pemasangan selesai",
+ "pro.tel_pro_aktif": "Pro kini juga aktif di komputer ini. Selamat bekerja! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Ponsel Anda sudah dipasangkan dengan komputer ini. Komputer ini masih memakai paket gratis; tingkatkan ke Pro di ponsel dan Pro juga terbuka di sini.",
+ "pro.kaynak_telefon": "Pro berasal dari ponsel yang dipasangkan"
 }

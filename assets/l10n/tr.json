@@ -1289,5 +1289,12 @@
  "paywall.davet_kodu_baslik": "Davet kodunuzu kullanın",
  "paywall.davet_kodu_adim1": "Kodunuzun geçerli olduğu planı seçin.",
  "paywall.davet_kodu_adim2": "Google Play ödeme ekranında ödeme yönteminin yanındaki oka dokunun, \"Kod kullan\"ı seçin ve kodunuzu yazın.",
- "paywall.davet_kodu_not": "Kod, Pro'yu belirlenen süre boyunca ücretsiz denemenizi sağlar. Deneme bitmeden Google Play'den dilediğiniz zaman iptal edebilirsiniz."
+ "paywall.davet_kodu_not": "Kod, Pro'yu belirlenen süre boyunca ücretsiz denemenizi sağlar. Deneme bitmeden Google Play'den dilediğiniz zaman iptal edebilirsiniz.",
+ "paywall.pro_kapsam": "Pro: 1 telefon + bu telefonla eşleştirilen 1 bilgisayar",
+ "pro.masaustu_nasil": "Programda Pro'yu açmak için telefonunuzdaki Compass Pro'yu Pro'ya geçirin ve bu bilgisayarla eşleştirin. Her Pro telefon 1 bilgisayarda Pro açar.",
+ "pro.tebrikler": "Tebrikler!",
+ "pro.eslesme_tamam": "Eşleştirme tamam",
+ "pro.tel_pro_aktif": "Pro bu bilgisayarda da aktif. İyi çalışmalar! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Telefonunuz bu bilgisayarla eşleşti. Bu bilgisayar şu an ücretsiz planda; telefonunuzdan Pro'ya geçerseniz burada da Pro açılır.",
+ "pro.kaynak_telefon": "Pro, eşleşen telefonunuzdan geliyor"
 }

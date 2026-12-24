@@ -1289,5 +1289,12 @@
  "paywall.davet_kodu_baslik": "招待コードを使う",
  "paywall.davet_kodu_adim1": "コードが有効なプランを選んでください。",
  "paywall.davet_kodu_adim2": "Google Playの支払い画面で、お支払い方法の横にある矢印をタップし、「コードを利用」を選んでコードを入力してください。",
- "paywall.davet_kodu_not": "コードを使うと、決められた期間Proを無料でお試しいただけます。お試し期間が終わる前なら、Google Playでいつでも解約できます。"
+ "paywall.davet_kodu_not": "コードを使うと、決められた期間Proを無料でお試しいただけます。お試し期間が終わる前なら、Google Playでいつでも解約できます。",
+ "paywall.pro_kapsam": "Pro：スマートフォン1台＋連携したパソコン1台",
+ "pro.masaustu_nasil": "プログラムでProを使うには、スマートフォンのCompass ProをProにアップグレードし、このパソコンと連携してください。Proのスマートフォン1台につき、パソコン1台でProが使えます。",
+ "pro.tebrikler": "おめでとうございます！",
+ "pro.eslesme_tamam": "連携が完了しました",
+ "pro.tel_pro_aktif": "このパソコンでもProが有効になりました。お仕事がんばってください！🎉",
+ "pro.tel_ucretsiz_bilgi": "スマートフォンとこのパソコンが連携されました。このパソコンは現在無料プランです。スマートフォンでProにアップグレードすると、ここでもProが使えます。",
+ "pro.kaynak_telefon": "Proは連携中のスマートフォンから有効になっています"
 }

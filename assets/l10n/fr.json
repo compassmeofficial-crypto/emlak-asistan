@@ -1289,5 +1289,12 @@
  "paywall.davet_kodu_baslik": "Utilisez votre code d'invitation",
  "paywall.davet_kodu_adim1": "Choisissez la formule pour laquelle votre code est valable.",
  "paywall.davet_kodu_adim2": "Sur l'écran de paiement Google Play, touchez la flèche à côté du mode de paiement, choisissez « Utiliser un code » et saisissez votre code.",
- "paywall.davet_kodu_not": "Le code vous permet d'essayer Pro gratuitement pendant une durée définie. Vous pouvez annuler à tout moment dans Google Play avant la fin de l'essai."
+ "paywall.davet_kodu_not": "Le code vous permet d'essayer Pro gratuitement pendant une durée définie. Vous pouvez annuler à tout moment dans Google Play avant la fin de l'essai.",
+ "paywall.pro_kapsam": "Pro : 1 téléphone + 1 ordinateur associé",
+ "pro.masaustu_nasil": "Pour activer Pro dans le logiciel, passez Compass Pro en Pro sur votre téléphone et associez-le à cet ordinateur. Chaque téléphone Pro active Pro sur 1 ordinateur.",
+ "pro.tebrikler": "Félicitations !",
+ "pro.eslesme_tamam": "Association terminée",
+ "pro.tel_pro_aktif": "Pro est maintenant actif sur cet ordinateur aussi. Bon travail ! 🎉",
+ "pro.tel_ucretsiz_bilgi": "Votre téléphone est associé à cet ordinateur. Cet ordinateur est pour l'instant en formule gratuite ; passez à Pro sur votre téléphone et Pro s'activera aussi ici.",
+ "pro.kaynak_telefon": "Pro provient de votre téléphone associé"
 }
