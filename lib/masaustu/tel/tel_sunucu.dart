@@ -25,6 +25,9 @@ class TelSunucu extends ChangeNotifier {
   Future<void> _sira = Future.value();
   List<String> adresler = [];
 
+  /// Programı en son kilitleyen profil farkı (aynı fark tekrar tekrar kilitlemesin).
+  String? _sonFark;
+
   /// Telefonun bağlandığı port. 47830 doluysa (ör. başka bir program) yedek port kullanılır;
   /// karekod ve ağ cevabı gerçek portu taşır, telefon tarafı değişmez.
   int port = TelSabit.port;
@@ -90,14 +93,13 @@ class TelSunucu extends ChangeNotifier {
   }
 
   /// Profil resminde hangi taraf kazanır: 'tel', 'pc' ya da null (aynı). Daha yeni değişen
-  /// kazanır; ikisinde de zaman yoksa (eski sürüm) resmi olan taraf geçer.
+  /// kazanır; ikisinde de zaman yoksa (eski sürüm) resmi olan, ikisinde de varsa telefon geçer.
   @visibleForTesting
   static String? profilResmiKazanan({required String telFoto, required int telZaman, required String pcFoto, required int pcZaman}) {
     if (telFoto == pcFoto) return null;
     if (telZaman != pcZaman) return telZaman > pcZaman ? 'tel' : 'pc';
     if (telFoto.isEmpty) return 'pc';
-    if (pcFoto.isEmpty) return 'tel';
-    return null;
+    return 'tel';
   }
 
   /// Telefondaki ve bilgisayardaki profil bilgilerinden farklı olanların adları.
@@ -189,6 +191,11 @@ class TelSunucu extends ChangeNotifier {
     return true;
   }
 
+  List<String> _farkli(Map<String, dynamic> j) => profilFarki(
+    telefonda: {'ad': '${j['kisi'] ?? ''}', 'ofis': '${j['ofis'] ?? ''}', 'telefon': '${j['tel'] ?? ''}'},
+    bilgisayarda: {'ad': _s!.adSoyad, 'ofis': _s!.ofis, 'telefon': _s!.telefon},
+  );
+
   Future<Map<String, dynamic>> _govde(HttpRequest r) async {
     final metin = await utf8.decoder.bind(r).join();
     if (metin.isEmpty) return {};
@@ -211,10 +218,7 @@ class TelSunucu extends ChangeNotifier {
         // bilgileri döner.
         final j = await _govde(r);
         // Yetki numarasıyla birlikte ad soyad, şirket ve telefon da aynı olmalı (resim hariç).
-        final farkli = profilFarki(
-          telefonda: {'ad': '${j['kisi'] ?? ''}', 'ofis': '${j['ofis'] ?? ''}', 'telefon': '${j['tel'] ?? ''}'},
-          bilgisayarda: {'ad': _s!.adSoyad, 'ofis': _s!.ofis, 'telefon': _s!.telefon},
-        );
+        final farkli = _farkli(j);
         if (farkli.isNotEmpty) {
           Gunluk.yaz('EŞLEŞME reddedildi: farklı ${farkli.join(',')}');
           kilit.value = DateTime.now();
@@ -263,6 +267,18 @@ class TelSunucu extends ChangeNotifier {
       }
       if (yol == '/tel/esitle' && r.method == 'POST') {
         final j = await _govde(r);
+        // Eşleştikten sonra bilgiler değiştiyse eşitleme durur ve program kilitlenir; düzelince
+        // kendiliğinden sürer. Telefon 30 saniyede bir denediği için aynı fark bir kez kilitler
+        // (şifreyle açıp bilgiyi düzeltebilsin).
+        final farkli = j.containsKey('kisi') ? _farkli(j) : const <String>[];
+        if (farkli.isNotEmpty) {
+          Gunluk.yaz('EŞİTLEME durdu: farklı ${farkli.join(',')}');
+          final fark = '$cihaz|${j['kisi']}|${j['ofis']}|${j['tel']}|${_s!.adSoyad}|${_s!.ofis}|${_s!.telefon}';
+          if (fark != _sonFark) kilit.value = DateTime.now();
+          _sonFark = fark;
+          return await _yaz(r, 403, {'hata': 'farkli', 'alanlar': farkli});
+        }
+        _sonFark = null;
         return await _yaz(r, 200, await _sirayla(() => _esitle(cihaz, j)));
       }
       if (yol == '/tel/onay' && r.method == 'POST') {
@@ -327,14 +343,18 @@ class TelSunucu extends ChangeNotifier {
     // Profil resmi: hangi tarafta daha yeni değiştiyse o geçer (dosyası medya gibi taşınır).
     final p0 = Map<String, dynamic>.from(j['profil'] as Map? ?? const {});
     final telFoto = '${p0['foto'] ?? ''}', telZaman = (p0['zaman'] as num?)?.toInt() ?? 0;
-    final pcFoto = s.ayar['profil_foto'] ?? '', pcZaman = int.tryParse(s.ayar['profil_foto_zaman'] ?? '') ?? 0;
+    final pcFoto = s.ayar['profil_foto'] ?? '';
+    final pcKayitli = int.tryParse(s.ayar['profil_foto_zaman'] ?? '') ?? 0;
+    // Değişme zamanı kayıtlı değilse (eski sürüm) resim dosyasının tarihi kullanılır.
+    final pcZaman = pcKayitli > 0 ? pcKayitli : await TelEsitleyici.dosyaZamani(klasor.path, pcFoto);
     Map<String, Object?>? profil;
     if (j.containsKey('profil') && (telFoto.isEmpty || TelEsitleyici.guvenliAd(telFoto))) {
       switch (profilResmiKazanan(telFoto: telFoto, telZaman: telZaman, pcFoto: pcFoto, pcZaman: pcZaman)) {
         case 'tel':
           await s.setAyar('profil_foto', telFoto);
           await s.setAyar('profil_foto_zaman', '$telZaman');
-          if (pcFoto.isNotEmpty && pcFoto != telFoto) await FotoDeposu.sil(pcFoto);
+          // Zamanı bilinmeyen (eski sürümden kalma) resmin dosyası silinmez.
+          if (pcFoto.isNotEmpty && pcFoto != telFoto && pcKayitli > 0) await FotoDeposu.sil(pcFoto);
           if (telFoto.isNotEmpty && !await File(p.join(klasor.path, telFoto)).exists() && !eksik.contains(telFoto)) {
             eksik.add(telFoto);
           }

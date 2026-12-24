@@ -313,7 +313,7 @@ class _TelEslesmePenceresiState extends State<TelEslesmePenceresi> {
       Navigator.of(context).pop();
     } else if (widget.talep.bitti) {
       Timer(const Duration(seconds: 3), () {
-        if (mounted) Navigator.of(context).pop();
+        if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.of(context).pop();
       });
     }
   }

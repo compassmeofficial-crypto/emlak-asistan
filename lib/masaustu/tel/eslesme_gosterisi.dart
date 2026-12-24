@@ -246,8 +246,13 @@ class _KutlamaState extends State<_Kutlama> with SingleTickerProviderStateMixin 
     final sakin = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
     sakin ? _k.value = 0.6 : _k.forward();
     Future.delayed(const Duration(milliseconds: 4400), () {
-      if (mounted) Navigator.of(context).maybePop();
+      _kapat();
     });
+  }
+
+  /// Yalnızca en üstteyken kapanır: kapanma animasyonu sürerken alttaki sayfayı kapatmasın.
+  void _kapat() {
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.of(context).pop();
   }
 
   @override
@@ -261,7 +266,7 @@ class _KutlamaState extends State<_Kutlama> with SingleTickerProviderStateMixin 
     final boy = MediaQuery.sizeOf(context);
     final b = math.min(320.0, math.min(boy.width / 1.7, boy.height * 0.36));
     return GestureDetector(
-      onTap: () => Navigator.of(context).maybePop(),
+      onTap: _kapat,
       child: Material(
         color: Colors.transparent,
         child: Container(

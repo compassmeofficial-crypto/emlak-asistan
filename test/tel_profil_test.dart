@@ -33,6 +33,7 @@ void main() {
     expect(k('', 300, 'b.jpg', 200), 'tel'); // telefonda resim kaldırıldı
     expect(k('a.jpg', 0, '', 0), 'tel');
     expect(k('', 0, 'b.jpg', 0), 'pc');
+    expect(k('a.jpg', 0, 'b.jpg', 0), 'tel'); // ikisi de eski sürümden
     expect(k('a.jpg', 5, 'a.jpg', 9), isNull);
   });
 }

@@ -24,7 +24,8 @@ Future<void> masaustuDbYolu({@visibleForTesting String? hedefKlasor, @visibleFor
   final hedef = hedefKlasor ?? p.join((await getApplicationSupportDirectory()).path, 'veritabani');
   await Directory(hedef).create(recursive: true);
   final yeni = File(p.join(hedef, 'emlak.db'));
-  if (!await yeni.exists()) {
+  final yeniVar = await yeni.exists();
+  if (!yeniVar || await _kayitSayisi(yeni.path) == 0) {
     final eski = p.join('.dart_tool', 'sqflite_common_ffi', 'databases');
     final adaylar = eskiKlasorler ??
         {p.absolute(eski), p.join(File(Platform.resolvedExecutable).parent.path, eski)}.toList();
@@ -37,6 +38,18 @@ Future<void> masaustuDbYolu({@visibleForTesting String? hedefKlasor, @visibleFor
         boy = await f.length();
       }
     }
+    // Program önce boş bir klasörden açıldıysa AppData'daki veritabanı boştur: dolu eski veritabanı
+    // bulununca yerine geçer. Daha önce buradan taşınmışsa (aynı anahtar) kullanıcı kayıtlarını
+    // kendisi silmiştir, geri getirilmez.
+    if (secilen != null && yeniVar) {
+      final dolu = (await _kayitSayisi(secilen.path) ?? 0) > 0;
+      final a = await _anahtar(secilen.path);
+      if (!dolu || (a != null && a == await _anahtar(yeni.path))) {
+        secilen = null;
+      } else {
+        await yeni.rename('${yeni.path}.bos-${DateTime.now().millisecondsSinceEpoch}');
+      }
+    }
     if (secilen != null) {
       for (final ek in ['', '-wal', '-shm', '-journal']) {
         final f = File('${secilen.path}$ek');
@@ -47,3 +60,29 @@ Future<void> masaustuDbYolu({@visibleForTesting String? hedefKlasor, @visibleFor
   }
   await databaseFactory.setDatabasesPath(hedef);
 }
+
+Future<T?> _oku<T>(String yol, Future<T?> Function(Database d) f) async {
+  Database? d;
+  try {
+    d = await databaseFactoryFfi.openDatabase(yol, options: OpenDatabaseOptions(readOnly: true, singleInstance: false));
+    return await f(d);
+  } catch (_) {
+    return null;
+  } finally {
+    await d?.close();
+  }
+}
+
+/// Kullanıcının girdiği kayıtların sayısı; okunamazsa null (dokunulmaz).
+Future<int?> _kayitSayisi(String yol) => _oku(yol, (d) async {
+  var n = 0;
+  for (final t in ['mulk', 'musteri', 'randevu', 'hatirlatici', 'kira', 'degerleme']) {
+    n += (await d.rawQuery('SELECT COUNT(*) AS n FROM $t')).first['n'] as int;
+  }
+  return n;
+});
+
+Future<String?> _anahtar(String yol) => _oku(yol, (d) async {
+  final r = await d.query('ayar', where: 'anahtar = ?', whereArgs: ['tel_anahtar']);
+  return r.isEmpty ? null : r.first['deger'] as String?;
+});
