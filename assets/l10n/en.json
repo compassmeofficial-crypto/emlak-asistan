@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "News feed read",
  "asistan.kisayol_acildi": "I opened “{ad}” for you.",
  "gunluk.kaydet": "Save to desktop",
- "gunluk.kaydedildi": "Saved: {dosya}"
+ "gunluk.kaydedildi": "Saved: {dosya}",
+ "tel.g_taraniyor": "Scanning…",
+ "tel.g_tamam": "Pairing complete",
+ "tel.g_merhaba": "Hello, {ad}! 👋",
+ "tel.vazgec": "Cancel"
 }

@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Xəbər axını oxundu",
  "asistan.kisayol_acildi": "“{ad}” ekranını sizin üçün açdım.",
  "gunluk.kaydet": "İş masasına saxla",
- "gunluk.kaydedildi": "Saxlanıldı: {dosya}"
+ "gunluk.kaydedildi": "Saxlanıldı: {dosya}",
+ "tel.g_taraniyor": "Axtarılır…",
+ "tel.g_tamam": "Qoşulma tamamlandı",
+ "tel.g_merhaba": "Salam, {ad}! 👋",
+ "tel.vazgec": "İmtina"
 }

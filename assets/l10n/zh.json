@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "已读取新闻动态",
  "asistan.kisayol_acildi": "已为您打开“{ad}”。",
  "gunluk.kaydet": "保存到桌面",
- "gunluk.kaydedildi": "已保存：{dosya}"
+ "gunluk.kaydedildi": "已保存：{dosya}",
+ "tel.g_taraniyor": "正在扫描…",
+ "tel.g_tamam": "配对完成",
+ "tel.g_merhaba": "你好，{ad}！👋",
+ "tel.vazgec": "取消"
 }

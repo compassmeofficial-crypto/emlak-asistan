@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "ニュースフィードを読みました",
  "asistan.kisayol_acildi": "「{ad}」を開きました。",
  "gunluk.kaydet": "デスクトップに保存",
- "gunluk.kaydedildi": "保存しました: {dosya}"
+ "gunluk.kaydedildi": "保存しました: {dosya}",
+ "tel.g_taraniyor": "スキャン中…",
+ "tel.g_tamam": "ペアリング完了",
+ "tel.g_merhaba": "こんにちは、{ad}さん！👋",
+ "tel.vazgec": "キャンセル"
 }

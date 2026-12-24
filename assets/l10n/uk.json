@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Стрічку прочитано",
  "asistan.kisayol_acildi": "Я відкрив «{ad}» для вас.",
  "gunluk.kaydet": "Зберегти на робочий стіл",
- "gunluk.kaydedildi": "Збережено: {dosya}"
+ "gunluk.kaydedildi": "Збережено: {dosya}",
+ "tel.g_taraniyor": "Пошук…",
+ "tel.g_tamam": "Сполучення завершено",
+ "tel.g_merhaba": "Вітаємо, {ad}! 👋",
+ "tel.vazgec": "Скасувати"
 }

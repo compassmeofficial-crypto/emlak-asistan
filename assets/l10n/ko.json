@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "뉴스 피드를 읽었습니다",
  "asistan.kisayol_acildi": "“{ad}” 화면을 열었습니다.",
  "gunluk.kaydet": "바탕 화면에 저장",
- "gunluk.kaydedildi": "저장됨: {dosya}"
+ "gunluk.kaydedildi": "저장됨: {dosya}",
+ "tel.g_taraniyor": "검색 중…",
+ "tel.g_tamam": "페어링 완료",
+ "tel.g_merhaba": "안녕하세요, {ad}님! 👋",
+ "tel.vazgec": "취소"
 }

@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Fil d'actualité lu",
  "asistan.kisayol_acildi": "J'ai ouvert « {ad} » pour vous.",
  "gunluk.kaydet": "Enregistrer sur le bureau",
- "gunluk.kaydedildi": "Enregistré : {dosya}"
+ "gunluk.kaydedildi": "Enregistré : {dosya}",
+ "tel.g_taraniyor": "Recherche…",
+ "tel.g_tamam": "Association terminée",
+ "tel.g_merhaba": "Bonjour, {ad} ! 👋",
+ "tel.vazgec": "Annuler"
 }

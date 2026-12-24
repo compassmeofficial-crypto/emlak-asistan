@@ -89,6 +89,37 @@ class TelSunucu extends ChangeNotifier {
     _s = null;
   }
 
+  /// Profil resminde hangi taraf kazanır: 'tel', 'pc' ya da null (aynı). Daha yeni değişen
+  /// kazanır; ikisinde de zaman yoksa (eski sürüm) resmi olan taraf geçer.
+  @visibleForTesting
+  static String? profilResmiKazanan({required String telFoto, required int telZaman, required String pcFoto, required int pcZaman}) {
+    if (telFoto == pcFoto) return null;
+    if (telZaman != pcZaman) return telZaman > pcZaman ? 'tel' : 'pc';
+    if (telFoto.isEmpty) return 'pc';
+    if (pcFoto.isEmpty) return 'tel';
+    return null;
+  }
+
+  /// Telefondaki ve bilgisayardaki profil bilgilerinden farklı olanların adları.
+  /// Büyük/küçük harf ve fazla boşluk önemsenmez; telefon numarasında yalnızca son 10 rakam.
+  @visibleForTesting
+  static List<String> profilFarki({required Map<String, String> telefonda, required Map<String, String> bilgisayarda}) {
+    String yazi(String v) => v
+        .replaceAll('I', 'ı')
+        .replaceAll('İ', 'i')
+        .toLowerCase()
+        .trim()
+        .replaceAll(RegExp(r'\s+'), ' ');
+    String numara(String v) {
+      final r = v.replaceAll(RegExp(r'\D'), '');
+      return r.length > 10 ? r.substring(r.length - 10) : r;
+    }
+    return [
+      for (final a in ['ad', 'ofis', 'telefon'])
+        if ((a == 'telefon' ? numara : yazi)(telefonda[a] ?? '') != (a == 'telefon' ? numara : yazi)(bilgisayarda[a] ?? '')) a,
+    ];
+  }
+
   /// Sırayla dener, ilk açılan sunucuyu döner (0: Windows'un verdiği boş port).
   @visibleForTesting
   static Future<HttpServer?> portAc(List<int> portlar) async {
@@ -179,6 +210,16 @@ class TelSunucu extends ChangeNotifier {
         // 1. adım: telefon kendini tanıtır; bilgisayar penceresi açılır, telefona bilgisayarın
         // bilgileri döner.
         final j = await _govde(r);
+        // Yetki numarasıyla birlikte ad soyad, şirket ve telefon da aynı olmalı (resim hariç).
+        final farkli = profilFarki(
+          telefonda: {'ad': '${j['kisi'] ?? ''}', 'ofis': '${j['ofis'] ?? ''}', 'telefon': '${j['tel'] ?? ''}'},
+          bilgisayarda: {'ad': _s!.adSoyad, 'ofis': _s!.ofis, 'telefon': _s!.telefon},
+        );
+        if (farkli.isNotEmpty) {
+          Gunluk.yaz('EŞLEŞME reddedildi: farklı ${farkli.join(',')}');
+          kilit.value = DateTime.now();
+          return await _yaz(r, 403, {'hata': 'farkli', 'alanlar': farkli});
+        }
         talep.value?.bitir('iptal');
         final t = EslesmeTalebi(
           id: TelEsitleyici.yeniUuid(),
@@ -283,6 +324,24 @@ class TelSunucu extends ChangeNotifier {
       for (final ad in telefonda)
         if (TelEsitleyici.guvenliAd(ad) && !await File(p.join(klasor.path, ad)).exists()) ad,
     ];
+    // Profil resmi: hangi tarafta daha yeni değiştiyse o geçer (dosyası medya gibi taşınır).
+    final p0 = Map<String, dynamic>.from(j['profil'] as Map? ?? const {});
+    final telFoto = '${p0['foto'] ?? ''}', telZaman = (p0['zaman'] as num?)?.toInt() ?? 0;
+    final pcFoto = s.ayar['profil_foto'] ?? '', pcZaman = int.tryParse(s.ayar['profil_foto_zaman'] ?? '') ?? 0;
+    Map<String, Object?>? profil;
+    if (j.containsKey('profil') && (telFoto.isEmpty || TelEsitleyici.guvenliAd(telFoto))) {
+      switch (profilResmiKazanan(telFoto: telFoto, telZaman: telZaman, pcFoto: pcFoto, pcZaman: pcZaman)) {
+        case 'tel':
+          await s.setAyar('profil_foto', telFoto);
+          await s.setAyar('profil_foto_zaman', '$telZaman');
+          if (pcFoto.isNotEmpty && pcFoto != telFoto) await FotoDeposu.sil(pcFoto);
+          if (telFoto.isNotEmpty && !await File(p.join(klasor.path, telFoto)).exists() && !eksik.contains(telFoto)) {
+            eksik.add(telFoto);
+          }
+        case 'pc':
+          profil = {'foto': pcFoto, 'zaman': pcZaman};
+      }
+    }
     if (uygulanan.isNotEmpty) await s.load();
     await s.setAyar('tel_son', DateTime.now().toIso8601String());
     if (uygulanan.isNotEmpty || gonder.isNotEmpty) bildirim.value = (uygulanan.length, gonder.length);
@@ -290,6 +349,7 @@ class TelSunucu extends ChangeNotifier {
     return {
       'degisimler': [for (final d in gonder) d.toJson()],
       'eksik': eksik,
+      if (profil != null) 'profil': profil,
     };
   }
 }

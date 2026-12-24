@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Noticias leídas",
  "asistan.kisayol_acildi": "He abierto «{ad}» para usted.",
  "gunluk.kaydet": "Guardar en el escritorio",
- "gunluk.kaydedildi": "Guardado: {dosya}"
+ "gunluk.kaydedildi": "Guardado: {dosya}",
+ "tel.g_taraniyor": "Buscando…",
+ "tel.g_tamam": "Vinculación completada",
+ "tel.g_merhaba": "¡Hola, {ad}! 👋",
+ "tel.vazgec": "Cancelar"
 }

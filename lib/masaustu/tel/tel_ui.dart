@@ -10,6 +10,7 @@ import '../../l10n.dart';
 import '../ag/ag_motor.dart';
 import '../giris.dart';
 import '../ortak.dart';
+import 'eslesme_gosterisi.dart';
 import 'tel_sunucu.dart';
 
 /// Karekodu çizer.
@@ -308,7 +309,7 @@ class _TelEslesmePenceresiState extends State<TelEslesmePenceresi> {
     if (!mounted) return;
     setState(() {});
     if (widget.talep.bitti) {
-      Timer(const Duration(seconds: 3), () {
+      Timer(Duration(milliseconds: widget.talep.durum.value == 'eslesti' ? 3600 : 3000), () {
         if (mounted) Navigator.of(context).pop();
       });
     }
@@ -337,6 +338,19 @@ class _TelEslesmePenceresiState extends State<TelEslesmePenceresi> {
       _ => (MR.altin, L.t('tel.iki_taraf_onay')),
     };
     final bekliyor = d == 'bekliyor' || d == 'tel_onay';
+    if (d == 'eslesti') {
+      // Telefonda da aynı anda oynar.
+      return Dialog(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(32, 36, 32, 36),
+          child: EslesmeGosterisi(
+            tamam: true,
+            baslik: L.t('tel.g_tamam'),
+            alt: L.t('tel.g_merhaba', {'ad': (t.kisi.trim().isEmpty ? context.read<AppState>().adSoyad : t.kisi).trim()}),
+          ),
+        ),
+      );
+    }
     return AlertDialog(
       title: Row(
         children: [
@@ -351,6 +365,10 @@ class _TelEslesmePenceresiState extends State<TelEslesmePenceresi> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!t.bitti) ...[
+              Center(child: EslesmeGosterisi(tamam: false, boyut: 130, baslik: L.t('tel.g_taraniyor'))),
+              const SizedBox(height: 14),
+            ],
             satir(L.t('tel.l_kisi'), t.kisi),
             satir(L.t('tel.l_ofis'), t.ofis),
             satir(L.t('tel.l_telefon'), t.telefon),

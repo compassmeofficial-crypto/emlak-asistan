@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "تمت قراءة الموجز",
  "asistan.kisayol_acildi": "فتحت «{ad}» من أجلك.",
  "gunluk.kaydet": "حفظ على سطح المكتب",
- "gunluk.kaydedildi": "تم الحفظ: {dosya}"
+ "gunluk.kaydedildi": "تم الحفظ: {dosya}",
+ "tel.g_taraniyor": "جارٍ البحث…",
+ "tel.g_tamam": "اكتمل الاقتران",
+ "tel.g_merhaba": "مرحبًا، {ad}! 👋",
+ "tel.vazgec": "إلغاء"
 }

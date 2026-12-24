@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Лента прочитана",
  "asistan.kisayol_acildi": "Я открыл «{ad}» для вас.",
  "gunluk.kaydet": "Сохранить на рабочий стол",
- "gunluk.kaydedildi": "Сохранено: {dosya}"
+ "gunluk.kaydedildi": "Сохранено: {dosya}",
+ "tel.g_taraniyor": "Поиск…",
+ "tel.g_tamam": "Сопряжение завершено",
+ "tel.g_merhaba": "Здравствуйте, {ad}! 👋",
+ "tel.vazgec": "Отмена"
 }

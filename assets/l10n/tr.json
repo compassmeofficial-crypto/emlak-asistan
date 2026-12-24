@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Yayın akışı okundu",
  "asistan.kisayol_acildi": "“{ad}” ekranını sizin için açtım.",
  "gunluk.kaydet": "Masaüstüne kaydet",
- "gunluk.kaydedildi": "Kaydedildi: {dosya}"
+ "gunluk.kaydedildi": "Kaydedildi: {dosya}",
+ "tel.g_taraniyor": "Taranıyor…",
+ "tel.g_tamam": "Eşleşme tamamlandı",
+ "tel.g_merhaba": "Merhaba, {ad}! 👋",
+ "tel.vazgec": "Vazgeç"
 }

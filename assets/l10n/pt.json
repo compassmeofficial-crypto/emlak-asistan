@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Notícias lidas",
  "asistan.kisayol_acildi": "Abri “{ad}” para você.",
  "gunluk.kaydet": "Salvar na área de trabalho",
- "gunluk.kaydedildi": "Salvo: {dosya}"
+ "gunluk.kaydedildi": "Salvo: {dosya}",
+ "tel.g_taraniyor": "Procurando…",
+ "tel.g_tamam": "Pareamento concluído",
+ "tel.g_merhaba": "Olá, {ad}! 👋",
+ "tel.vazgec": "Cancelar"
 }

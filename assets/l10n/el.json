@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Η ροή διαβάστηκε",
  "asistan.kisayol_acildi": "Άνοιξα το «{ad}» για εσάς.",
  "gunluk.kaydet": "Αποθήκευση στην επιφάνεια εργασίας",
- "gunluk.kaydedildi": "Αποθηκεύτηκε: {dosya}"
+ "gunluk.kaydedildi": "Αποθηκεύτηκε: {dosya}",
+ "tel.g_taraniyor": "Αναζήτηση…",
+ "tel.g_tamam": "Η σύζευξη ολοκληρώθηκε",
+ "tel.g_merhaba": "Γεια σας, {ad}! 👋",
+ "tel.vazgec": "Άκυρο"
 }

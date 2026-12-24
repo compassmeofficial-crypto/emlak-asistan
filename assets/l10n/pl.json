@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Odczytano wiadomości",
  "asistan.kisayol_acildi": "Otworzyłem dla Ciebie „{ad}”.",
  "gunluk.kaydet": "Zapisz na pulpicie",
- "gunluk.kaydedildi": "Zapisano: {dosya}"
+ "gunluk.kaydedildi": "Zapisano: {dosya}",
+ "tel.g_taraniyor": "Wyszukiwanie…",
+ "tel.g_tamam": "Parowanie zakończone",
+ "tel.g_merhaba": "Cześć, {ad}! 👋",
+ "tel.vazgec": "Anuluj"
 }

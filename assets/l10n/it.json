@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Notizie lette",
  "asistan.kisayol_acildi": "Ho aperto «{ad}» per te.",
  "gunluk.kaydet": "Salva sul desktop",
- "gunluk.kaydedildi": "Salvato: {dosya}"
+ "gunluk.kaydedildi": "Salvato: {dosya}",
+ "tel.g_taraniyor": "Ricerca in corso…",
+ "tel.g_tamam": "Abbinamento completato",
+ "tel.g_merhaba": "Ciao, {ad}! 👋",
+ "tel.vazgec": "Annulla"
 }

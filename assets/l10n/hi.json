@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "समाचार फ़ीड पढ़ी गई",
  "asistan.kisayol_acildi": "मैंने आपके लिए “{ad}” खोल दिया।",
  "gunluk.kaydet": "डेस्कटॉप पर सहेजें",
- "gunluk.kaydedildi": "सहेजा गया: {dosya}"
+ "gunluk.kaydedildi": "सहेजा गया: {dosya}",
+ "tel.g_taraniyor": "खोज रहे हैं…",
+ "tel.g_tamam": "जोड़ना पूरा हुआ",
+ "tel.g_merhaba": "नमस्ते, {ad}! 👋",
+ "tel.vazgec": "रद्द करें"
 }

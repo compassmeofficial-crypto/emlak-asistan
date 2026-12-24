@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Nieuws gelezen",
  "asistan.kisayol_acildi": "Ik heb “{ad}” voor u geopend.",
  "gunluk.kaydet": "Opslaan op bureaublad",
- "gunluk.kaydedildi": "Opgeslagen: {dosya}"
+ "gunluk.kaydedildi": "Opgeslagen: {dosya}",
+ "tel.g_taraniyor": "Zoeken…",
+ "tel.g_tamam": "Koppeling voltooid",
+ "tel.g_merhaba": "Hallo, {ad}! 👋",
+ "tel.vazgec": "Annuleren"
 }

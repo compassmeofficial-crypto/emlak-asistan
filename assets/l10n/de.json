@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Nachrichten gelesen",
  "asistan.kisayol_acildi": "Ich habe „{ad}“ für Sie geöffnet.",
  "gunluk.kaydet": "Auf dem Desktop speichern",
- "gunluk.kaydedildi": "Gespeichert: {dosya}"
+ "gunluk.kaydedildi": "Gespeichert: {dosya}",
+ "tel.g_taraniyor": "Suche läuft…",
+ "tel.g_tamam": "Kopplung abgeschlossen",
+ "tel.g_merhaba": "Hallo, {ad}! 👋",
+ "tel.vazgec": "Abbrechen"
 }

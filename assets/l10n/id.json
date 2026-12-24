@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "Umpan berita dibaca",
  "asistan.kisayol_acildi": "Saya sudah membuka “{ad}” untuk Anda.",
  "gunluk.kaydet": "Simpan ke desktop",
- "gunluk.kaydedildi": "Tersimpan: {dosya}"
+ "gunluk.kaydedildi": "Tersimpan: {dosya}",
+ "tel.g_taraniyor": "Memindai…",
+ "tel.g_tamam": "Penyandingan selesai",
+ "tel.g_merhaba": "Halo, {ad}! 👋",
+ "tel.vazgec": "Batal"
 }

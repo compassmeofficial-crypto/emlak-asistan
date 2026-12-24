@@ -1817,5 +1817,9 @@
  "asistan.rozet_akis": "خبرنامه خوانده شد",
  "asistan.kisayol_acildi": "«{ad}» را برایتان باز کردم.",
  "gunluk.kaydet": "ذخیره روی دسکتاپ",
- "gunluk.kaydedildi": "ذخیره شد: {dosya}"
+ "gunluk.kaydedildi": "ذخیره شد: {dosya}",
+ "tel.g_taraniyor": "در حال جستجو…",
+ "tel.g_tamam": "اتصال کامل شد",
+ "tel.g_merhaba": "سلام، {ad}! 👋",
+ "tel.vazgec": "انصراف"
 }

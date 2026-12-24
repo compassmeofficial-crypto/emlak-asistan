@@ -53,6 +53,7 @@ class _MProfilState extends State<MProfil> {
     if (adlar.isEmpty) return;
     final eski = s.ayar['profil_foto'] ?? '';
     await s.setAyar('profil_foto', adlar.first);
+    await s.setAyar('profil_foto_zaman', '${DateTime.now().millisecondsSinceEpoch}'); // eşleşen cihaza en yenisi geçer
     if (eski.isNotEmpty) await FotoDeposu.sil(eski);
   }
 
@@ -167,6 +168,7 @@ class _MProfilState extends State<MProfil> {
                                 yukseklik: 36,
                                 onTap: () async {
                                   await s.setAyar('profil_foto', '');
+                                  await s.setAyar('profil_foto_zaman', '${DateTime.now().millisecondsSinceEpoch}'); // eşleşen cihaza en yenisi geçer
                                   await FotoDeposu.sil(foto);
                                 },
                               ),
