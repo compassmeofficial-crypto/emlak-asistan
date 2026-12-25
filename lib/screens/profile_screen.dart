@@ -222,20 +222,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     kapat();
     if (!mounted) return;
-    final sinir = yedekSinirMesaji(
-      pro: s.isPro,
-      mevcutAktifMulk: s.mulkler.where((m) => !m.kapandi).length,
-      mevcutMusteri: s.musteriler.length,
-      yedekAktifMulk: onizleme.aktifMulk,
-      yedekMusteri: onizleme.musteri,
-      mulkSiniri: AppState.freeMulkLimit,
-      musteriSiniri: AppState.freeMusteriLimit,
-    );
-    if (sinir != null) {
-      await onizleme.temizle();
-      if (mounted) await showPaywall(context, reason: sinir);
-      return;
-    }
     final tamam = await _onay(
       L.t('profile.yedekten_geri_yuklensin_mi'),
       L.t('profile.geri_yukleme_onay', {'m': onizleme.mulk, 'c': onizleme.musteri}),

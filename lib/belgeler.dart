@@ -14,6 +14,7 @@ import 'screens/dil_menusu.dart' show pdfDiliSor;
 import 'services/pdf_service.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'tutar.dart';
 
 /// Emlakçının müşteriye imzalattığı belgeler.
 enum BelgeTuru { yerGosterme, yetkiSozlesmesi }
@@ -38,7 +39,7 @@ class _BelgeEkraniState extends State<BelgeEkrani> {
   late final _hizmet = TextEditingController(
       text: widget.mulk.islem == 'kiralik' ? L.t('belge.hizmet_kira') : L.t('belge.hizmet_satis'));
   late final _bedel = TextEditingController(
-      text: widget.mulk.fiyat > 0 ? widget.mulk.fiyat.toStringAsFixed(0) : '');
+      text: widget.mulk.fiyat > 0 ? tutarYaz(widget.mulk.fiyat) : '');
   late DateTime _bitis = widget.mulk.yetkiBitis ?? DateTime.now().add(const Duration(days: 90));
   bool _munhasir = false;
   Uint8List? _imzaKarsi, _imzaDanisman;
@@ -121,7 +122,7 @@ class _BelgeEkraniState extends State<BelgeEkrani> {
           karsiTel: _tel.text.trim(),
           karsiAdres: _adres.text.trim(),
           hizmet: _hizmet.text.trim(),
-          bedel: parseNum(_bedel.text),
+          bedel: tutarOku(_bedel.text),
           bitis: _bitis,
           munhasir: _munhasir,
           danisman: s.adSoyad,
@@ -182,7 +183,7 @@ class _BelgeEkraniState extends State<BelgeEkrani> {
             textField(_tc, L.t('belge.tc'), keyboard: TextInputType.number),
             textField(_tel, L.t('belge.telefon'), keyboard: TextInputType.phone),
             if (!_yer) textField(_adres, L.t('belge.adres')),
-            if (!_yer) textField(_bedel, L.t('belge.istenen_bedel'), number: true, suffix: '₺'),
+            if (!_yer) textField(_bedel, L.t('belge.istenen_bedel'), para: true, suffix: '₺'),
             textField(_hizmet, L.t('belge.hizmet_bedeli')),
             if (!_yer) ...[
               ListTile(

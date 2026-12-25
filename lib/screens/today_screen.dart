@@ -24,6 +24,7 @@ class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
 
   static String selam(DateTime now) {
+    if (now.hour < 5) return L.t('today.iyi_geceler');
     if (now.hour < 12) return L.t('today.gunaydin');
     if (now.hour < 18) return L.t('today.iyi_gunler');
     return L.t('today.iyi_aksamlar');

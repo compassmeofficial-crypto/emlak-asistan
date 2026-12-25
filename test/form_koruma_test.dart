@@ -82,7 +82,7 @@ void main() {
       expect(find.text(L.t('form.cikilsin_mi')), findsOneWidget);
       await t.tap(find.text(L.t('widgets.vazgec')));
       await t.pumpAndSettle();
-      expect(find.text('1234'), findsOneWidget);
+      expect(find.text(ad == 'talep' ? '1.234' : '1234'), findsOneWidget);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       await t.tap(find.text(L.t('form.cik')));
@@ -110,7 +110,7 @@ void main() {
       await t.tap(find.text(L.t(kaydet)));
       await yazilsinKisa(t);
       expect(find.text(L.t('form.kaydedilemedi')), findsOneWidget);
-      expect(find.text('1234'), findsOneWidget);
+      expect(find.text(ad == 'talep' ? '1.234' : '1234'), findsOneWidget);
       await t.runAsync(() async {
         for (final o in ['INSERT', 'UPDATE']) {
           await s.db.db.execute('DROP TRIGGER dolu_$o');
@@ -124,6 +124,35 @@ void main() {
       expect(await t.runAsync(() => s.db.all(tablo)), hasLength(ad == 'mülk' ? once : once + 1));
       expect(find.text('ac'), findsOneWidget);
     });
+  }
+
+  // Tutarlar gerçek formda yazılıp kaydedilir; noktayla da virgülle de aynı sayı saklanmalı.
+  for (final dil in ['tr', 'en', 'hi']) {
+    for (final (yazilan, beklenen) in const [
+      ('25,000', 25000.0), ('25.000', 25000.0), ('1,500,000', 1500000.0), ('1.500.000', 1500000.0),
+      ('1250.50', 1250.5), ('1250,50', 1250.5),
+    ]) {
+      testWidgets('$dil: "$yazilan" mülkte, bütçede ve kirada $beklenen olarak kaydedilir', (t) async {
+        await t.runAsync(() => L.sec(dil));
+        addTearDown(() => L.sec('tr'));
+        for (final (form, alanlar, kaydet, tablo, sutunlar) in [
+          (() => MulkFormScreen(mulk: ev), ['portfolio.fiyat', 'portfolio.brut_alan'], 'portfolio.kaydet', 'mulk', ['fiyat', 'm2']),
+          (() => TalepFormScreen(musteriId: mu.id!), ['customers.en_yuksek_butce'], 'customers.kaydet', 'talep', ['butce_max']),
+          (() => KiraFormu(mulk: ev), ['kira.aylik', 'kira.depozito'], 'portfolio.kaydet', 'kira', ['aylik', 'depozito']),
+        ]) {
+          await ac(t, form);
+          if (tablo == 'kira') await t.enterText(find.byType(TextFormField).first, 'Kiracı');
+          for (final a in alanlar) {
+            await t.enterText(find.widgetWithText(TextFormField, L.t(a)), yazilan);
+          }
+          await t.tap(find.text(L.t(kaydet)));
+          await yazilsin(t);
+          final k = (await t.runAsync(() => s.db.all(tablo)))!.last;
+          expect([for (final c in sutunlar) k[c]], [for (final _ in sutunlar) beklenen], reason: tablo);
+          await t.pumpWidget(const SizedBox());
+        }
+      });
+    }
   }
 
   testWidgets('talep silmeden önce sorulur', (t) async {

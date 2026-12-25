@@ -53,7 +53,7 @@ class IlanMetni {
     final doviz = Doviz.karsilik(m.fiyat);
     if (doviz != null) {
       satirlar.add('💱 $doviz');
-      if (Doviz.vatandasligaUygun(m.fiyat, m.islem)) satirlar.add('🛂 ${L.t('doviz.vatandaslik')}');
+      if (Doviz.vatandaslikEsiginde(m)) satirlar.add('🛂 ${L.t('doviz.vatandaslik')}');
     }
 
     final olcu = <String>['${m.m2.toStringAsFixed(0)} m²'];

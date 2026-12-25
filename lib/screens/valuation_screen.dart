@@ -11,6 +11,7 @@ import '../birimfiyat.dart';
 import '../kfe_yukle.dart';
 import '../valuation.dart';
 import '../widgets.dart';
+import '../tutar.dart';
 import 'paywall.dart';
 
 class ValuationScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
     super.initState();
     final m = widget.mulk;
     if (m != null) {
-      _m2.text = m.m2 == 0 ? '' : m.m2.toStringAsFixed(0);
+      _m2.text = m.m2 == 0 ? '' : tutarYaz(m.m2);
       _yas.text = '${m.binaYasi}';
       _kat.text = '${m.kat}';
       _toplamKat.text = m.toplamKat == null ? '' : '${m.toplamKat}';
@@ -78,7 +79,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
   }
 
   SubjectProperty _subject() => SubjectProperty(
-        areaM2: parseNum(_m2.text) ?? 0,
+        areaM2: tutarOku(_m2.text) ?? 0,
         buildingAge: int.tryParse(latinRakam(_yas.text.trim())),
         floor: int.tryParse(latinRakam(_kat.text.trim())),
         totalFloors: int.tryParse(latinRakam(_toplamKat.text.trim())),
@@ -108,8 +109,8 @@ class _ValuationScreenState extends State<ValuationScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(height: 4),
-                textField(m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), number: true),
-                textField(fiyat, L.t('valuation.fiyat'), suffix: '₺', number: true),
+                textField(m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), para: true),
+                textField(fiyat, L.t('valuation.fiyat'), suffix: '₺', para: true),
                 textField(km, L.t('valuation.uzaklik'), suffix: 'km', number: true),
                 textField(gun, L.t('valuation.kac_gun_once_satildi_ilan'),
                     keyboard: TextInputType.number),
@@ -143,8 +144,8 @@ class _ValuationScreenState extends State<ValuationScreen> {
                 child: Text(L.t('valuation.vazgec'))),
             FilledButton(
               onPressed: () {
-                final a = parseNum(m2.text);
-                final p = parseNum(fiyat.text);
+                final a = tutarOku(m2.text);
+                final p = tutarOku(fiyat.text);
                 if (a == null || a <= 0 || p == null || p <= 0) {
                   setLocal(() => err = L.t('valuation.alan_ve_fiyat_girilmeli'));
                   return;
@@ -353,7 +354,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
         children: [
           Text(L.t('valuation.1_degerlenecek_mulk')),
           const SizedBox(height: 12),
-          textField(_m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), number: true),
+          textField(_m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), para: true),
           Row(children: [
             Expanded(child: textField(_yas, L.t('valuation.bina_yasi'), keyboard: TextInputType.number)),
             const SizedBox(width: 8),

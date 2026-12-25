@@ -16,6 +16,7 @@ import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
 import '../kesif.dart';
+import '../tutar.dart';
 import 'paywall.dart';
 import 'portfolio_screen.dart';
 
@@ -28,7 +29,7 @@ Map<String, String> get _aktiviteTurleri => {
 
 String _numText(double? v) => (v == null || v == 0)
     ? ''
-    : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
+    : tutarYaz(v);
 
 class CustomersScreen extends StatefulWidget {
   const CustomersScreen({super.key});
@@ -654,18 +655,18 @@ class _TalepFormScreenState extends State<TalepFormScreen> with FormKoruma {
   }
 
   Future<void> _save() async {
-    final bmin = parseNum(_min.text);
-    final bmax = parseNum(_max.text);
+    final bmin = tutarOku(_min.text);
+    final bmax = tutarOku(_max.text);
     if (bmin != null && bmax != null && bmax > 0 && bmin > bmax) {
       snack(context, L.t('customers.en_dusuk_butce_en_yuksek'));
       return;
     }
     _t
-      ..butceMin = parseNum(_min.text)
-      ..butceMax = parseNum(_max.text)
+      ..butceMin = tutarOku(_min.text)
+      ..butceMax = tutarOku(_max.text)
       ..ilce = _ilce.text.trim()
       ..odaMin = int.tryParse(latinRakam(_oda.text.trim())) ?? 0
-      ..m2Min = parseNum(_m2.text) ?? 0
+      ..m2Min = tutarOku(_m2.text) ?? 0
       ..notlar = _notlar.text.trim();
     await context.read<AppState>().saveTalep(_t);
     if (mounted) Navigator.pop(context);
@@ -687,13 +688,13 @@ class _TalepFormScreenState extends State<TalepFormScreen> with FormKoruma {
             value: _t.islem,
             onChanged: (v) => setState(() => _t.islem = v),
           ),
-          textField(_min, L.t('customers.en_dusuk_butce'), suffix: '₺', number: true),
-          textField(_max, L.t('customers.en_yuksek_butce'), suffix: '₺', number: true),
+          textField(_min, L.t('customers.en_dusuk_butce'), suffix: '₺', para: true),
+          textField(_max, L.t('customers.en_yuksek_butce'), suffix: '₺', para: true),
           textField(_ilce, L.t('customers.ilce_bossa_fark_etmez')),
           Row(children: [
             Expanded(child: textField(_oda, L.t('customers.en_az_oda'), keyboard: TextInputType.number)),
             const SizedBox(width: 12),
-            Expanded(child: textField(_m2, L.t('customers.en_az_m2'), number: true)),
+            Expanded(child: textField(_m2, L.t('customers.en_az_m2'), para: true)),
           ]),
           textField(_notlar, L.t('customers.notlar'), lines: 3),
         ],

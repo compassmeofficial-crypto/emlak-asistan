@@ -37,6 +37,7 @@ import 'paywall.dart';
 import '../emsal_bank.dart';
 import '../ilan_metni.dart';
 import '../matching.dart';
+import '../tutar.dart';
 import 'valuation_screen.dart';
 import 'yatirim_screen.dart';
 
@@ -50,7 +51,7 @@ Map<String, String> get _durumlar => {
 };
 
 String _numText(double v) =>
-    v == 0 ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
+    v == 0 ? '' : tutarYaz(v);
 
 /// Portföy sıralama seçenekleri (kod -> menüde görünen ad).
 Map<String, String> get portfoySiralari => {
@@ -973,17 +974,17 @@ class _MulkFormScreenState extends State<MulkFormScreen> with FormKoruma {
       ..sokak = _sokak.text.trim()
       ..ada = _ada.text.trim()
       ..parsel = _parsel.text.trim()
-      ..m2 = parseNum(_m2.text) ?? 0
+      ..m2 = tutarOku(_m2.text) ?? 0
       ..oda = int.tryParse(latinRakam(_oda.text.trim())) ?? 0
       ..kat = int.tryParse(latinRakam(_kat.text.trim())) ?? 0
       ..toplamKat = int.tryParse(latinRakam(_toplamKat.text.trim()))
       ..binaYasi = int.tryParse(latinRakam(_yas.text.trim())) ?? 0
-      ..fiyat = parseNum(_fiyat.text) ?? 0
+      ..fiyat = tutarOku(_fiyat.text) ?? 0
       ..enlem = koord?.lat
       ..boylam = koord?.lon
       ..notlar = _notlar.text.trim();
     if (_m.kapandi) {
-      _m.kapanisFiyat = parseNum(_kapanis.text);
+      _m.kapanisFiyat = tutarOku(_kapanis.text);
       _m.kapanisTarih ??= DateTime.now();
     } else {
       _m.kapanisFiyat = null;
@@ -1100,10 +1101,10 @@ class _MulkFormScreenState extends State<MulkFormScreen> with FormKoruma {
                 options: _durumlar,
                 value: _m.durum,
                 onChanged: (v) => setState(() => _m.durum = v)),
-            textField(_fiyat, L.t('portfolio.fiyat'), suffix: '₺', number: true, required: true),
+            textField(_fiyat, L.t('portfolio.fiyat'), suffix: '₺', para: true, required: true),
             if (_m.kapandi)
-              textField(_kapanis, L.t('portfolio.gerceklesen_kapanis_fiyati'), suffix: '₺', number: true),
-            textField(_m2, L.t('portfolio.brut_alan'), suffix: L.t('portfolio.m2'), number: true, required: true),
+              textField(_kapanis, L.t('portfolio.gerceklesen_kapanis_fiyati'), suffix: '₺', para: true),
+            textField(_m2, L.t('portfolio.brut_alan'), suffix: L.t('portfolio.m2'), para: true, required: true),
             Row(children: [
               Expanded(child: textField(_oda, L.t('portfolio.oda'), keyboard: TextInputType.number)),
               const SizedBox(width: 12),

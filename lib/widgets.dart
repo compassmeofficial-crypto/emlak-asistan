@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'theme.dart';
+import 'tutar.dart';
 import 'ui.dart' show AltinCizgi;
 
 NumberFormat? _tlBicim;
@@ -26,7 +27,6 @@ String tlRound(num v, {int step = 10000}) => tl((v / step).round() * step);
 String fmtDate(DateTime d) => DateFormat('d MMM y', L.intlYerel).format(d);
 String fmtDateTime(DateTime d) => DateFormat('d MMM y HH:mm', L.intlYerel).format(d);
 
-/// "1.500.000", "1500000", "85,5" ve "85.5" biçimlerini okur.
 /// Arapça (٠-٩) ve Farsça (۰-۹) rakamları ile ayraçlarını Latin karşılığına çevirir
 /// (Farsça/Arapça dilinde biçimlenmiş ya da yazılmış sayılar da okunabilsin).
 String latinRakam(String s) {
@@ -45,6 +45,7 @@ String latinRakam(String s) {
   return b.toString();
 }
 
+/// Yüzde, oran, süre gibi küçük sayıları okur ("85,5", "85.5"). Para ve m² için [tutarOku].
 double? parseNum(String input) {
   var s = latinRakam(input).trim().replaceAll(' ', '');
   if (s.isEmpty) return null;
@@ -105,12 +106,13 @@ Future<bool> confirm(BuildContext context, String message,
   return r ?? false;
 }
 
-/// Metin alanı; liste içinde alt boşluk bırakır.
+/// Metin alanı; liste içinde alt boşluk bırakır. [para]: yazarken binlikleri ayrılan tutar ya da m².
 Widget textField(
   TextEditingController c,
   String label, {
   String? suffix,
   bool number = false,
+  bool para = false,
   bool required = false,
   int lines = 1,
   TextInputType? keyboard,
@@ -123,8 +125,9 @@ Widget textField(
       controller: c,
       onChanged: onChanged,
       maxLines: lines,
+      inputFormatters: para ? const [TutarBicimi()] : null,
       keyboardType: keyboard ??
-          (number
+          (number || para
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text),
       decoration: InputDecoration(
@@ -135,7 +138,7 @@ Widget textField(
       validator: validator ?? (required
           ? (v) {
               if (v == null || v.trim().isEmpty) return L.t('widgets.zorunlu_alan');
-              if (number && parseNum(v) == null) return L.t('widgets.sayi_girin');
+              if ((number && parseNum(v) == null) || (para && tutarOku(v) == null)) return L.t('widgets.sayi_girin');
               return null;
             }
           : null),

@@ -5,6 +5,7 @@ import '../l10n.dart';
 import '../kesif.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../tutar.dart';
 
 /// Kentsel dönüşüm hesaplayıcı: kat karşılığında malik başına düşecek yeni alan ve değer.
 class KentselDonusumScreen extends StatefulWidget {
@@ -38,7 +39,7 @@ class _KentselDonusumScreenState extends State<KentselDonusumScreen> {
   }
 
   void _hesapla() {
-    final arsa = parseNum(_arsa.text), emsal = parseNum(_emsal.text), daire = parseNum(_daire.text);
+    final arsa = tutarOku(_arsa.text), emsal = parseNum(_emsal.text), daire = parseNum(_daire.text);
     if (arsa == null || emsal == null || daire == null || daire <= 0) {
       snack(context, L.t('donusum.eksik'));
       return;
@@ -49,7 +50,7 @@ class _KentselDonusumScreenState extends State<KentselDonusumScreen> {
           emsalDisiYuzde: parseNum(_disi.text) ?? 0,
           malikYuzde: parseNum(_pay.text) ?? 50,
           daireSayisi: daire.round(),
-          birimFiyat: parseNum(_birim.text),
+          birimFiyat: tutarOku(_birim.text),
         ));
   }
 
@@ -67,12 +68,12 @@ class _KentselDonusumScreenState extends State<KentselDonusumScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(L.t('donusum.baslik'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        textField(_arsa, L.t('donusum.arsa'), suffix: 'm²', number: true),
+        textField(_arsa, L.t('donusum.arsa'), suffix: 'm²', para: true),
         textField(_emsal, L.t('donusum.emsal'), number: true),
         textField(_disi, L.t('donusum.emsal_disi'), suffix: '%', number: true),
         textField(_pay, L.t('donusum.malik_payi'), suffix: '%', number: true),
         textField(_daire, L.t('donusum.daire'), keyboard: TextInputType.number),
-        textField(_birim, L.t('donusum.birim'), suffix: '₺/m²', number: true),
+        textField(_birim, L.t('donusum.birim'), suffix: '₺/m²', para: true),
         FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
         if (r != null)
           Card(

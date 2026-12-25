@@ -3,6 +3,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:emlak_asistan/doviz.dart';
 import 'package:emlak_asistan/l10n.dart';
+import 'package:emlak_asistan/models.dart';
 
 const _ornek = '''<?xml version="1.0" encoding="UTF-8"?>
 <Tarih_Date Tarih="18.12.2026" Date="12/18/2026" Bulten_No="2026/240">
@@ -31,9 +32,13 @@ void main() {
     expect(Doviz.karsilik(5250000, kod: 'EUR'), contains('105'));
     expect(Doviz.karsilik(5250000, kod: 'TRY'), isNull);
     expect(Doviz.karsilik(15000, kod: 'USD'), contains('350')); // kira: 10'a yuvarlanır
-    expect(Doviz.vatandasligaUygun(400000 * 42.5, 'satilik'), isTrue);
-    expect(Doviz.vatandasligaUygun(399000 * 42.5, 'satilik'), isFalse);
-    expect(Doviz.vatandasligaUygun(500000 * 42.5, 'kiralik'), isFalse);
+    bool esikte(double usd, {String tur = 'daire', String islem = 'satilik'}) =>
+        Doviz.vatandaslikEsiginde(Mulk(fiyat: usd * 42.5, tur: tur, islem: islem));
+    for (final t in mulkTurleri.keys) {
+      expect(esikte(400000, tur: t), t != 'arsa' && t != 'tarla', reason: t);
+    }
+    expect(esikte(399000), isFalse);
+    expect(esikte(500000, islem: 'kiralik'), isFalse);
     Doviz.kurlar = {};
   });
 
@@ -50,9 +55,18 @@ void main() {
     expect(Doviz.truncgilCoz('bozuk'), isEmpty);
   });
 
-  test('Yahoo chart JSON\'undan son fiyat okunur', () {
-    expect(Doviz.yahooCoz('{"chart":{"result":[{"meta":{"currency":"TRY","regularMarketPrice":42.31}}],"error":null}}'), 42.31);
-    expect(Doviz.yahooCoz('{"chart":{"result":null,"error":{"code":"Not Found"}}}'), isNull);
+  test('anlık kaynak susunca günlük kura ne zaman geçilir', () {
+    final t = DateTime(2026, 12, 25, 12);
+    DateTime once(int dk) => t.subtract(Duration(minutes: dk));
+    bool g({bool kur = true, DateTime? anlik, DateTime? deneme}) =>
+        Doviz.gunlukGerek(t, kurVar: kur, sonAnlik: anlik, sonDeneme: deneme);
+    expect(g(kur: false), isTrue);
+    expect(g(kur: false, deneme: once(0)), isFalse);
+    expect(g(kur: false, deneme: once(2)), isTrue);
+    expect(g(), isTrue, reason: 'telefonda eski kur var, bu açılışta anlık kur alınamadı');
+    expect(g(anlik: once(5)), isFalse, reason: 'kısa kesintide anlık kur ve altın ekranda kalır');
+    expect(g(anlik: once(61)), isTrue);
+    expect(g(anlik: once(90), deneme: once(10)), isFalse);
   });
 
   test('yedek kaynak JSON\'u TL karşılığına çevrilir', () {

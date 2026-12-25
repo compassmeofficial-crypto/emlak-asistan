@@ -7,6 +7,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
+import '../tutar.dart';
 
 /// Kapanan bir işin tahmini komisyonu (KDV hariç).
 /// Satışta kapanış bedeli × oran × taraf, kirada aylık kira × kira sayısı × taraf.
@@ -108,8 +109,8 @@ class GelirScreen extends StatelessWidget {
         );
 
     Future<void> tahsilatDuzenle(Mulk m) async {
-      final anlasma = TextEditingController(text: k(m).toStringAsFixed(0));
-      final tahsil = TextEditingController(text: m.komisyonTahsil > 0 ? m.komisyonTahsil.toStringAsFixed(0) : '');
+      final anlasma = TextEditingController(text: tutarYaz(k(m)));
+      final tahsil = TextEditingController(text: m.komisyonTahsil > 0 ? tutarYaz(m.komisyonTahsil) : '');
       DateTime? vade = m.komisyonVade;
       final tamam = await showDialog<bool>(
         context: context,
@@ -119,11 +120,13 @@ class GelirScreen extends StatelessWidget {
             content: Column(mainAxisSize: MainAxisSize.min, children: [
               TextField(
                 controller: anlasma,
+                inputFormatters: const [TutarBicimi()],
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: L.t('tahsil.anlasilan'), suffixText: '₺'),
               ),
               TextField(
                 controller: tahsil,
+                inputFormatters: const [TutarBicimi()],
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: L.t('tahsil.tahsil_edilen'), suffixText: '₺'),
               ),
@@ -151,8 +154,8 @@ class GelirScreen extends StatelessWidget {
       );
       if (tamam != true) return;
       final y = Mulk.fromMap(m.toMap())
-        ..komisyonAnlasma = parseNum(anlasma.text) ?? k(m)
-        ..komisyonTahsil = parseNum(tahsil.text) ?? 0
+        ..komisyonAnlasma = tutarOku(anlasma.text) ?? k(m)
+        ..komisyonTahsil = tutarOku(tahsil.text) ?? 0
         ..komisyonVade = vade;
       await s.saveMulk(y);
     }

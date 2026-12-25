@@ -127,8 +127,15 @@ class PaylasimGorseli {
     // Alt blok: önce yüksekliği bilinmediği için aşağıdan yukarı sabit bir başlangıç kullanılır.
     // Döviz satırı ve vatandaşlık rozeti varsa blok yukarıdan başlar ki alt kenara taşmasın.
     final doviz = Doviz.karsilik(m.fiyat);
-    final rozetVar = doviz != null && Doviz.vatandasligaUygun(m.fiyat, m.islem);
-    var y = yukseklik - 760 - (doviz == null ? 0 : 70) - (rozetVar ? 80 : 0);
+    final rozetVar = doviz != null && Doviz.vatandaslikEsiginde(m);
+    final rozet = TextPainter(
+      text: TextSpan(
+        text: L.t('doviz.vatandaslik'),
+        style: const TextStyle(color: _lacivert, fontSize: 32, fontWeight: FontWeight.w700, fontFamily: 'DejaVu'),
+      ),
+      textDirection: L.yon,
+    )..layout(maxWidth: genis - 48);
+    var y = yukseklik - 760 - (doviz == null ? 0 : 70) - (rozetVar ? rozet.height + 36 : 0);
     y = _yaz(c, m.baslik, kenar, y, genis, boy: 66, kalin: true, serif: true);
     y += 14;
     y = _yaz(c, m.konum, kenar, y, genis, boy: 38, renk: const Color(0xFFD5DEEC), satir: 1);
@@ -140,13 +147,6 @@ class PaylasimGorseli {
       y = _yaz(c, doviz, kenar, y, genis, boy: 44, renk: const Color(0xFFF5DC9E), satir: 1);
       if (rozetVar) {
         y += 16;
-        final rozet = TextPainter(
-          text: TextSpan(
-            text: L.t('doviz.vatandaslik'),
-            style: const TextStyle(color: _lacivert, fontSize: 32, fontWeight: FontWeight.w700, fontFamily: 'DejaVu'),
-          ),
-          textDirection: L.yon,
-        )..layout(maxWidth: genis - 48);
         c.drawRRect(
             RRect.fromRectAndRadius(Rect.fromLTWH(kenar, y, rozet.width + 48, rozet.height + 20),
                 const Radius.circular(30)),

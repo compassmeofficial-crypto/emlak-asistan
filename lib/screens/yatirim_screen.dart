@@ -11,6 +11,7 @@ import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
 import '../yatirim.dart';
+import '../tutar.dart';
 
 /// Müşteriye gönderilecek yatırım sunumunun varsayımlarını toplar,
 /// sonucu gösterir ve PDF üretir.
@@ -53,7 +54,7 @@ class _YatirimScreenState extends State<YatirimScreen> {
   void initState() {
     super.initState();
     _fiyat = TextEditingController(
-        text: widget.mulk.fiyat > 0 ? widget.mulk.fiyat.toStringAsFixed(0) : '');
+        text: widget.mulk.fiyat > 0 ? tutarYaz(widget.mulk.fiyat) : '');
   }
 
   @override
@@ -68,9 +69,9 @@ class _YatirimScreenState extends State<YatirimScreen> {
   }
 
   YatirimGirdi _girdi() => YatirimGirdi(
-        alisFiyati: parseNum(_fiyat.text) ?? 0,
-        aylikKira: parseNum(_kira.text) ?? 0,
-        aylikGider: parseNum(_gider.text) ?? 0,
+        alisFiyati: tutarOku(_fiyat.text) ?? 0,
+        aylikKira: tutarOku(_kira.text) ?? 0,
+        aylikGider: tutarOku(_gider.text) ?? 0,
         alisMasrafiYuzde: parseNum(_masraf.text) ?? 0,
         yil: (parseNum(_yil.text) ?? 0).round(),
       );
@@ -117,13 +118,17 @@ class _YatirimScreenState extends State<YatirimScreen> {
     return null;
   }
 
+  String? _zorunluTutar(String? v) =>
+      v == null || v.trim().isEmpty ? L.t('yatirim.zorunlu') : (tutarOku(v) == null ? L.t('yatirim.sayi_girin') : null);
+
   Widget _alan(TextEditingController c, String etiket,
-          {String? ek, bool zorunlu = true}) =>
+          {String? ek, bool zorunlu = true, bool para = false}) =>
       TextFormField(
         controller: c,
+        inputFormatters: para ? const [TutarBicimi()] : null,
         keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
         decoration: InputDecoration(labelText: etiket, suffixText: ek),
-        validator: zorunlu ? _zorunlu : null,
+        validator: zorunlu ? (para ? _zorunluTutar : _zorunlu) : null,
         onChanged: (_) => setState(() {}),
       );
 
@@ -149,12 +154,12 @@ class _YatirimScreenState extends State<YatirimScreen> {
             Text(widget.mulk.baslik,
                 style: TextStyle(color: Renk.soluk, fontSize: 14)),
             SectionTitle(L.t('yatirim.mulk_ve_kira')),
-            _alan(_fiyat, L.t('yatirim.alis_fiyati'), ek: '₺'),
+            _alan(_fiyat, L.t('yatirim.alis_fiyati'), ek: '₺', para: true),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: _alan(_kira, L.t('yatirim.aylik_kira'), ek: '₺')),
+              Expanded(child: _alan(_kira, L.t('yatirim.aylik_kira'), ek: '₺', para: true)),
               const SizedBox(width: 12),
-              Expanded(child: _alan(_gider, L.t('yatirim.aylik_gider'), ek: '₺')),
+              Expanded(child: _alan(_gider, L.t('yatirim.aylik_gider'), ek: '₺', para: true)),
             ]),
             const SizedBox(height: 12),
             Row(children: [

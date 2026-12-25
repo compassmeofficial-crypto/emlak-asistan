@@ -298,28 +298,29 @@ void main() {
     await expectLater(Yedek.ac(f), throwsA(isA<FormatException>()));
   });
 
-  group('ücretsiz plan sınırı', () {
-    String? mesaj({bool pro = false, int mm = 0, int mc = 0, int ym = 0, int yc = 0}) =>
-        yedekSinirMesaji(
-            pro: pro,
-            mevcutAktifMulk: mm,
-            mevcutMusteri: mc,
-            yedekAktifMulk: ym,
-            yedekMusteri: yc,
-            mulkSiniri: AppState.freeMulkLimit,
-            musteriSiniri: AppState.freeMusteriLimit);
-
-    test('sınır içinde geri yükleme serbest', () {
-      expect(mesaj(mm: 3, ym: AppState.freeMulkLimit - 3, mc: 2, yc: AppState.freeMusteriLimit - 2), isNull);
-    });
-
-    test('sınırı aşan geri yükleme Pro ister', () {
-      expect(mesaj(mm: 3, ym: AppState.freeMulkLimit - 2), isNotNull);
-      expect(mesaj(mc: 3, yc: AppState.freeMusteriLimit - 2), isNotNull);
-    });
-
-    test('Pro kullanıcıya sınır yok', () {
-      expect(mesaj(pro: true, ym: 500, yc: 500), isNull);
-    });
+  test('ücretsiz planda sınırı aşan yedek tamamen gelir; yeni ekleme durur, düzenleme sürer', () async {
+    const mulk = AppState.freeMulkLimit + 3, musteri = AppState.freeMusteriLimit + 4;
+    final a = await yeniDurum();
+    for (var i = 0; i < mulk; i++) {
+      await a.saveMulk(Mulk(baslik: 'M$i', fiyat: 1000.0 + i));
+    }
+    for (var i = 0; i < musteri; i++) {
+      await a.saveMusteri(Musteri(ad: 'K$i'));
+    }
+    final zip = (await Yedek.olustur(a)).dosya!;
+    final b = await yeniDurum();
+    await b.setPro(false);
+    final o = await Yedek.ac(zip);
+    await Yedek.geriYukle(b, o);
+    await o.temizle();
+    expect(b.isPro, isFalse);
+    expect(b.mulkler, hasLength(mulk));
+    expect(b.musteriler, hasLength(musteri));
+    expect(await b.saveMulk(Mulk(baslik: 'fazla')), isNotNull);
+    expect(await b.saveMusteri(Musteri(ad: 'fazla')), isNotNull);
+    expect(await b.saveMulk(b.mulkler.first..fiyat = 7), isNull);
+    expect(await b.saveMusteri(b.musteriler.first..ad = 'değişti'), isNull);
+    expect(b.mulkler, hasLength(mulk));
+    expect(b.musteriler, hasLength(musteri));
   });
 }

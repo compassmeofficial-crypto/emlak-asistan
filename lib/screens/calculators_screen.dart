@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../calculators.dart';
 import '../widgets.dart';
+import '../tutar.dart';
 import 'calculators_ek_screen.dart';
 
 class CalculatorsScreen extends StatelessWidget {
@@ -91,7 +92,7 @@ class _CommissionTabState extends State<_CommissionTab> {
   }
 
   void _calc() {
-    final p = parseNum(_price.text);
+    final p = tutarOku(_price.text);
     final rate = parseNum(_rate.text);
     if (p == null || rate == null) {
       snack(context, L.t('calculators.fiyat_ve_oran_girin'));
@@ -107,7 +108,7 @@ class _CommissionTabState extends State<_CommissionTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, L.t('calculators.satis_kira_bedeli'), suffix: '₺', number: true),
+        textField(_price, L.t('calculators.satis_kira_bedeli'), suffix: '₺', para: true),
         textField(_rate, L.t('calculators.komisyon_orani'), suffix: '%', number: true),
         textField(_kdv, L.t('calculators.kdv_orani'), suffix: '%', number: true),
         ChipSelect(
@@ -151,14 +152,14 @@ class _YieldTabState extends State<_YieldTab> {
   }
 
   void _calc() {
-    final p = parseNum(_price.text);
-    final rent = parseNum(_rent.text);
+    final p = tutarOku(_price.text);
+    final rent = tutarOku(_rent.text);
     if (p == null || rent == null) {
       snack(context, L.t('calculators.fiyat_ve_aylik_kira_girin'));
       return;
     }
     setState(() => _r =
-        Calc.rentalYield(p, rent, monthlyExpense: parseNum(_expense.text) ?? 0));
+        Calc.rentalYield(p, rent, monthlyExpense: tutarOku(_expense.text) ?? 0));
   }
 
   @override
@@ -167,9 +168,9 @@ class _YieldTabState extends State<_YieldTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, L.t('calculators.mulk_fiyati'), suffix: '₺', number: true),
-        textField(_rent, L.t('calculators.aylik_kira'), suffix: '₺', number: true),
-        textField(_expense, L.t('calculators.aylik_gider_aidat_vergi'), suffix: '₺', number: true),
+        textField(_price, L.t('calculators.mulk_fiyati'), suffix: '₺', para: true),
+        textField(_rent, L.t('calculators.aylik_kira'), suffix: '₺', para: true),
+        textField(_expense, L.t('calculators.aylik_gider_aidat_vergi'), suffix: '₺', para: true),
         FilledButton(onPressed: _calc, child: Text(L.t('calculators.hesapla'))),
         if (r != null)
           _ResultCard([
@@ -208,8 +209,8 @@ class _DepositTabState extends State<_DepositTab> {
   }
 
   void _calc() {
-    final p = parseNum(_price.text);
-    final d = parseNum(_deposit.text);
+    final p = tutarOku(_price.text);
+    final d = tutarOku(_deposit.text);
     if (p == null || d == null) {
       snack(context, L.t('calculators.fiyat_ve_kapora_girin'));
       return;
@@ -224,8 +225,8 @@ class _DepositTabState extends State<_DepositTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, L.t('calculators.satis_bedeli'), suffix: '₺', number: true),
-        textField(_deposit, L.t('calculators.alinan_kapora'), suffix: '₺', number: true),
+        textField(_price, L.t('calculators.satis_bedeli'), suffix: '₺', para: true),
+        textField(_deposit, L.t('calculators.alinan_kapora'), suffix: '₺', para: true),
         textField(_penalty, L.t('calculators.cayma_halinde_kesinti'), suffix: '%', number: true),
         FilledButton(onPressed: _calc, child: Text(L.t('calculators.hesapla'))),
         if (r != null)

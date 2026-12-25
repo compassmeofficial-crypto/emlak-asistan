@@ -18,6 +18,7 @@ import '../theme.dart';
 import '../tufe.dart';
 import '../ui.dart';
 import '../widgets.dart';
+import '../tutar.dart';
 
 /// Kiradaki mülkler: aylık ödemeler, gecikenler, yıllık artış.
 class KiraScreen extends StatefulWidget {
@@ -446,9 +447,9 @@ class _KiraFormuState extends State<KiraFormu> with FormKoruma {
     }
     _ad.text = _k.kiraciAd;
     _tel.text = _k.kiraciTel;
-    _aylik.text = _k.aylik == 0 ? '' : _k.aylik.toStringAsFixed(0);
+    _aylik.text = _k.aylik == 0 ? '' : tutarYaz(_k.aylik);
     _gun.text = '${_k.odemeGunu}';
-    _depozito.text = _k.depozito == 0 ? '' : _k.depozito.toStringAsFixed(0);
+    _depozito.text = _k.depozito == 0 ? '' : tutarYaz(_k.depozito);
     _notlar.text = _k.notlar;
   }
 
@@ -459,8 +460,6 @@ class _KiraFormuState extends State<KiraFormu> with FormKoruma {
     }
     super.dispose();
   }
-
-  double _sayi(String t) => double.tryParse(latinRakam(t).replaceAll('.', '').replaceAll(',', '.').trim()) ?? 0;
 
   Future<void> _tarih(bool bitis) async {
     final d = await showDatePicker(
@@ -510,9 +509,9 @@ class _KiraFormuState extends State<KiraFormu> with FormKoruma {
     _k
       ..kiraciAd = _ad.text.trim()
       ..kiraciTel = _tel.text.trim()
-      ..aylik = _sayi(_aylik.text)
+      ..aylik = tutarOku(_aylik.text) ?? 0
       ..odemeGunu = (int.tryParse(latinRakam(_gun.text).trim()) ?? 1).clamp(1, 31)
-      ..depozito = _sayi(_depozito.text)
+      ..depozito = tutarOku(_depozito.text) ?? 0
       ..notlar = _notlar.text.trim();
     await s.saveKira(_k);
     if (mounted) Navigator.pop(context);
@@ -554,9 +553,9 @@ class _KiraFormuState extends State<KiraFormu> with FormKoruma {
               ],
             ),
             textField(_tel, L.t('belge.telefon'), keyboard: TextInputType.phone),
-            textField(_aylik, L.t('kira.aylik'), number: true, suffix: '₺', required: true),
+            textField(_aylik, L.t('kira.aylik'), para: true, suffix: '₺', required: true),
             textField(_gun, L.t('kira.odeme_gunu_alan'), number: true),
-            textField(_depozito, L.t('kira.depozito'), number: true, suffix: '₺'),
+            textField(_depozito, L.t('kira.depozito'), para: true, suffix: '₺'),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(L.t('kira.baslangic')),

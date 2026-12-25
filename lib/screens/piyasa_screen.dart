@@ -11,6 +11,7 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../tufe.dart';
 import '../widgets.dart';
+import '../tutar.dart';
 import 'ana_kart.dart' show YonOku, kurRenkleri, kurEtiketi;
 import 'kfe_screen.dart';
 
@@ -120,6 +121,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
                   const SizedBox(height: 8),
                   TextField(
                     controller: _kira,
+                    inputFormatters: const [TutarBicimi()],
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
                         labelText: L.t('calculators_ek.mevcut_aylik_kira'),
@@ -127,11 +129,11 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
                         border: const OutlineInputBorder()),
                     onChanged: (_) => setState(() {}),
                   ),
-                  if ((parseNum(_kira.text) ?? 0) > 0) ...[
+                  if ((tutarOku(_kira.text) ?? 0) > 0) ...[
                     const SizedBox(height: 10),
                     Text(
                       L.t('piyasa.yeni_kira', {
-                        'tutar': tl(parseNum(_kira.text)! * (1 + _tufe!.oran / 100)),
+                        'tutar': tl(tutarOku(_kira.text)! * (1 + _tufe!.oran / 100)),
                       }),
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                     ),

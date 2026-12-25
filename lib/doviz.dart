@@ -8,10 +8,11 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'l10n.dart';
+import 'models.dart';
 
 /// Yabancı alıcı modu: fiyatın döviz karşılığı ve yatırımla vatandaşlık uygunluğu.
-/// Anlık kurlar Truncgil Finans'tan (yedek: Yahoo Finance) doğrudan TL olarak alınır; ikisine de
-/// ulaşılamazsa TCMB günlük kurları kullanılır. Hepsi anahtarsızdır, son kurlar telefonda saklanır.
+/// Anlık kurlar Truncgil Finans'tan doğrudan TL olarak alınır; ulaşılamazsa TCMB günlük kurları
+/// kullanılır. Hepsi anahtarsızdır, son kurlar telefonda saklanır.
 class Doviz {
   static const kurAdresi = 'https://www.tcmb.gov.tr/kurlar/today.xml';
 
@@ -20,10 +21,6 @@ class Doviz {
     'https://finans.truncgil.com/v4/today.json',
     'https://finans.truncgil.com/today.json',
   ];
-
-  /// Truncgil'e ulaşılamazsa anlık yedek: Yahoo Finance (USDTRY=X gibi).
-  static String yahooAdresi(String kod) =>
-      'https://query1.finance.yahoo.com/v8/finance/chart/${kod}TRY=X?interval=1m&range=1d';
 
   /// TCMB'ye de ulaşılamazsa günlük yedek kaynak (anahtarsız).
   static const yedekAdres = 'https://open.er-api.com/v6/latest/USD';
@@ -130,8 +127,8 @@ class Doviz {
     }
   }
 
-  /// Anlık kurları çeker: önce Truncgil, olmazsa Yahoo. Ana karttaki kayan panel her tur başında
-  /// bunu çağırır. Uygulama arka plandaysa istek atılmaz; hiçbiri olmazsa son kurlar kalır.
+  /// Anlık kurları Truncgil'den çeker; olmuyorsa TCMB günlük kuruna geçer. Ana karttaki kayan panel
+  /// her tur başında bunu çağırır. Uygulama arka plandaysa istek atılmaz; hiçbiri olmazsa son kurlar kalır.
   static Future<void> yenile() async {
     // Testlerde ağa çıkılmaz (bekleyen zamanlayıcı bırakmasın).
     if (kIsWeb || _cekiliyor || Platform.environment.containsKey('FLUTTER_TEST')) return;
@@ -148,14 +145,6 @@ class Doviz {
           break;
         }
       }
-      if (m['USD'] == null) {
-        final sonuc = await Future.wait([
-          for (final b in birimler.where((b) => b != 'TRY'))
-            _getir(yahooAdresi(b)).then((t) => MapEntry(b, t == null ? null : yahooCoz(t))),
-        ]);
-        m = {for (final e in sonuc) if (e.value != null) e.key: e.value!};
-        if (m['USD'] != null) kaynakSitesi = 'https://finance.yahoo.com/quote/USDTRY=X/';
-      }
       if (m['USD'] != null) {
         if (anlikZaman != null) oncekiKurlar = Map.of(kurlar);
         for (final e in m.entries) {
@@ -170,15 +159,23 @@ class Doviz {
         try {
           await (await _dosya('kurlar.json'))?.writeAsString(jsonEncode({'tarih': kurTarihi, 'kurlar': kurlar}));
         } catch (_) {}
-      } else if (kurlar['USD'] == null &&
-          (_sonGunlukDeneme == null ||
-              DateTime.now().difference(_sonGunlukDeneme!) > const Duration(minutes: 1))) {
-        await _indir(); // Anlık kaynaklar yoksa en azından günlük kur görünsün.
+      } else if (gunlukGerek(DateTime.now(),
+          kurVar: kurlar['USD'] != null, sonAnlik: anlikZaman, sonDeneme: _sonGunlukDeneme)) {
+        await _indir();
       }
     } finally {
       _cekiliyor = false;
       surum.value++;
     }
+  }
+
+  /// Anlık kaynak cevap vermediğinde günlük kur çekilsin mi: hiç kur yoksa dakikada bir, son anlık
+  /// kur bir saatten eskiyse (ya da bu açılışta hiç alınamadıysa) saatte bir denenir.
+  @visibleForTesting
+  static bool gunlukGerek(DateTime simdi, {required bool kurVar, DateTime? sonAnlik, DateTime? sonDeneme}) {
+    if (!kurVar) return sonDeneme == null || simdi.difference(sonDeneme) > const Duration(minutes: 1);
+    bool eski(DateTime? t) => t == null || simdi.difference(t) > const Duration(hours: 1);
+    return eski(sonAnlik) && eski(sonDeneme);
   }
 
   /// "1.234,56", "32,1234", "%0,12" ya da sayı biçimindeki değeri okur.
@@ -219,19 +216,6 @@ class Doviz {
       return m;
     } catch (_) {
       return {};
-    }
-  }
-
-  /// Yahoo Finance chart JSON'undan son fiyatı okur.
-  @visibleForTesting
-  static double? yahooCoz(String metin) {
-    try {
-      final j = jsonDecode(metin) as Map<String, dynamic>;
-      final meta = (((j['chart'] as Map)['result'] as List).first as Map)['meta'] as Map;
-      final v = _sayi(meta['regularMarketPrice']);
-      return v != null && v > 0 ? v : null;
-    } catch (_) {
-      return null;
     }
   }
 
@@ -316,9 +300,10 @@ class Doviz {
     });
   }
 
-  /// Satılık ve değeri en az 400.000 USD ise true (yalnızca yabancı modda gösterilir).
-  static bool vatandasligaUygun(double tl, String islem) {
+  /// Satılık bir yapının ilan fiyatı 400.000 USD eşiğini karşılıyorsa true (yalnızca yabancı modda
+  /// gösterilir). Arsa ve tarla sayılmaz; vatandaşlığın diğer şartlarını uygulama bilemez.
+  static bool vatandaslikEsiginde(Mulk m) {
     final usd = kurlar['USD'];
-    return islem != 'kiralik' && usd != null && tl / usd >= vatandaslikEsigiUsd;
+    return m.islem != 'kiralik' && m.yapili && usd != null && m.fiyat / usd >= vatandaslikEsigiUsd;
   }
 }

@@ -86,24 +86,6 @@ bool yedekHatirlatmaGerekli(DateTime? son, DateTime simdi, int kayitSayisi) {
   return simdi.difference(son).inDays >= yedekHatirlatmaGun;
 }
 
-/// Ücretsiz planda geri yükleme sonrası sınır aşılıyorsa kullanıcıya gösterilecek mesaj; yoksa null.
-/// Yalnızca kapanmamış (satılmamış/kiralanmamış) mülkler sayılır, uygulamadaki kuralla aynı.
-String? yedekSinirMesaji({
-  required bool pro,
-  required int mevcutAktifMulk,
-  required int mevcutMusteri,
-  required int yedekAktifMulk,
-  required int yedekMusteri,
-  required int mulkSiniri,
-  required int musteriSiniri,
-}) {
-  if (pro) return null;
-  final m = mevcutAktifMulk + yedekAktifMulk;
-  final c = mevcutMusteri + yedekMusteri;
-  if (m <= mulkSiniri && c <= musteriSiniri) return null;
-  return L.t('yedek.geri_yukleme_siniri', {'m': m, 'c': c, 'ms': mulkSiniri, 'cs': musteriSiniri});
-}
-
 /// 1536 -> "1,5 KB" gibi okunur boyut.
 String yedekBoyutMetni(int bayt) {
   if (bayt < 1024) return '$bayt B';

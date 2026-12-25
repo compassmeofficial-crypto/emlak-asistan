@@ -143,7 +143,7 @@ class PdfService {
           if (mulk.fiyat > 0 && Doviz.yabanciMod) ...[
             pw.Text(Doviz.karsilik(mulk.fiyat) ?? '',
                 style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey800)),
-            if (Doviz.vatandasligaUygun(mulk.fiyat, mulk.islem))
+            if (Doviz.vatandaslikEsiginde(mulk))
               pw.Container(
                 margin: const pw.EdgeInsets.only(top: 6),
                 padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 3),

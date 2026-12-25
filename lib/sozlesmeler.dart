@@ -15,6 +15,7 @@ import 'screens/dil_menusu.dart' show pdfDiliSor;
 import 'services/pdf_service.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'tutar.dart';
 
 /// Kira sözleşmesi, kapora / satış ön protokolü ve teslim tutanağı.
 enum SozlesmeTuru { kira, kapora, teslim }
@@ -80,7 +81,7 @@ class _SozlesmeEkraniState extends State<SozlesmeEkrani> {
       text: widget.mulk.fiyat > 0 &&
               ((widget.tur == SozlesmeTuru.kira && widget.mulk.islem == 'kiralik') ||
                   (widget.tur == SozlesmeTuru.kapora && widget.mulk.islem != 'kiralik'))
-          ? widget.mulk.fiyat.toStringAsFixed(0)
+          ? tutarYaz(widget.mulk.fiyat)
           : '');
   final _tutar2 = TextEditingController();
   final _sureAy = TextEditingController(text: '12');
@@ -158,7 +159,7 @@ class _SozlesmeEkraniState extends State<SozlesmeEkrani> {
   /// PDF'teki şartlar satırları (etiket anahtarı, değer).
   List<(String, String)> _sartlar() {
     String para(TextEditingController c) {
-      final v = parseNum(c.text);
+      final v = tutarOku(c.text);
       return v == null || v <= 0 ? '' : PdfService.tl(v);
     }
 
@@ -356,14 +357,14 @@ class _SozlesmeEkraniState extends State<SozlesmeEkrani> {
             ..._tarafAlanlari(s, _bEtiket, _b),
             SectionTitle(L.t('soz.sartlar')),
             if (_t == SozlesmeTuru.kira) ...[
-              textField(_tutar1, L.t('soz.aylik_kira'), number: true, suffix: '₺'),
-              textField(_tutar2, L.t('soz.depozito'), number: true, suffix: '₺'),
+              textField(_tutar1, L.t('soz.aylik_kira'), para: true, suffix: '₺'),
+              textField(_tutar2, L.t('soz.depozito'), para: true, suffix: '₺'),
               textField(_sureAy, L.t('soz.sure_ay'), keyboard: TextInputType.number),
               textField(_odemeGunu, L.t('soz.odeme_gunu'), keyboard: TextInputType.number),
             ],
             if (_t == SozlesmeTuru.kapora) ...[
-              textField(_tutar1, L.t('soz.satis_bedeli'), number: true, suffix: '₺'),
-              textField(_tutar2, L.t('soz.kapora_tutari'), number: true, suffix: '₺'),
+              textField(_tutar1, L.t('soz.satis_bedeli'), para: true, suffix: '₺'),
+              textField(_tutar2, L.t('soz.kapora_tutari'), para: true, suffix: '₺'),
             ],
             ListTile(
               contentPadding: EdgeInsets.zero,

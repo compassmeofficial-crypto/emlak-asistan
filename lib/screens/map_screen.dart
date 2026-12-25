@@ -17,6 +17,7 @@ import 'devlet_karti.dart';
 import '../emsal_bank.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../tutar.dart';
 
 /// Haritadan nokta seç, çevresindeki kendi emsal ve portföy verini gör.
 class MapScreen extends StatefulWidget {
@@ -55,7 +56,7 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   double get _alan =>
-      double.tryParse(_m2.text.trim().replaceAll(',', '.')) ?? 0;
+      tutarOku(_m2.text) ?? 0;
 
   LatLng _baslangic(AppState s) {
     for (final m in s.mulkler) {
@@ -277,6 +278,7 @@ class _MapScreenState extends State<MapScreen> {
                     width: 110,
                     child: TextField(
                       controller: _m2,
+                      inputFormatters: const [TutarBicimi()],
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
