@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "Taranıyor…",
  "tel.g_tamam": "Eşleşme tamamlandı",
  "tel.g_merhaba": "Merhaba, {ad}! 👋",
+ "tel.yenile_baslik": "Karekodu yeniden taratın",
+ "tel.sifreli_yenile": "Bilgisayar bağlantısı artık şifreli. Bilgisayardaki Compass Pro'yu güncelleyin, sonra karekodu yeniden taratın. Kayıtlarınız silinmez.",
  "tel.silme_baslik": "Telefondaki kayıtlar da silinsin mi?",
  "tel.silme_metin": "Bilgisayarda kayıtlar silinmiş: {c} müşteri, {m} mülk, {r} randevu. Bu, bilgisayar bir ofise katılınca da olur.\n\nTelefonunda henüz hiçbir şey silinmedi. \"Telefonda kalsın\" dersen kayıtların durur ve bilgisayarla eşleşme kalkar.",
  "tel.silme_kalsin": "Telefonda kalsın",

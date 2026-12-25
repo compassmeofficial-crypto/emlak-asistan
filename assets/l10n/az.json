@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "Axtarılır…",
  "tel.g_tamam": "Qoşulma tamamlandı",
  "tel.g_merhaba": "Salam, {ad}! 👋",
+ "tel.yenile_baslik": "QR kodu yenidən skan edin",
+ "tel.sifreli_yenile": "Kompüter bağlantısı artıq şifrələnir. Kompüterdəki Compass Pro-nu yeniləyin, sonra QR kodu yenidən skan edin. Qeydləriniz silinməyəcək.",
  "tel.silme_baslik": "Telefondakı qeydlər də silinsin?",
  "tel.silme_metin": "Kompüterdə qeydlər silinib: {c} müştəri, {m} əmlak, {r} görüş. Kompüter ofisə qoşulanda da belə olur.\n\nTelefonunda hələ heç nə silinməyib. \"Telefonda qalsın\" seçsən, qeydlərin qalır və kompüterlə əlaqə ləğv olunur.",
  "tel.silme_kalsin": "Telefonda qalsın",

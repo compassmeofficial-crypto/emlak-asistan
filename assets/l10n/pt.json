@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "Procurando…",
  "tel.g_tamam": "Pareamento concluído",
  "tel.g_merhaba": "Olá, {ad}! 👋",
+ "tel.yenile_baslik": "Escaneie o QR code novamente",
+ "tel.sifreli_yenile": "A conexão com o computador agora é criptografada. Atualize o Compass Pro no computador e escaneie o QR code novamente. Seus registros não serão apagados.",
  "tel.silme_baslik": "Apagar também os registros do telefone?",
  "tel.silme_metin": "Registros foram apagados no computador: {c} clientes, {m} imóveis, {r} compromissos. Isso também acontece quando o computador entra em um escritório.\n\nNada foi apagado no seu telefone ainda. Se escolher \"Manter no telefone\", seus registros ficam e o pareamento com o computador é removido.",
  "tel.silme_kalsin": "Manter no telefone",

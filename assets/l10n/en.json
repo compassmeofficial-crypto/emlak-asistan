@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "Scanning…",
  "tel.g_tamam": "Pairing complete",
  "tel.g_merhaba": "Hello, {ad}! 👋",
+ "tel.yenile_baslik": "Scan the QR code again",
+ "tel.sifreli_yenile": "The computer connection is now encrypted. Update Compass Pro on your computer, then scan the QR code again. Your records will not be deleted.",
  "tel.silme_baslik": "Delete the records on your phone too?",
  "tel.silme_metin": "Records were deleted on the computer: {c} clients, {m} properties, {r} appointments. This also happens when the computer joins an office.\n\nNothing has been deleted on your phone yet. If you choose \"Keep on phone\", your records stay and the pairing with the computer is removed.",
  "tel.silme_kalsin": "Keep on phone",

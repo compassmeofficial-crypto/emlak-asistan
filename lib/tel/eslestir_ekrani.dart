@@ -22,7 +22,7 @@ class EslestirEkrani extends StatefulWidget {
 }
 
 class _EslestirEkraniState extends State<EslestirEkrani> {
-  String? _sonuc; // null | yetkisiz | ulasilamadi | gecersiz | yetki_yok | reddedildi
+  String? _sonuc; // null | sifresiz | yetkisiz | ulasilamadi | gecersiz | yetki_yok | reddedildi
   bool _bekliyor = false;
 
   /// Karekod okununca bilgisayardan gelen bilgiler; kullanıcı onaylayana kadar gösterilir.
@@ -168,12 +168,15 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
             FilledButton(onPressed: () => setState(() => _sonuc = 'tamam'), child: Text(L.t('tel.tamam'))),
           ] else if (_sonuc == 'ulasilamadi' ||
               _sonuc == 'gecersiz' ||
+              _sonuc == 'sifresiz' ||
+              (t.yenilenmeli && _sonuc == null) ||
               _sonuc == 'yetki_yok' ||
               _sonuc == 'reddedildi') ...[
             uyari(
-              Icons.wifi_off_rounded,
-              L.t('tel.olmadi'),
+              t.yenilenmeli && _sonuc == null ? Icons.lock_outline_rounded : Icons.wifi_off_rounded,
+              t.yenilenmeli && _sonuc == null ? L.t('tel.yenile_baslik') : L.t('tel.olmadi'),
               L.t(switch (_sonuc) {
+                null || 'sifresiz' => 'tel.sifreli_yenile',
                 'gecersiz' => 'tel.gecersiz',
                 'yetki_yok' => 'tel.yetki_gir',
                 'reddedildi' => 'tel.pc_reddetti',

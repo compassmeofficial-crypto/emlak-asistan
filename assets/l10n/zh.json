@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "正在扫描…",
  "tel.g_tamam": "配对完成",
  "tel.g_merhaba": "你好，{ad}！👋",
+ "tel.yenile_baslik": "请重新扫描二维码",
+ "tel.sifreli_yenile": "与电脑的连接现已加密。请先更新电脑上的 Compass Pro，然后重新扫描二维码。您的记录不会被删除。",
  "tel.silme_baslik": "手机上的记录也要删除吗？",
  "tel.silme_metin": "电脑上删除了记录：{c} 位客户、{m} 套房源、{r} 个预约。电脑加入办公室时也会出现这种情况。\n\n你的手机上还没有删除任何内容。选择“保留在手机上”，记录会保留，并解除与电脑的配对。",
  "tel.silme_kalsin": "保留在手机上",

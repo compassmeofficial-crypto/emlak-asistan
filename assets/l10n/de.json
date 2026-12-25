@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "Suche läuft…",
  "tel.g_tamam": "Kopplung abgeschlossen",
  "tel.g_merhaba": "Hallo, {ad}! 👋",
+ "tel.yenile_baslik": "QR-Code erneut scannen",
+ "tel.sifreli_yenile": "Die Verbindung zum Computer ist jetzt verschlüsselt. Aktualisieren Sie Compass Pro auf dem Computer und scannen Sie dann den QR-Code erneut. Ihre Daten werden nicht gelöscht.",
  "tel.silme_baslik": "Auch die Einträge auf dem Telefon löschen?",
  "tel.silme_metin": "Auf dem Computer wurden Einträge gelöscht: {c} Kunden, {m} Objekte, {r} Termine. Das passiert auch, wenn der Computer einem Büro beitritt.\n\nAuf deinem Telefon wurde noch nichts gelöscht. Mit „Auf dem Telefon behalten“ bleiben deine Einträge und die Kopplung mit dem Computer wird entfernt.",
  "tel.silme_kalsin": "Auf dem Telefon behalten",

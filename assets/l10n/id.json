@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "Memindai…",
  "tel.g_tamam": "Penyandingan selesai",
  "tel.g_merhaba": "Halo, {ad}! 👋",
+ "tel.yenile_baslik": "Pindai ulang kode QR",
+ "tel.sifreli_yenile": "Koneksi ke komputer kini terenkripsi. Perbarui Compass Pro di komputer, lalu pindai ulang kode QR. Data Anda tidak akan dihapus.",
  "tel.silme_baslik": "Hapus juga data di ponsel?",
  "tel.silme_metin": "Ada data yang dihapus di komputer: {c} klien, {m} properti, {r} janji temu. Ini juga terjadi saat komputer bergabung dengan kantor.\n\nBelum ada yang dihapus di ponselmu. Jika memilih \"Simpan di ponsel\", datamu tetap ada dan sambungan dengan komputer dihapus.",
  "tel.silme_kalsin": "Simpan di ponsel",

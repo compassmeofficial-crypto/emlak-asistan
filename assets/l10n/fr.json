@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "Recherche…",
  "tel.g_tamam": "Association terminée",
  "tel.g_merhaba": "Bonjour, {ad} ! 👋",
+ "tel.yenile_baslik": "Scannez à nouveau le QR code",
+ "tel.sifreli_yenile": "La connexion à l'ordinateur est désormais chiffrée. Mettez à jour Compass Pro sur l'ordinateur, puis scannez à nouveau le QR code. Vos données ne seront pas supprimées.",
  "tel.silme_baslik": "Supprimer aussi les données du téléphone ?",
  "tel.silme_metin": "Des données ont été supprimées sur l'ordinateur : {c} clients, {m} biens, {r} rendez-vous. Cela arrive aussi quand l'ordinateur rejoint un bureau.\n\nRien n'a encore été supprimé sur ton téléphone. Si tu choisis « Garder sur le téléphone », tes données restent et l'association avec l'ordinateur est supprimée.",
  "tel.silme_kalsin": "Garder sur le téléphone",

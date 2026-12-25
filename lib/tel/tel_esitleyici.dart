@@ -15,12 +15,13 @@ class TelSabit {
   static const cevapMesaji = 'COMPASS_TEL';
   static const sema = 'compasspro';
 
-  /// Karekod içeriği: compasspro://eslestir?k=<anahtar>&c=<bilgisayar adı>&a=<ip,ip>&p=<port>
-  static String karekod({required String anahtar, required String ad, required List<String> adresler}) =>
+  /// Karekod içeriği: compasspro://eslestir?k2=<anahtar>&f=<sertifika izi>&c=<bilgisayar adı>&a=<ip,ip>&p=<port>
+  /// Anahtar bilerek "k2" adıyla gider: şifresiz konuşan eski telefon sürümü onu okuyup ağa açık yazamaz.
+  static String karekod({required String anahtar, required String iz, required String ad, required List<String> adresler, int? port}) =>
       Uri(
         scheme: sema,
         host: 'eslestir',
-        queryParameters: {'k': anahtar, 'c': ad, 'a': adresler.join(','), 'p': '$port'},
+        queryParameters: {'k2': anahtar, 'f': iz, 'c': ad, 'a': adresler.join(','), 'p': '${port ?? TelSabit.port}'},
       ).toString();
 
   /// Anahtarın kısa özeti (ağda yayınlanır; anahtarın kendisi yayınlanmaz).

@@ -10,6 +10,7 @@ import '../app_state.dart';
 import '../foto.dart';
 import '../gunluk.dart';
 import 'tel_esitleyici.dart';
+import 'tel_sertifika.dart';
 
 /// Telefon tarafı: bilgisayardaki karekodu taratınca o bilgisayarla eşleşir, sonra aynı
 /// Wi-Fi'deyken birebir tam eşitler. Eşleşmemişse hiçbir şey çalışmaz.
@@ -42,6 +43,10 @@ class TelIstemci extends ChangeNotifier {
 
   Map<String, String> get _ayar => _s?.ayar ?? const {};
   bool get eslesti => (_ayar['tel_pc_anahtar'] ?? '').isNotEmpty;
+  String get _iz => _ayar['tel_pc_iz'] ?? '';
+
+  /// Şifresiz bağlantı döneminden kalma eşleşme: karekod yeniden taratılana kadar hiçbir şey gönderilmez.
+  bool get yenilenmeli => eslesti && _iz.isEmpty;
   String get pcAd => _ayar['tel_pc_ad'] ?? '';
   DateTime? get sonEsitleme => DateTime.tryParse(_ayar['tel_son'] ?? '');
 
@@ -86,12 +91,13 @@ class TelIstemci extends ChangeNotifier {
     String yol, {
     Object? json,
     Map<String, String>? basliklar,
+    String? iz,
     Duration sure = const Duration(seconds: 20),
   }) async {
-    final c = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    final c = TelSertifika.istemci(iz ?? _iz)..connectionTimeout = const Duration(seconds: 3);
     final sw = Stopwatch()..start();
     try {
-      final r = await c.openUrl(yontem, Uri.parse('http://$adres$yol')).timeout(sure);
+      final r = await c.openUrl(yontem, Uri.parse('https://$adres$yol')).timeout(sure);
       (basliklar ?? _basliklar).forEach(r.headers.set);
       if (json != null) r.add(utf8.encode(jsonEncode(json)));
       final y = await r.close().timeout(const Duration(minutes: 3));
@@ -101,10 +107,10 @@ class TelIstemci extends ChangeNotifier {
         final x = jsonDecode(metin);
         if (x is Map) j = Map<String, dynamic>.from(x);
       } catch (_) {}
-      Gunluk.ag(yontem, 'http://$adres$yol', sw, durum: y.statusCode);
+      Gunluk.ag(yontem, 'https://$adres$yol', sw, durum: y.statusCode);
       return (y.statusCode, j);
     } catch (e) {
-      Gunluk.ag(yontem, 'http://$adres$yol', sw, hata: e);
+      Gunluk.ag(yontem, 'https://$adres$yol', sw, hata: e);
       return (0, <String, dynamic>{});
     } finally {
       c.close(force: true);
@@ -112,10 +118,10 @@ class TelIstemci extends ChangeNotifier {
   }
 
   /// Ağda karekoddaki bilgisayarı arar (adres değişmiş olabilir).
-  Future<String?> _bul(String anahtar, List<String> adayAdresler) async {
+  Future<String?> _bul(String anahtar, String iz, List<String> adayAdresler) async {
     for (final a in adayAdresler) {
       if (a.isEmpty) continue;
-      final r = await _istek(a, 'GET', '/tel/durum', basliklar: const {}, sure: const Duration(seconds: 2));
+      final r = await _istek(a, 'GET', '/tel/durum', basliklar: const {}, iz: iz, sure: const Duration(seconds: 2));
       if (r.$1 == 200 && r.$2['ozet'] == TelSabit.anahtarOzeti(anahtar)) return a;
     }
     RawDatagramSocket? s;
@@ -146,7 +152,7 @@ class TelIstemci extends ChangeNotifier {
   }
 
   /// Süren eşleşme: 1. adımda bilgisayardan gelen bilgiler, 2. adım onayı için saklanır.
-  ({String adres, String anahtar, List<String> adresler, String talep, String karekodAd})? _bekleyen;
+  ({String adres, String anahtar, String iz, List<String> adresler, String talep, String karekodAd})? _bekleyen;
 
   /// Telefonun marka, model ve Android sürümü (bilgisayarda gösterilir).
   static Future<String> telefonAdi() async {
@@ -165,21 +171,23 @@ class TelIstemci extends ChangeNotifier {
   }
 
   /// 1. adım: karekoddaki bilgisayara bağlanır ve kendini tanıtır. Bilgisayarda onay penceresi
-  /// açılır. Dönen: (hata, bilgisayar bilgileri). Hata: 'gecersiz' | 'ulasilamadi' | 'yetkisiz' | 'yetki_yok'.
+  /// açılır. Dönen: (hata, bilgisayar bilgileri). Hata: 'gecersiz' | 'sifresiz' | 'ulasilamadi' | 'yetkisiz' | 'yetki_yok'.
   Future<(String?, Map<String, String>?)> tanis(String karekod) async {
     final s = _s;
     if (s == null) return ('ulasilamadi', null);
     final u = Uri.tryParse(karekod.trim());
     if (u == null || u.scheme != TelSabit.sema || u.host != 'eslestir') return ('gecersiz', null);
-    final anahtar = u.queryParameters['k'] ?? '';
-    if (anahtar.length < 16) return ('gecersiz', null);
+    // Bilgisayardaki program eski: bağlantısı şifresiz, bağlanılmaz.
+    if (u.queryParameters.containsKey('k')) return ('sifresiz', null);
+    final anahtar = u.queryParameters['k2'] ?? '', iz = u.queryParameters['f'] ?? '';
+    if (anahtar.length < 16 || iz.length < 22) return ('gecersiz', null);
     if (s.yetkiNo.trim().isEmpty) return ('yetki_yok', null);
     final port = u.queryParameters['p'] ?? '${TelSabit.port}';
     final adresler = [
       for (final a in (u.queryParameters['a'] ?? '').split(','))
         if (a.isNotEmpty) '$a:$port',
     ];
-    final adres = await _bul(anahtar, adresler);
+    final adres = await _bul(anahtar, iz, adresler);
     if (adres == null) return ('ulasilamadi', null);
     if ((s.ayar['tel_cihaz'] ?? '').isEmpty) await s.setAyar('tel_cihaz', TelEsitleyici.yeniUuid());
     final r = await _istek(
@@ -188,6 +196,7 @@ class TelIstemci extends ChangeNotifier {
       '/tel/tanis',
       json: {'kisi': s.adSoyad, 'ofis': s.ofis, 'tel': s.telefon, 'telefon': await telefonAdi()},
       basliklar: {..._basliklar, 'x-tel-anahtar': anahtar},
+      iz: iz,
     );
     if (r.$1 == 403) {
       farkliAlanlar = [for (final a in r.$2['alanlar'] as List? ?? const []) '$a'];
@@ -199,6 +208,7 @@ class TelIstemci extends ChangeNotifier {
     _bekleyen = (
       adres: adres,
       anahtar: anahtar,
+      iz: iz,
       adresler: adresler,
       talep: r.$2['talep'] as String,
       karekodAd: u.queryParameters['c'] ?? '',
@@ -226,12 +236,14 @@ class TelIstemci extends ChangeNotifier {
       '/tel/esle',
       json: {'talep': b.talep},
       basliklar: {..._basliklar, 'x-tel-anahtar': b.anahtar},
+      iz: b.iz,
     );
     _bekleyen = null;
     if (r.$1 == 409) return 'reddedildi';
     if (r.$1 != 200) return 'ulasilamadi';
     // Başka bir bilgisayardan bu bilgisayara geçiliyorsa eski anlaşma özetleri unutulur.
     if ((s.ayar['tel_pc_anahtar'] ?? '') != b.anahtar) await _e!.unut(_cihaz);
+    await s.setAyar('tel_pc_iz', b.iz);
     await s.setAyar('tel_pc_anahtar', b.anahtar);
     await s.setAyar('tel_pc_ad', (r.$2['ad'] as String?) ?? b.karekodAd);
     await s.setAyar('tel_pc_adres', b.adres);
@@ -248,7 +260,7 @@ class TelIstemci extends ChangeNotifier {
     final b = _bekleyen;
     _bekleyen = null;
     if (b == null) return;
-    await _istek(b.adres, 'POST', '/tel/iptal', json: {'talep': b.talep}, basliklar: {..._basliklar, 'x-tel-anahtar': b.anahtar});
+    await _istek(b.adres, 'POST', '/tel/iptal', json: {'talep': b.talep}, basliklar: {..._basliklar, 'x-tel-anahtar': b.anahtar}, iz: b.iz);
   }
 
   /// Son 24 saatte bilgisayardan gelip sorulmadan uygulanan silmelerin zamanları.
@@ -279,7 +291,7 @@ class TelIstemci extends ChangeNotifier {
     silmeOnayi = null;
     _onaylananSilme = 0;
     await _e?.unut(_cihaz);
-    for (final k in ['tel_pc_anahtar', 'tel_pc_ad', 'tel_pc_adres', 'tel_pc_adresler', 'tel_son', 'tel_silinen']) {
+    for (final k in ['tel_pc_anahtar', 'tel_pc_iz', 'tel_pc_ad', 'tel_pc_adres', 'tel_pc_adresler', 'tel_son', 'tel_silinen']) {
       await s.setAyar(k, '');
     }
     durum = 'yok';
@@ -289,7 +301,7 @@ class TelIstemci extends ChangeNotifier {
 
   /// Bir eşitleme turu. Bilgisayara ulaşılamazsa sessizce bekler.
   Future<void> esitle() async {
-    if (!eslesti || _s == null || _e == null || silmeOnayi != null) return;
+    if (!eslesti || yenilenmeli || _s == null || _e == null || silmeOnayi != null) return;
     if (_calisiyor) {
       _tekrar = true;
       return _bitis?.future;
@@ -321,7 +333,7 @@ class TelIstemci extends ChangeNotifier {
             ? (0, <String, dynamic>{})
             : await _istek(adres, 'GET', '/tel/durum', basliklar: const {}, sure: const Duration(seconds: 2));
     if (r.$1 != 200 || r.$2['ozet'] != TelSabit.anahtarOzeti(_ayar['tel_pc_anahtar'] ?? '')) {
-      final yeni = await _bul(_ayar['tel_pc_anahtar'] ?? '', (_ayar['tel_pc_adresler'] ?? '').split(','));
+      final yeni = await _bul(_ayar['tel_pc_anahtar'] ?? '', _iz, (_ayar['tel_pc_adresler'] ?? '').split(','));
       if (yeni == null) {
         durum = 'cevrimdisi';
         notifyListeners();
@@ -431,9 +443,9 @@ class TelIstemci extends ChangeNotifier {
   }
 
   Future<void> _yukle(String adres, String ad, File f) async {
-    final c = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    final c = TelSertifika.istemci(_iz)..connectionTimeout = const Duration(seconds: 3);
     try {
-      final r = await c.openUrl('PUT', Uri.parse('http://$adres/tel/medya/${Uri.encodeComponent(ad)}'));
+      final r = await c.openUrl('PUT', Uri.parse('https://$adres/tel/medya/${Uri.encodeComponent(ad)}'));
       _basliklar.forEach(r.headers.set);
       r.headers.contentType = ContentType.binary;
       r.contentLength = await f.length();
@@ -448,10 +460,10 @@ class TelIstemci extends ChangeNotifier {
   }
 
   Future<void> _indir(String adres, String ad, File f) async {
-    final c = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    final c = TelSertifika.istemci(_iz)..connectionTimeout = const Duration(seconds: 3);
     final gecici = File('${f.path}.indiriliyor');
     try {
-      final r = await c.openUrl('GET', Uri.parse('http://$adres/tel/medya/${Uri.encodeComponent(ad)}'));
+      final r = await c.openUrl('GET', Uri.parse('https://$adres/tel/medya/${Uri.encodeComponent(ad)}'));
       _basliklar.forEach(r.headers.set);
       final y = await r.close();
       if (y.statusCode != 200) {

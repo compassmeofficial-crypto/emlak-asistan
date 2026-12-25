@@ -8,9 +8,11 @@ import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/main.dart';
 import 'package:emlak_asistan/models.dart';
 import 'package:emlak_asistan/services/billing.dart';
+import 'package:emlak_asistan/tel/eslestir_ekrani.dart';
 import 'package:emlak_asistan/tel/silme_onayi.dart';
 import 'package:emlak_asistan/tel/tel_esitleyici.dart';
 import 'package:emlak_asistan/tel/tel_istemci.dart';
+import 'package:emlak_asistan/tel/tel_sertifika.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +28,7 @@ void main() {
   late AppState tel, pc;
   late TelEsitleyici pcE;
   late HttpServer sunucu;
+  late TelSertifika kimlik;
   final t = TelIstemci.ornek;
 
   Future<AppState> ac(String ad) async {
@@ -47,7 +50,8 @@ void main() {
     pcE = TelEsitleyici(pc.db);
     await pcE.kur();
     // Bilgisayardaki eşitleme sunucusunun yaptığı iş (tel_sunucu.dart _esitle).
-    sunucu = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    kimlik = TelSertifika.uret();
+    sunucu = await HttpServer.bindSecure(InternetAddress.loopbackIPv4, 0, kimlik.sunucu());
     sunucu.listen((r) async {
       final govde = await utf8.decodeStream(r);
       final j = govde.isEmpty ? <String, dynamic>{} : jsonDecode(govde) as Map<String, dynamic>;
@@ -71,6 +75,7 @@ void main() {
     await tel.saveRandevu(Randevu(baslangic: DateTime(2027)));
     await tel.setAyar('tel_pc_adres', '127.0.0.1:${sunucu.port}');
     await t.baslat(tel);
+    await tel.setAyar('tel_pc_iz', kimlik.iz);
     await tel.setAyar('tel_pc_anahtar', anahtar);
     await t.esitle();
     await pc.load();
@@ -83,6 +88,33 @@ void main() {
     await tel.db.db.close();
     await pc.db.db.close();
     await kok.delete(recursive: true);
+  });
+
+  test('şifresiz dönemden kalan eşleşme hiçbir şey göndermez, karekodu yeniden ister', () async {
+    var istek = 0;
+    final eski = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    eski.listen((s) { istek++; s.destroy(); });
+    await tel.setAyar('tel_pc_iz', '');
+    await tel.setAyar('tel_pc_adres', '127.0.0.1:${eski.port}');
+    expect(t.yenilenmeli, isTrue);
+    await t.esitle();
+    expect(istek, 0);
+    // Eski programın karekodu: bilgisayara hiç bağlanılmaz.
+    final (hata, _) = await t.tanis('compasspro://eslestir?k=$anahtar&c=pc&a=127.0.0.1&p=${eski.port}');
+    expect(hata, 'sifresiz');
+    expect(istek, 0);
+    await eski.close();
+  });
+
+  testWidgets('yenileme kartı görünür, eşleşme ekranı taşmaz', (w) async {
+    await w.runAsync(() => tel.setAyar('tel_pc_iz', ''));
+    await w.pumpWidget(MultiProvider(
+      providers: [ChangeNotifierProvider<AppState>.value(value: tel), ChangeNotifierProvider<TelIstemci>.value(value: t)],
+      child: const MaterialApp(home: EslestirEkrani()),
+    ));
+    await w.pump();
+    expect(find.text(L.t('tel.sifreli_yenile')), findsOneWidget);
+    expect(find.text(L.t('tel.tekrar_tarat')), findsOneWidget);
   });
 
   (int, int, int, int) sayi(AppState s) => (s.musteriler.length, s.mulkler.length, s.talepler.length, s.randevular.length);
@@ -120,6 +152,7 @@ void main() {
     expect(t.silmeOnayi, isNull);
 
     await tel.setAyar('tel_pc_adres', '127.0.0.1:${sunucu.port}');
+    await tel.setAyar('tel_pc_iz', kimlik.iz);
     await tel.setAyar('tel_pc_anahtar', anahtar);
     await t.esitle();
     await tel.load();
@@ -263,6 +296,7 @@ void main() {
     expect(await hepsi(), once);
     // Yeniden eşleşince bağlı kayıtlar bilgisayara da geri döner.
     await tel.setAyar('tel_pc_adres', '127.0.0.1:${sunucu.port}');
+    await tel.setAyar('tel_pc_iz', kimlik.iz);
     await tel.setAyar('tel_pc_anahtar', anahtar);
     await t.esitle();
     expect(await hepsi(), once);

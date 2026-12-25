@@ -1309,6 +1309,8 @@
  "tel.g_taraniyor": "Zoeken…",
  "tel.g_tamam": "Koppeling voltooid",
  "tel.g_merhaba": "Hallo, {ad}! 👋",
+ "tel.yenile_baslik": "Scan de QR-code opnieuw",
+ "tel.sifreli_yenile": "De verbinding met de computer is nu versleuteld. Werk Compass Pro op de computer bij en scan de QR-code opnieuw. Uw gegevens worden niet verwijderd.",
  "tel.silme_baslik": "Ook de gegevens op je telefoon verwijderen?",
  "tel.silme_metin": "Op de computer zijn gegevens verwijderd: {c} klanten, {m} objecten, {r} afspraken. Dit gebeurt ook als de computer zich bij een kantoor aansluit.\n\nOp je telefoon is nog niets verwijderd. Kies je \"Op telefoon houden\", dan blijven je gegevens staan en wordt de koppeling met de computer verwijderd.",
  "tel.silme_kalsin": "Op telefoon houden",
