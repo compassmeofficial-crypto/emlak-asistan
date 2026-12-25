@@ -67,6 +67,18 @@ void main() {
     }
   });
 
+  test('20 dilde metrekare küsuru korunur, Arapça ve Farsça rakamlar okunur', () async {
+    for (final d in kDiller) {
+      await L.sec(d.kod);
+      for (final (g, b) in const [('85,5', 85.5), ('85.5', 85.5), ('85', 85.0), ('۱۲۵۰۰۰۰', 1250000.0), ('١٢٥٠٠٠٠', 1250000.0)]) {
+        expect(tutarOku(yaz(g).text), b, reason: '${d.kod}: $g');
+      }
+      for (final g in ['1.250.000 TL', '۱٬۲۵۰٬۰۰۰', '١٬٢٥٠٬٠٠٠']) {
+        expect(tutarOku(_bicim.formatEditUpdate(_deger(''), _deger(g)).text), 1250000, reason: '${d.kod}: $g');
+      }
+    }
+  });
+
   test('Hint yazımı 15,00,000 kabul edilir', () async {
     await L.sec('hi');
     expect(yaz('15,00,000').text, '15,00,000');

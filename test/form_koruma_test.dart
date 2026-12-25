@@ -155,6 +155,27 @@ void main() {
     }
   }
 
+  testWidgets('eski kayıt açılıp tutara dokunmadan kaydedilince değerler değişmez', (t) async {
+    addTearDown(() => L.sec('tr'));
+    for (final dil in ['tr', 'en', 'fa']) {
+      await t.runAsync(() => L.sec(dil));
+      for (final (fiyat, m2) in const [(1500000.0, 120.0), (1250.5, 85.5), (999.99, 85.25), (12500000.0, 1500.0)]) {
+        await ac(t, () => MulkFormScreen(mulk: ev));
+        await t.runAsync(() => s.saveMulk(ev..fiyat = fiyat..m2 = m2));
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        await t.tap(find.text('ac'));
+        await t.pumpAndSettle();
+        await t.enterText(find.byType(TextFormField).first, 'yeni başlık');
+        await t.tap(find.text(L.t('portfolio.kaydet')));
+        await yazilsin(t);
+        final k = (await t.runAsync(() => s.db.all('mulk')))!.last;
+        expect((k['baslik'], k['fiyat'], k['m2']), ('yeni başlık', fiyat, m2), reason: dil);
+        await t.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
   testWidgets('talep silmeden önce sorulur', (t) async {
     await ac(t, () => MusteriDetailScreen(id: mu.id!));
     await t.runAsync(() => s.saveTalep(Talep(musteriId: mu.id!)));
