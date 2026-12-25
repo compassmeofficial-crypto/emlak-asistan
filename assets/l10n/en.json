@@ -1308,7 +1308,7 @@
  "tel.g_tamam": "Pairing complete",
  "tel.g_merhaba": "Hello, {ad}! 👋",
  "tel.silme_baslik": "Delete the records on your phone too?",
- "tel.silme_metin": "Many records were deleted on the computer: {c} clients, {m} properties, {r} appointments. This also happens when the computer joins an office.\n\nNothing has been deleted on your phone yet. If you choose \"Keep on phone\", your records stay and the pairing with the computer is removed.",
+ "tel.silme_metin": "Records were deleted on the computer: {c} clients, {m} properties, {r} appointments. This also happens when the computer joins an office.\n\nNothing has been deleted on your phone yet. If you choose \"Keep on phone\", your records stay and the pairing with the computer is removed.",
  "tel.silme_kalsin": "Keep on phone",
  "tel.silme_sil": "Delete from phone too",
  "form.kaydedilemedi": "Could not save. Check that your phone has free space and try again.",

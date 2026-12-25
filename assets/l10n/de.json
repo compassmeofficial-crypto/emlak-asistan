@@ -1308,7 +1308,7 @@
  "tel.g_tamam": "Kopplung abgeschlossen",
  "tel.g_merhaba": "Hallo, {ad}! 👋",
  "tel.silme_baslik": "Auch die Einträge auf dem Telefon löschen?",
- "tel.silme_metin": "Auf dem Computer wurden viele Einträge gelöscht: {c} Kunden, {m} Objekte, {r} Termine. Das passiert auch, wenn der Computer einem Büro beitritt.\n\nAuf deinem Telefon wurde noch nichts gelöscht. Mit „Auf dem Telefon behalten“ bleiben deine Einträge und die Kopplung mit dem Computer wird entfernt.",
+ "tel.silme_metin": "Auf dem Computer wurden Einträge gelöscht: {c} Kunden, {m} Objekte, {r} Termine. Das passiert auch, wenn der Computer einem Büro beitritt.\n\nAuf deinem Telefon wurde noch nichts gelöscht. Mit „Auf dem Telefon behalten“ bleiben deine Einträge und die Kopplung mit dem Computer wird entfernt.",
  "tel.silme_kalsin": "Auf dem Telefon behalten",
  "tel.silme_sil": "Auch vom Telefon löschen",
  "form.kaydedilemedi": "Speichern nicht möglich. Prüfen Sie den freien Speicherplatz auf dem Telefon und versuchen Sie es erneut.",

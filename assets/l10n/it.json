@@ -1308,7 +1308,7 @@
  "tel.g_tamam": "Abbinamento completato",
  "tel.g_merhaba": "Ciao, {ad}! 👋",
  "tel.silme_baslik": "Eliminare anche i dati sul telefono?",
- "tel.silme_metin": "Sul computer sono stati eliminati molti dati: {c} clienti, {m} immobili, {r} appuntamenti. Succede anche quando il computer entra in un ufficio.\n\nSul tuo telefono non è stato ancora eliminato nulla. Se scegli \"Mantieni sul telefono\", i tuoi dati restano e l'abbinamento con il computer viene rimosso.",
+ "tel.silme_metin": "Sul computer sono stati eliminati dei dati: {c} clienti, {m} immobili, {r} appuntamenti. Succede anche quando il computer entra in un ufficio.\n\nSul tuo telefono non è stato ancora eliminato nulla. Se scegli \"Mantieni sul telefono\", i tuoi dati restano e l'abbinamento con il computer viene rimosso.",
  "tel.silme_kalsin": "Mantieni sul telefono",
  "tel.silme_sil": "Elimina anche dal telefono",
  "form.kaydedilemedi": "Salvataggio non riuscito. Controlla lo spazio libero sul telefono e riprova.",

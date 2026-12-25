@@ -146,6 +146,87 @@ void main() {
     expect(tel.musteriler, hasLength(6));
   });
 
+  test('bir türün son kaydı tek başına silinse de sorulur', () async {
+    await pc.deleteRandevu(pc.randevular.single.id!);
+    await t.esitle();
+    expect(t.silmeOnayi!.randevu, 1);
+    await tel.load();
+    expect(tel.randevular, hasLength(1));
+  });
+
+  Future<void> cogalt() async {
+    for (var i = 0; i < 20; i++) {
+      await tel.saveMusteri(Musteri(ad: 'Çok $i'));
+    }
+    await t.esitle();
+    await pc.load();
+  }
+
+  test('türlere dağılmış 5 silme toplamda sayılır', () async {
+    await cogalt();
+    for (var i = 0; i < 3; i++) {
+      await pc.deleteMusteri(pc.musteriler.last.id!);
+    }
+    for (var i = 0; i < 2; i++) {
+      await pc.deleteMulk(pc.mulkler.last.id!);
+    }
+    await t.esitle();
+    expect((t.silmeOnayi!.musteri, t.silmeOnayi!.mulk), (3, 2));
+  });
+
+  test('parça parça silme 24 saatte 5 olunca sorulur; eski silmeler sayılmaz', () async {
+    await cogalt();
+    for (var i = 0; i < 4; i++) {
+      await pc.deleteMusteri(pc.musteriler.last.id!);
+      await t.esitle();
+      expect(t.silmeOnayi, isNull, reason: '${i + 1}. silme');
+    }
+    // Dördü de bir günden eski olsaydı yenisi sorulmazdı.
+    final dun = DateTime.now().subtract(const Duration(hours: 25)).millisecondsSinceEpoch;
+    final kayitli = tel.ayar['tel_silinen']!;
+    expect(kayitli.split(','), hasLength(4));
+    await tel.setAyar('tel_silinen', List.filled(4, dun).join(','));
+    await pc.deleteMusteri(pc.musteriler.last.id!);
+    await t.esitle();
+    expect(t.silmeOnayi, isNull);
+    await tel.setAyar('tel_silinen', kayitli);
+    await pc.deleteMusteri(pc.musteriler.last.id!);
+    await t.esitle();
+    expect(t.silmeOnayi!.musteri, 1);
+    await t.silmeyiOnayla();
+    await tel.load();
+    expect(tel.musteriler, hasLength(18));
+    // Onaydan sonra sayaç sıfırlanır: sıradaki tek silme sorulmaz.
+    await pc.deleteMusteri(pc.musteriler.last.id!);
+    await t.esitle();
+    expect(t.silmeOnayi, isNull);
+  });
+
+  test('"kalsın": talep, not, hatırlatıcı, değerleme, emsal ve kira da aynen durur', () async {
+    final m = tel.musteriler.first.id!, ev = tel.mulkler.first.id!;
+    await tel.addAktivite(Aktivite(musteriId: m, tur: 'not', not: 'Önemli not'));
+    await tel.saveHatirlatici(Hatirlatici(musteriId: m, zaman: DateTime(2027), metin: 'Ara'));
+    for (final x in ['degerleme', 'emsal', 'kira']) {
+      await _ornekSatir(tel.db.db, x, {'mulk_id': ev, if (x == 'kira') 'musteri_id': m});
+    }
+    Future<Map<String, Object>> hepsi() async => {for (final x in TelEsitleyici.tablolar) x: await tel.db.db.query(x)};
+    final once = await hepsi();
+    expect(once.values.every((x) => (x as List).isNotEmpty), isTrue);
+    await t.esitle();
+    await pcBosalt();
+    await t.esitle();
+    await t.silmeyiReddet();
+    expect(await hepsi(), once);
+    // Yeniden eşleşince bağlı kayıtlar bilgisayara da geri döner.
+    await tel.setAyar('tel_pc_adres', '127.0.0.1:${sunucu.port}');
+    await tel.setAyar('tel_pc_anahtar', anahtar);
+    await t.esitle();
+    expect(await hepsi(), once);
+    for (final x in TelEsitleyici.tablolar) {
+      expect(await pc.db.db.query(x), hasLength((once[x]! as List).length), reason: x);
+    }
+  });
+
   test('silme bekletilirken gelen diğer değişiklikler de kaybolmaz', () async {
     await pcBosalt();
     await pc.load();
@@ -187,4 +268,15 @@ void main() {
     await w.pumpWidget(const SizedBox());
     await w.pump(const Duration(seconds: 5));
   });
+}
+
+/// Zorunlu sütunları doldurulmuş örnek satır ekler.
+Future<void> _ornekSatir(Database d, String tablo, Map<String, Object?> bag) async {
+  final satir = <String, Object?>{...bag};
+  for (final c in await d.rawQuery('PRAGMA table_info($tablo)')) {
+    final ad = c['name'] as String;
+    if (ad == 'id' || satir.containsKey(ad) || c['notnull'] != 1 || c['dflt_value'] != null) continue;
+    satir[ad] = '${c['type']}'.contains('TEXT') ? '2026-01-01T00:00:00' : 1;
+  }
+  await d.insert(tablo, satir);
 }

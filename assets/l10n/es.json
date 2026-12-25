@@ -1308,7 +1308,7 @@
  "tel.g_tamam": "Vinculación completada",
  "tel.g_merhaba": "¡Hola, {ad}! 👋",
  "tel.silme_baslik": "¿Borrar también los registros del teléfono?",
- "tel.silme_metin": "Se han borrado muchos registros en el ordenador: {c} clientes, {m} inmuebles, {r} citas. Esto también ocurre cuando el ordenador se une a una oficina.\n\nEn tu teléfono aún no se ha borrado nada. Si eliges «Conservar en el teléfono», tus registros se quedan y se elimina la vinculación con el ordenador.",
+ "tel.silme_metin": "Se han borrado registros en el ordenador: {c} clientes, {m} inmuebles, {r} citas. Esto también ocurre cuando el ordenador se une a una oficina.\n\nEn tu teléfono aún no se ha borrado nada. Si eliges «Conservar en el teléfono», tus registros se quedan y se elimina la vinculación con el ordenador.",
  "tel.silme_kalsin": "Conservar en el teléfono",
  "tel.silme_sil": "Borrar también del teléfono",
  "form.kaydedilemedi": "No se pudo guardar. Compruebe que el teléfono tenga espacio libre e inténtelo de nuevo.",

@@ -1308,7 +1308,7 @@
  "tel.g_tamam": "Qoşulma tamamlandı",
  "tel.g_merhaba": "Salam, {ad}! 👋",
  "tel.silme_baslik": "Telefondakı qeydlər də silinsin?",
- "tel.silme_metin": "Kompüterdə çoxlu qeyd silinib: {c} müştəri, {m} əmlak, {r} görüş. Kompüter ofisə qoşulanda da belə olur.\n\nTelefonunda hələ heç nə silinməyib. \"Telefonda qalsın\" seçsən, qeydlərin qalır və kompüterlə əlaqə ləğv olunur.",
+ "tel.silme_metin": "Kompüterdə qeydlər silinib: {c} müştəri, {m} əmlak, {r} görüş. Kompüter ofisə qoşulanda da belə olur.\n\nTelefonunda hələ heç nə silinməyib. \"Telefonda qalsın\" seçsən, qeydlərin qalır və kompüterlə əlaqə ləğv olunur.",
  "tel.silme_kalsin": "Telefonda qalsın",
  "tel.silme_sil": "Telefondan da sil",
  "form.kaydedilemedi": "Yadda saxlanmadı. Telefonunuzda boş yer olduğunu yoxlayıb yenidən cəhd edin.",

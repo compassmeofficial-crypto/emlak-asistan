@@ -251,6 +251,15 @@ class TelIstemci extends ChangeNotifier {
     await _istek(b.adres, 'POST', '/tel/iptal', json: {'talep': b.talep}, basliklar: {..._basliklar, 'x-tel-anahtar': b.anahtar});
   }
 
+  /// Son 24 saatte bilgisayardan gelip sorulmadan uygulanan silmelerin zamanları.
+  List<int> _sonSilmeler() {
+    final simdi = DateTime.now().millisecondsSinceEpoch;
+    return [
+      for (final x in (_ayar['tel_silinen'] ?? '').split(','))
+        if (int.tryParse(x) case final z? when (simdi - z).abs() < const Duration(hours: 24).inMilliseconds) z,
+    ];
+  }
+
   /// Toplu silme sorusu "telefondan da sil" ile yanıtlandı.
   Future<void> silmeyiOnayla() async {
     _onaylananSilme = silmeOnayi?.toplam ?? 0;
@@ -270,7 +279,7 @@ class TelIstemci extends ChangeNotifier {
     silmeOnayi = null;
     _onaylananSilme = 0;
     await _e?.unut(_cihaz);
-    for (final k in ['tel_pc_anahtar', 'tel_pc_ad', 'tel_pc_adres', 'tel_pc_adresler', 'tel_son']) {
+    for (final k in ['tel_pc_anahtar', 'tel_pc_ad', 'tel_pc_adres', 'tel_pc_adresler', 'tel_son', 'tel_silinen']) {
       await s.setAyar(k, '');
     }
     durum = 'yok';
@@ -360,11 +369,18 @@ class TelIstemci extends ChangeNotifier {
     final gelen = [
       for (final x in r.$2['degisimler'] as List? ?? const []) TelDegisim.fromJson(Map<String, dynamic>.from(x as Map)),
     ];
-    final toplu = await e.topluSilme(gelen);
-    if (toplu != null && toplu.toplam > _onaylananSilme) {
+    final toplu = await e.silinecekler(gelen);
+    final sonSilmeler = _sonSilmeler();
+    if (toplu.toplam > _onaylananSilme && await e.silmeSorulmali(toplu, onceki: sonSilmeler.length)) {
       Gunluk.yaz('EŞİTLEME durdu: toplu silme onayı bekleniyor (${toplu.toplam})');
       silmeOnayi = toplu;
       return;
+    }
+    if (toplu.toplam > 0) {
+      // Kullanıcının onayladığı silmeden sonra sayaç sıfırdan başlar.
+      final simdi = DateTime.now().millisecondsSinceEpoch;
+      await s.setAyar(
+          'tel_silinen', _onaylananSilme > 0 ? '' : [...sonSilmeler, for (var i = 0; i < toplu.toplam; i++) simdi].join(','));
     }
     _onaylananSilme = 0;
     final ezilen = {for (final d in gelen) d.uuid};

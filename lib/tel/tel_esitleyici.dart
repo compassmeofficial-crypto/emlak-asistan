@@ -283,21 +283,28 @@ class TelEsitleyici {
     return uygulanan;
   }
 
-  /// Karşı taraftan bir seferde çok kayıt silme gelirse (ör. bilgisayar ofise katılıp kendi kayıtlarını boşalttı)
-  /// kaç müşteri, mülk ve randevunun silineceği; sıradan silmelerde null.
-  Future<TopluSilme?> topluSilme(List<TelDegisim> gelen) async {
+  /// Gelen değişiklikler uygulanırsa kaç müşteri, mülk ve randevunun silineceği.
+  Future<TopluSilme> silinecekler(List<TelDegisim> gelen) async {
     final sayi = {'musteri': 0, 'mulk': 0, 'randevu': 0};
     for (final d in gelen) {
       if (d.sil && sayi.containsKey(d.tablo) && await _yerelId(d.uuid) != null) sayi[d.tablo] = sayi[d.tablo]! + 1;
     }
-    final silinecek = sayi.values.reduce((a, b) => a + b);
-    if (silinecek < 2) return null;
-    var hepsi = 0;
-    for (final t in sayi.keys) {
-      hepsi += Sqflite.firstIntValue(await _d.rawQuery('SELECT COUNT(*) FROM $t')) ?? 0;
-    }
-    if (silinecek < 5 && silinecek * 2 < hepsi) return null;
     return TopluSilme(musteri: sayi['musteri']!, mulk: sayi['mulk']!, randevu: sayi['randevu']!);
+  }
+
+  /// Bu silme kullanıcıya sorulmalı mı (ör. bilgisayar ofise katılıp kendi kayıtlarını boşalttı)?
+  /// [onceki]: son 24 saatte sorulmadan uygulanan silme sayısı; parça parça gelen silme de toplu sayılır.
+  Future<bool> silmeSorulmali(TopluSilme n, {int onceki = 0}) async {
+    if (n.toplam == 0) return false;
+    var hepsi = 0;
+    for (final (tablo, silinen) in [('musteri', n.musteri), ('mulk', n.mulk), ('randevu', n.randevu)]) {
+      final mevcut = Sqflite.firstIntValue(await _d.rawQuery('SELECT COUNT(*) FROM $tablo')) ?? 0;
+      // Bu türden hiç kayıt kalmayacaksa tek kayıt bile sorulur.
+      if (silinen > 0 && silinen >= mevcut) return true;
+      hepsi += mevcut;
+    }
+    final silinen = n.toplam + onceki;
+    return silinen >= 5 || (silinen >= 2 && silinen * 2 >= hepsi + onceki);
   }
 
   /// Buradaki kayıtlar korunacak: karşı tarafın eski silmesi sonradan yeniden eşleşilse de bunları geçemez.
