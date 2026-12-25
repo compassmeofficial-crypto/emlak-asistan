@@ -358,7 +358,7 @@
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n}%",
  "paywall.abonelik_google_play_hesabinizdan_": "Het abonnement wordt aan het einde van elke periode (maandelijks of jaarlijks) automatisch verlengd en hetzelfde bedrag wordt via je Google Play-account afgeschreven. Je kunt de verlenging altijd vóór het einde van de periode opzeggen via Google Play › Abonnementen; Pro blijft actief tot het einde van de betaalde periode.",
- "paywall.abonelik_urunleri_bulunamadi": "Geen abonnementsproducten gevonden.",
+ "paywall.abonelik_urunleri_bulunamadi": "Pro kan nu niet worden gekocht. Probeer het later opnieuw.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "De abonnementsproducten konden nu niet worden geladen. Controleer of de app via Google Play is geïnstalleerd en of je verbonden bent met internet.",
  "paywall.pro": "Pro",
  "paywall.profesyonel_plan": "Professioneel abonnement",
@@ -1285,11 +1285,11 @@
  "gunluk.kopyala": "Kopiëren",
  "gunluk.kopyalandi": "Logboek gekopieerd",
  "gunluk.yenile": "Vernieuwen",
- "paywall.davet_kodu_soru": "Heeft u een persoonlijke uitnodigingscode?",
- "paywall.davet_kodu_baslik": "Gebruik uw uitnodigingscode",
- "paywall.davet_kodu_adim1": "Kies het abonnement waarvoor uw code geldt.",
- "paywall.davet_kodu_adim2": "Tik in het betaalscherm van Google Play op de pijl naast de betaalmethode, kies 'Code inwisselen' en voer uw code in.",
- "paywall.davet_kodu_not": "Met de code probeert u Pro een vaste periode gratis. U kunt op elk moment vóór het einde van de proefperiode opzeggen in Google Play.",
+ "paywall.davet_kodu_soru": "Heb je een persoonlijke uitnodigingscode?",
+ "paywall.davet_kodu_baslik": "Gebruik je uitnodigingscode",
+ "paywall.davet_kodu_adim1": "Kies het abonnement waarvoor je code geldt.",
+ "paywall.davet_kodu_adim2": "Tik in het betaalscherm van Google Play op de pijl naast de betaalmethode, kies 'Code inwisselen' en voer je code in.",
+ "paywall.davet_kodu_not": "Met de code probeer je Pro een vaste periode gratis. Je kunt op elk moment vóór het einde van de proefperiode opzeggen in Google Play.",
  "pro.masaustu_nasil": "Pro voor het programma (kantoorpakket) kunt u binnenkort direct hier kopen. Schrijf ons voorlopig, dan nemen we meteen contact op. Pro op de telefoon is apart en koopt u via Google Play.",
  "pro.tebrikler": "Gefeliciteerd!",
  "pro.eslesme_tamam": "Koppeling voltooid",
@@ -1315,5 +1315,5 @@
  "form.cikilsin_mi": "Er zijn niet-opgeslagen wijzigingen. Als u weggaat, gaan ze verloren.",
  "form.cik": "Weggaan zonder opslaan",
  "customers.talep_silinsin_mi": "Deze zoekopdracht verwijderen?",
- "paywall.onay_bekliyor": "Uw betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan."
+ "paywall.onay_bekliyor": "Je betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan."
 }

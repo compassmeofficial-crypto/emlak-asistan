@@ -358,7 +358,7 @@
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n} %",
  "paywall.abonelik_google_play_hesabinizdan_": "La suscripción se renueva automáticamente al final de cada periodo (mensual o anual) y se cobra el mismo importe en tu cuenta de Google Play. Puedes cancelar la renovación en cualquier momento antes de que termine el periodo en Google Play › Suscripciones; Pro sigue activo hasta el final del periodo pagado.",
- "paywall.abonelik_urunleri_bulunamadi": "No se encontraron productos de suscripción.",
+ "paywall.abonelik_urunleri_bulunamadi": "Ahora mismo no se puede comprar Pro. Inténtalo de nuevo más tarde.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "No se pudieron cargar los productos de suscripción en este momento. Comprueba que la aplicación se instaló desde Google Play y que tienes conexión a internet.",
  "paywall.pro": "Pro",
  "paywall.profesyonel_plan": "Plan profesional",
@@ -1285,11 +1285,11 @@
  "gunluk.kopyala": "Copiar",
  "gunluk.kopyalandi": "Registro copiado",
  "gunluk.yenile": "Actualizar",
- "paywall.davet_kodu_soru": "¿Tiene un código de invitación personal?",
- "paywall.davet_kodu_baslik": "Use su código de invitación",
- "paywall.davet_kodu_adim1": "Elija el plan para el que es válido su código.",
- "paywall.davet_kodu_adim2": "En la pantalla de pago de Google Play, toque la flecha junto al método de pago, elija «Canjear código» e introduzca su código.",
- "paywall.davet_kodu_not": "El código le permite probar Pro gratis durante un período determinado. Puede cancelar en cualquier momento en Google Play antes de que termine la prueba.",
+ "paywall.davet_kodu_soru": "¿Tienes un código de invitación personal?",
+ "paywall.davet_kodu_baslik": "Usa tu código de invitación",
+ "paywall.davet_kodu_adim1": "Elige el plan para el que es válido tu código.",
+ "paywall.davet_kodu_adim2": "En la pantalla de pago de Google Play, toca la flecha junto al método de pago, elige «Canjear código» e introduce tu código.",
+ "paywall.davet_kodu_not": "El código te permite probar Pro gratis durante un período determinado. Puedes cancelar en cualquier momento en Google Play antes de que termine la prueba.",
  "pro.masaustu_nasil": "Pro para el programa (paquete de oficina) pronto podrá comprarse aquí mismo. Por ahora, escríbanos y le contactaremos enseguida. Pro en el teléfono es aparte y se compra en Google Play.",
  "pro.tebrikler": "¡Enhorabuena!",
  "pro.eslesme_tamam": "Vinculación completada",
@@ -1315,5 +1315,5 @@
  "form.cikilsin_mi": "Hay cambios sin guardar. Si sale, se perderán.",
  "form.cik": "Salir sin guardar",
  "customers.talep_silinsin_mi": "¿Eliminar esta demanda?",
- "paywall.onay_bekliyor": "Su pago aún no está confirmado. Pro se activará solo cuando lo esté."
+ "paywall.onay_bekliyor": "Tu pago aún no está confirmado. Pro se activará solo cuando lo esté."
 }

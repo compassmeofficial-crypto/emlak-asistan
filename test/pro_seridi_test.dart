@@ -39,8 +39,11 @@ void main() {
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     expect(find.text(L.t('paywall.satin_alimlari_geri_yukle')), findsOneWidget);
+    // Aboneliği olmayana "Aboneliği yönet" gösterilmez, olana gösterilir.
+    expect(find.text(L.t('paywall.aboneligi_yonet')), findsNothing);
     await t.runAsync(() => s.setPro(true));
     await t.pump(const Duration(seconds: 1));
+    expect(find.text(L.t('paywall.aboneligi_yonet')), findsOneWidget);
     expect(find.byType(ProSeridi), findsNothing);
     await t.pumpWidget(const SizedBox());
     debugDefaultTargetPlatformOverride = null;

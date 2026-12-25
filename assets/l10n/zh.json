@@ -358,7 +358,7 @@
  "ortak.virgul": "、",
  "ortak.yuzde": "{n}%",
  "paywall.abonelik_google_play_hesabinizdan_": "订阅会在每个周期（按月或按年）结束时自动续订，并从您的 Google Play 账户扣除相同金额。您可以在周期结束前随时在 Google Play › 订阅中取消续订；Pro 将保持有效直至已付费周期结束。",
- "paywall.abonelik_urunleri_bulunamadi": "未找到订阅产品。",
+ "paywall.abonelik_urunleri_bulunamadi": "目前无法购买 Pro。请稍后再试。",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "目前无法加载订阅产品。请确认应用是从 Google Play 安装的，并且已连接互联网。",
  "paywall.pro": "Pro",
  "paywall.profesyonel_plan": "专业版",

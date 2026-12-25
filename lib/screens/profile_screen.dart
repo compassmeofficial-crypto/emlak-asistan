@@ -394,6 +394,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Text(L.t('profile.pro_ya_gec'))),
             ),
           ),
+          if (s.isPro)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.manage_accounts_outlined),
+                title: Text(L.t('paywall.aboneligi_yonet')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => abonelikYonet(context),
+              ),
+            ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.notifications_active_outlined),

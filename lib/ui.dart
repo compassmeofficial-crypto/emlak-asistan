@@ -118,7 +118,7 @@ class IslemIzgarasi extends StatelessWidget {
   }
 }
 
-enum HapTonu { lacivert, kirmizi, notr, dolu }
+enum HapTonu { lacivert, kirmizi, notr, dolu, altin }
 
 /// Küçük durum etiketi.
 class Hap extends StatelessWidget {
@@ -132,6 +132,7 @@ class Hap extends StatelessWidget {
       HapTonu.lacivert => (Renk.lacivertAcik, Renk.lacivert),
       HapTonu.kirmizi => (Renk.kirmiziAcik, Renk.kirmizi),
       HapTonu.dolu => (Renk.kirmiziDolgu, Colors.white),
+      HapTonu.altin => (kAltin, const Color(0xFF0B1F3A)),
       HapTonu.notr => (Renk.notrAcik, Renk.soluk),
     };
     return Container(

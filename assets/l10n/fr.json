@@ -358,7 +358,7 @@
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n} %",
  "paywall.abonelik_google_play_hesabinizdan_": "L'abonnement se renouvelle automatiquement à la fin de chaque période (mensuelle ou annuelle) et le même montant est débité de votre compte Google Play. Vous pouvez annuler le renouvellement à tout moment avant la fin de la période dans Google Play › Abonnements ; Pro reste actif jusqu'à la fin de la période payée.",
- "paywall.abonelik_urunleri_bulunamadi": "Aucun produit d'abonnement trouvé.",
+ "paywall.abonelik_urunleri_bulunamadi": "Pro n'est pas disponible à l'achat pour le moment. Veuillez réessayer plus tard.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Les produits d'abonnement n'ont pas pu être chargés pour le moment. Vérifiez que l'application a été installée via Google Play et que vous êtes connecté à Internet.",
  "paywall.pro": "Pro",
  "paywall.profesyonel_plan": "Forfait professionnel",

@@ -358,7 +358,7 @@
  "ortak.virgul": ", ",
  "ortak.yuzde": "{n}%",
  "paywall.abonelik_google_play_hesabinizdan_": "Subskrypcja odnawia się automatycznie na koniec każdego okresu (miesięcznego lub rocznego), a ta sama kwota jest pobierana z konta Google Play. Odnowienie możesz anulować w dowolnym momencie przed końcem okresu w Google Play › Subskrypcje; Pro działa do końca opłaconego okresu.",
- "paywall.abonelik_urunleri_bulunamadi": "Nie znaleziono produktów subskrypcji.",
+ "paywall.abonelik_urunleri_bulunamadi": "Pro nie można teraz kupić. Spróbuj ponownie później.",
  "paywall.abonelik_urunleri_su_an_yuklenemed": "Nie udało się teraz wczytać produktów subskrypcji. Sprawdź, czy aplikacja została zainstalowana z Google Play i czy masz połączenie z internetem.",
  "paywall.pro": "Pro",
  "paywall.profesyonel_plan": "Plan profesjonalny",

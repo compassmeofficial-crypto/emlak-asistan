@@ -4,6 +4,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:provider/provider.dart';
 
+import '../app_state.dart';
 import '../plan.dart';
 import '../services/billing.dart';
 import '../theme.dart';
@@ -22,6 +23,10 @@ Future<void> showPaywall(BuildContext context, {String? reason}) {
   );
 }
 
+/// Google Play'deki abonelik sayfasını açar (iptal, ödeme yöntemi).
+Future<void> abonelikYonet(BuildContext context) => openUri(
+    context, Uri.parse('https://play.google.com/store/account/subscriptions?package=com.rainakara.compasspro'));
+
 class _Paywall extends StatelessWidget {
   const _Paywall({this.reason});
   final String? reason;
@@ -29,6 +34,7 @@ class _Paywall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final billing = context.watch<BillingService>();
+    final pro = context.watch<AppState>().isPro;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -39,7 +45,7 @@ class _Paywall extends StatelessWidget {
               children: [
                 Text(L.t('paywall.pro'), style: Yazi.baslik),
                 const SizedBox(width: 10),
-                Hap(L.t('paywall.profesyonel_plan'), ton: HapTonu.kirmizi),
+                Hap(L.t('paywall.profesyonel_plan'), ton: HapTonu.altin),
               ],
             ),
             const SizedBox(height: 6),
@@ -130,15 +136,13 @@ class _Paywall extends StatelessWidget {
                 child: Text(L.t('paywall.satin_alimlari_geri_yukle')),
               ),
             ),
-            Center(
-              child: TextButton(
-                onPressed: () => openUri(
-                    context,
-                    Uri.parse(
-                        'https://play.google.com/store/account/subscriptions?package=com.rainakara.compasspro')),
-                child: Text(L.t('paywall.aboneligi_yonet')),
+            if (pro || billing.onayBekliyor)
+              Center(
+                child: TextButton(
+                  onPressed: () => abonelikYonet(context),
+                  child: Text(L.t('paywall.aboneligi_yonet')),
+                ),
               ),
-            ),
             const SizedBox(height: 4),
             Text(
               L.t('paywall.abonelik_google_play_hesabinizdan_'),
@@ -221,7 +225,7 @@ class _Karsilastirma extends StatelessWidget {
                     child: Text(satirlar[i].pro,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                            color: Renk.kirmizi,
+                            color: Renk.altinYazi,
                             fontWeight: FontWeight.w800,
                             fontSize: 13)),
                   ),
