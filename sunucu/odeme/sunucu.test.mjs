@@ -125,6 +125,7 @@ test('durum yalnızca kısa kod döner: çalışıyor, yetki eksik, API kapalı'
     [404, {}, 'calisiyor'], [400, {}, 'calisiyor'],
     [403, { error: { message: 'gizli-proje insufficient permissions', errors: [{ reason: 'permissionDenied' }] } }, 'yetki_eksik'],
     [403, { error: { message: 'project 123456', details: [{ reason: 'SERVICE_DISABLED' }] } }, 'api_kapali'],
+    [401, { error: { message: 'insufficient permissions' } }, 'yetki_eksik'],
     [500, {}, 'google_hatasi'],
   ]) {
     hesap(); abonelik = { durum: http, j };

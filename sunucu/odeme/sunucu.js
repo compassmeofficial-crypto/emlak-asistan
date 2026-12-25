@@ -86,7 +86,7 @@ async function sorgula(env, kod) {
   return { acik, durum, ...satir, onayli };
 }
 
-/// Google'ın 403 yanıtının sebebi: API projede kapalı mı, hesabın izni mi eksik? Ham metin dışarı çıkmaz.
+/// Google'ın 401 ve 403 yanıtının sebebi: API projede kapalı mı, hesabın izni mi eksik? Ham metin dışarı çıkmaz.
 async function redSebebi(r) {
   const m = await r.text().catch(() => '');
   return /SERVICE_DISABLED|accessNotConfigured/.test(m) ? 'api_kapali' : 'yetki_eksik';
@@ -100,7 +100,7 @@ async function erisimDurumu(env) {
   let kod;
   try {
     const r = await google(env, '/subscriptionsv2/tokens/erisim-denemesi');
-    kod = [400, 404, 410].includes(r.status) ? 'calisiyor' : r.status === 403 ? await redSebebi(r) : 'google_hatasi';
+    kod = [400, 404, 410].includes(r.status) ? 'calisiyor' : [401, 403].includes(r.status) ? await redSebebi(r) : 'google_hatasi';
   } catch {
     kod = 'giris_hatasi'; // servis hesabı anahtarı yok, bozuk ya da iptal edilmiş
   }
