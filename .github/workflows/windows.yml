@@ -66,6 +66,8 @@ jobs:
           path: CompassPro-Windows.zip
           retention-days: 14
       - name: win-son dalina yaz
+        # Deneme dallarindan elle derlenince herkesin indirdigi surum degismesin.
+        if: github.ref == 'refs/heads/windows'
         shell: bash
         run: |
           mkdir -p ../winout && cp CompassPro-Windows.zip ../winout/
