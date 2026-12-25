@@ -29,6 +29,41 @@ class TelSertifika {
         ..findProxy = ((_) => 'DIRECT')
         ..badCertificateCallback = ((c, _, _) => iz.isNotEmpty && izi(c.der) == iz);
 
+  /// [adres]teki (ip:port) bilgisayarın sertifika izini okur; hiçbir veri göndermez. Ulaşılamazsa null.
+  static Future<String?> izAl(String adres) async {
+    final u = Uri.tryParse('https://$adres');
+    if (u == null || u.host.isEmpty) return null;
+    String? iz;
+    try {
+      final s = await SecureSocket.connect(
+        u.host,
+        u.port,
+        context: SecurityContext(withTrustedRoots: false),
+        onBadCertificate: (c) {
+          iz = izi(c.der);
+          return true;
+        },
+        timeout: const Duration(seconds: 4),
+      );
+      s.destroy();
+      return iz;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// İzin ilk 80 biti, iki ekranda gözle karşılaştırılacak biçimde (ör. 7K2M-QX9D-4TRV-W3HB).
+  static String kod(String iz) {
+    const harf = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    final b = base64Url.decode(base64Url.normalize(iz));
+    var v = BigInt.zero;
+    for (final x in b.take(10)) {
+      v = (v << 8) | BigInt.from(x);
+    }
+    final s = [for (var i = 15; i >= 0; i--) harf[((v >> (5 * i)) & BigInt.from(31)).toInt()]].join();
+    return [for (var i = 0; i < 16; i += 4) s.substring(i, i + 4)].join('-');
+  }
+
   /// Yeni P-256 anahtarı ve kendinden imzalı sertifika.
   static TelSertifika uret() {
     final r = Random.secure();
