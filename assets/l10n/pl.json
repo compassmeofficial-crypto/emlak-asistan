@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "Brak spotkań",
  "ana_kart.simdi": "Teraz",
  "ana_kart.yarin_saat": "Jutro {saat}",
- "app_state.degerleme_limit": "Wykorzystano wszystkie {n} wyceny w planie darmowym. Przejdź na Pro, aby wyceniać bez limitu.",
+ "app_state.degerleme_limit": "Wykorzystano {n} bezpłatnych wycen w tym miesiącu. Odnowią się na początku następnego miesiąca. Przejdź na Pro, aby wyceniać bez limitu.",
  "app_state.mulk_limit": "Plan bezpłatny pozwala na maksymalnie {n} nieruchomości. Przejdź na Pro, aby dodawać bez limitu.",
  "app_state.musteri_limit": "Plan bezpłatny pozwala na maksymalnie {n} klientów. Przejdź na Pro, aby dodawać bez limitu.",
  "billing.baslatilamadi": "Nie udało się rozpocząć zakupu: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "Zapisz na telefonie: w otwartym oknie możesz wybrać Dysk lub Pobrane.\n\n",
  "profile.tum_sinirlar_kaldirildi": "Wszystkie limity zostały zniesione.",
  "profile.turu_yeniden_goster": "Zobacz przewodnik ponownie",
- "profile.ucretsiz_limitler": "{m} nieruchomości, {c} klientów, łącznie {d} wyceny",
+ "profile.ucretsiz_limitler": "{m} nieruchomości, {c} klientów, {d} wycen miesięcznie",
  "profile.ucretsiz_plan": "Plan bezpłatny",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "W planie bezpłatnym na dole plików PDF widnieje logo Compass Pro. W Pro zamiast niego pojawiają się dane Twojej firmy (nazwa, biuro, telefon).",
  "profile.vazgec": "Anuluj",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "Tak, chcę",
  "pro.hayir_sinirli": "Nie, kontynuuj z ograniczeniami",
  "pro.sinirli_baslik": "Dalej w planie bezpłatnym",
- "pro.sinirli_bilgi": "Parowanie zakończone, dane nadal się synchronizują. Na tym urządzeniu obowiązują limity planu bezpłatnego:\n• Do {m} aktywnych nieruchomości\n• Do {c} klientów\n• Łącznie {d} wycen\n• PDF-y mają podpis Compass Pro\n\nNa Pro możesz przejść w każdej chwili.",
+ "pro.sinirli_bilgi": "Parowanie zakończone, dane nadal się synchronizują. Na tym urządzeniu obowiązują limity planu bezpłatnego:\n• Do {m} aktywnych nieruchomości\n• Do {c} klientów\n• {d} wycen miesięcznie\n• PDF-y mają podpis Compass Pro\n\nNa Pro możesz przejść w każdej chwili.",
  "pro.ikisi_pro": "Telefon i komputer mają Pro. Owocnej pracy! 🎉",
  "paywall.ofis_bize_yazin": "Napisz do nas w sprawie Pro dla programu",
  "paywall.ofis_mail_konu": "Compass Pro – Pro dla programu (pakiet biurowy)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "Nie udało się zapisać. Sprawdź wolne miejsce w telefonie i spróbuj ponownie.",
  "form.cikilsin_mi": "Są niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone.",
  "form.cik": "Wyjdź bez zapisywania",
- "customers.talep_silinsin_mi": "Usunąć to zapytanie?"
+ "customers.talep_silinsin_mi": "Usunąć to zapytanie?",
+ "paywall.onay_bekliyor": "Płatność nie została jeszcze potwierdzona. Po potwierdzeniu Pro włączy się samo."
 }

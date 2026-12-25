@@ -16,7 +16,7 @@ void main() {
     test('sayılar uygulamadaki gerçek sınırlardan gelir', () {
       expect(bul('Aktif mülk').ucretsiz, '${AppState.freeMulkLimit}');
       expect(bul('Müşteri').ucretsiz, '${AppState.freeMusteriLimit}');
-      expect(bul('Değerleme').ucretsiz, '${AppState.freeDegerleme}');
+      expect(bul('Değerleme').ucretsiz, '${AppState.freeDegerleme} / ay');
     });
 
     test('Pro sütunu sınırlı özelliklerde sınırsızdır', () {

@@ -27,8 +27,8 @@ class AppState extends ChangeNotifier {
 
   // Ücretsiz plan sınırları.
   static const int freeMulkLimit = 15;
-  static const int freeMusteriLimit = 7;
-  static const int freeDegerleme = 5; // toplam; her ay yenilenmez
+  static const int freeMusteriLimit = 30;
+  static const int freeDegerleme = 5; // her ay yenilenir
 
   /// Ücretsiz sınırda yalnızca kapanmamış (aktif/pasif) mülkler sayılır;
   /// kapanmış işler emsal bankasını besler ve kotayı tüketmemelidir.
@@ -367,16 +367,13 @@ class AppState extends ChangeNotifier {
 
   // ---- Değerleme ----
 
-  /// Ücretsiz planda toplam hak dolduysa mesaj döner.
+  /// Ücretsiz planda bu ayın hakkı dolduysa mesaj döner.
   Future<String?> degerlemeHakkiMesaji() async {
     if (isPro) return null;
-    final sayilan = await db.countSince('degerleme', 'tarih', DateTime(2000));
+    final simdi = DateTime.now();
+    final sayilan = await db.countSince('degerleme', 'tarih', DateTime(simdi.year, simdi.month));
     // Mülk silinince değerlemeleri de silinir; sayaç ayrıca tutulur ki hak geri gelmesin.
-    // Eski sürümlerin aylık sayaçları da toplama katılır.
-    var sayac = 0;
-    for (final e in ayar.entries) {
-      if (e.key.startsWith(_degerlemeSayacAnahtari)) sayac += int.tryParse(e.value) ?? 0;
-    }
+    final sayac = int.tryParse(ayar[_degerlemeSayaci(simdi)] ?? '') ?? 0;
     final used = sayilan > sayac ? sayilan : sayac;
     if (used >= freeDegerleme) {
       return L.t('app_state.degerleme_limit', {'n': freeDegerleme});
@@ -384,12 +381,12 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  static const _degerlemeSayacAnahtari = 'degerleme_sayac';
+  static String _degerlemeSayaci(DateTime t) => 'degerleme_sayac_ay_${t.year}_${t.month}';
 
   Future<void> kaydetDegerleme(DegerlemeKaydi k, {List<EmsalVeri>? emsaller}) async {
     await db.insert('degerleme', k.toMap());
     if (ayar['kesif_degerleme'] != '1') await setAyar('kesif_degerleme', '1'); // başlangıç görevi
-    const anahtar = _degerlemeSayacAnahtari;
+    final anahtar = _degerlemeSayaci(DateTime.now());
     await setAyar(anahtar, '${(int.tryParse(ayar[anahtar] ?? '') ?? 0) + 1}');
     if (k.mulkId != null && emsaller != null) {
       await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [k.mulkId]);

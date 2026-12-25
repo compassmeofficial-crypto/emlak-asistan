@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "قرار ملاقاتی نیست",
  "ana_kart.simdi": "اکنون",
  "ana_kart.yarin_saat": "فردا {saat}",
- "app_state.degerleme_limit": "همه {n} ارزیابی طرح رایگان را استفاده کرده‌اید. برای ارزیابی نامحدود به Pro بروید.",
+ "app_state.degerleme_limit": "{n} ارزیابی رایگان این ماه را استفاده کرده‌اید. در آغاز ماه بعد تمدید می‌شود. برای ارزیابی نامحدود به Pro بروید.",
  "app_state.mulk_limit": "طرح رایگان حداکثر {n} ملک را مجاز می‌کند. برای ثبت نامحدود به Pro بروید.",
  "app_state.musteri_limit": "طرح رایگان حداکثر {n} مشتری را مجاز می‌کند. برای ثبت نامحدود به Pro بروید.",
  "billing.baslatilamadi": "خرید شروع نشد: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "ذخیره روی تلفن: در پنجره‌ای که باز می‌شود می‌توانید Drive یا دانلودها را انتخاب کنید.\n\n",
  "profile.tum_sinirlar_kaldirildi": "همهٔ محدودیت‌ها برداشته شد.",
  "profile.turu_yeniden_goster": "دیدن دوبارهٔ تور",
- "profile.ucretsiz_limitler": "{m} ملک، {c} مشتری، در مجموع {d} ارزیابی",
+ "profile.ucretsiz_limitler": "{m} ملک، {c} مشتری، ماهی {d} ارزیابی",
  "profile.ucretsiz_plan": "طرح رایگان",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "در طرح رایگان لوگوی Compass Pro در پایین PDFها نمایش داده می‌شود. با Pro به‌جای آن اطلاعات شرکت شما (نام، دفتر، تلفن) نمایش داده می‌شود.",
  "profile.vazgec": "انصراف",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "بله، می‌خواهم",
  "pro.hayir_sinirli": "نه، محدود ادامه بده",
  "pro.sinirli_baslik": "ادامه در طرح رایگان",
- "pro.sinirli_bilgi": "جفت‌سازی انجام شد و داده‌هایتان همچنان همگام می‌شوند. روی این دستگاه محدودیت‌های طرح رایگان برقرار است:\n• حداکثر {m} ملک فعال\n• حداکثر {c} مشتری\n• در مجموع {d} ارزیابی\n• فایل‌های PDF امضای Compass Pro دارند\n\nهر زمان بخواهید می‌توانید به Pro ارتقا دهید.",
+ "pro.sinirli_bilgi": "جفت‌سازی انجام شد و داده‌هایتان همچنان همگام می‌شوند. روی این دستگاه محدودیت‌های طرح رایگان برقرار است:\n• حداکثر {m} ملک فعال\n• حداکثر {c} مشتری\n• ماهی {d} ارزیابی\n• فایل‌های PDF امضای Compass Pro دارند\n\nهر زمان بخواهید می‌توانید به Pro ارتقا دهید.",
  "pro.ikisi_pro": "گوشی و رایانه شما هر دو Pro هستند. موفق باشید! 🎉",
  "paywall.ofis_bize_yazin": "درباره Pro برنامه به ما بنویسید",
  "paywall.ofis_mail_konu": "Compass Pro – Pro برنامه (بسته دفتر)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "ذخیره نشد. فضای خالی گوشی را بررسی کنید و دوباره امتحان کنید.",
  "form.cikilsin_mi": "تغییرات ذخیره‌نشده وجود دارد. اگر خارج شوید از بین می‌رود.",
  "form.cik": "خروج بدون ذخیره",
- "customers.talep_silinsin_mi": "این درخواست حذف شود؟"
+ "customers.talep_silinsin_mi": "این درخواست حذف شود؟",
+ "paywall.onay_bekliyor": "پرداخت شما هنوز تأیید نشده است. پس از تأیید، Pro خودکار فعال می‌شود."
 }

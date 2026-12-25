@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "没有预约",
  "ana_kart.simdi": "现在",
  "ana_kart.yarin_saat": "明天 {saat}",
- "app_state.degerleme_limit": "免费版的 {n} 次估价已用完。升级 Pro 即可无限估价。",
+ "app_state.degerleme_limit": "本月的 {n} 次免费估价已用完，下月初会重新发放。升级 Pro 即可无限估价。",
  "app_state.mulk_limit": "免费版最多可管理 {n} 套房产。升级到 Pro 可无限录入。",
  "app_state.musteri_limit": "免费版最多可管理 {n} 位客户。升级到 Pro 可无限录入。",
  "billing.baslatilamadi": "无法开始购买：{hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "保存到手机：在弹出的窗口中，您可以选择 Drive 或下载。\n\n",
  "profile.tum_sinirlar_kaldirildi": "所有限制均已取消。",
  "profile.turu_yeniden_goster": "重新观看导览",
- "profile.ucretsiz_limitler": "{m} 个房源、{c} 个客户、共 {d} 次估价",
+ "profile.ucretsiz_limitler": "{m} 个房源、{c} 个客户、每月 {d} 次估价",
  "profile.ucretsiz_plan": "免费版",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "免费版中，PDF 底部显示 Compass Pro 标志。使用 Pro 时，则改为显示您公司的信息（姓名、机构、电话）。",
  "profile.vazgec": "取消",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "是的，我要",
  "pro.hayir_sinirli": "不，继续使用受限版",
  "pro.sinirli_baslik": "继续使用免费方案",
- "pro.sinirli_bilgi": "配对已完成，数据会继续同步。此设备适用免费方案的限制：\n• 最多 {m} 套在售房源\n• 最多 {c} 位客户\n• 共 {d} 次估价\n• PDF 带有 Compass Pro 签名\n\n您可以随时升级为 Pro。",
+ "pro.sinirli_bilgi": "配对已完成，数据会继续同步。此设备适用免费方案的限制：\n• 最多 {m} 套在售房源\n• 最多 {c} 位客户\n• 每月 {d} 次估价\n• PDF 带有 Compass Pro 签名\n\n您可以随时升级为 Pro。",
  "pro.ikisi_pro": "您的手机和电脑都是 Pro。工作愉快！🎉",
  "paywall.ofis_bize_yazin": "联系我们开通程序版 Pro",
  "paywall.ofis_mail_konu": "Compass Pro – 程序版 Pro（办公套餐）",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "保存失败。请确认手机有可用空间后重试。",
  "form.cikilsin_mi": "有未保存的更改，离开后将丢失。",
  "form.cik": "不保存并离开",
- "customers.talep_silinsin_mi": "要删除此需求吗？"
+ "customers.talep_silinsin_mi": "要删除此需求吗？",
+ "paywall.onay_bekliyor": "您的付款尚未确认。确认后 Pro 会自动开启。"
 }

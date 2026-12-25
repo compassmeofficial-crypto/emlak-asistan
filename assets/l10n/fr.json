@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "Aucun rendez-vous",
  "ana_kart.simdi": "Maintenant",
  "ana_kart.yarin_saat": "Demain {saat}",
- "app_state.degerleme_limit": "Vous avez utilisé les {n} estimations du forfait gratuit. Passez à Pro pour des estimations illimitées.",
+ "app_state.degerleme_limit": "Vous avez utilisé les {n} estimations gratuites de ce mois. Elles se renouvellent au début du mois prochain. Passez à Pro pour des estimations illimitées.",
  "app_state.mulk_limit": "Le forfait gratuit permet jusqu'à {n} biens. Passez à Pro pour un nombre illimité d'enregistrements.",
  "app_state.musteri_limit": "Le forfait gratuit permet jusqu'à {n} clients. Passez à Pro pour un nombre illimité d'enregistrements.",
  "billing.baslatilamadi": "Impossible de lancer l'achat : {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "Enregistrer sur le téléphone : dans la fenêtre qui s'ouvre, vous pouvez choisir Drive ou Téléchargements.\n\n",
  "profile.tum_sinirlar_kaldirildi": "Toutes les limites sont levées.",
  "profile.turu_yeniden_goster": "Revoir la visite guidée",
- "profile.ucretsiz_limitler": "{m} biens, {c} clients, {d} estimations au total",
+ "profile.ucretsiz_limitler": "{m} biens, {c} clients, {d} estimations par mois",
  "profile.ucretsiz_plan": "Forfait gratuit",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "Avec le forfait gratuit, le logo Compass Pro apparaît en bas des PDF. Avec Pro, vos informations de société (nom, agence, téléphone) apparaissent à la place.",
  "profile.vazgec": "Annuler",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "Oui, je veux",
  "pro.hayir_sinirli": "Non, continuer en limité",
  "pro.sinirli_baslik": "Suite en formule gratuite",
- "pro.sinirli_bilgi": "L'association est faite et vos données continuent de se synchroniser. Les limites de la formule gratuite s'appliquent sur cet appareil :\n• Jusqu'à {m} biens actifs\n• Jusqu'à {c} clients\n• {d} estimations au total\n• Les PDF portent la signature Compass Pro\n\nVous pouvez passer à Pro à tout moment.",
+ "pro.sinirli_bilgi": "L'association est faite et vos données continuent de se synchroniser. Les limites de la formule gratuite s'appliquent sur cet appareil :\n• Jusqu'à {m} biens actifs\n• Jusqu'à {c} clients\n• {d} estimations par mois\n• Les PDF portent la signature Compass Pro\n\nVous pouvez passer à Pro à tout moment.",
  "pro.ikisi_pro": "Votre téléphone et votre ordinateur sont en Pro. Bon travail ! 🎉",
  "paywall.ofis_bize_yazin": "Écrivez-nous pour Pro sur le logiciel",
  "paywall.ofis_mail_konu": "Compass Pro – Pro pour le logiciel (pack bureau)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "Enregistrement impossible. Vérifiez l'espace libre sur votre téléphone et réessayez.",
  "form.cikilsin_mi": "Des modifications ne sont pas enregistrées. Elles seront perdues si vous quittez.",
  "form.cik": "Quitter sans enregistrer",
- "customers.talep_silinsin_mi": "Supprimer cette demande ?"
+ "customers.talep_silinsin_mi": "Supprimer cette demande ?",
+ "paywall.onay_bekliyor": "Votre paiement n'est pas encore confirmé. Pro s'activera automatiquement dès qu'il le sera."
 }

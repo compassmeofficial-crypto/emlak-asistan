@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "予定はありません",
  "ana_kart.simdi": "今",
  "ana_kart.yarin_saat": "明日 {saat}",
- "app_state.degerleme_limit": "無料プランの査定 {n} 回をすべて使いました。無制限に査定するには Pro にアップグレードしてください。",
+ "app_state.degerleme_limit": "今月の無料査定 {n} 回を使い切りました。来月の初めに更新されます。無制限に査定するには Pro にアップグレードしてください。",
  "app_state.mulk_limit": "無料プランでは物件を{n}件まで登録できます。無制限にするには Pro に切り替えてください。",
  "app_state.musteri_limit": "無料プランでは顧客を{n}件まで登録できます。無制限にするには Pro に切り替えてください。",
  "billing.baslatilamadi": "購入を開始できませんでした：{hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "スマートフォンに保存：開いたウィンドウで Drive またはダウンロードを選べます。\n\n",
  "profile.tum_sinirlar_kaldirildi": "すべての制限が解除されました。",
  "profile.turu_yeniden_goster": "ツアーをもう一度見る",
- "profile.ucretsiz_limitler": "物件 {m} 件、顧客 {c} 人、査定は合計 {d} 回",
+ "profile.ucretsiz_limitler": "物件 {m} 件、顧客 {c} 人、査定は月 {d} 回",
  "profile.ucretsiz_plan": "無料プラン",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "無料プランでは、PDFの下部に Compass Pro のロゴが表示されます。Pro では、代わりに貴社の情報（名前、事務所、電話番号）が表示されます。",
  "profile.vazgec": "キャンセル",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "はい、使います",
  "pro.hayir_sinirli": "いいえ、制限付きで続ける",
  "pro.sinirli_baslik": "無料プランで続けます",
- "pro.sinirli_bilgi": "連携が完了し、データの同期は続きます。この端末では無料プランの制限が適用されます：\n• 有効な物件は最大{m}件\n• 顧客は最大{c}人\n• 査定は合計{d}回\n• PDFにCompass Proの署名が入ります\n\nいつでもProにアップグレードできます。",
+ "pro.sinirli_bilgi": "連携が完了し、データの同期は続きます。この端末では無料プランの制限が適用されます：\n• 有効な物件は最大{m}件\n• 顧客は最大{c}人\n• 査定は月{d}回\n• PDFにCompass Proの署名が入ります\n\nいつでもProにアップグレードできます。",
  "pro.ikisi_pro": "スマートフォンもパソコンもProです。お仕事がんばってください！🎉",
  "paywall.ofis_bize_yazin": "プログラムのProについて問い合わせる",
  "paywall.ofis_mail_konu": "Compass Pro – プログラムのPro（オフィスパッケージ）",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "保存できませんでした。スマートフォンの空き容量を確認して、もう一度お試しください。",
  "form.cikilsin_mi": "保存されていない変更があります。閉じると失われます。",
  "form.cik": "保存せずに閉じる",
- "customers.talep_silinsin_mi": "この希望条件を削除しますか？"
+ "customers.talep_silinsin_mi": "この希望条件を削除しますか？",
+ "paywall.onay_bekliyor": "お支払いはまだ確認されていません。確認されると Pro が自動的に有効になります。"
 }

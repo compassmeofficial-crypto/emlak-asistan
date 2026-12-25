@@ -53,7 +53,7 @@ Tasarım incelemesi için uygulama tarayıcıda da derlenebilir (`lib/main_web.d
 - Play Console'da iki abonelik oluşturun: ürün kimlikleri `pro_monthly` ve `pro_yearly` (`lib/services/billing.dart`).
 - Abonelik testi için uygulamayı kapalı test kanalına yükleyip lisans test hesabı kullanın.
 - Yayından önce: gizlilik politikası, Veri güvenliği formu, KVKK aydınlatma metni. Kişisel veriler yalnızca cihazda tutulur.
-- Satın alma sunucuda doğrulanmıyor ve iptal/süre bitimi izlenmiyor; üretimden önce sunucu doğrulaması ekleyin.
+- Satın alma `sunucu/odeme` içindeki sunucuda doğrulanır; adresi ve açık anahtarı `lib/services/odeme_sunucusu.dart` içine yazılana kadar satış kapalıdır.
 
 ## Yapı
 
@@ -88,7 +88,7 @@ Veritabanı sürümü 2'ye çıktı (`kapanis_fiyat`, `kapanis_tarih`); mevcut k
 - Bulut senkron, ekip modu, yapay zeka asistanı, yatırımcı modülü yok.
 - Değerleme katsayıları başlangıç varsayımıdır (`ValuationEngine` sabitleri); gerçek kapanış verisiyle kalibre edin.
 - Hatırlatıcılar uygulama içindedir; bildirim gönderilmez.
-- Pro durumu yalnızca satın alınca açılır; abonelik iptal edilince veya süresi bitince kapanmaz (`BillingService`). Gerçek cihazda test ve sunucu doğrulaması gerekir.
+- Pro, sunucunun imzaladığı belgeyle açılır; iptal, iade ve süre bitiminde kapanır (`BillingService`). Gerçek cihazda henüz denenmedi.
 - Yedek alınabilir (Profil), geri yükleme ekranı yok.
 - Uygulama içinde gizlilik politikası / KVKK aydınlatma ekranı yok; Play yayını için ayrıca hazırlanmalı.
 - Portföy listesinde duruma göre (aktif / kapanmış) filtre yok.

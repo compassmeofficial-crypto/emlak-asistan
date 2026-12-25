@@ -23,6 +23,9 @@ class Gunluk {
   static final _satirlar = ListQueue<String>();
   static DateTime _acilis = DateTime.now();
 
+  /// Satın almanın son durumu (ürün, onay, sunucu cevabı, hata); satın alma kodu içermez.
+  static String Function()? odemeDurumu;
+
   static void yaz(String metin) {
     final t = DateTime.now();
     String iki(int n) => n.toString().padLeft(2, '0');
@@ -198,6 +201,7 @@ class Gunluk {
       ..writeln('Compass Pro günlüğü')
       ..writeln('Sürüm: $kSurum · Cihaz: $cihaz · Dil: ${L.kod}')
       ..writeln('Açılış: $_acilis · Şimdi: ${DateTime.now()}')
+      ..writeln('Satın alma: ${odemeDurumu?.call() ?? '-'}')
       ..writeln('---');
     for (final s in _satirlar) {
       b.writeln(s);

@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "Nessun appuntamento",
  "ana_kart.simdi": "Adesso",
  "ana_kart.yarin_saat": "Domani {saat}",
- "app_state.degerleme_limit": "Hai usato tutte le {n} valutazioni del piano gratuito. Passa a Pro per valutazioni illimitate.",
+ "app_state.degerleme_limit": "Hai usato le {n} valutazioni gratuite di questo mese. Si rinnovano all'inizio del mese prossimo. Passa a Pro per valutazioni illimitate.",
  "app_state.mulk_limit": "Il piano gratuito consente fino a {n} immobili. Passa a Pro per registrazioni illimitate.",
  "app_state.musteri_limit": "Il piano gratuito consente fino a {n} clienti. Passa a Pro per registrazioni illimitate.",
  "billing.baslatilamadi": "Impossibile avviare l'acquisto: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "Salva sul telefono: nella finestra che si apre puoi scegliere Drive o Download.\n\n",
  "profile.tum_sinirlar_kaldirildi": "Tutti i limiti sono stati rimossi.",
  "profile.turu_yeniden_goster": "Rivedi il tour guidato",
- "profile.ucretsiz_limitler": "{m} immobili, {c} clienti, {d} valutazioni in totale",
+ "profile.ucretsiz_limitler": "{m} immobili, {c} clienti, {d} valutazioni al mese",
  "profile.ucretsiz_plan": "Piano gratuito",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "Con il piano gratuito, in fondo ai PDF compare il logo Compass Pro. Con Pro, al suo posto compaiono i dati della tua società (nome, agenzia, telefono).",
  "profile.vazgec": "Annulla",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "Sì, lo voglio",
  "pro.hayir_sinirli": "No, continua con limiti",
  "pro.sinirli_baslik": "Si continua con il piano gratuito",
- "pro.sinirli_bilgi": "L'abbinamento è fatto e i dati continuano a sincronizzarsi. Su questo dispositivo valgono i limiti del piano gratuito:\n• Fino a {m} immobili attivi\n• Fino a {c} clienti\n• {d} valutazioni in totale\n• I PDF riportano la firma Compass Pro\n\nPuoi passare a Pro in qualsiasi momento.",
+ "pro.sinirli_bilgi": "L'abbinamento è fatto e i dati continuano a sincronizzarsi. Su questo dispositivo valgono i limiti del piano gratuito:\n• Fino a {m} immobili attivi\n• Fino a {c} clienti\n• {d} valutazioni al mese\n• I PDF riportano la firma Compass Pro\n\nPuoi passare a Pro in qualsiasi momento.",
  "pro.ikisi_pro": "Telefono e computer sono entrambi Pro. Buon lavoro! 🎉",
  "paywall.ofis_bize_yazin": "Scrivici per Pro del programma",
  "paywall.ofis_mail_konu": "Compass Pro – Pro per il programma (pacchetto ufficio)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "Salvataggio non riuscito. Controlla lo spazio libero sul telefono e riprova.",
  "form.cikilsin_mi": "Ci sono modifiche non salvate. Se esci andranno perse.",
  "form.cik": "Esci senza salvare",
- "customers.talep_silinsin_mi": "Eliminare questa richiesta?"
+ "customers.talep_silinsin_mi": "Eliminare questa richiesta?",
+ "paywall.onay_bekliyor": "Il pagamento non è ancora confermato. Pro si attiverà da solo appena lo sarà."
 }

@@ -71,6 +71,11 @@ class _Paywall extends StatelessWidget {
             const SizedBox(height: 18),
             const _Karsilastirma(),
             const SizedBox(height: 18),
+            if (billing.onayBekliyor)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Text(L.t('paywall.onay_bekliyor'), style: TextStyle(color: Renk.lacivert, height: 1.4)),
+              ),
             if (!billing.available)
               Text(
                 L.t('paywall.abonelik_urunleri_su_an_yuklenemed'),

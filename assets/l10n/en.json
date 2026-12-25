@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "No appointments",
  "ana_kart.simdi": "Now",
  "ana_kart.yarin_saat": "Tomorrow {saat}",
- "app_state.degerleme_limit": "You have used all {n} valuations in the free plan. Go Pro for unlimited valuations.",
+ "app_state.degerleme_limit": "You have used this month's {n} free valuations. They renew at the start of next month. Go Pro for unlimited valuations.",
  "app_state.mulk_limit": "The free plan allows up to {n} properties. Upgrade to Pro for unlimited records.",
  "app_state.musteri_limit": "The free plan allows up to {n} clients. Upgrade to Pro for unlimited records.",
  "billing.baslatilamadi": "Could not start the purchase: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "Save to phone: in the window that opens you can choose Drive or Downloads.\n\n",
  "profile.tum_sinirlar_kaldirildi": "All limits removed.",
  "profile.turu_yeniden_goster": "Show the tour again",
- "profile.ucretsiz_limitler": "{m} properties, {c} clients, {d} valuations in total",
+ "profile.ucretsiz_limitler": "{m} properties, {c} clients, {d} valuations a month",
  "profile.ucretsiz_plan": "Free plan",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "On the free plan the Compass Pro logo appears at the bottom of PDFs. With Pro, your company details (name, office, phone) appear instead.",
  "profile.vazgec": "Cancel",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "Yes, I want it",
  "pro.hayir_sinirli": "No, continue limited",
  "pro.sinirli_baslik": "Continuing on the free plan",
- "pro.sinirli_bilgi": "Pairing is done and your data keeps syncing. Free plan limits apply on this device:\n• Up to {m} active properties\n• Up to {c} clients\n• {d} valuations in total\n• PDFs carry the Compass Pro signature\n\nYou can upgrade to Pro anytime.",
+ "pro.sinirli_bilgi": "Pairing is done and your data keeps syncing. Free plan limits apply on this device:\n• Up to {m} active properties\n• Up to {c} clients\n• {d} valuations a month\n• PDFs carry the Compass Pro signature\n\nYou can upgrade to Pro anytime.",
  "pro.ikisi_pro": "Your phone and computer are both Pro. Enjoy! 🎉",
  "paywall.ofis_bize_yazin": "Write to us about Pro for the program",
  "paywall.ofis_mail_konu": "Compass Pro program Pro (office package)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "Could not save. Check that your phone has free space and try again.",
  "form.cikilsin_mi": "You have unsaved changes. They will be lost if you leave.",
  "form.cik": "Leave without saving",
- "customers.talep_silinsin_mi": "Delete this request?"
+ "customers.talep_silinsin_mi": "Delete this request?",
+ "paywall.onay_bekliyor": "Your payment hasn't been confirmed yet. Pro will turn on by itself once it is."
 }

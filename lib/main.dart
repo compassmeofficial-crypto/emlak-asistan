@@ -77,7 +77,9 @@ class _BaslatState extends State<_Baslat> {
       await CevreAnalizi.yukle();
       Gunluk.acilis('veriler okundu');
       _adim.value = L.t('main.satin_alma_servisi');
-      final billing = BillingService(onProChanged: state.setPro);
+      final billing =
+          BillingService(onProChanged: state.setPro, ayar: () => state.ayar, ayarYaz: state.setAyar);
+      Gunluk.odemeDurumu = () => billing.tanilama;
       billing.init(); // Ürünler arka planda yüklenir.
       // Bilgisayarla eşleşme (yalnızca telefonda; eşleşme yoksa hiçbir şey yapmaz).
       if (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS) {

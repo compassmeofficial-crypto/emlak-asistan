@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "Geen afspraken",
  "ana_kart.simdi": "Nu",
  "ana_kart.yarin_saat": "Morgen {saat}",
- "app_state.degerleme_limit": "Je hebt alle {n} waarderingen van het gratis abonnement gebruikt. Neem Pro voor onbeperkt waarderen.",
+ "app_state.degerleme_limit": "Je hebt de {n} gratis waarderingen van deze maand gebruikt. Aan het begin van volgende maand krijg je nieuwe. Neem Pro voor onbeperkt waarderen.",
  "app_state.mulk_limit": "Het gratis abonnement staat maximaal {n} objecten toe. Ga naar Pro voor onbeperkte registraties.",
  "app_state.musteri_limit": "Het gratis abonnement staat maximaal {n} klanten toe. Ga naar Pro voor onbeperkte registraties.",
  "billing.baslatilamadi": "Aankoop kon niet worden gestart: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "Opslaan op telefoon: in het venster dat opent kun je Drive of Downloads kiezen.\n\n",
  "profile.tum_sinirlar_kaldirildi": "Alle limieten zijn opgeheven.",
  "profile.turu_yeniden_goster": "Rondleiding opnieuw bekijken",
- "profile.ucretsiz_limitler": "{m} panden, {c} klanten, in totaal {d} waarderingen",
+ "profile.ucretsiz_limitler": "{m} panden, {c} klanten, {d} waarderingen per maand",
  "profile.ucretsiz_plan": "Gratis abonnement",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "Met het gratis abonnement staat het Compass Pro-logo onderaan PDF's. Met Pro staan daar in plaats daarvan je bedrijfsgegevens (naam, kantoor, telefoon).",
  "profile.vazgec": "Annuleren",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "Ja, graag",
  "pro.hayir_sinirli": "Nee, beperkt doorgaan",
  "pro.sinirli_baslik": "Verder met het gratis abonnement",
- "pro.sinirli_bilgi": "De koppeling is klaar en uw gegevens blijven synchroniseren. Op dit apparaat gelden de limieten van het gratis abonnement:\n• Tot {m} actieve objecten\n• Tot {c} klanten\n• In totaal {d} waarderingen\n• PDF's dragen de Compass Pro-handtekening\n\nU kunt altijd overstappen naar Pro.",
+ "pro.sinirli_bilgi": "De koppeling is klaar en uw gegevens blijven synchroniseren. Op dit apparaat gelden de limieten van het gratis abonnement:\n• Tot {m} actieve objecten\n• Tot {c} klanten\n• {d} waarderingen per maand\n• PDF's dragen de Compass Pro-handtekening\n\nU kunt altijd overstappen naar Pro.",
  "pro.ikisi_pro": "Uw telefoon en computer zijn allebei Pro. Veel succes! 🎉",
  "paywall.ofis_bize_yazin": "Schrijf ons over Pro voor het programma",
  "paywall.ofis_mail_konu": "Compass Pro – Pro voor het programma (kantoorpakket)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "Opslaan is mislukt. Controleer of er vrije ruimte op uw telefoon is en probeer het opnieuw.",
  "form.cikilsin_mi": "Er zijn niet-opgeslagen wijzigingen. Als u weggaat, gaan ze verloren.",
  "form.cik": "Weggaan zonder opslaan",
- "customers.talep_silinsin_mi": "Deze zoekopdracht verwijderen?"
+ "customers.talep_silinsin_mi": "Deze zoekopdracht verwijderen?",
+ "paywall.onay_bekliyor": "Uw betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan."
 }

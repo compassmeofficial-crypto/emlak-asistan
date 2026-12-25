@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "Tidak ada janji temu",
  "ana_kart.simdi": "Sekarang",
  "ana_kart.yarin_saat": "Besok {saat}",
- "app_state.degerleme_limit": "Anda sudah memakai semua {n} penilaian paket gratis. Beralih ke Pro untuk penilaian tanpa batas.",
+ "app_state.degerleme_limit": "Anda sudah memakai {n} penilaian gratis bulan ini. Jatah diperbarui di awal bulan depan. Beralih ke Pro untuk penilaian tanpa batas.",
  "app_state.mulk_limit": "Paket gratis mengizinkan hingga {n} properti. Beralih ke Pro untuk pencatatan tanpa batas.",
  "app_state.musteri_limit": "Paket gratis mengizinkan hingga {n} klien. Beralih ke Pro untuk pencatatan tanpa batas.",
  "billing.baslatilamadi": "Pembelian tidak dapat dimulai: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "Simpan di ponsel: pada jendela yang terbuka Anda dapat memilih Drive atau Unduhan.\n\n",
  "profile.tum_sinirlar_kaldirildi": "Semua batasan telah dihapus.",
  "profile.turu_yeniden_goster": "Lihat panduan lagi",
- "profile.ucretsiz_limitler": "{m} properti, {c} klien, total {d} penilaian",
+ "profile.ucretsiz_limitler": "{m} properti, {c} klien, {d} penilaian per bulan",
  "profile.ucretsiz_plan": "Paket gratis",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "Pada paket gratis, logo Compass Pro muncul di bagian bawah PDF. Dengan Pro, informasi perusahaan Anda (nama, kantor, telepon) muncul sebagai gantinya.",
  "profile.vazgec": "Batal",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "Ya, saya mau",
  "pro.hayir_sinirli": "Tidak, lanjut terbatas",
  "pro.sinirli_baslik": "Lanjut dengan paket gratis",
- "pro.sinirli_bilgi": "Pemasangan selesai dan data Anda tetap disinkronkan. Batas paket gratis berlaku di perangkat ini:\n• Maksimal {m} properti aktif\n• Maksimal {c} klien\n• Total {d} penilaian\n• PDF memuat tanda tangan Compass Pro\n\nAnda bisa beralih ke Pro kapan saja.",
+ "pro.sinirli_bilgi": "Pemasangan selesai dan data Anda tetap disinkronkan. Batas paket gratis berlaku di perangkat ini:\n• Maksimal {m} properti aktif\n• Maksimal {c} klien\n• {d} penilaian per bulan\n• PDF memuat tanda tangan Compass Pro\n\nAnda bisa beralih ke Pro kapan saja.",
  "pro.ikisi_pro": "Ponsel dan komputer Anda sama-sama Pro. Selamat bekerja! 🎉",
  "paywall.ofis_bize_yazin": "Kirimi kami email soal Pro untuk program",
  "paywall.ofis_mail_konu": "Compass Pro – Pro untuk program (paket kantor)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "Gagal menyimpan. Pastikan ponsel memiliki ruang kosong, lalu coba lagi.",
  "form.cikilsin_mi": "Ada perubahan yang belum disimpan. Jika keluar, perubahan akan hilang.",
  "form.cik": "Keluar tanpa menyimpan",
- "customers.talep_silinsin_mi": "Hapus permintaan ini?"
+ "customers.talep_silinsin_mi": "Hapus permintaan ini?",
+ "paywall.onay_bekliyor": "Pembayaran Anda belum dikonfirmasi. Pro akan aktif sendiri setelah dikonfirmasi."
 }

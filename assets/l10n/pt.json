@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "Sem compromissos",
  "ana_kart.simdi": "Agora",
  "ana_kart.yarin_saat": "Amanhã {saat}",
- "app_state.degerleme_limit": "Você usou as {n} avaliações do plano gratuito. Assine o Pro para avaliações ilimitadas.",
+ "app_state.degerleme_limit": "Você usou as {n} avaliações gratuitas deste mês. Elas se renovam no início do próximo mês. Assine o Pro para avaliações ilimitadas.",
  "app_state.mulk_limit": "O plano gratuito permite até {n} imóveis. Mude para o Pro para registos ilimitados.",
  "app_state.musteri_limit": "O plano gratuito permite até {n} clientes. Mude para o Pro para registos ilimitados.",
  "billing.baslatilamadi": "Não foi possível iniciar a compra: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "Guardar no telemóvel: na janela que abre pode escolher Drive ou Transferências.\n\n",
  "profile.tum_sinirlar_kaldirildi": "Todos os limites foram removidos.",
  "profile.turu_yeniden_goster": "Rever a visita guiada",
- "profile.ucretsiz_limitler": "{m} imóveis, {c} clientes, {d} avaliações no total",
+ "profile.ucretsiz_limitler": "{m} imóveis, {c} clientes, {d} avaliações por mês",
  "profile.ucretsiz_plan": "Plano gratuito",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "No plano gratuito, o logótipo do Compass Pro aparece no rodapé dos PDF. Com o Pro, aparecem em vez disso os dados da sua empresa (nome, agência, telefone).",
  "profile.vazgec": "Cancelar",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "Sim, quero",
  "pro.hayir_sinirli": "Não, continuar limitado",
  "pro.sinirli_baslik": "Continuando no plano gratuito",
- "pro.sinirli_bilgi": "O pareamento foi feito e seus dados continuam sincronizando. Neste aparelho valem os limites do plano gratuito:\n• Até {m} imóveis ativos\n• Até {c} clientes\n• {d} avaliações no total\n• Os PDFs levam a assinatura do Compass Pro\n\nVocê pode assinar o Pro quando quiser.",
+ "pro.sinirli_bilgi": "O pareamento foi feito e seus dados continuam sincronizando. Neste aparelho valem os limites do plano gratuito:\n• Até {m} imóveis ativos\n• Até {c} clientes\n• {d} avaliações por mês\n• Os PDFs levam a assinatura do Compass Pro\n\nVocê pode assinar o Pro quando quiser.",
  "pro.ikisi_pro": "Seu celular e seu computador são Pro. Bom trabalho! 🎉",
  "paywall.ofis_bize_yazin": "Escreva para nós sobre o Pro do programa",
  "paywall.ofis_mail_konu": "Compass Pro – Pro do programa (pacote escritório)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "Não foi possível salvar. Verifique se há espaço livre no telefone e tente de novo.",
  "form.cikilsin_mi": "Há alterações não salvas. Se sair, elas serão perdidas.",
  "form.cik": "Sair sem salvar",
- "customers.talep_silinsin_mi": "Excluir esta procura?"
+ "customers.talep_silinsin_mi": "Excluir esta procura?",
+ "paywall.onay_bekliyor": "Seu pagamento ainda não foi confirmado. O Pro será ativado sozinho quando for."
 }

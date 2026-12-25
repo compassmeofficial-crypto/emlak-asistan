@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "لا توجد مواعيد",
  "ana_kart.simdi": "الآن",
  "ana_kart.yarin_saat": "غدًا {saat}",
- "app_state.degerleme_limit": "استخدمت كل التقييمات المجانية ({n}). انتقل إلى Pro لتقييمات غير محدودة.",
+ "app_state.degerleme_limit": "استخدمت التقييمات المجانية لهذا الشهر ({n}). تتجدد في بداية الشهر القادم. انتقل إلى Pro لتقييمات غير محدودة.",
  "app_state.mulk_limit": "تتيح الخطة المجانية ما يصل إلى {n} عقارات. انتقل إلى Pro لتسجيلات غير محدودة.",
  "app_state.musteri_limit": "تتيح الخطة المجانية ما يصل إلى {n} عملاء. انتقل إلى Pro لتسجيلات غير محدودة.",
  "billing.baslatilamadi": "تعذّر بدء عملية الشراء: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "الحفظ على الهاتف: في النافذة التي ستُفتح يمكنك اختيار Drive أو التنزيلات.\n\n",
  "profile.tum_sinirlar_kaldirildi": "رُفعت جميع الحدود.",
  "profile.turu_yeniden_goster": "مشاهدة الجولة مرة أخرى",
- "profile.ucretsiz_limitler": "{m} عقارات، {c} عملاء، {d} تقييمات إجمالًا",
+ "profile.ucretsiz_limitler": "{m} عقارات، {c} عملاء، {d} تقييمات شهريًا",
  "profile.ucretsiz_plan": "الخطة المجانية",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "في الخطة المجانية يظهر شعار Compass Pro أسفل ملفات PDF. ومع Pro تظهر بدلًا منه بيانات شركتك (الاسم والمكتب والهاتف).",
  "profile.vazgec": "إلغاء",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "نعم، أريد",
  "pro.hayir_sinirli": "لا، تابع بشكل محدود",
  "pro.sinirli_baslik": "متابعة على الخطة المجانية",
- "pro.sinirli_bilgi": "تم الاقتران وتستمر مزامنة بياناتك. تنطبق حدود الخطة المجانية على هذا الجهاز:\n• حتى {m} عقارات نشطة\n• حتى {c} عملاء\n• {d} تقييمات إجمالًا\n• تحمل ملفات PDF توقيع Compass Pro\n\nيمكنك الترقية إلى Pro في أي وقت.",
+ "pro.sinirli_bilgi": "تم الاقتران وتستمر مزامنة بياناتك. تنطبق حدود الخطة المجانية على هذا الجهاز:\n• حتى {m} عقارات نشطة\n• حتى {c} عملاء\n• {d} تقييمات شهريًا\n• تحمل ملفات PDF توقيع Compass Pro\n\nيمكنك الترقية إلى Pro في أي وقت.",
  "pro.ikisi_pro": "هاتفك والكمبيوتر كلاهما Pro. عملًا موفقًا! 🎉",
  "paywall.ofis_bize_yazin": "راسلنا بشأن Pro للبرنامج",
  "paywall.ofis_mail_konu": "Compass Pro – Pro للبرنامج (باقة المكتب)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "تعذّر الحفظ. تأكد من وجود مساحة فارغة على هاتفك وحاول مرة أخرى.",
  "form.cikilsin_mi": "توجد تغييرات غير محفوظة. ستُفقد إذا خرجت.",
  "form.cik": "الخروج دون حفظ",
- "customers.talep_silinsin_mi": "هل تريد حذف هذا الطلب؟"
+ "customers.talep_silinsin_mi": "هل تريد حذف هذا الطلب؟",
+ "paywall.onay_bekliyor": "لم يتم تأكيد الدفع بعد. سيُفعَّل Pro تلقائيًا بعد التأكيد."
 }

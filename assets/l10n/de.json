@@ -6,7 +6,7 @@
  "ana_kart.randevu_yok": "Keine Termine",
  "ana_kart.simdi": "Jetzt",
  "ana_kart.yarin_saat": "Morgen {saat}",
- "app_state.degerleme_limit": "Sie haben alle {n} Bewertungen des Gratis-Tarifs genutzt. Mit Pro bewerten Sie unbegrenzt.",
+ "app_state.degerleme_limit": "Sie haben die {n} kostenlosen Bewertungen dieses Monats genutzt. Zum Monatsanfang gibt es neue. Mit Pro bewerten Sie unbegrenzt.",
  "app_state.mulk_limit": "Im kostenlosen Tarif können bis zu {n} Objekte angelegt werden. Wechseln Sie zu Pro für unbegrenzt viele Einträge.",
  "app_state.musteri_limit": "Im kostenlosen Tarif können bis zu {n} Kunden angelegt werden. Wechseln Sie zu Pro für unbegrenzt viele Einträge.",
  "billing.baslatilamadi": "Der Kauf konnte nicht gestartet werden: {hata}",
@@ -524,7 +524,7 @@
  "profile.telefona_kaydet_aciklama": "Auf dem Telefon speichern: Im geöffneten Fenster können Sie Drive oder Downloads wählen.\n\n",
  "profile.tum_sinirlar_kaldirildi": "Alle Limits aufgehoben.",
  "profile.turu_yeniden_goster": "Tour erneut anzeigen",
- "profile.ucretsiz_limitler": "{m} Objekte, {c} Kunden, insgesamt {d} Bewertungen",
+ "profile.ucretsiz_limitler": "{m} Objekte, {c} Kunden, {d} Bewertungen pro Monat",
  "profile.ucretsiz_plan": "Kostenloser Tarif",
  "profile.ucretsiz_planda_pdf_lerin_altinda": "Im kostenlosen Tarif erscheint unter PDFs das Compass-Pro-Logo. Mit Pro stehen dort stattdessen Ihre Firmendaten (Name, Büro, Telefon).",
  "profile.vazgec": "Abbrechen",
@@ -1298,7 +1298,7 @@
  "pro.evet_istiyorum": "Ja, gerne",
  "pro.hayir_sinirli": "Nein, eingeschränkt weiter",
  "pro.sinirli_baslik": "Weiter im kostenlosen Tarif",
- "pro.sinirli_bilgi": "Die Kopplung ist abgeschlossen, Ihre Daten werden weiter abgeglichen. Auf diesem Gerät gelten die Grenzen des kostenlosen Tarifs:\n• Bis zu {m} aktive Objekte\n• Bis zu {c} Kunden\n• Insgesamt {d} Bewertungen\n• PDFs tragen die Compass-Pro-Signatur\n\nSie können jederzeit zu Pro wechseln.",
+ "pro.sinirli_bilgi": "Die Kopplung ist abgeschlossen, Ihre Daten werden weiter abgeglichen. Auf diesem Gerät gelten die Grenzen des kostenlosen Tarifs:\n• Bis zu {m} aktive Objekte\n• Bis zu {c} Kunden\n• {d} Bewertungen pro Monat\n• PDFs tragen die Compass-Pro-Signatur\n\nSie können jederzeit zu Pro wechseln.",
  "pro.ikisi_pro": "Telefon und Computer sind beide Pro. Viel Erfolg! 🎉",
  "paywall.ofis_bize_yazin": "Schreiben Sie uns wegen Pro für das Programm",
  "paywall.ofis_mail_konu": "Compass Pro – Pro für das Programm (Office-Paket)",
@@ -1314,5 +1314,6 @@
  "form.kaydedilemedi": "Speichern nicht möglich. Prüfen Sie den freien Speicherplatz auf dem Telefon und versuchen Sie es erneut.",
  "form.cikilsin_mi": "Es gibt nicht gespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
  "form.cik": "Ohne Speichern verlassen",
- "customers.talep_silinsin_mi": "Dieses Gesuch löschen?"
+ "customers.talep_silinsin_mi": "Dieses Gesuch löschen?",
+ "paywall.onay_bekliyor": "Ihre Zahlung ist noch nicht bestätigt. Danach wird Pro automatisch freigeschaltet."
 }
