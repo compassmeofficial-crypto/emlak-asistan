@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "ファイルサイズ：{boyut}。\n\n{kaydet}共有：Drive、WhatsApp、メールなどのアプリに送信します。\n\nバックアップはスマートフォンの外にも保管してください。スマートフォンにだけ残すと、アプリとともに消えてしまいます。",
  "profile.yedek_kaydedildi": "バックアップを保存しました。",
  "profile.yedek_kaydedilemedi": "バックアップを保存できませんでした：{hata}",
- "profile.yedek_onay_metni": "{m}件の物件、{c}人の顧客、すべての写真・動画が1つのバックアップファイル（.compass）にまとめられます。ファイルはCompass Pro独自の方式で暗号化され、Compass Proアプリとデスクトッププログラムでのみ開けます。他の人は中身を読めません。\n\nおおよそのサイズ: {boyut}\n\n次に表示される画面で、ファイルをGoogleドライブ、メール、またはパソコンに保存してください。このスマートフォンにだけ残すと、アプリと一緒に失われます。",
+ "profile.yedek_onay_metni": "{m}件の物件、{c}人の顧客、すべての写真・動画が1つのバックアップファイル（.compass）にまとめられます。ファイルは暗号化され、Compass Proアプリとデスクトッププログラムで開けます。顧客情報が含まれるため、他の人と共有しないでください。\n\nおおよそのサイズ: {boyut}\n\n次に表示される画面で、ファイルをGoogleドライブ、メール、またはパソコンに保存してください。このスマートフォンにだけ残すと、アプリと一緒に失われます。",
  "profile.yedekten_geri_yukle": "バックアップから復元",
  "profile.yedekten_geri_yuklensin_mi": "バックアップから復元しますか？",
  "today.ajandada_ac": "予定表で開く",

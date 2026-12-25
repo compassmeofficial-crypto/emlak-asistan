@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "Rozmiar pliku: {boyut}.\n\n{kaydet}Udostępnij: wysyła ją do aplikacji takich jak Dysk, WhatsApp czy e-mail.\n\nPrzechowuj kopię także poza telefonem; jeśli zostanie tylko na telefonie, zniknie razem z aplikacją.",
  "profile.yedek_kaydedildi": "Kopia zapasowa zapisana.",
  "profile.yedek_kaydedilemedi": "Nie można zapisać kopii zapasowej: {hata}",
- "profile.yedek_onay_metni": "{m} nieruchomości, {c} klientów oraz wszystkie zdjęcia/filmy trafiają do jednego pliku kopii zapasowej (.compass). Plik jest szyfrowany metodą własną Compass Pro: otwiera się tylko w aplikacji i programie Compass Pro, nikt inny nie odczyta jego zawartości.\n\nPrzybliżony rozmiar: {boyut}.\n\nNastępnie w oknie, które się otworzy, zapisz plik na Dysku Google, wyślij e-mailem lub zapisz na komputerze. Jeśli zostawisz kopię tylko na tym telefonie, zniknie razem z aplikacją.",
+ "profile.yedek_onay_metni": "{m} nieruchomości, {c} klientów oraz wszystkie zdjęcia/filmy trafiają do jednego pliku kopii zapasowej (.compass). Plik jest szyfrowany i otwiera się w aplikacji i programie Compass Pro. Zawiera dane Twoich klientów, dlatego nie udostępniaj go nikomu.\n\nPrzybliżony rozmiar: {boyut}.\n\nNastępnie w oknie, które się otworzy, zapisz plik na Dysku Google, wyślij e-mailem lub zapisz na komputerze. Jeśli zostawisz kopię tylko na tym telefonie, zniknie razem z aplikacją.",
  "profile.yedekten_geri_yukle": "Przywróć z kopii zapasowej",
  "profile.yedekten_geri_yuklensin_mi": "Przywrócić z kopii zapasowej?",
  "today.ajandada_ac": "Otwórz w terminarzu",

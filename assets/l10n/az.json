@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "Faylın ölçüsü: {boyut}.\n\n{kaydet}Paylaş: onu Drive, WhatsApp və ya e-poçt kimi tətbiqlərə göndərir.\n\nNüsxəni telefondan kənarda da saxlayın; yalnız telefonda qalarsa, tətbiqlə birlikdə yox olur.",
  "profile.yedek_kaydedildi": "Ehtiyat nüsxə saxlanıldı.",
  "profile.yedek_kaydedilemedi": "Ehtiyat nüsxəni saxlamaq mümkün olmadı: {hata}",
- "profile.yedek_onay_metni": "{m} əmlak, {c} müştəri və bütün foto/videolar bir ehtiyat nüsxə faylında (.compass) toplanır. Fayl Compass Pro-ya xas üsulla şifrələnir: yalnız Compass Pro tətbiqində və proqramında açılır, başqası onun məzmununu oxuya bilməz.\n\nTəxmini ölçü: {boyut}.\n\nSonra açılan pəncərədən faylı Google Drive-a, e-poçta və ya kompüterə yadda saxlayın. Ehtiyat nüsxəni yalnız bu telefonda saxlasanız, tətbiqlə birlikdə itəcək.",
+ "profile.yedek_onay_metni": "{m} əmlak, {c} müştəri və bütün foto/videolar bir ehtiyat nüsxə faylında (.compass) toplanır. Fayl şifrələnir və Compass Pro tətbiqində və proqramında açılır. İçində müştərilərinizin məlumatları olduğu üçün faylı başqası ilə paylaşmayın.\n\nTəxmini ölçü: {boyut}.\n\nSonra açılan pəncərədən faylı Google Drive-a, e-poçta və ya kompüterə yadda saxlayın. Ehtiyat nüsxəni yalnız bu telefonda saxlasanız, tətbiqlə birlikdə itəcək.",
  "profile.yedekten_geri_yukle": "Ehtiyat nüsxədən bərpa et",
  "profile.yedekten_geri_yuklensin_mi": "Ehtiyat nüsxədən bərpa edilsin?",
  "today.ajandada_ac": "Gündəlikdə aç",

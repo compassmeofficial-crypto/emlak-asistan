@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "Dateigröße: {boyut}.\n\n{kaydet}Teilen: sendet sie an Apps wie Drive, WhatsApp oder E-Mail.\n\nBewahren Sie die Sicherung auch außerhalb des Telefons auf; bleibt sie nur auf dem Telefon, geht sie mit der App verloren.",
  "profile.yedek_kaydedildi": "Sicherung gespeichert.",
  "profile.yedek_kaydedilemedi": "Sicherung konnte nicht gespeichert werden: {hata}",
- "profile.yedek_onay_metni": "{m} Objekte, {c} Kunden und alle Fotos/Videos werden in einer einzigen Sicherungsdatei (.compass) zusammengefasst. Die Datei wird mit einem eigenen Compass-Pro-Verfahren verschlüsselt: Sie lässt sich nur in der Compass-Pro-App und im Desktop-Programm öffnen, niemand sonst kann ihren Inhalt lesen.\n\nUngefähre Größe: {boyut}.\n\nSpeichern Sie die Datei dann im geöffneten Fenster in Google Drive, per E-Mail oder auf einem Computer. Wenn Sie die Sicherung nur auf diesem Telefon lassen, geht sie mit der App verloren.",
+ "profile.yedek_onay_metni": "{m} Objekte, {c} Kunden und alle Fotos/Videos werden in einer einzigen Sicherungsdatei (.compass) zusammengefasst. Die Datei wird verschlüsselt und lässt sich in der Compass-Pro-App und im Desktop-Programm öffnen. Sie enthält Daten Ihrer Kunden, geben Sie sie daher nicht an andere weiter.\n\nUngefähre Größe: {boyut}.\n\nSpeichern Sie die Datei dann im geöffneten Fenster in Google Drive, per E-Mail oder auf einem Computer. Wenn Sie die Sicherung nur auf diesem Telefon lassen, geht sie mit der App verloren.",
  "profile.yedekten_geri_yukle": "Aus Sicherung wiederherstellen",
  "profile.yedekten_geri_yuklensin_mi": "Aus Sicherung wiederherstellen?",
  "today.ajandada_ac": "Im Kalender öffnen",

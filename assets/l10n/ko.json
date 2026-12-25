@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "파일 크기: {boyut}.\n\n{kaydet}공유: Drive, WhatsApp, 이메일 등의 앱으로 보내세요.\n\n백업본은 휴대폰 밖에도 보관하세요. 휴대폰에만 두면 앱과 함께 사라집니다.",
  "profile.yedek_kaydedildi": "백업이 저장되었습니다.",
  "profile.yedek_kaydedilemedi": "백업을 저장할 수 없습니다: {hata}",
- "profile.yedek_onay_metni": "매물 {m}개, 고객 {c}명과 모든 사진/동영상이 하나의 백업 파일(.compass)에 모입니다. 파일은 Compass Pro 고유의 방식으로 암호화되어 Compass Pro 앱과 데스크톱 프로그램에서만 열리며, 다른 사람은 내용을 읽을 수 없습니다.\n\n예상 크기: {boyut}\n\n이어서 열리는 창에서 파일을 Google 드라이브, 이메일 또는 컴퓨터에 저장하세요. 백업을 이 휴대폰에만 두면 앱과 함께 사라집니다.",
+ "profile.yedek_onay_metni": "매물 {m}개, 고객 {c}명과 모든 사진/동영상이 하나의 백업 파일(.compass)에 모입니다. 파일은 암호화되며 Compass Pro 앱과 데스크톱 프로그램에서 열립니다. 고객 정보가 들어 있으니 다른 사람과 공유하지 마세요.\n\n예상 크기: {boyut}\n\n이어서 열리는 창에서 파일을 Google 드라이브, 이메일 또는 컴퓨터에 저장하세요. 백업을 이 휴대폰에만 두면 앱과 함께 사라집니다.",
  "profile.yedekten_geri_yukle": "백업에서 복원",
  "profile.yedekten_geri_yuklensin_mi": "백업에서 복원할까요?",
  "today.ajandada_ac": "일정에서 열기",

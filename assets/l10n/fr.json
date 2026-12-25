@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "Taille du fichier : {boyut}.\n\n{kaydet}Partager : l'envoie vers des applications comme Drive, WhatsApp ou e-mail.\n\nConservez aussi la sauvegarde en dehors du téléphone ; si elle reste uniquement sur le téléphone, elle disparaît avec l'application.",
  "profile.yedek_kaydedildi": "Sauvegarde enregistrée.",
  "profile.yedek_kaydedilemedi": "Impossible d'enregistrer la sauvegarde : {hata}",
- "profile.yedek_onay_metni": "{m} biens, {c} clients et toutes les photos/vidéos sont regroupés dans un seul fichier de sauvegarde (.compass). Le fichier est chiffré selon une méthode propre à Compass Pro : il ne s'ouvre que dans l'application et le logiciel Compass Pro, personne d'autre ne peut lire son contenu.\n\nTaille approximative : {boyut}.\n\nEnsuite, dans la fenêtre qui s'ouvre, enregistrez le fichier sur Google Drive, par e-mail ou sur un ordinateur. Si vous laissez la sauvegarde uniquement sur ce téléphone, elle disparaît avec l'application.",
+ "profile.yedek_onay_metni": "{m} biens, {c} clients et toutes les photos/vidéos sont regroupés dans un seul fichier de sauvegarde (.compass). Le fichier est chiffré et s'ouvre dans l'application et le logiciel Compass Pro. Il contient les informations de vos clients : ne le partagez avec personne.\n\nTaille approximative : {boyut}.\n\nEnsuite, dans la fenêtre qui s'ouvre, enregistrez le fichier sur Google Drive, par e-mail ou sur un ordinateur. Si vous laissez la sauvegarde uniquement sur ce téléphone, elle disparaît avec l'application.",
  "profile.yedekten_geri_yukle": "Restaurer depuis une sauvegarde",
  "profile.yedekten_geri_yuklensin_mi": "Restaurer depuis une sauvegarde ?",
  "today.ajandada_ac": "Ouvrir dans l'agenda",

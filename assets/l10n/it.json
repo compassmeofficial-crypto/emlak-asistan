@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "Dimensione del file: {boyut}.\n\n{kaydet}Condividi: lo invia ad app come Drive, WhatsApp o e-mail.\n\nConserva il backup anche fuori dal telefono; se resta solo sul telefono, scompare insieme all'app.",
  "profile.yedek_kaydedildi": "Backup salvato.",
  "profile.yedek_kaydedilemedi": "Impossibile salvare il backup: {hata}",
- "profile.yedek_onay_metni": "{m} immobili, {c} clienti e tutte le foto/video vengono raccolti in un unico file di backup (.compass). Il file è cifrato con un metodo esclusivo di Compass Pro: si apre solo nell'app e nel programma desktop Compass Pro, nessun altro può leggerne il contenuto.\n\nDimensione approssimativa: {boyut}.\n\nPoi, nella finestra che si apre, salva il file su Google Drive, via e-mail o su un computer. Se lasci il backup solo su questo telefono, andrà perso insieme all'app.",
+ "profile.yedek_onay_metni": "{m} immobili, {c} clienti e tutte le foto/video vengono raccolti in un unico file di backup (.compass). Il file è cifrato e si apre nell'app e nel programma desktop Compass Pro. Contiene i dati dei tuoi clienti, quindi non condividerlo con altri.\n\nDimensione approssimativa: {boyut}.\n\nPoi, nella finestra che si apre, salva il file su Google Drive, via e-mail o su un computer. Se lasci il backup solo su questo telefono, andrà perso insieme all'app.",
  "profile.yedekten_geri_yukle": "Ripristina da backup",
  "profile.yedekten_geri_yuklensin_mi": "Ripristinare dal backup?",
  "today.ajandada_ac": "Apri nell'agenda",

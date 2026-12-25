@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "Dosya boyutu: {boyut}.\n\n{kaydet}Paylaş: Drive, WhatsApp, e-posta gibi uygulamalara gönderir.\n\nYedeği telefonun dışında da saklayın; yalnızca telefonda kalırsa uygulamayla birlikte gider.",
  "profile.yedek_kaydedildi": "Yedek kaydedildi.",
  "profile.yedek_kaydedilemedi": "Yedek kaydedilemedi: {hata}",
- "profile.yedek_onay_metni": "{m} mülk, {c} müşteri ve tüm fotoğraf/videolar tek bir yedek dosyasında (.compass) toplanır. Dosya Compass Pro'ya özel bir yöntemle şifrelenir: yalnızca Compass Pro uygulamasında ve programında açılır, başkası içini okuyamaz.\n\nYaklaşık boyut: {boyut}.\n\nSonra açılan pencereden dosyayı Google Drive'a, e-postaya ya da bilgisayara kaydedin. Yedeği yalnızca bu telefonda bırakırsanız, uygulamayla birlikte gider.",
+ "profile.yedek_onay_metni": "{m} mülk, {c} müşteri ve tüm fotoğraf/videolar tek bir yedek dosyasında (.compass) toplanır. Dosya şifrelenir; Compass Pro uygulamasında ve programında açılır. İçinde müşteri bilgileriniz olduğu için dosyayı başkasıyla paylaşmayın.\n\nYaklaşık boyut: {boyut}.\n\nSonra açılan pencereden dosyayı Google Drive'a, e-postaya ya da bilgisayara kaydedin. Yedeği yalnızca bu telefonda bırakırsanız, uygulamayla birlikte gider.",
  "profile.yedekten_geri_yukle": "Yedekten geri yükle",
  "profile.yedekten_geri_yuklensin_mi": "Yedekten geri yüklensin mi?",
  "today.ajandada_ac": "Ajandada aç",

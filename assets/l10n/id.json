@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "Ukuran file: {boyut}.\n\n{kaydet}Bagikan: mengirimnya ke aplikasi seperti Drive, WhatsApp, atau email.\n\nSimpan cadangan juga di luar ponsel; jika hanya ada di ponsel, cadangan hilang bersama aplikasi.",
  "profile.yedek_kaydedildi": "Cadangan tersimpan.",
  "profile.yedek_kaydedilemedi": "Cadangan tidak dapat disimpan: {hata}",
- "profile.yedek_onay_metni": "{m} properti, {c} klien, dan semua foto/video dikumpulkan dalam satu file cadangan (.compass). File dienkripsi dengan metode khusus Compass Pro: hanya bisa dibuka di aplikasi dan program desktop Compass Pro, orang lain tidak dapat membaca isinya.\n\nPerkiraan ukuran: {boyut}.\n\nLalu, di jendela yang terbuka, simpan file ke Google Drive, email, atau komputer. Jika cadangan hanya disimpan di ponsel ini, cadangan akan hilang bersama aplikasi.",
+ "profile.yedek_onay_metni": "{m} properti, {c} klien, dan semua foto/video dikumpulkan dalam satu file cadangan (.compass). File dienkripsi dan dapat dibuka di aplikasi serta program desktop Compass Pro. File ini berisi data klien Anda, jadi jangan bagikan kepada siapa pun.\n\nPerkiraan ukuran: {boyut}.\n\nLalu, di jendela yang terbuka, simpan file ke Google Drive, email, atau komputer. Jika cadangan hanya disimpan di ponsel ini, cadangan akan hilang bersama aplikasi.",
  "profile.yedekten_geri_yukle": "Pulihkan dari cadangan",
  "profile.yedekten_geri_yuklensin_mi": "Pulihkan dari cadangan?",
  "today.ajandada_ac": "Buka di agenda",

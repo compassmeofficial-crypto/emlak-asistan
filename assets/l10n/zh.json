@@ -542,7 +542,7 @@
  "profile.yedek_hazir_metni": "文件大小：{boyut}。\n\n{kaydet}分享：将其发送到 Drive、WhatsApp 或电子邮件等应用。\n\n请同时将备份保存在手机之外；如果只留在手机上，它会随应用一起消失。",
  "profile.yedek_kaydedildi": "备份已保存。",
  "profile.yedek_kaydedilemedi": "无法保存备份：{hata}",
- "profile.yedek_onay_metni": "{m} 套房源、{c} 位客户以及所有照片/视频会汇总到一个备份文件（.compass）中。该文件采用 Compass Pro 专有方式加密：只能在 Compass Pro 应用和桌面程序中打开，其他人无法读取其内容。\n\n大约大小：{boyut}。\n\n然后在打开的窗口中，将文件保存到 Google 云端硬盘、通过电子邮件发送或保存到电脑。如果备份只留在这部手机上，它会随应用一起丢失。",
+ "profile.yedek_onay_metni": "{m} 套房源、{c} 位客户以及所有照片/视频会汇总到一个备份文件（.compass）中。该文件会被加密，可在 Compass Pro 应用和桌面程序中打开。其中包含您的客户信息，请勿与他人分享。\n\n大约大小：{boyut}。\n\n然后在打开的窗口中，将文件保存到 Google 云端硬盘、通过电子邮件发送或保存到电脑。如果备份只留在这部手机上，它会随应用一起丢失。",
  "profile.yedekten_geri_yukle": "从备份恢复",
  "profile.yedekten_geri_yuklensin_mi": "要从备份恢复吗？",
  "today.ajandada_ac": "在日程中打开",
