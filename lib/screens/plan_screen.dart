@@ -104,7 +104,7 @@ class _PlanScreenState extends State<PlanScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(_buyukIlk(ay), style: Yazi.baslik.copyWith(fontSize: 26)),
+                    child: _AySecici(gun: _gun, baslik: _buyukIlk(ay), onSec: _git),
                   ),
                   if (_gun != bugun)
                     TextButton(onPressed: () => _git(bugun), child: Text(L.t('plan.bugun'))),
@@ -169,6 +169,116 @@ class _PlanScreenState extends State<PlanScreen> {
     if (fark == 1) return L.t('plan.yarin_ad', {'ad': ad});
     if (fark == -1) return L.t('plan.dun_ad', {'ad': ad});
     return ad;
+  }
+}
+
+/// Ay ve yıl başlığı; dokununca yıl ve 12 ayın olduğu menü açılır.
+class _AySecici extends StatefulWidget {
+  const _AySecici({required this.gun, required this.baslik, required this.onSec});
+  final DateTime gun;
+  final String baslik;
+
+  /// Seçilen ayın ilk günü; içinde bulunulan ay seçilirse bugün.
+  final ValueChanged<DateTime> onSec;
+
+  @override
+  State<_AySecici> createState() => _AySeciciState();
+}
+
+class _AySeciciState extends State<_AySecici> {
+  final _menu = MenuController();
+  late int _yil = widget.gun.year;
+
+  void _sec(int ay) {
+    _menu.close();
+    final b = DateTime.now();
+    widget.onSec(_yil == b.year && ay == b.month ? b : DateTime(_yil, ay));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = DateTime.now();
+    final m = MaterialLocalizations.of(context);
+    return MenuAnchor(
+      controller: _menu,
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(Renk.yuzey),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+      ),
+      onOpen: () => setState(() => _yil = widget.gun.year),
+      menuChildren: [
+        SizedBox(
+          width: 288,
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: m.previousPageTooltip,
+                    onPressed: _yil > 2020 ? () => setState(() => _yil--) : null,
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  Expanded(
+                    child: Text(
+                      DateFormat('y', L.intlYerel).format(DateTime(_yil)),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: m.nextPageTooltip,
+                    onPressed: _yil < 2100 ? () => setState(() => _yil++) : null,
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
+              for (var s = 0; s < 4; s++)
+                Row(
+                  children: [
+                    for (var ay = s * 3 + 1; ay <= s * 3 + 3; ay++)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: TextButton(
+                            onPressed: () => _sec(ay),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size.fromHeight(44),
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              backgroundColor:
+                                  _yil == widget.gun.year && ay == widget.gun.month ? Renk.lacivertDolgu : null,
+                              foregroundColor:
+                                  _yil == widget.gun.year && ay == widget.gun.month ? Colors.white : Renk.lacivert,
+                              side: _yil == b.year && ay == b.month ? BorderSide(color: Renk.lacivertOrta) : null,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                _PlanScreenState._buyukIlk(DateFormat('LLLL', L.intlYerel).format(DateTime(_yil, ay))),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => _menu.isOpen ? _menu.close() : _menu.open(),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: Text(widget.baslik, style: Yazi.baslik.copyWith(fontSize: 26))),
+            const Icon(Icons.arrow_drop_down_rounded, size: 30),
+          ],
+        ),
+      ),
+    );
   }
 }
 
