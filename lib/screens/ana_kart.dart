@@ -97,6 +97,9 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  static const _adStili =
+      TextStyle(fontFamily: Yazi.serif, fontWeight: FontWeight.w700, fontSize: 24, color: Colors.white);
+
   @override
   Widget build(BuildContext context) {
     final hm = DateFormat('HH:mm').format(_now);
@@ -170,12 +173,15 @@ class _AnaKartState extends State<AnaKart> with SingleTickerProviderStateMixin {
                         style: TextStyle(color: ikinci, fontSize: 14, shadows: golge)),
                     const SizedBox(height: 2),
                     // Büyük profil resminin yanında ad sığmazsa kayan yazı olur.
-                    KayanYazi(ad,
-                        stil: const TextStyle(
-                            fontFamily: Yazi.serif,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 24,
-                            color: Colors.white)),
+                    // Ad girilmemişse kısa karşılama yazısı kaymaz; sığacak kadar küçülür.
+                    if (widget.ad.isEmpty)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(ad, maxLines: 1, style: _adStili),
+                      )
+                    else
+                      KayanYazi(ad, stil: _adStili),
                   ],
                 ),
               ),

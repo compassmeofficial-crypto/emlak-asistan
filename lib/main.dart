@@ -7,6 +7,7 @@ import 'bildirim.dart';
 import 'kfe_yukle.dart';
 import 'doviz.dart';
 import 'package:intl/intl.dart' show DateFormat;
+import 'yedek.dart' show yedekHatirlatmaGerekli;
 import 'yedek_uyari.dart';
 import 'screens/profile_screen.dart';
 import 'l10n.dart';
@@ -301,7 +302,7 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
-  /// Karşılama/tur bittikten sonra: ilk açılışta saklama bilgisi, sonraki girişlerde yedek sorusu.
+  /// Karşılama/tur bittikten sonra: ilk açılışta saklama bilgisi, sonraki girişlerde gerekirse yedek sorusu.
   Future<void> _acilisSorusu() async {
     while (mounted && (_turAcik || _acilisKapak)) {
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -315,6 +316,9 @@ class _HomeShellState extends State<HomeShell> {
       if (mounted) await YedekUyari.bilgi(context);
       return;
     }
+    // Kayıt yokken ya da yakın zamanda yedek alındıysa sorulmaz.
+    final kayit = s.mulkler.length + s.musteriler.length + s.randevular.length;
+    if (!yedekHatirlatmaGerekli(s.sonYedek, DateTime.now(), kayit)) return;
     if (await YedekUyari.sor(context) && mounted) {
       await Navigator.push(
           context, MaterialPageRoute<void>(builder: (_) => const ProfileScreen(yedegeGit: true)));

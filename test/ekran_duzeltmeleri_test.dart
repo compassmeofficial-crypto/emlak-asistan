@@ -7,6 +7,8 @@ import 'package:emlak_asistan/hizli_islem.dart';
 import 'package:emlak_asistan/kesif.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/main.dart';
+import 'package:emlak_asistan/screens/ana_kart.dart';
+import 'package:emlak_asistan/screens/toplu_mesaj_screen.dart';
 import 'package:emlak_asistan/screens/valuation_screen.dart';
 import 'package:emlak_asistan/tel/tel_istemci.dart';
 import 'package:emlak_asistan/theme.dart';
@@ -119,6 +121,17 @@ void main() {
       final baslik = find.textContaining(L.t('valuation.emsaller_baslik', {'n': 0, 'min': 3}));
       expect(w.getSize(baslik).height, lessThan(60), reason: '${d.kod} başlık bölündü');
     }
+  });
+
+  testWidgets('kayıt yokken karşılama yazısı kaymaz; toplu mesajda izin uyarısı görünür', (w) async {
+    await ac(w, const HomeShell());
+    expect(find.byType(KayanYazi), findsNothing);
+    expect(find.text(L.t('ana_kart.hos_geldiniz')), findsOneWidget);
+    await ac(w, const TopluMesajScreen());
+    await w.scrollUntilVisible(find.text(L.t('toplu.izin')), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text(L.t('toplu.izin')), findsOneWidget);
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 11));
   });
 
   test('boş yedekte tahmini boyut 0 B yazmaz', () {

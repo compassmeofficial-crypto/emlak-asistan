@@ -29,7 +29,7 @@ class YedekUyari {
         ),
       );
 
-  /// Her girişte: yedek almak ister misiniz? Yalnızca "Evet" true döner;
+  /// Açılışta (kayıt var, yedek yok ya da eskiyse): yedek almak ister misiniz? Yalnızca "Evet" true döner;
   /// "Hayır", çarpı ya da pencerenin dışına dokunmak kapatır.
   static Future<bool> sor(BuildContext context) async {
     final r = await showDialog<bool>(

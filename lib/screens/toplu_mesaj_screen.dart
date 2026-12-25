@@ -229,6 +229,15 @@ class _TopluMesajScreenState extends State<TopluMesajScreen> {
           ),
         ],
         const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline_rounded, size: 18, color: Renk.altinYazi),
+            const SizedBox(width: 8),
+            Expanded(child: Text(L.t('toplu.izin'), style: TextStyle(fontSize: 13, color: Renk.altinYazi))),
+          ],
+        ),
+        const SizedBox(height: 10),
         FilledButton.icon(
           onPressed:
               secilen.isEmpty || _mesaj.text.trim().isEmpty

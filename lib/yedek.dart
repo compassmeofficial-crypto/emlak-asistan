@@ -79,7 +79,7 @@ String yedekDurumMetni(DateTime? son, DateTime simdi) {
   return L.t('yedek.gun_once', {'n': fark.inDays});
 }
 
-/// Bugün ekranında yedek uyarısı gösterilsin mi: veri var ve yedek yok ya da eski.
+/// Açılışta yedek sorusu gösterilsin mi: veri var ve yedek yok ya da eski.
 bool yedekHatirlatmaGerekli(DateTime? son, DateTime simdi, int kayitSayisi) {
   if (kayitSayisi <= 0) return false;
   if (son == null) return true;
