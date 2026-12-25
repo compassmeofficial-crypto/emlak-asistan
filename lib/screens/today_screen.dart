@@ -18,7 +18,37 @@ import 'customers_screen.dart';
 import 'tema_menusu.dart';
 import 'plan_screen.dart';
 import 'profile_screen.dart';
+import 'paywall.dart';
 import 'portfolio_screen.dart';
+
+/// Ücretsiz kullanıcıya ana ekranın üstünde görünen "Pro'ya geç" şeridi; satın alma ekranını açar.
+class ProSeridi extends StatelessWidget {
+  const ProSeridi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const yazi = Color(0xFF0B1F3A);
+    return Kart(
+      color: kAltin,
+      margin: const EdgeInsets.only(top: 8, bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      onTap: () => showPaywall(context),
+      child: Row(children: [
+        const Icon(Icons.workspace_premium_rounded, color: yazi, size: 28),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(L.t('profile.pro_ya_gec'),
+                style: const TextStyle(color: yazi, fontWeight: FontWeight.w800, fontSize: 16)),
+            Text(L.t('paywall.sinirlari_kaldirin_musteriye_giden'),
+                style: const TextStyle(color: yazi, fontSize: 12.5, height: 1.3)),
+          ]),
+        ),
+        const Icon(Icons.chevron_right, color: yazi),
+      ]),
+    );
+  }
+}
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -76,6 +106,7 @@ class TodayScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
           children: [
             const UstDugmeler(),
+            if (!s.isPro) const ProSeridi(),
             KeyedSubtree(
               key: turKartAnahtari,
               child: AnaKart(
