@@ -1835,5 +1835,6 @@
  "asistan.link_iste": "Pegue aquí el enlace del anuncio y lo añado. Para rellenarlo usted, escriba «manual».",
  "asistan.link_ekliyorum": "Lo estoy añadiendo…",
  "asistan.link_vazgecildi": "No se añadió. Puede volver a pegar el enlace cuando quiera.",
- "ag.katil_yedek_hata": "No se pudo hacer una copia de tus registros antes de unirte a la oficina. No se ha borrado nada y no te has unido. Comprueba que haya espacio libre en el disco e inténtalo de nuevo."
+ "ag.katil_yedek_hata": "No se pudo hacer una copia de tus registros antes de unirte a la oficina. No se ha borrado nada y no te has unido. Comprueba que haya espacio libre en el disco e inténtalo de nuevo.",
+ "ag.katil_telefon": "Se eliminó la vinculación del teléfono; los registros de tu teléfono no se han tocado. Si vuelves a vincularlo, sus registros se unirán a los de la oficina."
 }

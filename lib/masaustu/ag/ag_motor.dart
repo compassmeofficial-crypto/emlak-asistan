@@ -14,6 +14,7 @@ import '../../db.dart' show DbKanca;
 import '../../foto.dart';
 import '../../l10n.dart';
 import '../../models.dart';
+import '../../tel/tel_esitleyici.dart';
 import '../../yedek.dart';
 import '../giris.dart' show Giris;
 import 'ag_depo.dart';
@@ -366,6 +367,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     if (c.$1 != 200) return 'ulasilamadi';
     final j = c.$2;
     final yeniOfis = s.ayar['ag_ofis_id'] != j['ofisId'] || s.ayar['ag_mod'] != 'bagli';
+    telefonAyrildi = false;
     int? yedekAni;
     if (yeniOfis && (yedekAni = await _katilmaYedegi()) == null) return 'yedek';
     await durdur();
@@ -398,6 +400,9 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   bool yerelSifreDogru(String sifre) =>
       Giris.ozet(sifre, _ayar['ag_sifre_tuz'] ?? '') == (_ayar['ag_sifre_ozet'] ?? '-');
 
+  /// Son katılmada bir telefonun eşleşmesi kaldırıldı mı (kullanıcıya söylenir).
+  bool telefonAyrildi = false;
+
   static const _katilirkenSilinen = [...AgSabit.esitlenen, 'emsal', 'ag_surum', 'ag_giden', 'ag_mesaj'];
 
   /// Test: yedek diske yazıldıktan sonra, doğrulanmadan önce çağrılır.
@@ -421,6 +426,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     File? gecici;
     YedekOnizleme? acilan;
     try {
+      await TelEsitleyici.tablolariKur(_db);
       final an = await _degisim(_db);
       final sayi = await _sayilar(_db);
       if (sayi.values.every((n) => n == 0)) return an;
@@ -467,9 +473,13 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   Future<bool> _yerelVeriyiTemizle(int yedekAni) async {
     final silindi = await _db.transaction((t) async {
       if (await _degisim(t) != yedekAni) return false;
-      for (final tablo in _katilirkenSilinen) {
+      telefonAyrildi = (await t.query('tel_durum', limit: 1)).isNotEmpty;
+      // Telefon bu boşaltmayı "kullanıcı sildi" sanıp kendi kayıtlarını silmesin: eşitleme geçmişi aynı işlemde
+      // silinir, anahtar değişince eşleşme kalkar.
+      for (final tablo in [..._katilirkenSilinen, 'tel_durum', 'tel_kimlik']) {
         await t.delete(tablo);
       }
+      await t.update('ayar', {'deger': TelEsitleyici.yeniUuid()}, where: 'anahtar = ?', whereArgs: ['tel_anahtar']);
       return true;
     });
     if (silindi) await _s!.load();

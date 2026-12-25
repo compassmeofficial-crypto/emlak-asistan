@@ -1835,5 +1835,6 @@
  "asistan.link_iste": "Incolla qui il link dell’annuncio e lo aggiungo. Per inserirlo da solo scrivi “manual”.",
  "asistan.link_ekliyorum": "Lo aggiungo…",
  "asistan.link_vazgecildi": "Non aggiunto. Puoi incollare di nuovo il link quando vuoi.",
- "ag.katil_yedek_hata": "Non è stato possibile fare il backup dei tuoi dati prima di entrare nell'ufficio. Nulla è stato eliminato e non sei entrato nell'ufficio. Controlla lo spazio libero su disco e riprova."
+ "ag.katil_yedek_hata": "Non è stato possibile fare il backup dei tuoi dati prima di entrare nell'ufficio. Nulla è stato eliminato e non sei entrato nell'ufficio. Controlla lo spazio libero su disco e riprova.",
+ "ag.katil_telefon": "L'abbinamento del telefono è stato rimosso; i dati sul tuo telefono non sono stati toccati. Se lo abbini di nuovo, i suoi dati verranno uniti a quelli dell'ufficio."
 }

@@ -1835,5 +1835,6 @@
  "asistan.link_iste": "Tempel tautan iklan di sini, saya tambahkan. Untuk mengisi sendiri, ketik “manual”.",
  "asistan.link_ekliyorum": "Menambahkan…",
  "asistan.link_vazgecildi": "Tidak ditambahkan. Anda bisa menempel tautannya lagi nanti.",
- "ag.katil_yedek_hata": "Data kamu tidak bisa dicadangkan sebelum bergabung dengan kantor. Tidak ada yang dihapus dan kamu belum bergabung. Pastikan ada ruang disk kosong lalu coba lagi."
+ "ag.katil_yedek_hata": "Data kamu tidak bisa dicadangkan sebelum bergabung dengan kantor. Tidak ada yang dihapus dan kamu belum bergabung. Pastikan ada ruang disk kosong lalu coba lagi.",
+ "ag.katil_telefon": "Sambungan ponsel dihapus; data di ponselmu tidak diubah. Jika ponsel disambungkan lagi, datanya akan digabung dengan data kantor."
 }

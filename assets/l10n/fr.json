@@ -1835,5 +1835,6 @@
  "asistan.link_iste": "Collez ici le lien de l’annonce et je l’ajoute. Pour saisir vous-même, écrivez « manual ».",
  "asistan.link_ekliyorum": "Je l’ajoute…",
  "asistan.link_vazgecildi": "Non ajouté. Vous pourrez recoller le lien quand vous voulez.",
- "ag.katil_yedek_hata": "Tes données n'ont pas pu être sauvegardées avant de rejoindre le bureau. Rien n'a été supprimé et tu n'as pas rejoint le bureau. Vérifie l'espace disque libre et réessaie."
+ "ag.katil_yedek_hata": "Tes données n'ont pas pu être sauvegardées avant de rejoindre le bureau. Rien n'a été supprimé et tu n'as pas rejoint le bureau. Vérifie l'espace disque libre et réessaie.",
+ "ag.katil_telefon": "L'association du téléphone a été supprimée ; les données de ton téléphone n'ont pas été touchées. Si tu l'associes à nouveau, ses données seront fusionnées avec celles du bureau."
 }

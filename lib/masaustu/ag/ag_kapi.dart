@@ -153,6 +153,15 @@ class _AgKurulumEkraniState extends State<AgKurulumEkrani> {
     setState(() => _bekliyor = false);
     if (r == null) {
       await tepsiGuncelle();
+      if (mounted && AgMotor.ornek.telefonAyrildi) {
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            content: Text(L.t('ag.katil_telefon')),
+            actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(L.t('masaustu.tamam')))],
+          ),
+        );
+      }
       widget.onBaglandi();
     } else {
       setState(

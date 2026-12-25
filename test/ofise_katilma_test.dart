@@ -6,6 +6,7 @@ import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/masaustu/ag/ag_motor.dart';
 import 'package:emlak_asistan/models.dart';
+import 'package:emlak_asistan/tel/tel_esitleyici.dart';
 import 'package:emlak_asistan/yedek.dart';
 import 'package:emlak_asistan/yedek_sifre.dart';
 import 'package:flutter/services.dart';
@@ -107,6 +108,19 @@ void main() {
     await s.saveRandevu(Randevu(baslangic: DateTime(2027, 1, 10, 15)));
     expect(await katil(), isNull);
     expect(yedekler(), hasLength(2));
+  });
+
+  test('eşleşmiş telefona silme gitmez: eşitleme geçmişi silinir, anahtar değişir', () async {
+    await kayitEkle();
+    await s.setAyar('tel_anahtar', 'eski-anahtar');
+    final e = TelEsitleyici(s.db);
+    await e.kur();
+    final l = await e.bekleyenler('telefon');
+    await e.onayla('telefon', [for (final d in l) (uuid: d.uuid, ozet: d.ozet)]);
+    expect(await katil(), isNull);
+    expect(m.telefonAyrildi, isTrue);
+    expect(s.ayar['tel_anahtar'], allOf(isNot('eski-anahtar'), hasLength(32)));
+    expect((await e.bekleyenler('telefon')).where((d) => d.sil), isEmpty);
   });
 
   test('boş bilgisayar yedeksiz katılır', () async {

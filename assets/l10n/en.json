@@ -1835,5 +1835,6 @@
  "asistan.link_iste": "Paste the listing link here and I’ll add it. To fill it in yourself, type “manual”.",
  "asistan.link_ekliyorum": "Adding it…",
  "asistan.link_vazgecildi": "Not added. You can paste the link again when ready.",
- "ag.katil_yedek_hata": "Your records couldn’t be backed up before joining the office. Nothing was deleted and you haven’t joined. Check that there is free disk space and try again."
+ "ag.katil_yedek_hata": "Your records couldn’t be backed up before joining the office. Nothing was deleted and you haven’t joined. Check that there is free disk space and try again.",
+ "ag.katil_telefon": "Phone pairing was removed; the records on your phone were not touched. If you pair the phone again, its records will be merged with the office records."
 }

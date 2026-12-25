@@ -1835,5 +1835,6 @@
  "asistan.link_iste": "Elanın linkini bura yapışdır, əlavə edirəm. Özün yazacaqsansa “manual” yaz.",
  "asistan.link_ekliyorum": "Əlavə edirəm…",
  "asistan.link_vazgecildi": "Əlavə etmədim. Hazır olanda linki yenidən yapışdıra bilərsən.",
- "ag.katil_yedek_hata": "Ofisə qoşulmazdan əvvəl qeydlərinin ehtiyat nüsxəsi alına bilmədi. Heç bir qeydin silinmədi və ofisə qoşulmadın. Diskdə boş yer olduğunu yoxla və yenidən cəhd et."
+ "ag.katil_yedek_hata": "Ofisə qoşulmazdan əvvəl qeydlərinin ehtiyat nüsxəsi alına bilmədi. Heç bir qeydin silinmədi və ofisə qoşulmadın. Diskdə boş yer olduğunu yoxla və yenidən cəhd et.",
+ "ag.katil_telefon": "Telefonla əlaqə ləğv edildi, telefonundakı qeydlərə toxunulmadı. Telefonu yenidən qoşsan, onun qeydləri ofis qeydləri ilə birləşəcək."
 }

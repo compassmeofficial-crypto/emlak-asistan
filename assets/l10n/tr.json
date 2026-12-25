@@ -1835,5 +1835,6 @@
  "asistan.link_iste": "İlanın linkini buraya yapıştır, ekliyorum. Kendin gireceksen “elle” yaz.",
  "asistan.link_ekliyorum": "Ekliyorum…",
  "asistan.link_vazgecildi": "Eklemedim. Hazır olunca linki tekrar yapıştırabilirsin.",
- "ag.katil_yedek_hata": "Ofise katılmadan önce kayıtlarının yedeği alınamadı. Hiçbir kaydın silinmedi, ofise de katılmadın. Diskte boş yer olduğuna bak ve yeniden dene."
+ "ag.katil_yedek_hata": "Ofise katılmadan önce kayıtlarının yedeği alınamadı. Hiçbir kaydın silinmedi, ofise de katılmadın. Diskte boş yer olduğuna bak ve yeniden dene.",
+ "ag.katil_telefon": "Telefon eşleşmesi kaldırıldı, telefonundaki kayıtlara dokunulmadı. Telefonu yeniden eşleştirirsen telefondaki kayıtlar ofistekilerle birleşir."
 }
