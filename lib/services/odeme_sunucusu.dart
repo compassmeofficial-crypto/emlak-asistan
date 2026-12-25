@@ -8,8 +8,9 @@ import 'package:pointycastle/export.dart';
 
 /// Ödeme sunucusunun adresi ve imza doğrulama anahtarı (ikisi de gizli değildir).
 /// Boşken satın alma kapalıdır: ürünler gösterilmez.
-const kOdemeSunucusu = '';
-const kOdemeAcikAnahtari = '';
+const kOdemeSunucusu = 'https://compass-pro-odeme.compasspro.workers.dev';
+const kOdemeAcikAnahtari =
+    'BHhTasCbU6mI7DidhDiTeItij5L/5sP84KgTHG4ZNFcsTclapk8eI6IE/4p04qpF0eSeL1LgplWdqAJ7B1EZq7A=';
 
 /// Aboneliğin bitişinden sonra internetsiz telefonda Pro bu kadar daha açık kalır.
 const kInternetsizSure = Duration(days: 7);

@@ -53,7 +53,7 @@ Tasarım incelemesi için uygulama tarayıcıda da derlenebilir (`lib/main_web.d
 - Play Console'da iki abonelik oluşturun: ürün kimlikleri `pro_monthly` ve `pro_yearly` (`lib/services/billing.dart`).
 - Abonelik testi için uygulamayı kapalı test kanalına yükleyip lisans test hesabı kullanın.
 - Yayından önce: gizlilik politikası, Veri güvenliği formu, KVKK aydınlatma metni. Kişisel veriler yalnızca cihazda tutulur.
-- Satın alma `sunucu/odeme` içindeki sunucuda doğrulanır; adresi ve açık anahtarı `lib/services/odeme_sunucusu.dart` içine yazılana kadar satış kapalıdır.
+- Satın alma `sunucu/odeme` içindeki sunucuda doğrulanır; adresi ve açık anahtarı `lib/services/odeme_sunucusu.dart` içindedir.
 
 ## Yapı
 
