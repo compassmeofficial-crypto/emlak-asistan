@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "Seite wird gelesen… Falls eine Roboterprüfung erscheint, unten abschließen; der Rest läuft automatisch.",
  "asistan.link_iste": "Füge den Link der Anzeige hier ein, ich trage sie ein. Zum Selbsteingeben „manual“ schreiben.",
  "asistan.link_ekliyorum": "Ich füge sie hinzu…",
- "asistan.link_vazgecildi": "Nicht hinzugefügt. Du kannst den Link jederzeit erneut einfügen."
+ "asistan.link_vazgecildi": "Nicht hinzugefügt. Du kannst den Link jederzeit erneut einfügen.",
+ "ag.katil_yedek_hata": "Vor dem Beitritt zum Büro konnten deine Einträge nicht gesichert werden. Es wurde nichts gelöscht und du bist nicht beigetreten. Prüfe den freien Speicherplatz und versuche es erneut."
 }

@@ -3,6 +3,7 @@ import '../../gunluk.dart';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -365,8 +366,13 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     if (c.$1 != 200) return 'ulasilamadi';
     final j = c.$2;
     final yeniOfis = s.ayar['ag_ofis_id'] != j['ofisId'] || s.ayar['ag_mod'] != 'bagli';
+    int? yedekAni;
+    if (yeniOfis && (yedekAni = await _katilmaYedegi()) == null) return 'yedek';
     await durdur();
-    if (yeniOfis) await _yerelVeriyiTemizle();
+    if (yedekAni != null && !await _yerelVeriyiTemizle(yedekAni)) {
+      await baslat(s);
+      return 'yedek';
+    }
     final tuz = Giris.tuzUret();
     await s.setAyar('ag_ana_adres', adres);
     await s.setAyar('ag_token', j['token'] as String);
@@ -392,24 +398,82 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   bool yerelSifreDogru(String sifre) =>
       Giris.ozet(sifre, _ayar['ag_sifre_tuz'] ?? '') == (_ayar['ag_sifre_ozet'] ?? '-');
 
-  /// Ofise katılmadan önce bu bilgisayardaki kayıtlar yedeklenir, sonra ofis verisi gelir.
-  Future<void> _yerelVeriyiTemizle() async {
+  static const _katilirkenSilinen = [...AgSabit.esitlenen, 'emsal', 'ag_surum', 'ag_giden', 'ag_mesaj'];
+
+  /// Test: yedek diske yazıldıktan sonra, doğrulanmadan önce çağrılır.
+  @visibleForTesting
+  Future<void> Function(File)? testYedekYazildi;
+
+  static Future<Map<String, int>> _sayilar(DatabaseExecutor d) async => {
+    for (final t in _katilirkenSilinen) t: Sqflite.firstIntValue(await d.rawQuery('SELECT COUNT(*) FROM $t')) ?? 0,
+  };
+
+  /// Bu bağlantıda şimdiye kadar değişen satır sayısı; yedekten sonra yazılan bir şey olursa artar.
+  static Future<int> _degisim(DatabaseExecutor d) async =>
+      Sqflite.firstIntValue(await d.rawQuery('SELECT total_changes()')) ?? 0;
+
+  /// Ofise katılınca yerel kayıtlar silinir; önce ayrı bir klasöre yedeklenir ve yedek geri açılıp doğrulanır.
+  /// .compass dosyası geri yüklemek içindir; komisyon, anahtar, hedef gibi onda olmayan kayıtlar için veritabanının
+  /// kopyası da saklanır. Yedeğin alındığı an döner; alınamadı ya da doğrulanamadıysa null.
+  Future<int?> _katilmaYedegi() async {
     final s = _s!;
-    if (s.mulkler.isNotEmpty || s.musteriler.isNotEmpty) {
+    Directory? klasor;
+    File? gecici;
+    YedekOnizleme? acilan;
+    try {
+      final an = await _degisim(_db);
+      final sayi = await _sayilar(_db);
+      if (sayi.values.every((n) => n == 0)) return an;
+      klasor = await _klasor(p.join('katilmadan_once_yedek', '${DateTime.now().millisecondsSinceEpoch}'));
+      gecici = (await Yedek.olustur(s)).dosya!;
+      final dosya = await gecici.copy(p.join(klasor.path, p.basename(gecici.path)));
+      final kopyaYol = p.join(klasor.path, 'kayitlar.db');
+      await _db.execute('VACUUM INTO ?', [kopyaYol]);
+      await testYedekYazildi?.call(dosya);
+
+      acilan = await Yedek.ac(dosya);
+      Future<int> ajanda(String ad) async =>
+          (jsonDecode(await File(p.join(acilan!.kok.path, 'ajanda', ad)).readAsString()) as List).length;
+      if (acilan.mulk != sayi['mulk'] ||
+          acilan.musteri != sayi['musteri'] ||
+          await ajanda('randevular.json') != sayi['randevu'] ||
+          await ajanda('kiralar.json') != sayi['kira']) {
+        throw const FormatException('yedek eksik');
+      }
+      final kopya = await openDatabase(kopyaYol, singleInstance: false);
       try {
-        final y = await Yedek.olustur(s);
-        if (y.dosya != null) {
-          final hedef = await _klasor('katilmadan_once_yedek');
-          await y.dosya!.copy(p.join(hedef.path, p.basename(y.dosya!.path)));
-        }
+        final saglam = (await kopya.rawQuery('PRAGMA integrity_check')).first.values.first == 'ok';
+        if (!saglam || !mapEquals(await _sayilar(kopya), sayi)) throw const FormatException('kopya eksik');
+        await kopya.delete('ayar'); // oturum ve şifre özetleri kopyada durmasın
+        await kopya.execute('VACUUM');
+      } finally {
+        await kopya.close();
+      }
+      return an;
+    } catch (_) {
+      try {
+        await klasor?.delete(recursive: true); // yarım yedek sağlam sanılmasın
+      } catch (_) {}
+      return null;
+    } finally {
+      await acilan?.temizle();
+      try {
+        if (gecici != null && await gecici.exists()) await gecici.delete();
       } catch (_) {}
     }
-    await _db.transaction((t) async {
-      for (final tablo in [...AgSabit.esitlenen, 'emsal', 'ag_surum', 'ag_giden', 'ag_mesaj']) {
+  }
+
+  /// Yedekten sonra bir kayıt değiştiyse hiçbir şey silmeden false döner.
+  Future<bool> _yerelVeriyiTemizle(int yedekAni) async {
+    final silindi = await _db.transaction((t) async {
+      if (await _degisim(t) != yedekAni) return false;
+      for (final tablo in _katilirkenSilinen) {
         await t.delete(tablo);
       }
+      return true;
     });
-    await s.load();
+    if (silindi) await _s!.load();
+    return silindi;
   }
 
   // ---------------- Veritabanı kancası ----------------

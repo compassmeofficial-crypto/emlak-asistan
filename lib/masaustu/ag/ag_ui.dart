@@ -241,7 +241,11 @@ Future<void> yenidenGirisPenceresi(BuildContext context) async {
                     if (r == null) {
                       Navigator.pop(ctx);
                     } else {
-                      snack(ctx, r == 'hatali' ? L.t('giris.yanlis', {'n': '-'}) : L.t('ag.ulasilamadi'));
+                      snack(ctx, switch (r) {
+                        'hatali' => L.t('giris.yanlis', {'n': '-'}),
+                        'yedek' => L.t('ag.katil_yedek_hata'),
+                        _ => L.t('ag.ulasilamadi'),
+                      });
                     }
                   },
                   child: Text(L.t('giris.giris')),

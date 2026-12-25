@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "Lettura della pagina… Se appare un controllo anti-robot, completalo qui sotto; il resto è automatico.",
  "asistan.link_iste": "Incolla qui il link dell’annuncio e lo aggiungo. Per inserirlo da solo scrivi “manual”.",
  "asistan.link_ekliyorum": "Lo aggiungo…",
- "asistan.link_vazgecildi": "Non aggiunto. Puoi incollare di nuovo il link quando vuoi."
+ "asistan.link_vazgecildi": "Non aggiunto. Puoi incollare di nuovo il link quando vuoi.",
+ "ag.katil_yedek_hata": "Non è stato possibile fare il backup dei tuoi dati prima di entrare nell'ufficio. Nulla è stato eliminato e non sei entrato nell'ufficio. Controlla lo spazio libero su disco e riprova."
 }

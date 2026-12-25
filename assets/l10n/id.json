@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "Membaca halaman… Jika muncul pemeriksaan robot, selesaikan di bawah; sisanya otomatis.",
  "asistan.link_iste": "Tempel tautan iklan di sini, saya tambahkan. Untuk mengisi sendiri, ketik “manual”.",
  "asistan.link_ekliyorum": "Menambahkan…",
- "asistan.link_vazgecildi": "Tidak ditambahkan. Anda bisa menempel tautannya lagi nanti."
+ "asistan.link_vazgecildi": "Tidak ditambahkan. Anda bisa menempel tautannya lagi nanti.",
+ "ag.katil_yedek_hata": "Data kamu tidak bisa dicadangkan sebelum bergabung dengan kantor. Tidak ada yang dihapus dan kamu belum bergabung. Pastikan ada ruang disk kosong lalu coba lagi."
 }

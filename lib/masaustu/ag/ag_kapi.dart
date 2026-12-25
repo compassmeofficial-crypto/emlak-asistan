@@ -155,7 +155,13 @@ class _AgKurulumEkraniState extends State<AgKurulumEkrani> {
       await tepsiGuncelle();
       widget.onBaglandi();
     } else {
-      setState(() => _hata = r == 'hatali' ? L.t('ag.hatali') : L.t('ag.ulasilamadi'));
+      setState(
+        () => _hata = L.t(switch (r) {
+          'hatali' => 'ag.hatali',
+          'yedek' => 'ag.katil_yedek_hata',
+          _ => 'ag.ulasilamadi',
+        }),
+      );
     }
   }
 

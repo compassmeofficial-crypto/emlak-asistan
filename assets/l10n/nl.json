@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "Pagina wordt gelezen… Verschijnt er een robotcontrole, voltooi die hieronder; de rest gaat vanzelf.",
  "asistan.link_iste": "Plak hier de link van de advertentie en ik voeg hem toe. Zelf invullen? Typ “manual”.",
  "asistan.link_ekliyorum": "Ik voeg hem toe…",
- "asistan.link_vazgecildi": "Niet toegevoegd. Je kunt de link later opnieuw plakken."
+ "asistan.link_vazgecildi": "Niet toegevoegd. Je kunt de link later opnieuw plakken.",
+ "ag.katil_yedek_hata": "Er kon geen back-up van je gegevens worden gemaakt voordat je je bij het kantoor aansloot. Er is niets verwijderd en je bent niet aangesloten. Controleer of er vrije schijfruimte is en probeer het opnieuw."
 }

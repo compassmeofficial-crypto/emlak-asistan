@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "Leyendo la página… Si aparece un control de robots, complételo abajo; el resto es automático.",
  "asistan.link_iste": "Pegue aquí el enlace del anuncio y lo añado. Para rellenarlo usted, escriba «manual».",
  "asistan.link_ekliyorum": "Lo estoy añadiendo…",
- "asistan.link_vazgecildi": "No se añadió. Puede volver a pegar el enlace cuando quiera."
+ "asistan.link_vazgecildi": "No se añadió. Puede volver a pegar el enlace cuando quiera.",
+ "ag.katil_yedek_hata": "No se pudo hacer una copia de tus registros antes de unirte a la oficina. No se ha borrado nada y no te has unido. Comprueba que haya espacio libre en el disco e inténtalo de nuevo."
 }

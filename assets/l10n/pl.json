@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "Odczytywanie strony… Jeśli pojawi się test robota, wykonaj go poniżej; reszta jest automatyczna.",
  "asistan.link_iste": "Wklej tu link do ogłoszenia, a je dodam. Aby wpisać samodzielnie, napisz „manual”.",
  "asistan.link_ekliyorum": "Dodaję…",
- "asistan.link_vazgecildi": "Nie dodano. Możesz wkleić link ponownie."
+ "asistan.link_vazgecildi": "Nie dodano. Możesz wkleić link ponownie.",
+ "ag.katil_yedek_hata": "Nie udało się utworzyć kopii danych przed dołączeniem do biura. Nic nie zostało usunięte i nie dołączono do biura. Sprawdź wolne miejsce na dysku i spróbuj ponownie."
 }

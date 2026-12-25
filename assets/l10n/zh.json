@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "正在读取页面… 如出现机器人验证，请在下方完成，其余自动进行。",
  "asistan.link_iste": "把房源链接粘贴到这里，我来添加。想自己填写请输入“manual”。",
  "asistan.link_ekliyorum": "正在添加…",
- "asistan.link_vazgecildi": "未添加。准备好后可再次粘贴链接。"
+ "asistan.link_vazgecildi": "未添加。准备好后可再次粘贴链接。",
+ "ag.katil_yedek_hata": "加入办公室前未能备份你的记录。没有删除任何内容，也没有加入办公室。请确认磁盘有可用空间后重试。"
 }

@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "Reading the page… If a robot check appears, complete it below; the rest is automatic.",
  "asistan.link_iste": "Paste the listing link here and I’ll add it. To fill it in yourself, type “manual”.",
  "asistan.link_ekliyorum": "Adding it…",
- "asistan.link_vazgecildi": "Not added. You can paste the link again when ready."
+ "asistan.link_vazgecildi": "Not added. You can paste the link again when ready.",
+ "ag.katil_yedek_hata": "Your records couldn’t be backed up before joining the office. Nothing was deleted and you haven’t joined. Check that there is free disk space and try again."
 }

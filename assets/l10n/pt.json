@@ -1834,5 +1834,6 @@
  "ilan.sayfa_bekleniyor": "Lendo a página… Se aparecer uma verificação de robô, conclua abaixo; o resto é automático.",
  "asistan.link_iste": "Cole aqui o link do anúncio e eu adiciono. Para preencher você mesmo, escreva “manual”.",
  "asistan.link_ekliyorum": "Adicionando…",
- "asistan.link_vazgecildi": "Não adicionei. Você pode colar o link de novo quando quiser."
+ "asistan.link_vazgecildi": "Não adicionei. Você pode colar o link de novo quando quiser.",
+ "ag.katil_yedek_hata": "Não foi possível fazer o backup dos seus registros antes de entrar no escritório. Nada foi apagado e você não entrou no escritório. Verifique se há espaço livre no disco e tente de novo."
 }
