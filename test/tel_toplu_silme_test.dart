@@ -146,13 +146,57 @@ void main() {
     expect(tel.musteriler, hasLength(6));
   });
 
-  test('bir türün son kaydı tek başına silinse de sorulur', () async {
+  test('son randevu tek başına silinince sorulmaz ama 24 saatlik toplamda sayılır', () async {
+    for (var i = 0; i < 20; i++) {
+      await tel.saveMusteri(Musteri(ad: 'Çok $i'));
+    }
+    await t.esitle();
+    await pc.load();
     await pc.deleteRandevu(pc.randevular.single.id!);
     await t.esitle();
-    expect(t.silmeOnayi!.randevu, 1);
+    expect(t.silmeOnayi, isNull);
     await tel.load();
-    expect(tel.randevular, hasLength(1));
+    expect(tel.randevular, isEmpty);
+    for (var i = 0; i < 3; i++) {
+      await pc.deleteMusteri(pc.musteriler.last.id!);
+    }
+    await t.esitle();
+    expect(t.silmeOnayi, isNull);
+    await pc.deleteMusteri(pc.musteriler.last.id!);
+    await t.esitle();
+    expect(t.silmeOnayi!.musteri, 1);
   });
+
+  for (final tur in ['musteri', 'mulk', 'randevu']) {
+    test('telefondaki son kayıt ($tur) silinecekse sorulur', () async {
+      for (final x in TelEsitleyici.tablolar) {
+        await tel.db.db.delete(x);
+      }
+      await tel.load();
+      if (tur == 'musteri') await tel.saveMusteri(Musteri(ad: 'Tek'));
+      if (tur == 'mulk') await tel.saveMulk(Mulk(baslik: 'Tek'));
+      if (tur == 'randevu') await tel.saveRandevu(Randevu(baslangic: DateTime(2027)));
+      await t.esitle();
+      expect(await pc.db.db.query(tur), hasLength(1));
+      await pcBosalt();
+      await t.esitle();
+      expect(t.silmeOnayi!.toplam, 1);
+      expect(await tel.db.db.query(tur), hasLength(1));
+    });
+  }
+
+  for (final tur in ['musteri', 'mulk']) {
+    test('başka kayıtlar dursa da son $tur silinecekse sorulur', () async {
+      final ilk = (await tel.db.db.query(tur)).first['id'];
+      await tel.db.db.delete('talep');
+      await tel.db.db.delete(tur, where: 'id <> ?', whereArgs: [ilk]);
+      await tel.load();
+      await t.esitle();
+      await pc.db.db.delete(tur);
+      await t.esitle();
+      expect(t.silmeOnayi!.toplam, 1);
+    });
+  }
 
   Future<void> cogalt() async {
     for (var i = 0; i < 20; i++) {

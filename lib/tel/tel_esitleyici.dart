@@ -299,10 +299,12 @@ class TelEsitleyici {
     var hepsi = 0;
     for (final (tablo, silinen) in [('musteri', n.musteri), ('mulk', n.mulk), ('randevu', n.randevu)]) {
       final mevcut = Sqflite.firstIntValue(await _d.rawQuery('SELECT COUNT(*) FROM $tablo')) ?? 0;
-      // Bu türden hiç kayıt kalmayacaksa tek kayıt bile sorulur.
-      if (silinen > 0 && silinen >= mevcut) return true;
+      // Son müşteri ya da son mülk tek başına da sorulur; son randevu sorulmaz (randevu silmek olağandır).
+      if (tablo != 'randevu' && silinen > 0 && silinen >= mevcut) return true;
       hepsi += mevcut;
     }
+    // Telefonda hiç müşteri, mülk ve randevu kalmayacaksa her zaman sorulur.
+    if (n.toplam >= hepsi) return true;
     final silinen = n.toplam + onceki;
     return silinen >= 5 || (silinen >= 2 && silinen * 2 >= hepsi + onceki);
   }
