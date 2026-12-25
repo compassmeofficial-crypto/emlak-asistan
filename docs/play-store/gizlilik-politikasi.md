@@ -1,6 +1,6 @@
 # Compass Pro Gizlilik Politikası / Privacy Policy
 
-Son güncelleme / Last updated: 24.12.2026
+Son güncelleme / Last updated: 25.12.2026
 Geliştirici / Developer: Raina Kara
 İletişim / Contact: compassme.official@gmail.com
 
@@ -14,7 +14,7 @@ Geliştirici / Developer: Raina Kara
 
 **İnternet kullanımı.** Uygulama şu hizmetlerden içerik yükler: harita karoları (OpenStreetMap ve Esri World Imagery), sekme başlıklarındaki fotoğraflar (Unsplash), açılışta güncellenen konut fiyat endeksi, TÜFE ve kredi faizi verileri (GitHub), döviz kurları (Truncgil Finans ve yedek olarak Yahoo Finance anlık kurları; bunlara ulaşılamazsa TCMB veya ExchangeRate-API günlük kurları). Bu hizmetler harita ve görsel isteği sırasında IP adresinizi görebilir; kendi gizlilik politikalarına tabidir. Uygulama bu isteklere kişisel verilerinizi eklemez. Bir mülkte "Çevre analizi"ni siz başlatırsanız, yakındaki okul, hastane, eczane gibi yerleri bulmak için yalnızca o mülkün harita koordinatı OpenStreetMap verisi sunan Overpass sunucularına gönderilir; mülkün adı, sahibi veya sizin bilgileriniz gönderilmez. Gelen sonuç telefonunuzda saklanır.
 
-**Satın alma.** Pro abonelik Google Play üzerinden satın alınır. Ödeme bilgilerinizi Google işler; biz kart bilgisi görmeyiz. Abonelik durumu Google Play'den okunur. Aboneliği Google Play > Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz.
+**Abonelikler ve satın alma.** Compass Pro abonelikleri Google Play üzerinden satılır. Ödemeyi Google alır; kart veya banka bilgileriniz bize ulaşmaz. Aboneliğinizin geçerli olduğunu doğrulamak için uygulama, Google Play'in verdiği satın alma kodunu şifreli bağlantıyla sunucumuza gönderir. Sunucumuz bu kodu Google'a sorar, gerekirse satışı Google'a onaylar ve sonucu uygulamaya iletir. Bu kontrol satın alma sırasında, satın alımları geri yüklediğinizde, uygulama açıldığında ve kullanım sırasında belirli aralıklarla yapılır. Sunucumuz satın alma kodunu saklamaz ve günlüklerine yazmaz. Müşteri, mülk ve diğer kayıtlarınız bu işlem sırasında gönderilmez. Sunucumuz Cloudflare altyapısında çalışır; IP adresiniz iletim, güvenlik ve aşırı istekleri sınırlamak için işlenebilir. Google'ın ödeme ve abonelik bilgilerinizi nasıl işlediği [Google Gizlilik Politikası](https://policies.google.com/privacy)'nda açıklanır. Doğrulama sonucu, uygulama internet yokken de çalışabilsin diye telefonunuzda saklanır. Aboneliğinizi Google Play > Abonelikler bölümünden yönetebilir ve iptal edebilirsiniz; uygulamayı silmek aboneliği iptal etmez.
 
 **Paylaşım.** PDF sunum, WhatsApp mesajı veya yedek dosyası oluşturup paylaşmak sizin kararınızdır; paylaşılan içerik seçtiğiniz uygulamaya gider.
 
@@ -34,7 +34,7 @@ Geliştirici / Developer: Raina Kara
 
 **Internet use.** The app loads content from: map tiles (OpenStreetMap and Esri World Imagery) header photos (Unsplash) and house price index, CPI and mortgage rate data refreshed at launch (GitHub) and exchange rates (live rates from Truncgil Finans, with Yahoo Finance as backup; CBRT or ExchangeRate-API daily rates if those are unreachable). These services may see your IP address when serving map and image requests and are governed by their own privacy policies. The app does not add your personal data to these requests. If you start a "Neighbourhood analysis" for a property, only that property's map coordinates are sent to Overpass servers, which provide OpenStreetMap data, to find nearby schools, hospitals, pharmacies and similar places; the property's name, its owner and your details are not sent. The result is stored on your phone.
 
-**Purchases.** The Pro subscription is bought through Google Play. Google processes your payment details; we never see card data. Subscription status is read from Google Play. You can cancel at any time in Google Play > Subscriptions.
+**Subscriptions and purchases.** Compass Pro subscriptions are sold through Google Play. Google processes the payment; we never receive your card or bank details. To confirm that your subscription is valid, the app sends the purchase token issued by Google Play to our server over an encrypted connection. Our server checks the token with Google, acknowledges the purchase to Google if needed, and returns the result to the app. This happens when you buy a subscription, when you restore purchases, when the app starts, and periodically while you use it. Our server does not store the purchase token or write it to its logs. Your clients, properties and other records are not sent as part of this check. Our server runs on Cloudflare; your IP address may be processed for delivery, security and limiting excessive requests. Google explains how it handles your payment and subscription data in the [Google Privacy Policy](https://policies.google.com/privacy). The result of the check is stored on your phone so that the app can work offline. You can manage or cancel your subscription in Google Play > Subscriptions; uninstalling the app does not cancel it.
 
 **Sharing.** Creating and sharing a PDF, a WhatsApp message or a backup file is your choice; shared content goes to the app you select.
 
