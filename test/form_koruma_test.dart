@@ -2,7 +2,6 @@
 // talep onaysız silinmez.
 import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
-import 'package:emlak_asistan/kira.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/models.dart';
 import 'package:emlak_asistan/screens/customers_screen.dart';
