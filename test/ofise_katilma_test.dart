@@ -7,6 +7,7 @@ import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/masaustu/ag/ag_motor.dart';
 import 'package:emlak_asistan/models.dart';
 import 'package:emlak_asistan/tel/tel_esitleyici.dart';
+import 'package:emlak_asistan/tel/tel_sertifika.dart';
 import 'package:emlak_asistan/yedek.dart';
 import 'package:emlak_asistan/yedek_sifre.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +20,7 @@ void main() {
   late Directory kok, ofis;
   late AppState s;
   late HttpServer sunucu;
+  late TelSertifika kimlik;
   final m = AgMotor.ornek;
 
   setUp(() async {
@@ -40,7 +42,8 @@ void main() {
     await s.load();
     await s.setPro(true);
     await m.hazirla(s);
-    sunucu = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    kimlik = TelSertifika.uret();
+    sunucu = await HttpServer.bindSecure(InternetAddress.loopbackIPv4, 0, kimlik.sunucu());
     sunucu.listen((r) async {
       if (r.uri.path == '/giris') {
         r.response.write(jsonEncode({'token': 'gizli-token', 'kullanici': 'k', 'aralik': 1, 'ofisId': 'o1'}));
@@ -68,7 +71,7 @@ void main() {
     await s.saveRandevu(Randevu(baslangic: DateTime(2027, 1, 10, 15), musteriId: c.id));
   }
 
-  Future<String?> katil() => m.baglan('127.0.0.1:${sunucu.port}', 'k', 's');
+  Future<String?> katil() => m.baglan('127.0.0.1:${sunucu.port}', 'k', 's', iz: kimlik.iz);
 
   List<File> yedekler() {
     final d = Directory(p.join(ofis.path, 'katilmadan_once_yedek'));

@@ -9,8 +9,8 @@ import 'package:path/path.dart' as p;
 import '../../app_state.dart';
 import '../../foto.dart';
 import '../../tel/tel_esitleyici.dart';
-import '../../tel/tel_sertifika.dart';
 import '../ag/ag_motor.dart';
+import '../kimlik.dart';
 
 /// Bilgisayar tarafı: telefondaki Compass Pro bu bilgisayarın karekodunu taratınca bağlanır.
 /// Yetki numarası tutmayan telefona hiçbir veri verilmez, ondan veri alınmaz ve program kilitlenir.
@@ -58,7 +58,10 @@ class TelSunucu extends ChangeNotifier {
     _s = s;
     _e = TelEsitleyici(s.db);
     await _e!.kur();
-    final kimlik = await _kimlik(s);
+    // Yeni kimlikle anahtar da değişir: eskisi şifresiz bağlantı döneminde ağda açık gitmiş olabilir,
+    // telefon karekodu yeniden taratır.
+    final (kimlik, yeni) = await kimlikGetir(s, 'tel');
+    if (yeni || anahtar.isEmpty) await s.setAyar('tel_anahtar', TelEsitleyici.yeniUuid());
     _iz = kimlik.iz;
     adresler = await _adresler();
     _http = await portAc([TelSabit.port, for (var i = 2; i < 10; i++) TelSabit.port + i, 0], kimlik.sunucu());
@@ -84,23 +87,6 @@ class TelSunucu extends ChangeNotifier {
     // Değişiklik zamanları doğru kalsın diye kayıtlar arada bir taranır.
     _tarayici = Timer.periodic(const Duration(seconds: 30), (_) => _sirayla(() async => _e?.tara()));
     notifyListeners();
-  }
-
-  /// Kayıtlı TLS kimliği; yoksa ya da okunamıyorsa yenisi üretilir. Yeni kimlikle anahtar da değişir:
-  /// eski anahtar şifresiz bağlantı döneminde ağda açık gitmiş olabilir, telefon karekodu yeniden taratır.
-  Future<TelSertifika> _kimlik(AppState s) async {
-    final eski = TelSertifika(_ayar['tel_sertifika'] ?? '', _ayar['tel_ozel_anahtar'] ?? '');
-    if (anahtar.isNotEmpty && eski.sertifika.isNotEmpty) {
-      try {
-        eski.sunucu();
-        return eski;
-      } catch (_) {}
-    }
-    final yeni = TelSertifika.uret();
-    await s.setAyar('tel_anahtar', TelEsitleyici.yeniUuid());
-    await s.setAyar('tel_ozel_anahtar', yeni.ozelAnahtar);
-    await s.setAyar('tel_sertifika', yeni.sertifika);
-    return yeni;
   }
 
   Future<void> durdur() async {

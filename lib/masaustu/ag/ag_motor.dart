@@ -15,8 +15,10 @@ import '../../foto.dart';
 import '../../l10n.dart';
 import '../../models.dart';
 import '../../tel/tel_esitleyici.dart';
+import '../../tel/tel_sertifika.dart';
 import '../../yedek.dart';
 import '../giris.dart' show Giris;
+import '../kimlik.dart';
 import 'ag_depo.dart';
 import 'ag_ortak.dart';
 import 'ag_sunucu.dart';
@@ -140,6 +142,13 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   Map<String, bool> get yetkiler => Yetki.coz(_ayar['ag_yetkiler']);
   bool yetkili(String y) => !ofis || yonetici || yetkiler[y] == true;
   String get ofisAd => _ayar['ag_ofis_ad'] ?? '';
+  String get _anaIz => _ayar['ag_ana_iz'] ?? '';
+
+  /// Ana bilgisayar henüz güvenlik koduyla tanınmadı (şifresiz dönemden kalma bağlantı).
+  bool get kodGerekli => bagliMod && _anaIz.isEmpty;
+
+  /// Ana bilgisayarın "Ofis ağı" ekranında gösterdiği güvenlik kodu.
+  String get guvenlikKodu => sunucu == null ? '' : TelSertifika.kod(sunucu!.kimlik.iz);
   String get anaAdres => _ayar['ag_ana_adres'] ?? '';
   String ad(String kullanici) => kullanici == ben ? benAd : (adlar[kullanici] ?? kullanici);
 
@@ -232,6 +241,9 @@ class AgMotor extends ChangeNotifier implements DbKanca {
 
   Future<void> _anaBaslat() async {
     final s = _s!;
+    final (kimlik, yeni) = await kimlikGetir(s, 'ag');
+    // Eski oturumlar şifresiz bağlantı döneminde ağda açık gitmiş olabilir: herkes yeniden giriş yapar.
+    if (yeni) await _db.delete('ag_oturum');
     depo = AgDepo(
       _db,
       await _klasor('dosyalar'),
@@ -246,6 +258,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     );
     sunucu = AgSunucu(
       depo: depo!,
+      kimlik: kimlik,
       ofisId: _ayar['ag_ofis_id'] ?? '',
       ofisAd: ofisAd.isEmpty ? Platform.localHostname : ofisAd,
       port: int.tryParse(_ayar['ag_port'] ?? '') ?? AgSabit.httpPort,
@@ -353,8 +366,9 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     await baslat(s);
   }
 
-  /// Ofisteki ana bilgisayara ilk kez bağlanır. Hata anahtarı ya da null döner.
-  Future<String?> baglan(String adres, String kullanici, String sifre) async {
+  /// Ofisteki ana bilgisayara ilk kez bağlanır. [iz]: kullanıcının güvenlik kodunu onayladığı sertifika;
+  /// tutmayan bilgisayara şifre gönderilmez. Hata anahtarı ya da null döner.
+  Future<String?> baglan(String adres, String kullanici, String sifre, {required String iz}) async {
     final s = _s!;
     if ((s.ayar['ag_cihaz'] ?? '').isEmpty) await s.setAyar('ag_cihaz', yeniUuid());
     final c = await _ham(
@@ -362,6 +376,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       adres,
       '/giris',
       json: {'kullanici': kullanici, 'sifre': sifre, 'cihaz': s.ayar['ag_cihaz'], 'cihazAd': Platform.localHostname},
+      iz: iz,
     );
     if (c.$1 == 401) return 'hatali';
     if (c.$1 != 200) return 'ulasilamadi';
@@ -377,6 +392,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     }
     final tuz = Giris.tuzUret();
     await s.setAyar('ag_ana_adres', adres);
+    await s.setAyar('ag_ana_iz', iz);
     await s.setAyar('ag_token', j['token'] as String);
     await s.setAyar('ag_kullanici', j['kullanici'] as String);
     await s.setAyar('ag_ad', j['ad'] as String? ?? '');
@@ -605,20 +621,32 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   // ---------------- Bağlı bilgisayar: bağlantı ve eşitleme ----------------
 
   HttpClient? _http;
+  String? _httpIz;
+
+  /// Yalnızca sertifikası [iz] olan ana bilgisayarla konuşan istemci.
+  HttpClient _istemci(String iz) {
+    if (_http == null || _httpIz != iz) {
+      _http?.close(force: true);
+      _http = TelSertifika.istemci(iz)..connectionTimeout = const Duration(seconds: 3);
+      _httpIz = iz;
+    }
+    return _http!;
+  }
 
   Future<(int, Map<String, dynamic>)> _ham(
     String yontem,
     String adres,
     String yol, {
     Object? json,
+    String? iz,
     Duration sure = const Duration(seconds: 8),
   }) async {
-    _http ??= HttpClient()..connectionTimeout = const Duration(seconds: 3);
     final sw = Stopwatch()..start();
     try {
-      final r = await _http!.openUrl(yontem, Uri.parse('http://$adres$yol')).timeout(sure);
+      final r = await _istemci(iz ?? _anaIz).openUrl(yontem, Uri.parse('https://$adres$yol')).timeout(sure);
       final token = _ayar['ag_token'];
-      if (token != null && token.isNotEmpty) r.headers.set('x-compass-token', token);
+      // Girişte (iz verilince) eski oturum başka bir ofise ait olabilir; gönderilmez.
+      if (iz == null && token != null && token.isNotEmpty) r.headers.set('x-compass-token', token);
       if (json != null) {
         r.headers.contentType = ContentType.json;
         r.write(jsonEncode(json));
@@ -639,6 +667,10 @@ class AgMotor extends ChangeNotifier implements DbKanca {
 
   Future<void> _baglan() async {
     if (!bagliMod || bagli || _baglaniyor || (_ayar['ag_token'] ?? '').isEmpty) return;
+    if (kodGerekli) {
+      if (hata != 'oturum') _oturumDustu();
+      return;
+    }
     _baglaniyor = true;
     try {
       var d = await _ham('GET', anaAdres, '/durum', sure: const Duration(seconds: 2));
@@ -670,7 +702,8 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   Future<void> _canliAc() async {
     try {
       final ws = await WebSocket.connect(
-        'ws://$anaAdres/canli?token=${_ayar['ag_token']}',
+        'wss://$anaAdres/canli?token=${_ayar['ag_token']}',
+        customClient: _istemci(_anaIz),
       ).timeout(const Duration(seconds: 4));
       ws.pingInterval = const Duration(seconds: 10);
       _ws = ws;
@@ -695,9 +728,16 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     notifyListeners();
   }
 
+  /// Kayıtlı ofisin ana bilgisayarını ağda arar, adresi değiştiyse kaydeder.
+  Future<void> adresiYenile() async {
+    final b = (await agAra()).where((x) => x.ofisId == _ayar['ag_ofis_id']).firstOrNull;
+    if (b != null) await _s!.setAyar('ag_ana_adres', b.adres);
+  }
+
   /// Şifre değişti ya da oturum düştüyse yeniden giriş.
-  Future<String?> yenidenGiris(String sifre) async {
-    final r = await baglan(anaAdres, ben, sifre);
+  /// [iz]: güvenlik kodu şimdi onaylandıysa; verilmezse kayıtlı kimlik kullanılır.
+  Future<String?> yenidenGiris(String sifre, {String? iz}) async {
+    final r = await baglan(anaAdres, ben, sifre, iz: iz ?? _anaIz);
     if (r == null) hata = '';
     notifyListeners();
     return r;
@@ -899,9 +939,8 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   }
 
   Future<bool> _indir(String yol, File hedef) async {
-    _http ??= HttpClient()..connectionTimeout = const Duration(seconds: 3);
     try {
-      final r = await _http!.getUrl(Uri.parse('http://$anaAdres$yol'));
+      final r = await _istemci(_anaIz).getUrl(Uri.parse('https://$anaAdres$yol'));
       r.headers.set('x-compass-token', _ayar['ag_token'] ?? '');
       final c = await r.close();
       if (c.statusCode != 200) {
@@ -923,9 +962,8 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   }
 
   Future<String?> _yukle(String yol, File f) async {
-    _http ??= HttpClient()..connectionTimeout = const Duration(seconds: 3);
     try {
-      final r = await _http!.openUrl('PUT', Uri.parse('http://$anaAdres$yol'));
+      final r = await _istemci(_anaIz).openUrl('PUT', Uri.parse('https://$anaAdres$yol'));
       r.headers.set('x-compass-token', _ayar['ag_token'] ?? '');
       r.contentLength = await f.length();
       await r.addStream(f.openRead());

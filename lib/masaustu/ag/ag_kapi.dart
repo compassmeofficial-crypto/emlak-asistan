@@ -9,6 +9,7 @@ import '../../l10n.dart';
 import '../giris.dart';
 import 'ag_motor.dart';
 import 'ag_pencere.dart';
+import 'ag_ui.dart' show guvenlikKoduOnayi;
 import '../tel/tel_sunucu.dart';
 
 /// Windows açılışı: ilk kez ofis kipi seçilir (ana bilgisayar, ofise bağlan, tek başıma);
@@ -107,6 +108,9 @@ class _AgKurulumEkraniState extends State<AgKurulumEkrani> {
   final _sifre = TextEditingController();
   bool _elle = false;
 
+  /// Güvenlik kodu onaylanan adres ve kimliği (şifre yanlış yazılınca kod yeniden sorulmaz).
+  (String, String)? _onayli;
+
   @override
   void initState() {
     super.initState();
@@ -148,7 +152,19 @@ class _AgKurulumEkraniState extends State<AgKurulumEkrani> {
       _bekliyor = true;
       _hata = null;
     });
-    final r = await AgMotor.ornek.baglan(adres, _kullanici.text.trim(), _sifre.text);
+    if (_onayli?.$1 != adres) {
+      final iz = await guvenlikKoduOnayi(context, adres);
+      if (!mounted) return;
+      if (iz == null || iz.isEmpty) {
+        setState(() {
+          _bekliyor = false;
+          _hata = iz == null ? L.t('ag.ulasilamadi') : null;
+        });
+        return;
+      }
+      _onayli = (adres, iz);
+    }
+    final r = await AgMotor.ornek.baglan(adres, _kullanici.text.trim(), _sifre.text, iz: _onayli!.$2);
     if (!mounted) return;
     setState(() => _bekliyor = false);
     if (r == null) {

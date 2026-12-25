@@ -3,6 +3,7 @@ import '../../gunluk.dart';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../tel/tel_sertifika.dart';
 import 'ag_depo.dart';
 import 'ag_ortak.dart';
 
@@ -24,6 +25,7 @@ class _Kilit {
 class AgSunucu {
   AgSunucu({
     required this.depo,
+    required this.kimlik,
     required this.ofisId,
     required this.ofisAd,
     required this.onDegisim,
@@ -34,6 +36,9 @@ class AgSunucu {
   });
 
   final AgDepo depo;
+
+  /// Bağlantı TLS ile şifrelidir; bağlı bilgisayarlar bu kimliği güvenlik koduyla tanır.
+  final TelSertifika kimlik;
   final String ofisId;
   String ofisAd;
   /// İstenen port doluysa (ör. arkada eski bir kopya açık) yedek porta geçilir; bağlı
@@ -65,9 +70,10 @@ class AgSunucu {
 
   Future<void> baslat() async {
     final denenecek = port == 0 ? [0] : [port, for (var i = 2; i < 10; i++) port + i, 0];
+    final tls = kimlik.sunucu();
     for (final no in denenecek) {
       try {
-        _http = await HttpServer.bind(InternetAddress.anyIPv4, no);
+        _http = await HttpServer.bindSecure(InternetAddress.anyIPv4, no, tls);
         break;
       } catch (_) {}
     }

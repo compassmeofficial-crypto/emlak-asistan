@@ -4,12 +4,13 @@ import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 
 import '../../l10n.dart';
 import '../../widgets.dart';
 import '../ortak.dart';
+import '../../tel/tel_sertifika.dart';
 import 'ag_motor.dart';
 import 'ag_ortak.dart';
 
@@ -215,9 +216,48 @@ class CevrimdisiSeridi extends StatelessWidget {
   }
 }
 
+/// Ana bilgisayarın kimliğini okur ve kullanıcıya iki ekrandaki güvenlik kodunu karşılaştırtır.
+/// Onaylanan kimliği döner; kullanıcı vazgeçtiyse ''; bilgisayara ulaşılamadıysa null. Şifre bundan sonra gönderilir.
+Future<String?> guvenlikKoduOnayi(BuildContext context, String adres) async {
+  final iz = await TelSertifika.izAl(adres);
+  if (iz == null) return null;
+  if (!context.mounted) return '';
+  final ayni = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder:
+        (ctx) => AlertDialog(
+          title: Text(L.t('ag.kod_baslik')),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(L.t('ag.kod_metin', {'yer': L.t('ag.ofis_agi')}), style: const TextStyle(height: 1.5)),
+                const SizedBox(height: 16),
+                SelectableText(
+                  TelSertifika.kod(iz),
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 1.5),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(L.t('giris.geri'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(L.t('ag.kod_ayni'))),
+          ],
+        ),
+  );
+  return ayni == true ? iz : '';
+}
+
 Future<void> yenidenGirisPenceresi(BuildContext context) async {
   final c = TextEditingController();
   final m = AgMotor.ornek;
+  String? onayli;
   await showDialog<void>(
     context: context,
     builder:
@@ -236,7 +276,20 @@ Future<void> yenidenGirisPenceresi(BuildContext context) async {
                 TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L.t('giris.geri'))),
                 FilledButton(
                   onPressed: () async {
-                    final r = await m.yenidenGiris(c.text);
+                    if (m.kodGerekli) {
+                      onayli ??= await guvenlikKoduOnayi(ctx, m.anaAdres);
+                      if (onayli == null && ctx.mounted) {
+                        await m.adresiYenile();
+                        if (ctx.mounted) onayli = await guvenlikKoduOnayi(ctx, m.anaAdres);
+                      }
+                      if (!ctx.mounted) return;
+                      if ((onayli ?? '').isEmpty) {
+                        if (onayli == null) snack(ctx, L.t('ag.ulasilamadi'));
+                        onayli = null;
+                        return;
+                      }
+                    }
+                    final r = await m.yenidenGiris(c.text, iz: onayli);
                     if (!ctx.mounted) return;
                     if (r == null) {
                       Navigator.pop(ctx);

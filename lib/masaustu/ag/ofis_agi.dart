@@ -96,6 +96,13 @@ class _AnaDurum extends StatelessWidget {
                   style: const TextStyle(color: MR.ikincil, fontSize: 13.5, height: 1.5),
                 ),
           ),
+          if (m.guvenlikKodu.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            SelectableText(
+              L.t('ag.kod_goster', {'kod': '\u2066${m.guvenlikKodu}\u2069'}),
+              style: const TextStyle(color: MR.altinAcik, fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+          ],
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
