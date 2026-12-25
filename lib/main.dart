@@ -24,6 +24,7 @@ import 'screens/portfolio_screen.dart';
 import 'screens/plan_screen.dart';
 import 'screens/today_screen.dart';
 import 'tur.dart';
+import 'tel/silme_onayi.dart';
 import 'tel/tel_istemci.dart';
 import 'screens/tools_screen.dart';
 import 'services/billing.dart';
@@ -283,6 +284,9 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     Gunluk.acilis('ana ekran kuruldu');
     turIstegi.addListener(_turuBaslat);
+    TelIstemci.ornek.addListener(_silmeSor);
+    // Soru, ana ekran kurulmadan önceki ilk eşitlemede de çıkmış olabilir.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _silmeSor());
     if (widget.turBaslat && !_turBuOturumdaBitti) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _turuBaslat());
     }
@@ -317,7 +321,17 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     turIstegi.removeListener(_turuBaslat);
+    TelIstemci.ornek.removeListener(_silmeSor);
     super.dispose();
+  }
+
+  static bool _silmeSoruluyor = false;
+
+  Future<void> _silmeSor() async {
+    if (_silmeSoruluyor || !mounted || TelIstemci.ornek.silmeOnayi == null) return;
+    _silmeSoruluyor = true;
+    await topluSilmeSorusu(context, TelIstemci.ornek);
+    _silmeSoruluyor = false;
   }
 
   Future<void> _turuBaslat() async {

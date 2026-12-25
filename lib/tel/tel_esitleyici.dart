@@ -62,6 +62,13 @@ class TelDegisim {
   );
 }
 
+/// Kullanıcıya sorulacak toplu silme.
+class TopluSilme {
+  const TopluSilme({required this.musteri, required this.mulk, required this.randevu});
+  final int musteri, mulk, randevu;
+  int get toplam => musteri + mulk + randevu;
+}
+
 /// Telefon ile bilgisayar arasında birebir tam eşitleme.
 ///
 /// Her taraf kendi veritabanını tarar: her kaydın içeriğinin özetini tutar ve özet değiştikçe
@@ -275,6 +282,27 @@ class TelEsitleyici {
     await onayla(cihaz, [for (final d in uygulanan) (uuid: d.uuid, ozet: d.ozet)]);
     return uygulanan;
   }
+
+  /// Karşı taraftan bir seferde çok kayıt silme gelirse (ör. bilgisayar ofise katılıp kendi kayıtlarını boşalttı)
+  /// kaç müşteri, mülk ve randevunun silineceği; sıradan silmelerde null.
+  Future<TopluSilme?> topluSilme(List<TelDegisim> gelen) async {
+    final sayi = {'musteri': 0, 'mulk': 0, 'randevu': 0};
+    for (final d in gelen) {
+      if (d.sil && sayi.containsKey(d.tablo) && await _yerelId(d.uuid) != null) sayi[d.tablo] = sayi[d.tablo]! + 1;
+    }
+    final silinecek = sayi.values.reduce((a, b) => a + b);
+    if (silinecek < 2) return null;
+    var hepsi = 0;
+    for (final t in sayi.keys) {
+      hepsi += Sqflite.firstIntValue(await _d.rawQuery('SELECT COUNT(*) FROM $t')) ?? 0;
+    }
+    if (silinecek < 5 && silinecek * 2 < hepsi) return null;
+    return TopluSilme(musteri: sayi['musteri']!, mulk: sayi['mulk']!, randevu: sayi['randevu']!);
+  }
+
+  /// Buradaki kayıtlar korunacak: karşı tarafın eski silmesi sonradan yeniden eşleşilse de bunları geçemez.
+  Future<void> sahiplen() =>
+      _d.update('tel_kimlik', {'zaman': DateTime.now().millisecondsSinceEpoch}, where: 'silindi = 0');
 
   Future<int?> _yerelId(String uuid) async {
     final r = await _d.query('tel_kimlik', where: 'uuid = ? AND silindi = 0', whereArgs: [uuid], limit: 1);

@@ -1306,5 +1306,9 @@
  "tel.farkli_metin": "Profil bilgilerin bilgisayardakiyle aynı değil: {alanlar}. İki tarafta da Profil'de aynı bilgileri yaz, sonra tekrar tarat. Hiçbir veri eşitlenmedi.",
  "tel.g_taraniyor": "Taranıyor…",
  "tel.g_tamam": "Eşleşme tamamlandı",
- "tel.g_merhaba": "Merhaba, {ad}! 👋"
+ "tel.g_merhaba": "Merhaba, {ad}! 👋",
+ "tel.silme_baslik": "Telefondaki kayıtlar da silinsin mi?",
+ "tel.silme_metin": "Bilgisayarda toplu silme olmuş: {c} müşteri, {m} mülk, {r} randevu. Bu, bilgisayar bir ofise katılınca da olur.\n\nTelefonunda henüz hiçbir şey silinmedi. \"Telefonda kalsın\" dersen kayıtların durur ve bilgisayarla eşleşme kalkar.",
+ "tel.silme_kalsin": "Telefonda kalsın",
+ "tel.silme_sil": "Telefondan da sil"
 }

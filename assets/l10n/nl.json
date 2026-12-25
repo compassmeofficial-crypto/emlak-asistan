@@ -1306,5 +1306,9 @@
  "tel.farkli_metin": "Je profiel komt niet overeen met de computer: {alanlar}. Vul aan beide kanten dezelfde gegevens in bij Profiel en scan opnieuw. Er zijn geen gegevens gesynchroniseerd.",
  "tel.g_taraniyor": "Zoeken…",
  "tel.g_tamam": "Koppeling voltooid",
- "tel.g_merhaba": "Hallo, {ad}! 👋"
+ "tel.g_merhaba": "Hallo, {ad}! 👋",
+ "tel.silme_baslik": "Ook de gegevens op je telefoon verwijderen?",
+ "tel.silme_metin": "Op de computer zijn veel gegevens verwijderd: {c} klanten, {m} objecten, {r} afspraken. Dit gebeurt ook als de computer zich bij een kantoor aansluit.\n\nOp je telefoon is nog niets verwijderd. Kies je \"Op telefoon houden\", dan blijven je gegevens staan en wordt de koppeling met de computer verwijderd.",
+ "tel.silme_kalsin": "Op telefoon houden",
+ "tel.silme_sil": "Ook van telefoon verwijderen"
 }

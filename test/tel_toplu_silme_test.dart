@@ -1,0 +1,190 @@
+// Bilgisayardan toplu silme gelirse telefon kullanıcıya sormadan hiçbir kaydı silmez.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:emlak_asistan/app_state.dart';
+import 'package:emlak_asistan/db.dart';
+import 'package:emlak_asistan/l10n.dart';
+import 'package:emlak_asistan/main.dart';
+import 'package:emlak_asistan/models.dart';
+import 'package:emlak_asistan/services/billing.dart';
+import 'package:emlak_asistan/tel/silme_onayi.dart';
+import 'package:emlak_asistan/tel/tel_esitleyici.dart';
+import 'package:emlak_asistan/tel/tel_istemci.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:provider/provider.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+const anahtar = '0123456789abcdef0123456789abcdef';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory kok;
+  late AppState tel, pc;
+  late TelEsitleyici pcE;
+  late HttpServer sunucu;
+  final t = TelIstemci.ornek;
+
+  Future<AppState> ac(String ad) async {
+    final s = AppState(await Db.open(path: p.join(kok.path, ad)));
+    await s.load();
+    await s.setPro(true);
+    return s;
+  }
+
+  setUp(() async {
+    HttpOverrides.global = null;
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+    kok = await Directory.systemTemp.createTemp('toplu_silme_');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'), (_) async => kok.path);
+    tel = await ac('tel.db');
+    pc = await ac('pc.db');
+    pcE = TelEsitleyici(pc.db);
+    await pcE.kur();
+    // Bilgisayardaki eşitleme sunucusunun yaptığı iş (tel_sunucu.dart _esitle).
+    sunucu = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    sunucu.listen((r) async {
+      final govde = await utf8.decodeStream(r);
+      final j = govde.isEmpty ? <String, dynamic>{} : jsonDecode(govde) as Map<String, dynamic>;
+      Object yanit = {'ozet': TelSabit.anahtarOzeti(anahtar)};
+      if (r.uri.path == '/tel/esitle') {
+        final gelen = [for (final x in j['degisimler'] as List) TelDegisim.fromJson(Map<String, dynamic>.from(x as Map))];
+        final (uygula, gonder) = TelEsitleyici.coz(gelen, await pcE.bekleyenler('tel'));
+        await pcE.uygula('tel', uygula);
+        yanit = {'degisimler': [for (final d in gonder) d.toJson()], 'eksik': <String>[]};
+      } else if (r.uri.path == '/tel/onay') {
+        await pcE.onayla('tel', [for (final x in j['onay'] as List) (uuid: x['uuid'] as String, ozet: x['ozet'] as String)]);
+      }
+      r.response.write(jsonEncode(yanit));
+      await r.response.close();
+    });
+    for (var i = 0; i < 4; i++) {
+      await tel.saveMusteri(Musteri(ad: 'Örnek $i'));
+      await tel.saveMulk(Mulk(baslik: 'Daire $i'));
+    }
+    await tel.saveTalep(Talep(musteriId: tel.musteriler.first.id!));
+    await tel.saveRandevu(Randevu(baslangic: DateTime(2027)));
+    await tel.setAyar('tel_pc_adres', '127.0.0.1:${sunucu.port}');
+    await t.baslat(tel);
+    await tel.setAyar('tel_pc_anahtar', anahtar);
+    await t.esitle();
+    await pc.load();
+  });
+
+  tearDown(() async {
+    await t.kaldir();
+    t.dinlemeyiBirak();
+    await sunucu.close(force: true);
+    await tel.db.db.close();
+    await pc.db.db.close();
+    await kok.delete(recursive: true);
+  });
+
+  (int, int, int, int) sayi(AppState s) => (s.musteriler.length, s.mulkler.length, s.talepler.length, s.randevular.length);
+
+  Future<void> pcBosalt() async {
+    for (final x in TelEsitleyici.tablolar) {
+      await pc.db.db.delete(x);
+    }
+  }
+
+  test('ilk eşitleme çalışır, tek kayıt silinince sorulmaz', () async {
+    expect(sayi(pc), (4, 4, 1, 1));
+    await pc.deleteMusteri(pc.musteriler.last.id!);
+    await t.esitle();
+    expect(t.silmeOnayi, isNull);
+    expect(tel.musteriler, hasLength(3));
+  });
+
+  test('bilgisayar boşalınca telefon sormadan silmez, sorarken eşitleme de durur', () async {
+    await pcBosalt();
+    await t.esitle();
+    expect((t.silmeOnayi!.musteri, t.silmeOnayi!.mulk, t.silmeOnayi!.randevu), (4, 4, 1));
+    await t.esitle();
+    await tel.load();
+    expect(sayi(tel), (4, 4, 1, 1));
+  });
+
+  test('"kalsın": kayıtlar durur, eşleşme kalkar; yeniden eşleşince eski silme geçerli olmaz', () async {
+    await pcBosalt();
+    await t.esitle();
+    await t.silmeyiReddet();
+    await tel.load();
+    expect(sayi(tel), (4, 4, 1, 1));
+    expect(t.eslesti, isFalse);
+    expect(t.silmeOnayi, isNull);
+
+    await tel.setAyar('tel_pc_adres', '127.0.0.1:${sunucu.port}');
+    await tel.setAyar('tel_pc_anahtar', anahtar);
+    await t.esitle();
+    await tel.load();
+    await pc.load();
+    expect(t.silmeOnayi, isNull);
+    expect(sayi(tel), (4, 4, 1, 1));
+    expect(sayi(pc), (4, 4, 1, 1));
+  });
+
+  test('"telefondan da sil": yalnızca o silme uygulanır, onay sonraki silmeye taşınmaz', () async {
+    await pcBosalt();
+    await t.esitle();
+    await t.silmeyiOnayla();
+    await tel.load();
+    expect(sayi(tel), (0, 0, 0, 0));
+    for (var i = 0; i < 6; i++) {
+      await tel.saveMusteri(Musteri(ad: 'Yeni $i'));
+    }
+    await t.esitle();
+    await pcBosalt();
+    await t.esitle();
+    expect(t.silmeOnayi!.musteri, 6);
+    await tel.load();
+    expect(tel.musteriler, hasLength(6));
+  });
+
+  test('silme bekletilirken gelen diğer değişiklikler de kaybolmaz', () async {
+    await pcBosalt();
+    await pc.load();
+    await pc.saveMusteri(Musteri(ad: 'Ofisten gelen'));
+    await t.esitle();
+    expect(t.silmeOnayi, isNotNull);
+    await tel.load();
+    expect(tel.musteriler, hasLength(4));
+    await t.silmeyiOnayla();
+    await tel.load();
+    expect(tel.musteriler.map((m) => m.ad), ['Ofisten gelen']);
+  });
+
+  testWidgets('soru penceresi sayıları gösterir, geri tuşuyla kapanmaz', (w) async {
+    t.silmeOnayi = const TopluSilme(musteri: 12, mulk: 7, randevu: 3);
+    await w.pumpWidget(MaterialApp(
+      home: Builder(builder: (c) => TextButton(onPressed: () => topluSilmeSorusu(c, t), child: const Text('ac'))),
+    ));
+    await w.tap(find.text('ac'));
+    await w.pumpAndSettle();
+    expect(find.text(L.t('tel.silme_metin', {'c': 12, 'm': 7, 'r': 3})), findsOneWidget);
+    await w.binding.handlePopRoute();
+    await w.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    t.silmeOnayi = null;
+  });
+
+  testWidgets('soru ana ekran açılmadan gelmişse açılınca sorulur', (w) async {
+    t.silmeOnayi = const TopluSilme(musteri: 4, mulk: 4, randevu: 1);
+    await w.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider<AppState>.value(value: tel),
+      ChangeNotifierProvider<BillingService>.value(value: BillingService(onProChanged: tel.setPro)),
+      ChangeNotifierProvider<TelIstemci>.value(value: t),
+    ], child: const EmlakApp(acilis: false)));
+    await w.pump();
+    await w.pump(const Duration(milliseconds: 500));
+    expect(find.text(L.t('tel.silme_baslik')), findsOneWidget);
+    t.silmeOnayi = null;
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 5));
+  });
+}

@@ -1306,5 +1306,9 @@
  "tel.farkli_metin": "Il tuo profilo non corrisponde al computer: {alanlar}. Inserisci gli stessi dati nel Profilo su entrambi i lati, poi scansiona di nuovo. Nessun dato è stato sincronizzato.",
  "tel.g_taraniyor": "Ricerca in corso…",
  "tel.g_tamam": "Abbinamento completato",
- "tel.g_merhaba": "Ciao, {ad}! 👋"
+ "tel.g_merhaba": "Ciao, {ad}! 👋",
+ "tel.silme_baslik": "Eliminare anche i dati sul telefono?",
+ "tel.silme_metin": "Sul computer sono stati eliminati molti dati: {c} clienti, {m} immobili, {r} appuntamenti. Succede anche quando il computer entra in un ufficio.\n\nSul tuo telefono non è stato ancora eliminato nulla. Se scegli \"Mantieni sul telefono\", i tuoi dati restano e l'abbinamento con il computer viene rimosso.",
+ "tel.silme_kalsin": "Mantieni sul telefono",
+ "tel.silme_sil": "Elimina anche dal telefono"
 }

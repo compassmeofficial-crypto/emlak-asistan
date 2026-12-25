@@ -1306,5 +1306,9 @@
  "tel.farkli_metin": "Tu perfil no coincide con el del ordenador: {alanlar}. Escribe los mismos datos en Perfil en ambos lados y vuelve a escanear. No se sincronizó ningún dato.",
  "tel.g_taraniyor": "Buscando…",
  "tel.g_tamam": "Vinculación completada",
- "tel.g_merhaba": "¡Hola, {ad}! 👋"
+ "tel.g_merhaba": "¡Hola, {ad}! 👋",
+ "tel.silme_baslik": "¿Borrar también los registros del teléfono?",
+ "tel.silme_metin": "Se han borrado muchos registros en el ordenador: {c} clientes, {m} inmuebles, {r} citas. Esto también ocurre cuando el ordenador se une a una oficina.\n\nEn tu teléfono aún no se ha borrado nada. Si eliges «Conservar en el teléfono», tus registros se quedan y se elimina la vinculación con el ordenador.",
+ "tel.silme_kalsin": "Conservar en el teléfono",
+ "tel.silme_sil": "Borrar también del teléfono"
 }

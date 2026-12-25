@@ -1306,5 +1306,9 @@
  "tel.farkli_metin": "Ton profil ne correspond pas à l'ordinateur : {alanlar}. Saisis les mêmes informations dans Profil des deux côtés, puis scanne à nouveau. Aucune donnée n'a été synchronisée.",
  "tel.g_taraniyor": "Recherche…",
  "tel.g_tamam": "Association terminée",
- "tel.g_merhaba": "Bonjour, {ad} ! 👋"
+ "tel.g_merhaba": "Bonjour, {ad} ! 👋",
+ "tel.silme_baslik": "Supprimer aussi les données du téléphone ?",
+ "tel.silme_metin": "De nombreuses données ont été supprimées sur l'ordinateur : {c} clients, {m} biens, {r} rendez-vous. Cela arrive aussi quand l'ordinateur rejoint un bureau.\n\nRien n'a encore été supprimé sur ton téléphone. Si tu choisis « Garder sur le téléphone », tes données restent et l'association avec l'ordinateur est supprimée.",
+ "tel.silme_kalsin": "Garder sur le téléphone",
+ "tel.silme_sil": "Supprimer aussi du téléphone"
 }

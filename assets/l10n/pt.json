@@ -1306,5 +1306,9 @@
  "tel.farkli_metin": "Seu perfil não corresponde ao do computador: {alanlar}. Digite os mesmos dados em Perfil nos dois lados e escaneie de novo. Nenhum dado foi sincronizado.",
  "tel.g_taraniyor": "Procurando…",
  "tel.g_tamam": "Pareamento concluído",
- "tel.g_merhaba": "Olá, {ad}! 👋"
+ "tel.g_merhaba": "Olá, {ad}! 👋",
+ "tel.silme_baslik": "Apagar também os registros do telefone?",
+ "tel.silme_metin": "Muitos registros foram apagados no computador: {c} clientes, {m} imóveis, {r} compromissos. Isso também acontece quando o computador entra em um escritório.\n\nNada foi apagado no seu telefone ainda. Se escolher \"Manter no telefone\", seus registros ficam e o pareamento com o computador é removido.",
+ "tel.silme_kalsin": "Manter no telefone",
+ "tel.silme_sil": "Apagar também do telefone"
 }

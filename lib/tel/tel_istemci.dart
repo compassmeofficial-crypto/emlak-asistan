@@ -33,6 +33,10 @@ class TelIstemci extends ChangeNotifier {
   /// Son eşleşmede bilgisayar Pro muydu ("telefonda da Pro ister misiniz?" sorusu için).
   bool pcPro = false;
 
+  /// Bilgisayardan toplu silme geldi; kullanıcı karar verene kadar hiçbir şey uygulanmaz ve eşitleme durur.
+  TopluSilme? silmeOnayi;
+  int _onaylananSilme = 0;
+
   /// Son eşleşme denemesinde bilgisayardakinden farklı çıkan profil alanları (ad, ofis, telefon).
   List<String> farkliAlanlar = const [];
 
@@ -51,6 +55,14 @@ class TelIstemci extends ChangeNotifier {
     _saat?.cancel();
     _saat = Timer.periodic(const Duration(seconds: 30), (_) => esitle());
     if (eslesti) unawaited(esitle());
+  }
+
+  /// Testler: zamanlayıcıyı ve dinleyiciyi kapatır.
+  @visibleForTesting
+  void dinlemeyiBirak() {
+    _saat?.cancel();
+    _gecikme?.cancel();
+    _s?.removeListener(_degisti);
   }
 
   void _degisti() {
@@ -239,9 +251,24 @@ class TelIstemci extends ChangeNotifier {
     await _istek(b.adres, 'POST', '/tel/iptal', json: {'talep': b.talep}, basliklar: {..._basliklar, 'x-tel-anahtar': b.anahtar});
   }
 
+  /// Toplu silme sorusu "telefondan da sil" ile yanıtlandı.
+  Future<void> silmeyiOnayla() async {
+    _onaylananSilme = silmeOnayi?.toplam ?? 0;
+    silmeOnayi = null;
+    await esitle();
+  }
+
+  /// Toplu silme sorusu "telefonda kalsın" ile yanıtlandı: kayıtlar durur, eşleşme kalkar.
+  Future<void> silmeyiReddet() async {
+    await _e?.sahiplen();
+    await kaldir();
+  }
+
   Future<void> kaldir() async {
     final s = _s;
     if (s == null) return;
+    silmeOnayi = null;
+    _onaylananSilme = 0;
     await _e?.unut(_cihaz);
     for (final k in ['tel_pc_anahtar', 'tel_pc_ad', 'tel_pc_adres', 'tel_pc_adresler', 'tel_son']) {
       await s.setAyar(k, '');
@@ -253,7 +280,7 @@ class TelIstemci extends ChangeNotifier {
 
   /// Bir eşitleme turu. Bilgisayara ulaşılamazsa sessizce bekler.
   Future<void> esitle() async {
-    if (!eslesti || _s == null || _e == null) return;
+    if (!eslesti || _s == null || _e == null || silmeOnayi != null) return;
     if (_calisiyor) {
       _tekrar = true;
       return _bitis?.future;
@@ -333,6 +360,13 @@ class TelIstemci extends ChangeNotifier {
     final gelen = [
       for (final x in r.$2['degisimler'] as List? ?? const []) TelDegisim.fromJson(Map<String, dynamic>.from(x as Map)),
     ];
+    final toplu = await e.topluSilme(gelen);
+    if (toplu != null && toplu.toplam > _onaylananSilme) {
+      Gunluk.yaz('EŞİTLEME durdu: toplu silme onayı bekleniyor (${toplu.toplam})');
+      silmeOnayi = toplu;
+      return;
+    }
+    _onaylananSilme = 0;
     final ezilen = {for (final d in gelen) d.uuid};
     await e.onayla(_cihaz, [
       for (final d in giden)

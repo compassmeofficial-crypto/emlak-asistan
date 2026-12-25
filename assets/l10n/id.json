@@ -1306,5 +1306,9 @@
  "tel.farkli_metin": "Profilmu tidak sama dengan komputer: {alanlar}. Isi data yang sama di Profil pada kedua sisi, lalu pindai lagi. Tidak ada data yang disinkronkan.",
  "tel.g_taraniyor": "Memindai…",
  "tel.g_tamam": "Penyandingan selesai",
- "tel.g_merhaba": "Halo, {ad}! 👋"
+ "tel.g_merhaba": "Halo, {ad}! 👋",
+ "tel.silme_baslik": "Hapus juga data di ponsel?",
+ "tel.silme_metin": "Banyak data dihapus di komputer: {c} klien, {m} properti, {r} janji temu. Ini juga terjadi saat komputer bergabung dengan kantor.\n\nBelum ada yang dihapus di ponselmu. Jika memilih \"Simpan di ponsel\", datamu tetap ada dan sambungan dengan komputer dihapus.",
+ "tel.silme_kalsin": "Simpan di ponsel",
+ "tel.silme_sil": "Hapus juga dari ponsel"
 }
