@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import '../../app_state.dart';
 import '../../foto.dart';
 import '../../tel/tel_esitleyici.dart';
+import '../../tel/tel_sertifika.dart';
 import '../ag/ag_motor.dart';
 
 /// Bilgisayar tarafı: telefondaki Compass Pro bu bilgisayarın karekodunu taratınca bağlanır.
@@ -43,22 +44,24 @@ class TelSunucu extends ChangeNotifier {
 
   Map<String, String> get _ayar => _s?.ayar ?? const {};
   String get anahtar => _ayar['tel_anahtar'] ?? '';
+  String _iz = '';
   String get ad => Platform.localHostname;
   DateTime? get sonEsitleme => DateTime.tryParse(_ayar['tel_son'] ?? '');
 
   /// Karekod yalnızca profilde ad ve yetki numarası dolunca oluşur.
   bool get hazir => (_s?.adSoyad.trim().isNotEmpty ?? false) && (_s?.yetkiNo.trim().isNotEmpty ?? false);
 
-  String get karekod => TelSabit.karekod(anahtar: anahtar, ad: ad, adresler: adresler, port: port);
+  String get karekod => TelSabit.karekod(anahtar: anahtar, iz: _iz, ad: ad, adresler: adresler, port: port);
 
   Future<void> baslat(AppState s) async {
     if (_s != null) return;
     _s = s;
     _e = TelEsitleyici(s.db);
     await _e!.kur();
-    if (anahtar.isEmpty) await s.setAyar('tel_anahtar', TelEsitleyici.yeniUuid());
+    final kimlik = await _kimlik(s);
+    _iz = kimlik.iz;
     adresler = await _adresler();
-    _http = await portAc([TelSabit.port, for (var i = 2; i < 10; i++) TelSabit.port + i, 0]);
+    _http = await portAc([TelSabit.port, for (var i = 2; i < 10; i++) TelSabit.port + i, 0], kimlik.sunucu());
     if (_http != null) {
       port = _http!.port;
       _http!.listen((r) => unawaited(_istek(r)));
@@ -81,6 +84,23 @@ class TelSunucu extends ChangeNotifier {
     // Değişiklik zamanları doğru kalsın diye kayıtlar arada bir taranır.
     _tarayici = Timer.periodic(const Duration(seconds: 30), (_) => _sirayla(() async => _e?.tara()));
     notifyListeners();
+  }
+
+  /// Kayıtlı TLS kimliği; yoksa ya da okunamıyorsa yenisi üretilir. Yeni kimlikle anahtar da değişir:
+  /// eski anahtar şifresiz bağlantı döneminde ağda açık gitmiş olabilir, telefon karekodu yeniden taratır.
+  Future<TelSertifika> _kimlik(AppState s) async {
+    final eski = TelSertifika(_ayar['tel_sertifika'] ?? '', _ayar['tel_ozel_anahtar'] ?? '');
+    if (anahtar.isNotEmpty && eski.sertifika.isNotEmpty) {
+      try {
+        eski.sunucu();
+        return eski;
+      } catch (_) {}
+    }
+    final yeni = TelSertifika.uret();
+    await s.setAyar('tel_anahtar', TelEsitleyici.yeniUuid());
+    await s.setAyar('tel_ozel_anahtar', yeni.ozelAnahtar);
+    await s.setAyar('tel_sertifika', yeni.sertifika);
+    return yeni;
   }
 
   Future<void> durdur() async {
@@ -124,10 +144,10 @@ class TelSunucu extends ChangeNotifier {
 
   /// Sırayla dener, ilk açılan sunucuyu döner (0: Windows'un verdiği boş port).
   @visibleForTesting
-  static Future<HttpServer?> portAc(List<int> portlar) async {
+  static Future<HttpServer?> portAc(List<int> portlar, SecurityContext tls) async {
     for (final no in portlar) {
       try {
-        return await HttpServer.bind(InternetAddress.anyIPv4, no);
+        return await HttpServer.bindSecure(InternetAddress.anyIPv4, no, tls);
       } catch (_) {}
     }
     return null;
