@@ -282,7 +282,7 @@ class _MapScreenState extends State<MapScreen> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
-                          labelText: L.t('map.m2_ops'),
+                          labelText: L.t('valuation.m2'),
                           border: OutlineInputBorder()),
                       onChanged: (_) => setState(() {}),
                     ),

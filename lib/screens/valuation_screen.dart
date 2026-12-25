@@ -354,10 +354,13 @@ class _ValuationScreenState extends State<ValuationScreen> {
         children: [
           Text(L.t('valuation.1_degerlenecek_mulk')),
           const SizedBox(height: 12),
-          textField(_m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), para: true),
+          // İkişerli dizilir: üçü yan yana dururken etiketler kesiliyordu.
           Row(children: [
-            Expanded(child: textField(_yas, L.t('valuation.bina_yasi'), keyboard: TextInputType.number)),
+            Expanded(child: textField(_m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), para: true)),
             const SizedBox(width: 8),
+            Expanded(child: textField(_yas, L.t('valuation.bina_yasi'), keyboard: TextInputType.number)),
+          ]),
+          Row(children: [
             Expanded(
                 child: textField(_kat, L.t('valuation.kat'),
                     keyboard: const TextInputType.numberWithOptions(signed: true))),

@@ -99,7 +99,8 @@ class TodayScreen extends StatelessWidget {
     final ad = s.adSoyad.trim();
 
     return Scaffold(
-      floatingActionButton: const HizliIslemDugmesi(),
+      // Keşif kartı dururken aynı işler zaten kartta; düğme kartın "Dene"lerini örtmesin.
+      floatingActionButton: kesifGorunur(s) ? null : const HizliIslemDugmesi(),
       body: SafeArea(
         child: ListView(
           // Alt boşluk: hızlı işlem düğmesi son kartı örtmesin.

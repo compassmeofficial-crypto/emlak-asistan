@@ -276,10 +276,11 @@ class _HomeShellState extends State<HomeShell> {
         : (r.yeniVeri
             ? L.t('kfe_guncel.guncellendi', {'donem': donem})
             : L.t('kfe_guncel.guncel', {'donem': donem}));
-    ScaffoldMessenger.of(context).showSnackBar(
+    (_uyarilar[_index].currentState ?? ScaffoldMessenger.of(context)).showSnackBar(
         SnackBar(content: Text(metin), duration: const Duration(seconds: 4)));
   }
   final _navAnahtari = GlobalKey(debugLabel: 'alt-menu');
+  final _uyarilar = [for (final _ in _pages) GlobalKey<ScaffoldMessengerState>()];
 
   @override
   void initState() {
@@ -557,7 +558,11 @@ class _HomeShellState extends State<HomeShell> {
                 // Arka sekmelerdeki ekle düğmeleri aynı geçiş etiketini taşır; yalnızca açık sekme katılsın.
                 child: HeroMode(
                   enabled: i == _index,
-                  child: KeyedSubtree(key: ValueKey('${L.kod}-$i'), child: _pages[i]),
+                  // Her sekmenin uyarısı kendinde kalır: başka sekmeye taşınmaz, ekle düğmesini örtmez.
+                  child: ScaffoldMessenger(
+                    key: _uyarilar[i],
+                    child: KeyedSubtree(key: ValueKey('${L.kod}-$i'), child: _pages[i]),
+                  ),
                 ),
               ),
             ),

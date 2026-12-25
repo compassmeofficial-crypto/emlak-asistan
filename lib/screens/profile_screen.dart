@@ -127,7 +127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) return;
     final tamam = await _onay(
       L.t('profile.yedek_alinsin_mi'),
-      L.t('profile.yedek_onay_metni', {'m': s.mulkler.length, 'c': s.musteriler.length, 'boyut': yedekBoyutMetni(boyut)}),
+      L.t('profile.yedek_onay_metni', {'m': s.mulkler.length, 'c': s.musteriler.length, 'boyut': yedekTahminMetni(boyut)}),
       L.t('profile.yedek_al'),
     );
     if (!tamam || !mounted) return;

@@ -86,6 +86,9 @@ bool yedekHatirlatmaGerekli(DateTime? son, DateTime simdi, int kayitSayisi) {
   return simdi.difference(son).inDays >= yedekHatirlatmaGun;
 }
 
+/// Onay penceresindeki tahmin yalnızca fotoğraf ve videoları sayar; çok küçükse "0 B" yerine üst sınır yazılır.
+String yedekTahminMetni(int bayt) => bayt < 1024 * 1024 ? '< 1 MB' : yedekBoyutMetni(bayt);
+
 /// 1536 -> "1,5 KB" gibi okunur boyut.
 String yedekBoyutMetni(int bayt) {
   if (bayt < 1024) return '$bayt B';

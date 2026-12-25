@@ -34,6 +34,10 @@ void kesifAcildi(BuildContext context, String id) {
   });
 }
 
+/// Keşif kartı ana ekranda duruyor mu (gizlenmedi ve bitmemiş görev var).
+bool kesifGorunur(AppState s) =>
+    s.ayar['kesif_gizli'] != '1' && kesifGorevleri.any((id) => !kesifYapildi(s, id));
+
 class KesifKarti extends StatefulWidget {
   const KesifKarti({super.key});
 
@@ -47,9 +51,8 @@ class _KesifKartiState extends State<KesifKarti> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    if (s.ayar['kesif_gizli'] == '1') return const SizedBox.shrink();
+    if (!kesifGorunur(s)) return const SizedBox.shrink();
     final kalan = [for (final id in kesifGorevleri) if (!kesifYapildi(s, id)) id];
-    if (kalan.isEmpty) return const SizedBox.shrink();
     final biten = kesifGorevleri.length - kalan.length;
     final gosterilen = _acik ? kesifGorevleri : kalan.take(3).toList();
     return Container(

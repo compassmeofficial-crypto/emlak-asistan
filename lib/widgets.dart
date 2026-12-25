@@ -131,7 +131,12 @@ Widget textField(
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text),
       decoration: InputDecoration(
-        labelText: label,
+        // Uzun etiket (ör. dar alanda Fransızca) "…" ile kesilmez, sığacak kadar küçülür.
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(label),
+        ),
         suffixText: suffix,
         border: const OutlineInputBorder(),
       ),
@@ -202,18 +207,22 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
-      child: Row(
+      // Başlık ve düğme yan yana sığmazsa düğme alta iner (uzun dillerde başlık harf harf bölünüyordu).
+      child: OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
         children: [
-          const SizedBox(width: 4, height: 18, child: AltinCizgi()),
-          const SizedBox(width: 10),
-          Expanded(
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(width: 4, height: 18, child: AltinCizgi()),
+            const SizedBox(width: 10),
+            Flexible(
             child: Text(text,
                 style: TextStyle(
                     fontFamily: Yazi.serif,
                     fontWeight: FontWeight.w700,
                     fontSize: 17,
                     color: Renk.lacivert)),
-          ),
+            ),
+          ]),
           if (trailing != null) trailing!,
         ],
       ),
