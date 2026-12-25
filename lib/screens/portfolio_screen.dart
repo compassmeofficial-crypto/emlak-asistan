@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dil_menusu.dart';
 import '../ilan_ayikla.dart';
 import 'ilan_aktar_screen.dart';
 import 'kira_screen.dart';
 import 'toplu_mesaj_screen.dart';
+import '../form_koruma.dart';
 import '../l10n.dart';
 import '../filigran.dart';
 import '../foto.dart';
@@ -847,7 +849,17 @@ class MulkFormScreen extends StatefulWidget {
   State<MulkFormScreen> createState() => _MulkFormScreenState();
 }
 
-class _MulkFormScreenState extends State<MulkFormScreen> {
+class _MulkFormScreenState extends State<MulkFormScreen> with FormKoruma {
+  @override
+  String formIcerigi() => jsonEncode([
+        _m.toMap(),
+        for (final c in [
+          _baslik, _il, _ilce, _mahalle, _sokak, _ada, _parsel, _m2, _oda, _kat,
+          _toplamKat, _yas, _fiyat, _kapanis, _koord, _notlar,
+        ])
+          c.text,
+      ]);
+
   final _form = GlobalKey<FormState>();
   late final Mulk _m;
   final _baslik = TextEditingController();
@@ -1023,13 +1035,13 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final owner = s.musteriById(_m.sahipMusteriId);
-    return Scaffold(
+    return cikisiKoru(Scaffold(
       appBar: AppBar(
         title: Text(widget.mulk == null ? L.t('portfolio.yeni_mulk') : L.t('portfolio.mulku_duzenle')),
         actions: [
           IconButton(
               tooltip: L.t('ilan.baslik'), icon: const Icon(Icons.content_paste_go_rounded), onPressed: _ilandanAktar),
-          TextButton(onPressed: _save, child: Text(L.t('portfolio.kaydet'))),
+          TextButton(onPressed: () => korumaliKaydet(_save), child: Text(L.t('portfolio.kaydet'))),
         ],
       ),
       body: Form(
@@ -1192,6 +1204,6 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

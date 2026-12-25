@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'toplu_mesaj_screen.dart';
+import '../form_koruma.dart';
 import '../l10n.dart';
 import '../filigran.dart';
 import '../foto_baslik.dart';
@@ -204,8 +206,9 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
       ),
     );
     if (ok != true) return;
-    await s.addAktivite(
-        Aktivite(musteriId: widget.id, tur: tur, not: text.text.trim()));
+    if (!mounted) return;
+    await kaydetVeyaUyar(context, () => s.addAktivite(
+        Aktivite(musteriId: widget.id, tur: tur, not: text.text.trim())));
     if (mounted) {
       final yeni = context.read<AppState>().aktiviteOf(widget.id);
       setState(() {
@@ -246,11 +249,14 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
     final t = await showTimePicker(
         context: context, initialTime: const TimeOfDay(hour: 10, minute: 0));
     if (t == null) return;
-    await s.saveHatirlatici(Hatirlatici(
-      musteriId: widget.id,
-      zaman: DateTime(d.year, d.month, d.day, t.hour, t.minute),
-      metin: text.text.trim(),
-    ));
+    if (!mounted) return;
+    await kaydetVeyaUyar(
+        context,
+        () => s.saveHatirlatici(Hatirlatici(
+              musteriId: widget.id,
+              zaman: DateTime(d.year, d.month, d.day, t.hour, t.minute),
+              metin: text.text.trim(),
+            )));
   }
 
   @override
@@ -385,7 +391,9 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                               TalepFormScreen(musteriId: widget.id, talep: t))),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () => s.deleteTalep(t.id!),
+                    onPressed: () async {
+                      if (await confirm(context, L.t('customers.talep_silinsin_mi'))) await s.deleteTalep(t.id!);
+                    },
                   ),
                 ),
               ),
@@ -506,7 +514,10 @@ class MusteriFormScreen extends StatefulWidget {
   State<MusteriFormScreen> createState() => _MusteriFormScreenState();
 }
 
-class _MusteriFormScreenState extends State<MusteriFormScreen> {
+class _MusteriFormScreenState extends State<MusteriFormScreen> with FormKoruma {
+  @override
+  String formIcerigi() => jsonEncode([_m.toMap(), _ad.text, _tel.text, _kaynak.text, _notlar.text]);
+
   final _form = GlobalKey<FormState>();
   late final Musteri _m;
   final _ad = TextEditingController();
@@ -551,10 +562,10 @@ class _MusteriFormScreenState extends State<MusteriFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return cikisiKoru(Scaffold(
       appBar: AppBar(
         title: Text(widget.musteri == null ? L.t('customers.yeni_musteri') : L.t('customers.musteriyi_duzenle')),
-        actions: [TextButton(onPressed: _save, child: Text(L.t('customers.kaydet')))],
+        actions: [TextButton(onPressed: () => korumaliKaydet(_save), child: Text(L.t('customers.kaydet')))],
       ),
       body: Form(
         key: _form,
@@ -595,7 +606,7 @@ class _MusteriFormScreenState extends State<MusteriFormScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -608,7 +619,10 @@ class TalepFormScreen extends StatefulWidget {
   State<TalepFormScreen> createState() => _TalepFormScreenState();
 }
 
-class _TalepFormScreenState extends State<TalepFormScreen> {
+class _TalepFormScreenState extends State<TalepFormScreen> with FormKoruma {
+  @override
+  String formIcerigi() => jsonEncode([_t.toMap(), for (final c in [_min, _max, _ilce, _oda, _m2, _notlar]) c.text]);
+
   late final Talep _t;
   final _min = TextEditingController();
   final _max = TextEditingController();
@@ -659,10 +673,10 @@ class _TalepFormScreenState extends State<TalepFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return cikisiKoru(Scaffold(
       appBar: AppBar(
         title: Text(widget.talep == null ? L.t('customers.yeni_talep') : L.t('customers.talebi_duzenle')),
-        actions: [TextButton(onPressed: _save, child: Text(L.t('customers.kaydet')))],
+        actions: [TextButton(onPressed: () => korumaliKaydet(_save), child: Text(L.t('customers.kaydet')))],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -684,6 +698,6 @@ class _TalepFormScreenState extends State<TalepFormScreen> {
           textField(_notlar, L.t('customers.notlar'), lines: 3),
         ],
       ),
-    );
+    ));
   }
 }

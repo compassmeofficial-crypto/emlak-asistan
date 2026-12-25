@@ -1,3 +1,4 @@
+import '../form_koruma.dart';
 import '../l10n.dart';
 import '../filigran.dart';
 import '../foto_baslik.dart';
@@ -52,7 +53,8 @@ class _PlanScreenState extends State<PlanScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
+      // Aşağı çekmek sormadan kapatıyordu; yazılan randevu yanlışlıkla gitmesin.
+      enableDrag: false,
       backgroundColor: Renk.zemin,
       builder: (_) => RandevuFormu(mevcut: duzenle, gun: _gun),
     );
@@ -355,7 +357,15 @@ class RandevuFormu extends StatefulWidget {
   State<RandevuFormu> createState() => _RandevuFormuState();
 }
 
-class _RandevuFormuState extends State<RandevuFormu> {
+class _RandevuFormuState extends State<RandevuFormu> with FormKoruma {
+  @override
+  String formIcerigi() =>
+      [_tur, _baslik.text, _yer.text, _not.text, _tarih, _saat, _sure, _musteri, _mulk, _hatirla].join('\u0000');
+
+  // Kopya üzerinde çalışılır: kaydedilemezse listedeki randevu değişmez, yeniden denenince ikinci kayıt açılmaz.
+  late final Randevu _r =
+      widget.mevcut == null ? Randevu(baslangic: widget.gun) : Randevu.fromMap(widget.mevcut!.toMap());
+
   late String _tur = widget.mevcut?.tur ?? 'gosterim';
   late final _baslik = TextEditingController(text: widget.mevcut?.baslik ?? '');
   late final _yer = TextEditingController(text: widget.mevcut?.yer ?? '');
@@ -396,9 +406,7 @@ class _RandevuFormuState extends State<RandevuFormu> {
   }
 
   Future<void> _kaydet(AppState s) async {
-    final r = widget.mevcut ??
-        Randevu(baslangic: DateTime(_tarih.year, _tarih.month, _tarih.day));
-    r
+    _r
       ..tur = _tur
       ..baslik = _baslik.text.trim()
       ..baslangic = DateTime(_tarih.year, _tarih.month, _tarih.day, _saat.hour, _saat.minute)
@@ -408,7 +416,7 @@ class _RandevuFormuState extends State<RandevuFormu> {
       ..mulkId = _mulk
       ..yer = _yer.text.trim()
       ..notlar = _not.text.trim();
-    await s.saveRandevu(r);
+    await s.saveRandevu(_r);
     if (mounted) Navigator.pop(context);
   }
 
@@ -422,10 +430,10 @@ class _RandevuFormuState extends State<RandevuFormu> {
   Widget build(BuildContext context) {
     final s = context.read<AppState>();
     final yeni = widget.mevcut == null;
-    return Padding(
+    return cikisiKoru(Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -543,13 +551,13 @@ class _RandevuFormuState extends State<RandevuFormu> {
                     ),
                   ),
                 Expanded(
-                  child: FilledButton(onPressed: () => _kaydet(s), child: Text(L.t('plan.kaydet'))),
+                  child: FilledButton(onPressed: () => korumaliKaydet(() => _kaydet(s)), child: Text(L.t('plan.kaydet'))),
                 ),
               ],
             ),
           ],
         ),
       ),
-    );
+    ));
   }
 }

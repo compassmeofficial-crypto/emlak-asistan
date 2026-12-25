@@ -1310,5 +1310,9 @@
  "tel.silme_baslik": "Supprimer aussi les données du téléphone ?",
  "tel.silme_metin": "De nombreuses données ont été supprimées sur l'ordinateur : {c} clients, {m} biens, {r} rendez-vous. Cela arrive aussi quand l'ordinateur rejoint un bureau.\n\nRien n'a encore été supprimé sur ton téléphone. Si tu choisis « Garder sur le téléphone », tes données restent et l'association avec l'ordinateur est supprimée.",
  "tel.silme_kalsin": "Garder sur le téléphone",
- "tel.silme_sil": "Supprimer aussi du téléphone"
+ "tel.silme_sil": "Supprimer aussi du téléphone",
+ "form.kaydedilemedi": "Enregistrement impossible. Vérifiez l'espace libre sur votre téléphone et réessayez.",
+ "form.cikilsin_mi": "Des modifications ne sont pas enregistrées. Elles seront perdues si vous quittez.",
+ "form.cik": "Quitter sans enregistrer",
+ "customers.talep_silinsin_mi": "Supprimer cette demande ?"
 }

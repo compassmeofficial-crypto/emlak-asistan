@@ -1310,5 +1310,9 @@
  "tel.silme_baslik": "手机上的记录也要删除吗？",
  "tel.silme_metin": "电脑上删除了大量记录：{c} 位客户、{m} 套房源、{r} 个预约。电脑加入办公室时也会出现这种情况。\n\n你的手机上还没有删除任何内容。选择“保留在手机上”，记录会保留，并解除与电脑的配对。",
  "tel.silme_kalsin": "保留在手机上",
- "tel.silme_sil": "手机上也删除"
+ "tel.silme_sil": "手机上也删除",
+ "form.kaydedilemedi": "保存失败。请确认手机有可用空间后重试。",
+ "form.cikilsin_mi": "有未保存的更改，离开后将丢失。",
+ "form.cik": "不保存并离开",
+ "customers.talep_silinsin_mi": "要删除此需求吗？"
 }

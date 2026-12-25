@@ -1310,5 +1310,9 @@
  "tel.silme_baslik": "Apagar também os registros do telefone?",
  "tel.silme_metin": "Muitos registros foram apagados no computador: {c} clientes, {m} imóveis, {r} compromissos. Isso também acontece quando o computador entra em um escritório.\n\nNada foi apagado no seu telefone ainda. Se escolher \"Manter no telefone\", seus registros ficam e o pareamento com o computador é removido.",
  "tel.silme_kalsin": "Manter no telefone",
- "tel.silme_sil": "Apagar também do telefone"
+ "tel.silme_sil": "Apagar também do telefone",
+ "form.kaydedilemedi": "Não foi possível salvar. Verifique se há espaço livre no telefone e tente de novo.",
+ "form.cikilsin_mi": "Há alterações não salvas. Se sair, elas serão perdidas.",
+ "form.cik": "Sair sem salvar",
+ "customers.talep_silinsin_mi": "Excluir esta procura?"
 }

@@ -1310,5 +1310,9 @@
  "tel.silme_baslik": "Usunąć też dane z telefonu?",
  "tel.silme_metin": "Na komputerze usunięto wiele danych: klienci: {c}, nieruchomości: {m}, spotkania: {r}. Dzieje się tak również, gdy komputer dołącza do biura.\n\nNa Twoim telefonie nic jeszcze nie usunięto. Jeśli wybierzesz „Zachowaj w telefonie”, dane zostaną, a parowanie z komputerem zostanie usunięte.",
  "tel.silme_kalsin": "Zachowaj w telefonie",
- "tel.silme_sil": "Usuń też z telefonu"
+ "tel.silme_sil": "Usuń też z telefonu",
+ "form.kaydedilemedi": "Nie udało się zapisać. Sprawdź wolne miejsce w telefonie i spróbuj ponownie.",
+ "form.cikilsin_mi": "Są niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone.",
+ "form.cik": "Wyjdź bez zapisywania",
+ "customers.talep_silinsin_mi": "Usunąć to zapytanie?"
 }

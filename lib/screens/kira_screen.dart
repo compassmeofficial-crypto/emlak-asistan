@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../kira.dart';
+import '../form_koruma.dart';
 import '../l10n.dart';
 import '../models.dart';
 import '../services/pdf_service.dart';
@@ -422,7 +424,10 @@ class KiraFormu extends StatefulWidget {
   State<KiraFormu> createState() => _KiraFormuState();
 }
 
-class _KiraFormuState extends State<KiraFormu> {
+class _KiraFormuState extends State<KiraFormu> with FormKoruma {
+  @override
+  String formIcerigi() => jsonEncode([_k.toMap(), for (final c in [_ad, _tel, _aylik, _gun, _depozito, _notlar]) c.text]);
+
   final _form = GlobalKey<FormState>();
   late final Kira _k;
   final _ad = TextEditingController();
@@ -517,10 +522,10 @@ class _KiraFormuState extends State<KiraFormu> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final mulkler = s.mulkler;
-    return Scaffold(
+    return cikisiKoru(Scaffold(
       appBar: AppBar(
         title: Text(widget.kira == null ? L.t('kira.ekle') : L.t('kira.duzenle')),
-        actions: [TextButton(onPressed: () => _kaydet(s), child: Text(L.t('portfolio.kaydet')))],
+        actions: [TextButton(onPressed: () => korumaliKaydet(() => _kaydet(s)), child: Text(L.t('portfolio.kaydet')))],
       ),
       body: Form(
         key: _form,
@@ -570,6 +575,6 @@ class _KiraFormuState extends State<KiraFormu> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

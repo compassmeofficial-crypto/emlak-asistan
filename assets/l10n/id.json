@@ -1310,5 +1310,9 @@
  "tel.silme_baslik": "Hapus juga data di ponsel?",
  "tel.silme_metin": "Banyak data dihapus di komputer: {c} klien, {m} properti, {r} janji temu. Ini juga terjadi saat komputer bergabung dengan kantor.\n\nBelum ada yang dihapus di ponselmu. Jika memilih \"Simpan di ponsel\", datamu tetap ada dan sambungan dengan komputer dihapus.",
  "tel.silme_kalsin": "Simpan di ponsel",
- "tel.silme_sil": "Hapus juga dari ponsel"
+ "tel.silme_sil": "Hapus juga dari ponsel",
+ "form.kaydedilemedi": "Gagal menyimpan. Pastikan ponsel memiliki ruang kosong, lalu coba lagi.",
+ "form.cikilsin_mi": "Ada perubahan yang belum disimpan. Jika keluar, perubahan akan hilang.",
+ "form.cik": "Keluar tanpa menyimpan",
+ "customers.talep_silinsin_mi": "Hapus permintaan ini?"
 }

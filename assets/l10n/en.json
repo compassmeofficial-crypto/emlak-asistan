@@ -1310,5 +1310,9 @@
  "tel.silme_baslik": "Delete the records on your phone too?",
  "tel.silme_metin": "Many records were deleted on the computer: {c} clients, {m} properties, {r} appointments. This also happens when the computer joins an office.\n\nNothing has been deleted on your phone yet. If you choose \"Keep on phone\", your records stay and the pairing with the computer is removed.",
  "tel.silme_kalsin": "Keep on phone",
- "tel.silme_sil": "Delete from phone too"
+ "tel.silme_sil": "Delete from phone too",
+ "form.kaydedilemedi": "Could not save. Check that your phone has free space and try again.",
+ "form.cikilsin_mi": "You have unsaved changes. They will be lost if you leave.",
+ "form.cik": "Leave without saving",
+ "customers.talep_silinsin_mi": "Delete this request?"
 }
