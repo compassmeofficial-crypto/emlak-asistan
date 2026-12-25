@@ -37,6 +37,7 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           grep -n INTERNET android/app/src/main/AndroidManifest.xml
           python3 tool/bildirim_yama.py
+          python3 tool/google_yedek_yama.py
           grep -n "uses-permission" android/app/src/main/AndroidManifest.xml
       - name: Paket kimligini com.rainakara.compasspro yap
         run: |

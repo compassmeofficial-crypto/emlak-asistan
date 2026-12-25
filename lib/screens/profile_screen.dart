@@ -501,7 +501,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: const Icon(Icons.restore_outlined),
             label: Text(L.t('profile.yedekten_geri_yukle')),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
+          Card(
+            child: SwitchListTile(
+              title: Text(L.t('profile.google_yedek')),
+              subtitle: Text(L.t('profile.google_yedek_aciklama')),
+              value: s.googleYedek,
+              onChanged: (v) => s.setAyar('google_yedek', v ? '1' : '0'),
+            ),
+          ),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () async {
               try {

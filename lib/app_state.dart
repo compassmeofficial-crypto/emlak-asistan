@@ -100,6 +100,9 @@ class AppState extends ChangeNotifier {
   Map<String, String> ayar = {};
 
   bool get isPro => ayar['pro'] == '1';
+
+  /// Kayıtlar Android'in Google yedeğine girsin mi. Aynı ayarı tool/android/YedekAjani.java da okur.
+  bool get googleYedek => ayar['google_yedek'] != '0';
   DateTime? get sonYedek => DateTime.tryParse(ayar['son_yedek'] ?? '');
   String get adSoyad => ayar['ad'] ?? '';
   String get ofis => ayar['ofis'] ?? '';
