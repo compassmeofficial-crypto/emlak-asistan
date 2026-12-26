@@ -572,7 +572,8 @@ class _HomeShellState extends State<HomeShell> {
             ),
         ],
       ),
-      bottomNavigationBar: MediaQuery(
+      // Builder: üst çentik payı Scaffold'da düşülmüş hâliyle alınsın, menünün üstünde boşluk kalmasın.
+      bottomNavigationBar: Builder(builder: (context) => MediaQuery(
         // Sistem yazı boyutu büyük olsa da sekme adları tek satırda kalsın.
         data: MediaQuery.of(context).copyWith(
           textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.0),
@@ -590,7 +591,7 @@ class _HomeShellState extends State<HomeShell> {
             ),
         ],
       ),
-      ),
+      )),
     );
     if (!_turAcik && !_acilisKapak) return iskelet;
     return Stack(

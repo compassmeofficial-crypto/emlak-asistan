@@ -29,7 +29,7 @@ void main() {
 
     Future<void> ekran(String ad) async {
       print('EKRAN:$ad');
-      await bekle(4);
+      await bekle(8); // ekran görüntüsü birkaç saniye geç alınabiliyor
     }
 
     final s = AppState(await Db.open());
@@ -50,6 +50,8 @@ void main() {
       await bekle(1);
     }
     expect(find.byType(NavigationDestination), findsWidgets);
+    // Çentik payı alt menüye eklenmemeli (menü 80, altta ayrı güvenli alan şeridi var).
+    expect(t.getSize(find.byType(NavigationBar)).height, lessThan(90));
     await bekle(4);
     await ekran('01-bugun');
     final n = find.byType(NavigationDestination).evaluate().length;
@@ -91,5 +93,5 @@ void main() {
     unawaited(PdfService.shareBytes(pdf, 'Örnek sunum', text: 'Örnek').catchError((Object e) => print('PAYLAŞIM HATASI $e')));
     await bekle(4);
     await ekran('10-paylasim');
-  }, timeout: const Timeout(Duration(minutes: 8)));
+  }, timeout: const Timeout(Duration(minutes: 15)));
 }

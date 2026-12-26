@@ -14,7 +14,7 @@ jobs:
   iphone:
     # Yeni Mac (arm64) sırası uzun olabiliyor; Intel de herkese açık depoda ücretsiz.
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
