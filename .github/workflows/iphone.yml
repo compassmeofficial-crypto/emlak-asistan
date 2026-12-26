@@ -32,7 +32,26 @@ jobs:
           du -sh build/ios/iphoneos/Runner.app
           plutil -p build/ios/iphoneos/Runner.app/Info.plist | grep -E "Bundle|Usage|MinimumOS|DTXcode"
           ls build/ios/iphoneos/Runner.app | grep -E "lproj|caf|xcprivacy"
+      # Apple hesabı olmadan kabloyla kurulacak deneme dosyası. Kimliği ayrıdır: asıl kimlik
+      # (com.rainakara.compasspro) ücretsiz bir Apple hesabına yazılırsa App Store'da kullanılamayabilir.
+      - name: Kabloyla kurulum dosyası
+        if: contains(github.event.head_commit.message, 'dosya')
+        run: |
+          sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = com.rainakara.compasspro;/PRODUCT_BUNDLE_IDENTIFIER = com.rainakara.compasspro.deneme;/' ios/Runner.xcodeproj/project.pbxproj
+          plutil -replace CFBundleDisplayName -string "Compass Deneme" ios/Runner/Info.plist
+          flutter build ios --release --no-codesign --build-name=1.0.6 --build-number=${{ github.run_number }} --dart-define=SURUM=${GITHUB_SHA::7}
+          plutil -extract CFBundleIdentifier raw build/ios/iphoneos/Runner.app/Info.plist
+          lipo -archs build/ios/iphoneos/Runner.app/Runner
+          mkdir -p dosya/Payload && cp -R build/ios/iphoneos/Runner.app dosya/Payload/
+          (cd dosya && zip -qry "CompassPro-iPhone-deneme.ipa" Payload && rm -rf Payload && ls -la)
+      - uses: actions/upload-artifact@v4
+        if: contains(github.event.head_commit.message, 'dosya')
+        with:
+          name: iphone-dosya
+          path: dosya/CompassPro-iPhone-deneme.ipa
+          retention-days: 7
       - name: Simülatörde gez
+        if: "!contains(github.event.head_commit.message, 'dosya')"
         run: |
           mkdir -p ekran
           ID=$(xcrun simctl list devices available -j | python3 -c "
@@ -55,7 +74,7 @@ jobs:
           kill $CEKIM || true
           grep -qE "All tests passed|tests? passed" yuruyus.txt
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !contains(github.event.head_commit.message, 'dosya')
         with:
           name: iphone-ekranlar
           path: |
