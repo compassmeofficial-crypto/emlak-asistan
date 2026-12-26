@@ -1,10 +1,10 @@
 name: iPhone deneme
 
 # iPhone sürümünü Mac'te derler ve simülatörde gezer. İmza yok, App Store'a hiçbir şey gitmez.
-# Yalnızca "iphone-..." etiketi gönderilince ya da elle çalışır; dala kayıt gönderilince çalışmaz.
+# Yalnızca "iphone-deneme" dalına kayıt gönderilince ya da elle çalışır (o dalda test.yml yoktur).
 on:
   push:
-    tags: ['iphone-*']
+    branches: [iphone-deneme]
   workflow_dispatch:
 
 permissions:
