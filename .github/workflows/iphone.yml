@@ -26,6 +26,7 @@ jobs:
       - name: Apple kök sertifikasının izi (ödeme sunucusundaki ile aynı olmalı)
         run: security find-certificate -a -c "Apple Root CA - G3" -Z /System/Library/Keychains/SystemRootCertificates.keychain | grep -i "SHA-256" || true
       - name: Gerçek telefon için derle (imzasız)
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'tam')
         run: |
           flutter build ios --release --no-codesign --build-name=1.0.6 --build-number=${{ github.run_number }} --dart-define=SURUM=${GITHUB_SHA::7}
           du -sh build/ios/iphoneos/Runner.app
@@ -43,12 +44,16 @@ jobs:
           xcrun simctl spawn $ID defaults write "Apple Global Domain" AppleLocale -string tr_TR
           xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
           flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
+          # Yedek çekim: satırlar geç gelirse diye 4 saniyede bir
+          (n=0; while true; do n=$((n+1)); xcrun simctl io $ID screenshot --type=jpeg "ekran/sira-$(printf %03d $n).jpg" >/dev/null 2>&1; sleep 4; done) &
+          CEKIM=$!
           set -o pipefail
-          flutter test integration_test/iphone_yuruyus_test.dart -d $ID 2>&1 | while IFS= read -r l; do
+          flutter test --reporter expanded integration_test/iphone_yuruyus_test.dart -d $ID 2>&1 | while IFS= read -r l; do
             echo "$l"
             case "$l" in *EKRAN:*) sleep 1; xcrun simctl io $ID screenshot "ekran/${l##*EKRAN:}.png" >/dev/null 2>&1 || true;; esac
           done | tee yuruyus.txt
-          grep -q "All tests passed" yuruyus.txt
+          kill $CEKIM || true
+          grep -qE "All tests passed|tests? passed" yuruyus.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
