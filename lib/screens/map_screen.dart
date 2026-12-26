@@ -212,7 +212,7 @@ class _MapScreenState extends State<MapScreen> {
                   alignment: Alignment.centerLeft,
                   child: Material(
                     elevation: 3,
-                    color: Colors.white,
+                    color: Renk.yuzey,
                     borderRadius: BorderRadius.circular(20),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -465,7 +465,7 @@ class _AramaCubuguState extends State<_AramaCubugu> {
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Material(
         elevation: 3,
-        color: Colors.white,
+        color: Renk.yuzey,
         borderRadius: BorderRadius.circular(24),
         child: TextField(
           controller: _c,
@@ -511,7 +511,7 @@ class _AramaCubuguState extends State<_AramaCubugu> {
           padding: const EdgeInsets.only(top: 4),
           child: Material(
             elevation: 4,
-            color: Colors.white,
+            color: Renk.yuzey,
             borderRadius: BorderRadius.circular(16),
             clipBehavior: Clip.antiAlias,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
