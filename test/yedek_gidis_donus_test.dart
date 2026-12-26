@@ -323,4 +323,29 @@ void main() {
     expect(b.mulkler, hasLength(mulk));
     expect(b.musteriler, hasLength(musteri));
   });
+
+  test('ücretsiz müşteri sınırı yalnızca süren alıcı ve kiracıları sayar', () async {
+    final a = await yeniDurum();
+    await a.setPro(false);
+    for (var i = 0; i < AppState.freeMusteriLimit + 5; i++) {
+      expect(await a.saveMusteri(Musteri(ad: 'S$i', tur: 'satici')), isNull);
+      expect(await a.saveMusteri(Musteri(ad: 'E$i', asama: i.isEven ? 'kapanis' : 'kayip')), isNull);
+    }
+    for (var i = 0; i < AppState.freeMusteriLimit; i++) {
+      expect(await a.saveMusteri(Musteri(ad: 'A$i', tur: i.isEven ? 'alici' : 'kiraci')), isNull);
+    }
+    expect(await a.saveMusteri(Musteri(ad: 'fazla')), isNotNull);
+    expect(await a.saveMusteri(Musteri(ad: 'fazla kiracı', tur: 'kiraci')), isNotNull);
+    expect(await a.saveMusteri(Musteri(ad: 'satıcı hâlâ girer', tur: 'satici')), isNull);
+    // Satıcı olarak girip alıcıya çevirmek sınırı aşırmaz.
+    final satici = a.musteriler.firstWhere((m) => m.ad == 'S0');
+    expect(await a.saveMusteri(Musteri.fromMap(satici.toMap())..tur = 'alici'), isNotNull);
+    // Bir alıcının işi bitince yer açılır.
+    await a.setAsama(a.musteriler.firstWhere((m) => m.ad == 'A0'), 'kapanis');
+    expect(await a.saveMusteri(Musteri(ad: 'yeni alıcı')), isNull);
+  });
+
+  test('ücretsiz sınırlar: 10 portföy, 10 alıcı ve kiracı, ayda 3 değerleme', () {
+    expect([AppState.freeMulkLimit, AppState.freeMusteriLimit, AppState.freeDegerleme], [10, 10, 3]);
+  });
 }

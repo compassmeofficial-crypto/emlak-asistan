@@ -26,14 +26,22 @@ class AppState extends ChangeNotifier {
   final Db db;
 
   // Ücretsiz plan sınırları.
-  static const int freeMulkLimit = 15;
-  static const int freeMusteriLimit = 30;
-  static const int freeDegerleme = 5; // her ay yenilenir
+  static const int freeMulkLimit = 10;
+  static const int freeMusteriLimit = 10;
+  static const int freeDegerleme = 3; // her ay yenilenir
 
   /// Ücretsiz sınırda yalnızca kapanmamış (aktif/pasif) mülkler sayılır;
   /// kapanmış işler emsal bankasını besler ve kotayı tüketmemelidir.
   static bool mulkLimitiDoldu(Iterable<Mulk> liste) =>
       liste.where((m) => !m.kapandi).length >= freeMulkLimit;
+
+  /// Ücretsiz sınırda yalnızca işi süren alıcı ve kiracılar sayılır. Satıcılar
+  /// portföy sınırına bağlıdır, işi biten kayıtlar da kotayı tüketmemelidir.
+  static bool sinirdaSayilir(Musteri m) =>
+      m.tur != 'satici' && m.asama != 'kapanis' && m.asama != 'kayip';
+
+  static bool musteriLimitiDoldu(Iterable<Musteri> liste) =>
+      liste.where(sinirdaSayilir).length >= freeMusteriLimit;
 
   List<Mulk> mulkler = [];
   List<Musteri> musteriler = [];
@@ -193,10 +201,13 @@ class AppState extends ChangeNotifier {
   // ---- Müşteri ----
 
   Future<String?> saveMusteri(Musteri m) async {
+    // Sayılmayan bir kayıt (satıcı, kapanmış) sonradan alıcıya çevrilirse de sınır geçerlidir.
+    final eski = musteriById(m.id);
+    final yeniSayilan = sinirdaSayilir(m) && (eski == null || !sinirdaSayilir(eski));
+    if (!isPro && yeniSayilan && musteriLimitiDoldu(musteriler)) {
+      return L.t('app_state.musteri_limit', {'n': freeMusteriLimit});
+    }
     if (m.id == null) {
-      if (!isPro && musteriler.length >= freeMusteriLimit) {
-        return L.t('app_state.musteri_limit', {'n': freeMusteriLimit});
-      }
       m.id = await db.insert('musteri', m.toMap());
     } else {
       await db.update('musteri', m.id!, m.toMap());

@@ -15,12 +15,12 @@ void main() {
 
     test('sayılar uygulamadaki gerçek sınırlardan gelir', () {
       expect(bul('Aktif mülk').ucretsiz, '${AppState.freeMulkLimit}');
-      expect(bul('Müşteri').ucretsiz, '${AppState.freeMusteriLimit}');
+      expect(bul('Aktif alıcı ve kiracı').ucretsiz, '${AppState.freeMusteriLimit}');
       expect(bul('Değerleme').ucretsiz, '${AppState.freeDegerleme} / ay');
     });
 
     test('Pro sütunu sınırlı özelliklerde sınırsızdır', () {
-      for (final ad in ['Aktif mülk', 'Müşteri', 'Değerleme']) {
+      for (final ad in ['Aktif mülk', 'Aktif alıcı ve kiracı', 'Değerleme']) {
         expect(bul(ad).pro, 'Sınırsız');
       }
     });

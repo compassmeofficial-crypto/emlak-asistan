@@ -13,7 +13,7 @@ class PlanSatiri {
 /// böylece ekran ile davranış birbirinden ayrılmaz.
 List<PlanSatiri> planSatirlari() => [
       PlanSatiri(L.t('plan.aktif_mulk'), '${AppState.freeMulkLimit}', L.t('plan.sinirsiz')),
-      PlanSatiri(L.t('plan.musteri'), '${AppState.freeMusteriLimit}', L.t('plan.sinirsiz')),
+      PlanSatiri(L.t('plan.aktif_alici'), '${AppState.freeMusteriLimit}', L.t('plan.sinirsiz')),
       PlanSatiri(L.t('plan.degerleme'), L.t('plan.n_ay', {'n': AppState.freeDegerleme}), L.t('plan.sinirsiz')),
       PlanSatiri(L.t('plan.sunum_pdf_ve_ilan_metni'), L.t('plan.compass_pro_logolu'), L.t('plan.sirket_bilgilerinle')),
     ];
