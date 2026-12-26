@@ -1,5 +1,7 @@
 // Compass Pro ödeme sunucusu (Cloudflare Worker).
-// Telefonun gönderdiği satın alma kodunu Google Play'e sorar, gerekiyorsa satışı onaylar ve sonucu imzalayıp döner.
+// Android: telefonun gönderdiği satın alma kodunu Google Play'e sorar, gerekiyorsa satışı onaylar.
+// iPhone: telefonun gönderdiği, Apple'ın imzaladığı App Store işleminin imzasını ve içeriğini denetler (gizli ayar gerekmez).
+// Sonucu imzalayıp döner.
 // Hiçbir şey saklamaz; günlüğe satın alma kodu yazmaz.
 //
 // Gizli ayarlar (Cloudflare > Settings > Variables and Secrets, tür: Secret). Depoya ASLA yazılmaz:
@@ -8,10 +10,18 @@
 // Kurulum sırasında geçici ayar (tür: Text), iş bitince silinir:
 //   DURUM = acik    /durum adresi Google erişimini kısa bir kodla söyler
 
+import { X509Certificate, createHash } from 'node:crypto'; // wrangler.jsonc: nodejs_compat
+
 const PAKET = 'com.rainakara.compasspro';
 const URUNLER = ['pro_monthly', 'pro_yearly'];
 const PLAY = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PAKET}/purchases`;
 const ACIK_DURUMLAR = ['ACTIVE', 'IN_GRACE_PERIOD', 'CANCELED']; // CANCELED: yenileme iptal, ödenen süre sürüyor
+
+// Apple Root CA - G3 (apple.com/certificateauthority). App Store işlemlerinin imza zinciri buna dayanır.
+const APPLE_KOK = '63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179';
+// Zincirdeki sertifikaların App Store imzası için verildiğini gösteren Apple işaretleri (OID'lerin DER hâli).
+const OID_IMZA = '06 0a 2a 86 48 86 f7 63 64 06 0b 01'; // 1.2.840.113635.100.6.11.1
+const OID_ARA = '06 0a 2a 86 48 86 f7 63 64 06 02 01'; // 1.2.840.113635.100.6.2.1
 
 const metin = new TextEncoder();
 const b64 = (bayt) => btoa(String.fromCharCode(...new Uint8Array(bayt)));
@@ -86,6 +96,47 @@ async function sorgula(env, kod) {
   return { acik, durum, ...satir, onayli };
 }
 
+const GECERSIZ = { acik: false, durum: 'GECERSIZ', urun: '', bitis: 0, onayli: false };
+const oidVar = (s, oid) => Buffer.from(s.raw).includes(Buffer.from(oid.replace(/ /g, ''), 'hex'));
+
+/// Apple'ın imzaladığı işlemi (JWS) çözer; imza ya da sertifika zinciri tutmuyorsa null.
+export async function appleCoz(jws, kok = APPLE_KOK) {
+  try {
+    const [b, g, i, fazla] = jws.split('.');
+    if (!i || fazla !== undefined) return null;
+    const baslik = JSON.parse(Buffer.from(b, 'base64url'));
+    const x5c = baslik.x5c;
+    if (baslik.alg !== 'ES256' || !Array.isArray(x5c) || x5c.length !== 3) return null;
+    const [imzaci, ara, ana] = x5c.map((x) => new X509Certificate(Buffer.from(String(x), 'base64')));
+    if (createHash('sha256').update(ana.raw).digest('hex') !== kok) return null;
+    if (!ara.verify(ana.publicKey) || !imzaci.verify(ara.publicKey)) return null;
+    if (!ara.ca || imzaci.ca || !oidVar(imzaci, OID_IMZA) || !oidVar(ara, OID_ARA)) return null;
+    const anahtar = await crypto.subtle.importKey(
+      'spki', imzaci.publicKey.export({ type: 'spki', format: 'der' }), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const tamam = await crypto.subtle.verify(
+      { name: 'ECDSA', hash: 'SHA-256' }, anahtar, Buffer.from(i, 'base64url'), metin.encode(`${b}.${g}`));
+    if (!tamam) return null;
+    const v = JSON.parse(Buffer.from(g, 'base64url'));
+    // Sertifikalar işlem imzalandığı anda geçerli olmalı (sonradan yenilenmeleri eski işlemi bozmaz).
+    const an = Number(v.signedDate);
+    if (![imzaci, ara, ana].every((s) => Date.parse(s.validFrom) <= an && an <= Date.parse(s.validTo))) return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+
+/// App Store aboneliği. Sandbox da kabul edilir: TestFlight ve App Store incelemesi deneme hesabıyla satın alır.
+export async function appleSorgula(jws, kok) {
+  const v = await appleCoz(jws, kok);
+  if (!v || v.bundleId !== PAKET || !['Production', 'Sandbox'].includes(v.environment)) return GECERSIZ;
+  if (!URUNLER.includes(v.productId) || v.type !== 'Auto-Renewable Subscription') return { ...GECERSIZ, durum: 'BASKA_URUN' };
+  const bitis = Number(v.expiresDate) || 0;
+  const durum = v.revocationDate ? 'REVOKED' : v.isUpgraded ? 'UPGRADED' : bitis > Date.now() ? 'ACTIVE' : 'EXPIRED';
+  // Apple'da satış onayı yoktur; telefon işlemi kendisi tamamlar.
+  return { acik: durum === 'ACTIVE', durum, urun: v.productId, bitis, onayli: true };
+}
+
 /// Google'ın 401 ve 403 yanıtının sebebi: API projede kapalı mı, hesabın izni mi eksik? Ham metin dışarı çıkmaz.
 async function redSebebi(r) {
   const m = await r.text().catch(() => '');
@@ -133,14 +184,15 @@ export default {
       if (durumSorusu) return yanit(200, { durum: await erisimDurumu(env) });
       const ham = await istek.text();
       let g = null;
-      if (ham.length <= 4096) {
+      if (ham.length <= 16384) { // Apple işlemi sertifikaları da taşır
         try { g = JSON.parse(ham); } catch { /* aşağıda reddedilir */ }
       }
-      if (!g || typeof g.kod !== 'string' || !/^[A-Za-z0-9._~-]{10,2000}$/.test(g.kod) ||
+      const apple = g?.magaza === 'apple';
+      if (!g || typeof g.kod !== 'string' || !(apple ? /^[\w-]+\.[\w-]+\.[\w-]+$/ : /^[A-Za-z0-9._~-]{10,2000}$/).test(g.kod) ||
           typeof g.soru !== 'string' || !/^[0-9a-f]{32}$/.test(g.soru)) {
         return yanit(400, { hata: 'bozuk_istek' });
       }
-      const sonuc = await sorgula(env, g.kod);
+      const sonuc = apple ? await appleSorgula(g.kod) : await sorgula(env, g.kod);
       const kodOzeti = [...new Uint8Array(await crypto.subtle.digest('SHA-256', metin.encode(g.kod)))]
         .map((x) => x.toString(16).padStart(2, '0')).join('');
       return yanit(200, { belge: await imzala(env, { v: 1, ...sonuc, kod: kodOzeti, soru: g.soru, zaman: Date.now() }) });
