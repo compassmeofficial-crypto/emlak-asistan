@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'l10n.dart';
 import 'models.dart';
+import 'magaza.dart';
 
 /// Yabancı alıcı modu: fiyatın döviz karşılığı ve yatırımla vatandaşlık uygunluğu.
 /// Anlık kurlar Truncgil Finans'tan doğrudan TL olarak alınır; ulaşılamazsa TCMB günlük kurları
@@ -114,7 +115,7 @@ class Doviz {
     final sw = Stopwatch()..start();
     try {
       final istek = await istemci.getUrl(Uri.parse(adres));
-      istek.headers.set(HttpHeaders.userAgentHeader, 'Mozilla/5.0 (Linux; Android) CompassPro');
+      istek.headers.set(HttpHeaders.userAgentHeader, kApple ? 'Mozilla/5.0 (iPhone) CompassPro' : 'Mozilla/5.0 (Linux; Android) CompassPro');
       final yanit = await istek.close().timeout(const Duration(seconds: 8));
       Gunluk.ag('GET', adres, sw, durum: yanit.statusCode);
       if (yanit.statusCode != 200) return null;

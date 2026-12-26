@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "Es gibt nicht gespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
  "form.cik": "Ohne Speichern verlassen",
  "customers.talep_silinsin_mi": "Dieses Gesuch löschen?",
- "paywall.onay_bekliyor": "Ihre Zahlung ist noch nicht bestätigt. Danach wird Pro automatisch freigeschaltet."
+ "paywall.onay_bekliyor": "Ihre Zahlung ist noch nicht bestätigt. Danach wird Pro automatisch freigeschaltet.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "Das Abo verlängert sich am Ende jedes Zeitraums (monatlich oder jährlich) automatisch und derselbe Betrag wird Ihrem Apple-Konto belastet. Sie können die Verlängerung jederzeit vor Ablauf unter App Store › Abos kündigen; Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Die Abonnementprodukte konnten derzeit nicht geladen werden. Stellen Sie sicher, dass die App über den App Store installiert wurde und Sie mit dem Internet verbunden sind.",
+ "yedekuyari.ilk_metin_ios": "Fotos und Videos, die Sie in der App aufnehmen, werden auf Ihrem Telefon gespeichert; wenn Sie es erlauben, werden sie auch zur App „Fotos“ hinzugefügt. Ihre Daten gelangen nicht zu uns und werden nicht von uns gespeichert. Bei einem Telefonwechsel oder wenn Sie die App löschen, können sie verloren gehen. Wir empfehlen daher regelmäßige Sicherungen.",
+ "paywall.kullanim_kosullari": "Nutzungsbedingungen"
 }

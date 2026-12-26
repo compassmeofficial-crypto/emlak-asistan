@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "Er zijn niet-opgeslagen wijzigingen. Als u weggaat, gaan ze verloren.",
  "form.cik": "Weggaan zonder opslaan",
  "customers.talep_silinsin_mi": "Deze zoekopdracht verwijderen?",
- "paywall.onay_bekliyor": "Je betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan."
+ "paywall.onay_bekliyor": "Je betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "Het abonnement wordt aan het einde van elke periode (maandelijks of jaarlijks) automatisch verlengd en hetzelfde bedrag wordt via je Apple-account afgeschreven. Je kunt de verlenging altijd vóór het einde van de periode opzeggen via App Store › Abonnementen; Pro blijft actief tot het einde van de betaalde periode.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "De abonnementsproducten konden nu niet worden geladen. Controleer of de app via de App Store is geïnstalleerd en of je verbonden bent met internet.",
+ "yedekuyari.ilk_metin_ios": "Foto’s en video’s die je in de app maakt, worden op je telefoon opgeslagen; als je het toestaat, worden ze ook aan de app Foto’s toegevoegd. Je gegevens komen niet bij ons terecht en worden niet door ons opgeslagen. Ze kunnen verloren gaan als je van telefoon wisselt of de app verwijdert; we raden daarom regelmatig een back-up aan.",
+ "paywall.kullanim_kosullari": "Gebruiksvoorwaarden"
 }

@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Kamera digunakan untuk mengambil foto dan video properti serta memindai kode QR di komputer Anda.";
+"NSMicrophoneUsageDescription" = "Mikrofon digunakan untuk merekam suara saat mengambil video properti.";
+"NSPhotoLibraryUsageDescription" = "Digunakan untuk memilih foto properti dan profil dari galeri Anda.";
+"NSPhotoLibraryAddUsageDescription" = "Digunakan untuk menambahkan foto dan video dari aplikasi ke galeri Anda.";
+"NSLocalNetworkUsageDescription" = "Digunakan untuk sinkronisasi dengan Compass Pro di komputer Anda pada jaringan Wi-Fi yang sama.";

@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "L’appareil photo sert à prendre des photos et vidéos de biens et à scanner le QR code de votre ordinateur.";
+"NSMicrophoneUsageDescription" = "Le micro sert à enregistrer le son lorsque vous filmez un bien.";
+"NSPhotoLibraryUsageDescription" = "Permet de choisir des photos de biens et de profil dans votre photothèque.";
+"NSPhotoLibraryAddUsageDescription" = "Permet d’ajouter à votre photothèque les photos et vidéos prises dans l’application.";
+"NSLocalNetworkUsageDescription" = "Permet la synchronisation avec Compass Pro sur votre ordinateur connecté au même réseau Wi-Fi.";

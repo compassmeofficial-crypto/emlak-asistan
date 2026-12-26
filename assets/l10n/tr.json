@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "Kaydedilmemiş değişiklikler var. Çıkarsanız kaybolur.",
  "form.cik": "Kaydetmeden çık",
  "customers.talep_silinsin_mi": "Bu talep silinsin mi?",
- "paywall.onay_bekliyor": "Ödemeniz henüz onaylanmadı. Onaylanınca Pro kendiliğinden açılır."
+ "paywall.onay_bekliyor": "Ödemeniz henüz onaylanmadı. Onaylanınca Pro kendiliğinden açılır.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "Abonelik, seçtiğiniz dönemin (aylık ya da yıllık) sonunda otomatik olarak yenilenir ve aynı ücret Apple hesabınızdan tahsil edilir. Yenilemeyi dönem bitmeden App Store › Abonelikler'den istediğiniz zaman iptal edebilirsiniz; iptal ederseniz Pro, ödediğiniz dönemin sonuna kadar açık kalır.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Abonelik ürünleri şu an yüklenemedi. Uygulamanın App Store üzerinden kurulduğundan ve internete bağlı olduğunuzdan emin olun.",
+ "yedekuyari.ilk_metin_ios": "Uygulamadan çektiğiniz fotoğraf ve videolar telefonunuzda saklanır; izin verirseniz Fotoğraflar uygulamasına da eklenir. Verileriniz bize gelmez ve bizde saklanmaz. Telefonu değiştirirseniz ya da uygulamayı silerseniz kaybolabilir; bu yüzden düzenli yedek almanızı öneririz.",
+ "paywall.kullanim_kosullari": "Kullanım koşulları"
 }

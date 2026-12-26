@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "Des modifications ne sont pas enregistrées. Elles seront perdues si vous quittez.",
  "form.cik": "Quitter sans enregistrer",
  "customers.talep_silinsin_mi": "Supprimer cette demande ?",
- "paywall.onay_bekliyor": "Votre paiement n'est pas encore confirmé. Pro s'activera automatiquement dès qu'il le sera."
+ "paywall.onay_bekliyor": "Votre paiement n'est pas encore confirmé. Pro s'activera automatiquement dès qu'il le sera.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "L'abonnement se renouvelle automatiquement à la fin de chaque période (mensuelle ou annuelle) et le même montant est débité de votre compte Apple. Vous pouvez annuler le renouvellement à tout moment avant la fin de la période dans l’App Store › Abonnements ; Pro reste actif jusqu'à la fin de la période payée.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Les produits d'abonnement n'ont pas pu être chargés pour le moment. Vérifiez que l'application a été installée via l’App Store et que vous êtes connecté à Internet.",
+ "yedekuyari.ilk_metin_ios": "Les photos et vidéos prises dans l’application sont stockées sur votre téléphone ; si vous l’autorisez, elles sont aussi ajoutées à l’app Photos. Vos données ne nous parviennent pas et ne sont pas stockées chez nous. Elles peuvent être perdues si vous changez de téléphone ou supprimez l’application ; nous vous recommandons donc de faire des sauvegardes régulières.",
+ "paywall.kullanim_kosullari": "Conditions d’utilisation"
 }

@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "Yadda saxlanmamış dəyişikliklər var. Çıxsanız, itəcək.",
  "form.cik": "Saxlamadan çıx",
  "customers.talep_silinsin_mi": "Bu tələb silinsin?",
- "paywall.onay_bekliyor": "Ödənişiniz hələ təsdiqlənməyib. Təsdiqlənəndə Pro özü açılacaq."
+ "paywall.onay_bekliyor": "Ödənişiniz hələ təsdiqlənməyib. Təsdiqlənəndə Pro özü açılacaq.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "Abunəlik seçdiyiniz dövrün (aylıq və ya illik) sonunda avtomatik yenilənir və eyni məbləğ Apple hesabınızdan tutulur. Yenilənməni dövr bitməmiş istənilən vaxt App Store › Abunəliklər bölməsindən ləğv edə bilərsiniz; Pro ödədiyiniz dövrün sonunadək aktiv qalır.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Abunə məhsulları hazırda yüklənə bilmədi. Tətbiqin App Store-dan quraşdırıldığını və internetə qoşulduğunuzu yoxlayın.",
+ "yedekuyari.ilk_metin_ios": "Tətbiqdə çəkdiyiniz şəkil və videolar telefonunuzda saxlanılır; icazə versəniz, Fotoşəkillər tətbiqinə də əlavə olunur. Məlumatlarınız bizə çatmır və bizdə saxlanılmır. Telefonu dəyişsəniz və ya tətbiqi silsəniz itə bilər, ona görə mütəmadi ehtiyat nüsxə almağı tövsiyə edirik.",
+ "paywall.kullanim_kosullari": "İstifadə şərtləri"
 }

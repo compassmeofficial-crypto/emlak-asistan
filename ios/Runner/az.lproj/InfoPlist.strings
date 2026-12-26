@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Kamera əmlak şəkli və videosu çəkmək, kompüterdəki QR kodu oxutmaq üçün istifadə olunur.";
+"NSMicrophoneUsageDescription" = "Mikrofon əmlak videosu çəkərkən səs yazmaq üçün istifadə olunur.";
+"NSPhotoLibraryUsageDescription" = "Əmlak və profil şəkillərini qalereyanızdan seçmək üçün istifadə olunur.";
+"NSPhotoLibraryAddUsageDescription" = "Tətbiqdə çəkdiyiniz şəkil və videoları qalereyanıza əlavə etmək üçün istifadə olunur.";
+"NSLocalNetworkUsageDescription" = "Eyni Wi-Fi şəbəkəsindəki kompüterinizdə işləyən Compass Pro ilə sinxronlaşmaq üçün istifadə olunur.";

@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "有未保存的更改，离开后将丢失。",
  "form.cik": "不保存并离开",
  "customers.talep_silinsin_mi": "要删除此需求吗？",
- "paywall.onay_bekliyor": "您的付款尚未确认。确认后 Pro 会自动开启。"
+ "paywall.onay_bekliyor": "您的付款尚未确认。确认后 Pro 会自动开启。",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "订阅会在每个周期（按月或按年）结束时自动续订，并从您的 Apple 账户扣除相同金额。您可以在周期结束前随时在 App Store › 订阅中取消续订；Pro 将保持有效直至已付费周期结束。",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "目前无法加载订阅产品。请确认应用是从 App Store 安装的，并且已连接互联网。",
+ "yedekuyari.ilk_metin_ios": "您在应用中拍摄的照片和视频保存在您的手机上；如果您允许，也会添加到“照片”应用。您的数据不会传给我们，我们也不会存储。换手机或删除应用后数据可能丢失，因此建议您定期备份。",
+ "paywall.kullanim_kosullari": "使用条款"
 }

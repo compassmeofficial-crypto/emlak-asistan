@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "De camera wordt gebruikt voor foto’s en video’s van woningen en om de QR-code op je computer te scannen.";
+"NSMicrophoneUsageDescription" = "De microfoon wordt gebruikt om geluid op te nemen bij het filmen van een woning.";
+"NSPhotoLibraryUsageDescription" = "Wordt gebruikt om woning- en profielfoto’s uit je bibliotheek te kiezen.";
+"NSPhotoLibraryAddUsageDescription" = "Wordt gebruikt om foto’s en video’s uit de app aan je fotobibliotheek toe te voegen.";
+"NSLocalNetworkUsageDescription" = "Wordt gebruikt om te synchroniseren met Compass Pro op je computer in hetzelfde wifi-netwerk.";

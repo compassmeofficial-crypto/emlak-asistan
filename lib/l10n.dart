@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
+import 'magaza.dart';
 
 /// Uygulamanın desteklediği bir dil.
 class DilBilgi {
@@ -91,7 +92,10 @@ class L extends ChangeNotifier {
 
   /// `{ad}` biçimindeki yer tutucuları [a] ile doldurur.
   static String t(String anahtar, [Map<String, Object?>? a]) {
-    var s = (dil._pdfModu ? dil._pdfMetin : dil._gecerli)[anahtar] ?? dil._tr[anahtar];
+    final metinler = dil._pdfModu ? dil._pdfMetin : dil._gecerli;
+    // iPhone'da farklı olan metinler "_ios" ekiyle durur (ör. Google Play yerine App Store).
+    var s = kApple ? metinler['${anahtar}_ios'] ?? dil._tr['${anahtar}_ios'] : null;
+    s ??= metinler[anahtar] ?? dil._tr[anahtar];
     if (s == null) {
       assert(() {
         debugPrint('Çeviri anahtarı yok: $anahtar');

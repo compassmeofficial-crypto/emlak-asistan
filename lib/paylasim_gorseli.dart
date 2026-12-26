@@ -13,6 +13,7 @@ import 'ilan_metni.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'theme.dart';
+import 'magaza.dart';
 
 /// Instagram hikâyesi / WhatsApp durumu için 1080x1920 mülk görseli.
 /// İlk fotoğraf arka plana yayılır; altta başlık, fiyat, ölçüler ve iletişim bilgisi durur.
@@ -198,6 +199,6 @@ class PaylasimGorseli {
     final b = await olustur(m, danisman: danisman, ofis: ofis, telefon: telefon, yetkiNo: yetkiNo, imza: imza);
     final dosya = File('${(await getTemporaryDirectory()).path}/compass_pro_${m.id ?? 0}.png');
     await dosya.writeAsBytes(b);
-    await Share.shareXFiles([XFile(dosya.path, mimeType: 'image/png')], text: metin ?? m.baslik);
+    await Share.shareXFiles([XFile(dosya.path, mimeType: 'image/png')], text: metin ?? m.baslik, sharePositionOrigin: paylasimYeri());
   }
 }

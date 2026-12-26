@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "تُستخدم الكاميرا لتصوير العقارات ومسح رمز QR على حاسوبك.";
+"NSMicrophoneUsageDescription" = "يُستخدم الميكروفون لتسجيل الصوت أثناء تصوير فيديو للعقار.";
+"NSPhotoLibraryUsageDescription" = "يُستخدم لاختيار صور العقارات والملف الشخصي من مكتبتك.";
+"NSPhotoLibraryAddUsageDescription" = "يُستخدم لإضافة الصور ومقاطع الفيديو الملتقطة في التطبيق إلى مكتبتك.";
+"NSLocalNetworkUsageDescription" = "يُستخدم للمزامنة مع Compass Pro على حاسوبك المتصل بشبكة Wi-Fi نفسها.";

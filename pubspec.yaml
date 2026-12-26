@@ -26,6 +26,8 @@ dependencies:
   in_app_purchase: ^3.2.0
   # Etkin aboneliği sorgulamak için (in_app_purchase'ın Android parçası, sürümü onunla gelir).
   in_app_purchase_android: any
+  # iPhone: etkin abonelikler (currentEntitlements) 0.4.16 ile geldi.
+  in_app_purchase_storekit: ^0.4.16
   sqflite_common_ffi_web: ^0.4.3+1
   flutter_map: ^7.0.2
   flutter_local_notifications: ^19.0.0

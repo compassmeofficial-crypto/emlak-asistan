@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 /// Tasarım dili: aydınlık temada beyaz zemin, lacivert ana renk, seyrek kırmızı vurgu; karanlık
@@ -137,7 +138,7 @@ ThemeData _tema(bool koyu) {
     // Sayfa geçişleri: yumuşak belirme ve hafif yukarı kayma.
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
       TargetPlatform.android: AltinSayfaGecisi(),
-      TargetPlatform.iOS: AltinSayfaGecisi(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
     }),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: Color(0xFFE9B94E)),
     navigationBarTheme: NavigationBarThemeData(

@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "You have unsaved changes. They will be lost if you leave.",
  "form.cik": "Leave without saving",
  "customers.talep_silinsin_mi": "Delete this request?",
- "paywall.onay_bekliyor": "Your payment hasn't been confirmed yet. Pro will turn on by itself once it is."
+ "paywall.onay_bekliyor": "Your payment hasn't been confirmed yet. Pro will turn on by itself once it is.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "Your subscription renews automatically at the end of each period (monthly or yearly) and the same amount is charged to your Apple account. You can cancel renewal anytime before the period ends in the App Store › Subscriptions; Pro stays active until the end of the period you paid for.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Subscription products could not be loaded right now. Make sure the app was installed from the App Store and that you are connected to the internet.",
+ "yedekuyari.ilk_metin_ios": "Photos and videos you take in the app are stored on your phone; if you allow it, they are also added to the Photos app. Your data never reaches us and is not stored by us. It can be lost if you change phones or delete the app, so we recommend backing up regularly.",
+ "paywall.kullanim_kosullari": "Terms of use"
 }

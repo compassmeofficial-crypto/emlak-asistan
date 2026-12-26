@@ -40,6 +40,7 @@ import '../matching.dart';
 import '../tutar.dart';
 import 'valuation_screen.dart';
 import 'yatirim_screen.dart';
+import '../magaza.dart';
 
 Map<String, String> get _turlar => mulkTurleri;
 Map<String, String> get _islemler => {'satilik': L.t('portfolio.satilik'), 'kiralik': L.t('portfolio.kiralik')};
@@ -491,7 +492,7 @@ class MulkDetailScreen extends StatelessWidget {
     try {
       final t = IlanMetni.olustur(m,
           danisman: s.adSoyad, ofis: s.ofis, telefon: s.telefon, imza: !s.isPro, yetkiNo: s.yetkiNo);
-      await Share.share(t, subject: m.baslik);
+      await Share.share(t, subject: m.baslik, sharePositionOrigin: paylasimYeri());
     } catch (e) {
       if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
     }

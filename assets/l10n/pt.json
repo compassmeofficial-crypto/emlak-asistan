@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "Há alterações não salvas. Se sair, elas serão perdidas.",
  "form.cik": "Sair sem salvar",
  "customers.talep_silinsin_mi": "Excluir esta procura?",
- "paywall.onay_bekliyor": "Seu pagamento ainda não foi confirmado. O Pro será ativado sozinho quando for."
+ "paywall.onay_bekliyor": "Seu pagamento ainda não foi confirmado. O Pro será ativado sozinho quando for.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "A assinatura é renovada automaticamente ao fim de cada período (mensal ou anual) e o mesmo valor é cobrado na sua conta Apple. Você pode cancelar a renovação a qualquer momento antes do fim do período na App Store › Assinaturas; o Pro continua ativo até o fim do período pago.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Não foi possível carregar os produtos de subscrição neste momento. Verifique se a aplicação foi instalada a partir da App Store e se está ligado à internet.",
+ "yedekuyari.ilk_metin_ios": "As fotos e os vídeos que tirar na aplicação ficam guardados no seu telemóvel; se permitir, são também adicionados à app Fotografias. Os seus dados não chegam até nós e não são guardados por nós. Podem perder-se se mudar de telemóvel ou eliminar a aplicação; por isso recomendamos que faça cópias de segurança regularmente.",
+ "paywall.kullanim_kosullari": "Termos de utilização"
 }

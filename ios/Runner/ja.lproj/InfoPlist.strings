@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "物件の写真・動画の撮影と、パソコンに表示されたQRコードの読み取りにカメラを使用します。";
+"NSMicrophoneUsageDescription" = "物件の動画撮影時に音声を録音するためにマイクを使用します。";
+"NSPhotoLibraryUsageDescription" = "ライブラリから物件やプロフィールの写真を選ぶために使用します。";
+"NSPhotoLibraryAddUsageDescription" = "アプリで撮影した写真と動画をライブラリに追加するために使用します。";
+"NSLocalNetworkUsageDescription" = "同じWi-Fiにつながったパソコンの Compass Pro と同期するために使用します。";

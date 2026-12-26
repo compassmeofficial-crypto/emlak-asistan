@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "Są niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone.",
  "form.cik": "Wyjdź bez zapisywania",
  "customers.talep_silinsin_mi": "Usunąć to zapytanie?",
- "paywall.onay_bekliyor": "Płatność nie została jeszcze potwierdzona. Po potwierdzeniu Pro włączy się samo."
+ "paywall.onay_bekliyor": "Płatność nie została jeszcze potwierdzona. Po potwierdzeniu Pro włączy się samo.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "Subskrypcja odnawia się automatycznie na koniec każdego okresu (miesięcznego lub rocznego), a ta sama kwota jest pobierana z konta Apple. Odnowienie możesz anulować w dowolnym momencie przed końcem okresu w App Store › Subskrypcje; Pro działa do końca opłaconego okresu.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Nie udało się teraz wczytać produktów subskrypcji. Sprawdź, czy aplikacja została zainstalowana z App Store i czy masz połączenie z internetem.",
+ "yedekuyari.ilk_metin_ios": "Zdjęcia i filmy zrobione w aplikacji są zapisywane w Twoim telefonie; jeśli na to pozwolisz, trafiają też do aplikacji Zdjęcia. Twoje dane nie trafiają do nas i nie są przez nas przechowywane. Mogą zostać utracone po zmianie telefonu lub usunięciu aplikacji, dlatego zalecamy regularne kopie zapasowe.",
+ "paywall.kullanim_kosullari": "Warunki użytkowania"
 }

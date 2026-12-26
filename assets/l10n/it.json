@@ -1320,5 +1320,9 @@
  "form.cikilsin_mi": "Ci sono modifiche non salvate. Se esci andranno perse.",
  "form.cik": "Esci senza salvare",
  "customers.talep_silinsin_mi": "Eliminare questa richiesta?",
- "paywall.onay_bekliyor": "Il pagamento non è ancora confermato. Pro si attiverà da solo appena lo sarà."
+ "paywall.onay_bekliyor": "Il pagamento non è ancora confermato. Pro si attiverà da solo appena lo sarà.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "L'abbonamento si rinnova automaticamente alla fine di ogni periodo (mensile o annuale) e lo stesso importo viene addebitato sul tuo account Apple. Puoi annullare il rinnovo in qualsiasi momento prima della scadenza in App Store › Abbonamenti; Pro resta attivo fino alla fine del periodo pagato.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Al momento non è stato possibile caricare i prodotti in abbonamento. Verifica che l'app sia stata installata dall'App Store e che tu sia connesso a internet.",
+ "yedekuyari.ilk_metin_ios": "Le foto e i video scattati nell’app vengono salvati sul telefono; se lo consenti, vengono aggiunti anche all’app Foto. I tuoi dati non arrivano a noi e non vengono conservati da noi. Possono andare persi se cambi telefono o elimini l’app, quindi ti consigliamo di fare backup regolari.",
+ "paywall.kullanim_kosullari": "Condizioni d’uso"
 }

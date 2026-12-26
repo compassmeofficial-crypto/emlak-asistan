@@ -1,0 +1,58 @@
+name: iPhone deneme
+
+# iPhone sürümünü Mac'te derler ve simülatörde gezer. İmza yok, App Store'a hiçbir şey gitmez.
+# Yalnızca "iphone-..." etiketi gönderilince ya da elle çalışır; dala kayıt gönderilince çalışmaz.
+on:
+  push:
+    tags: ['iphone-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: xcodebuild -version && flutter pub get
+      - name: Apple kök sertifikasının izi (ödeme sunucusundaki ile aynı olmalı)
+        run: security find-certificate -a -c "Apple Root CA - G3" -Z /System/Library/Keychains/SystemRootCertificates.keychain | grep -i "SHA-256" || true
+      - name: Gerçek telefon için derle (imzasız)
+        run: |
+          flutter build ios --release --no-codesign --build-name=1.0.6 --build-number=${{ github.run_number }} --dart-define=SURUM=${GITHUB_SHA::7}
+          du -sh build/ios/iphoneos/Runner.app
+          plutil -p build/ios/iphoneos/Runner.app/Info.plist | grep -E "Bundle|Usage|MinimumOS|DTXcode"
+          ls build/ios/iphoneos/Runner.app | grep -E "lproj|caf|xcprivacy"
+      - name: Simülatörde gez
+        run: |
+          mkdir -p ekran
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          l=[d for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if d['name'].startswith('iPhone')]
+          l.sort(key=lambda d:('Pro' in d['name'] and 'Max' not in d['name'],d['name']));print(l[-1]['udid']);print(l[-1]['name'],file=sys.stderr)")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+          xcrun simctl spawn $ID defaults write "Apple Global Domain" AppleLanguages -array tr-TR
+          xcrun simctl spawn $ID defaults write "Apple Global Domain" AppleLocale -string tr_TR
+          xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+          flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
+          set -o pipefail
+          flutter test integration_test/iphone_yuruyus_test.dart -d $ID 2>&1 | while IFS= read -r l; do
+            echo "$l"
+            case "$l" in *EKRAN:*) sleep 1; xcrun simctl io $ID screenshot "ekran/${l##*EKRAN:}.png" >/dev/null 2>&1 || true;; esac
+          done | tee yuruyus.txt
+          grep -q "All tests passed" yuruyus.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-ekranlar
+          path: |
+            ekran
+            yuruyus.txt
+          retention-days: 14

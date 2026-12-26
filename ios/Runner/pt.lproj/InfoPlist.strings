@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "A câmara é usada para tirar fotos e vídeos de imóveis e para ler o código QR no computador.";
+"NSMicrophoneUsageDescription" = "O microfone é usado para gravar som ao filmar um imóvel.";
+"NSPhotoLibraryUsageDescription" = "Usado para escolher fotos de imóveis e de perfil da sua fototeca.";
+"NSPhotoLibraryAddUsageDescription" = "Usado para adicionar à sua fototeca as fotos e os vídeos feitos na aplicação.";
+"NSLocalNetworkUsageDescription" = "Usado para sincronizar com o Compass Pro no seu computador, na mesma rede Wi-Fi.";

@@ -11,6 +11,7 @@ import '../foto.dart';
 import '../gunluk.dart';
 import 'tel_esitleyici.dart';
 import 'tel_sertifika.dart';
+import '../magaza.dart';
 
 /// Telefon tarafı: bilgisayardaki karekodu taratınca o bilgisayarla eşleşir, sonra aynı
 /// Wi-Fi'deyken birebir tam eşitler. Eşleşmemişse hiçbir şey çalışmaz.
@@ -117,12 +118,26 @@ class TelIstemci extends ChangeNotifier {
     }
   }
 
+  /// iPhone'da ağın tamamına yayın Apple'ın özel iznini ister; aynı ağdaki adreslere tek tek sorulur.
+  static List<String> _agdakiler(List<String> adresler) {
+    final aglar = <String>{};
+    for (final a in adresler) {
+      final p = a.split(':').first.split('.');
+      if (p.length == 4) aglar.add(p.take(3).join('.'));
+    }
+    return [for (final a in aglar.take(3)) for (var i = 1; i < 255; i++) '$a.$i'];
+  }
+
   /// Ağda karekoddaki bilgisayarı arar (adres değişmiş olabilir).
-  Future<String?> _bul(String anahtar, String iz, List<String> adayAdresler) async {
-    for (final a in adayAdresler) {
-      if (a.isEmpty) continue;
-      final r = await _istek(a, 'GET', '/tel/durum', basliklar: const {}, iz: iz, sure: const Duration(seconds: 2));
-      if (r.$1 == 200 && r.$2['ozet'] == TelSabit.anahtarOzeti(anahtar)) return a;
+  Future<String?> _bul(String anahtar, String iz, List<String> adayAdresler, {int denemeSayisi = 1}) async {
+    // iPhone ilk bağlantıda "yerel ağ" iznini sorar; soru ekrandayken istek başarısız olur, bu yüzden yeniden denenir.
+    for (var tur = 0; tur < (kApple ? denemeSayisi : 1); tur++) {
+      if (tur > 0) await Future<void>.delayed(const Duration(seconds: 2));
+      for (final a in adayAdresler) {
+        if (a.isEmpty) continue;
+        final r = await _istek(a, 'GET', '/tel/durum', basliklar: const {}, iz: iz, sure: const Duration(seconds: 2));
+        if (r.$1 == 200 && r.$2['ozet'] == TelSabit.anahtarOzeti(anahtar)) return a;
+      }
     }
     RawDatagramSocket? s;
     String? bulunan;
@@ -138,10 +153,12 @@ class TelIstemci extends ChangeNotifier {
         if (parca.length >= 3 && parca[0] == TelSabit.cevapMesaji && parca[1] == ozet) {
           bulunan = '${d.address.address}:${parca[2]}';
         }
-      });
+      }, onError: (_) {});
       final mesaj = utf8.encode('${TelSabit.araMesaji}|$ozet');
       for (var i = 0; i < 4 && bulunan == null; i++) {
-        s.send(mesaj, InternetAddress('255.255.255.255'), TelSabit.udpPort);
+        for (final hedef in kApple ? _agdakiler(adayAdresler) : const ['255.255.255.255']) {
+          s.send(mesaj, InternetAddress(hedef), TelSabit.udpPort);
+        }
         await Future<void>.delayed(const Duration(milliseconds: 500));
       }
     } catch (_) {
@@ -187,7 +204,7 @@ class TelIstemci extends ChangeNotifier {
       for (final a in (u.queryParameters['a'] ?? '').split(','))
         if (a.isNotEmpty) '$a:$port',
     ];
-    final adres = await _bul(anahtar, iz, adresler);
+    final adres = await _bul(anahtar, iz, adresler, denemeSayisi: 4);
     if (adres == null) return ('ulasilamadi', null);
     if ((s.ayar['tel_cihaz'] ?? '').isEmpty) await s.setAyar('tel_cihaz', TelEsitleyici.yeniUuid());
     final r = await _istek(
