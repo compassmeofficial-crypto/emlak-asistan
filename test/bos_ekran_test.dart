@@ -15,6 +15,7 @@ import 'package:emlak_asistan/tel/tel_istemci.dart';
 import 'package:emlak_asistan/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:path/path.dart' as p;
@@ -60,7 +61,10 @@ void main() {
         ChangeNotifierProvider<AppState>.value(value: s),
         ChangeNotifierProvider<TelIstemci>.value(value: TelIstemci.ornek),
       ],
-      child: MaterialApp(key: UniqueKey(), theme: tasarimTemasi(), home: Filigran(child: ekran)),
+      child: MaterialApp(key: UniqueKey(), theme: tasarimTemasi(), locale: L.locale,
+          supportedLocales: [for (final d in kDiller) Locale(d.kod)],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Filigran(child: ekran)),
     ));
     await w.pump(const Duration(milliseconds: 500));
   }
@@ -116,4 +120,22 @@ void main() {
     expect(find.text(L.t('toplu.kimse_yok')), findsNothing);
     expect(find.text(L.t('toplu.musteri_yok')), findsOneWidget);
   });
+
+  // Sağdan sola dillerde ekleme düğmesi sol alttadır; yazı da solu göstermeli.
+  for (final (dil, sag, sol) in [('ar', 'اليمين', 'اليسار'), ('fa', 'راست', 'چپ')]) {
+    testWidgets('$dil: boş ekran yazısı düğmenin gerçek yerini söyler', (w) async {
+      await w.runAsync(() => L.sec(dil));
+      await ac(w, const KiraScreen());
+      expect(w.getCenter(find.byType(FloatingActionButton)).dx, lessThan(180));
+      for (final k in [
+        'portfolio.henuz_mulk_yok_sag_alttaki',
+        'customers.henuz_musteri_yok_sag_alttaki',
+        'plan.bu_gun_icin_randevu_yok',
+        'kira.bos',
+      ]) {
+        expect(L.t(k), contains(sol), reason: k);
+        expect(L.t(k), isNot(contains(sag)), reason: k);
+      }
+    });
+  }
 }
