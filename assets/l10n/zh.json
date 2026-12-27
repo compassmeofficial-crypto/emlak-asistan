@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "有未保存的更改，离开后将丢失。",
  "form.cik": "不保存并离开",
  "customers.talep_silinsin_mi": "要删除此需求吗？",
- "paywall.onay_bekliyor": "您的付款尚未确认。确认后 Pro 会自动开启。"
+ "paywall.onay_bekliyor": "您的付款尚未确认。确认后 Pro 会自动开启。",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

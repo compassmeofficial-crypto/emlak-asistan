@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "कुछ बदलाव सहेजे नहीं गए हैं। बाहर जाने पर वे खो जाएँगे।",
  "form.cik": "बिना सहेजे बाहर जाएँ",
  "customers.talep_silinsin_mi": "क्या यह ज़रूरत हटाएँ?",
- "paywall.onay_bekliyor": "आपके भुगतान की अभी पुष्टि नहीं हुई है। पुष्टि होते ही Pro अपने आप चालू हो जाएगा।"
+ "paywall.onay_bekliyor": "आपके भुगतान की अभी पुष्टि नहीं हुई है। पुष्टि होते ही Pro अपने आप चालू हो जाएगा।",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

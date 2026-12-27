@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../ulke.dart';
 import 'toplu_mesaj_screen.dart';
 import '../form_koruma.dart';
 import '../l10n.dart';
@@ -688,8 +689,8 @@ class _TalepFormScreenState extends State<TalepFormScreen> with FormKoruma {
             value: _t.islem,
             onChanged: (v) => setState(() => _t.islem = v),
           ),
-          textField(_min, L.t('customers.en_dusuk_butce'), suffix: '₺', para: true),
-          textField(_max, L.t('customers.en_yuksek_butce'), suffix: '₺', para: true),
+          textField(_min, L.t('customers.en_dusuk_butce'), suffix: Para.simge, para: true),
+          textField(_max, L.t('customers.en_yuksek_butce'), suffix: Para.simge, para: true),
           textField(_ilce, L.t('customers.ilce_bossa_fark_etmez')),
           Row(children: [
             Expanded(child: textField(_oda, L.t('customers.en_az_oda'), keyboard: TextInputType.number)),

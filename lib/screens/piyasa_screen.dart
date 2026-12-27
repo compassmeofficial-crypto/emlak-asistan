@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 
+import '../ulke.dart';
 import '../doviz.dart';
 import '../kesif.dart';
 import '../faiz.dart';
@@ -54,7 +55,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
   /// "2026-11" verisi Aralık 2026'da yenilenen sözleşmelere uygulanır.
   String _uygulamaAyi(String ay) {
     final p = ay.split('-');
-    final d = DateTime(int.parse(p[0]), int.parse(p[1]) + 1);
+    final d = DateTime(int.parse(p[0]), int.parse(p[1]) + (Ulke.ispanya ? 0 : 1));
     return DateFormat('LLLL y', L.intlYerel).format(d);
   }
 
@@ -66,13 +67,13 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
 
   @override
   Widget build(BuildContext context) {
-    final f = NumberFormat('#,##0.00', L.intlYerel);
+    final f = NumberFormat(Para.euro ? '#,##0.0000' : '#,##0.00', L.intlYerel);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
       ValueListenableBuilder<int>(
         valueListenable: Doviz.surum,
         builder: (context, _, __) {
           final k = Doviz.kurlar;
-          final liste = [for (final b in const ['USD', 'EUR', 'GBP', 'RUB', 'GRAM', 'CEYREK']) if (k[b] != null) b];
+          final liste = [for (final b in Doviz.panel) if (k[b] != null) b];
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _baslik(L.t('piyasa.canli')),
             if (liste.isEmpty)
@@ -130,7 +131,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
                         labelText: L.t('calculators_ek.mevcut_aylik_kira'),
-                        suffixText: '₺',
+                        suffixText: Para.simge,
                         border: const OutlineInputBorder()),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -156,7 +157,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
             ListTile(
               leading: const Icon(Icons.account_balance_rounded, color: Color(0xFF2F7BEA)),
               title: Text(L.t('piyasa.faiz')),
-              subtitle: Text('${fmtDate(_faiz!.tarih)} · TCMB'),
+              subtitle: Text('${fmtDate(_faiz!.tarih)} · ${Ulke.ispanya ? 'Banco de España' : 'TCMB'}'),
               trailing: Text(L.t('ortak.yuzde', {'n': L.sayi(_faiz!.yillikYuzde, 2)}),
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
             ),
@@ -274,7 +275,7 @@ class _KurKartiState extends State<_KurKarti> with SingleTickerProviderStateMixi
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
-          child: Text('$deger ₺', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          child: Text('$deger ${Para.simge}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
         ),
       ]),
     );

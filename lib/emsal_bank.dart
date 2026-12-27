@@ -1,3 +1,4 @@
+import 'ulke.dart';
 import 'l10n.dart';
 import 'dart:math' as math;
 
@@ -17,14 +18,18 @@ double haversineKm(double lat1, double lon1, double lat2, double lon2) {
 }
 
 /// "41.0082, 28.9784" gibi Google Haritalar'dan kopyalanan metni çözer.
-/// Türkiye sınırları dışındaki değerleri geçersiz sayar.
+/// Veri ülkesinin sınırları dışındaki değerleri geçersiz sayar.
 ({double lat, double lon})? parseLatLng(String input) {
   final m = RegExp(r'^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$')
       .firstMatch(input);
   if (m == null) return null;
   final lat = double.parse(m.group(1)!);
   final lon = double.parse(m.group(2)!);
-  if (lat < 35 || lat > 43 || lon < 25 || lon > 45) return null;
+  if (Ulke.ispanya) {
+    if (lat < 27.4 || lat > 44 || lon < -18.5 || lon > 4.6) return null;
+  } else if (lat < 35 || lat > 43 || lon < 25 || lon > 45) {
+    return null;
+  }
   return (lat: lat, lon: lon);
 }
 
@@ -198,7 +203,7 @@ class EmsalCsv {
       .replaceAll(RegExp(r'[^a-z0-9]'), '');
 
   static double? _num(String raw) {
-    var s = raw.trim().replaceAll(' ', '').replaceAll('₺', '').replaceAll('TL', '');
+    var s = raw.trim().replaceAll(' ', '').replaceAll('₺', '').replaceAll('€', '').replaceAll('TL', '');
     if (s.isEmpty) return null;
     if (s.contains(',')) {
       s = s.replaceAll('.', '').replaceAll(',', '.');

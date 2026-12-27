@@ -1,3 +1,4 @@
+import 'ulke.dart';
 import 'l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -10,13 +11,14 @@ import 'tutar.dart';
 import 'ui.dart' show AltinCizgi;
 
 NumberFormat? _tlBicim;
-String? _tlYerel;
+String? _tlYerel, _tlSimge;
 
-/// Para biçimi: ₺ simgesi sabit, ayraçlar seçili dile göre.
+/// Kayıtların para birimi (₺ ya da €), ayraçlar seçili dile göre.
 String tl(num v) {
-  if (_tlBicim == null || _tlYerel != L.intlYerel) {
+  if (_tlBicim == null || _tlYerel != L.intlYerel || _tlSimge != Para.simge) {
+    _tlSimge = Para.simge;
     _tlYerel = L.intlYerel;
-    _tlBicim = NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+    _tlBicim = NumberFormat.currency(locale: L.intlYerel, symbol: Para.simge, decimalDigits: 0);
   }
   return _tlBicim!.format(v);
 }
@@ -57,10 +59,11 @@ double? parseNum(String input) {
   return double.tryParse(s);
 }
 
-/// WhatsApp için ülke kodlu numara (Türkiye varsayılır).
+/// WhatsApp için ülke kodlu numara (veri ülkesi varsayılır).
 String waNumber(String phone) {
   var d = latinRakam(phone).replaceAll(RegExp(r'\D'), '');
   if (d.startsWith('00')) d = d.substring(2);
+  if (Ulke.ispanya) return d.length == 9 ? '34$d' : d;
   if (d.startsWith('0')) {
     d = '90${d.substring(1)}';
   } else if (d.length == 10) {

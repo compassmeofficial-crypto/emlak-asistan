@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import 'dil_menusu.dart';
 import '../l10n.dart';
 import 'package:flutter/material.dart';
@@ -110,7 +111,7 @@ class _ValuationScreenState extends State<ValuationScreen> {
               children: [
                 const SizedBox(height: 4),
                 textField(m2, L.t('valuation.alan'), suffix: L.t('valuation.m2'), para: true),
-                textField(fiyat, L.t('valuation.fiyat'), suffix: '₺', para: true),
+                textField(fiyat, L.t('valuation.fiyat'), suffix: Para.simge, para: true),
                 textField(km, L.t('valuation.uzaklik'), suffix: 'km', number: true),
                 textField(gun, L.t('valuation.kac_gun_once_satildi_ilan'),
                     keyboard: TextInputType.number),
@@ -316,9 +317,9 @@ class _ValuationScreenState extends State<ValuationScreen> {
         final d = devletTahmini(bf,
             il: temp.il, tur: temp.tur, islem: temp.islem, m2: temp.m2);
         if (d.tamam) {
-          resmi.add(L.p('valuation.pdf_resmi_kaynak', {'kaynak': d.kaynak, 'il': d.ilAdi, 'not': d.turkiyeOrtalamasi ? L.p('valuation.pdf_il_verisi_yok') : '', 'donem': d.donem, 'birim': PdfService.tl(d.birim!)}));
+          resmi.add(L.p('valuation.pdf_resmi_kaynak', {'kaynak': d.kaynak, 'il': d.ilAdi, 'not': d.turkiyeOrtalamasi ? L.p('valuation.pdf_il_verisi_yok') : '', 'donem': d.donem, 'birim': Ulke.para(d.birim!)}));
           if (d.toplam != null) {
-            resmi.add(L.p('valuation.pdf_bu_alan', {'alt': PdfService.tl(d.toplamDusuk!), 'ust': PdfService.tl(d.toplamYuksek!), 'yuzde': (belirsizlik * 100).round()}));
+            resmi.add(L.p('valuation.pdf_bu_alan', {'alt': Ulke.para(d.toplamDusuk!), 'ust': Ulke.para(d.toplamYuksek!), 'yuzde': (belirsizlik * 100).round()}));
           }
         } else if (d.neden != null) {
           resmi.add(d.neden!);

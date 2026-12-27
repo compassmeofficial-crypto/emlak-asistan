@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import 'dart:math' as math;
@@ -154,11 +155,11 @@ class _KrediTabState extends State<KrediTab> {
                     L.t('calculators_ek.tcmb_referans', {'tarih': fmtDate(t.tarih), 'yillik': _bicim(t.yillikYuzde), 'aylik': _bicim(t.aylikYaklasik)}),
                     style: const TextStyle(fontSize: 12.5, height: 1.4)),
               ),
-              TextButton(onPressed: _tcmbKullan, child: const Text('TCMB')),
+              TextButton(onPressed: _tcmbKullan, child: Text(Ulke.ispanya ? 'IRPH' : 'TCMB')),
             ]),
           ),
         ),
-      textField(_tutar, L.t('calculators_ek.kredi_tutari'), suffix: '₺', para: true),
+      textField(_tutar, L.t('calculators_ek.kredi_tutari'), suffix: Para.simge, para: true),
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: SegmentedButton<bool>(
@@ -268,8 +269,8 @@ class TapuTab extends StatefulWidget {
 
 class _TapuTabState extends State<TapuTab> {
   final _bedel = TextEditingController();
-  final _alici = TextEditingController(text: '2');
-  final _satici = TextEditingController(text: '2');
+  final _alici = TextEditingController(text: Ulke.ispanya ? '' : '2');
+  final _satici = TextEditingController(text: Ulke.ispanya ? '0' : '2');
   final _aliciEk = TextEditingController(text: '0');
   final _saticiEk = TextEditingController(text: '0');
   TapuSonuc? _r;
@@ -284,6 +285,10 @@ class _TapuTabState extends State<TapuTab> {
 
   void _hesapla() {
     final b = tutarOku(_bedel.text);
+    if (Ulke.ispanya && b != null && parseNum(_alici.text) == null) {
+      snack(context, L.t('ulke.itp_girin'));
+      return;
+    }
     if (b == null) {
       snack(context, L.t('calculators_ek.tapuda_beyan_edilen_bedeli_girin'));
       return;
@@ -299,16 +304,16 @@ class _TapuTabState extends State<TapuTab> {
   Widget build(BuildContext context) {
     final r = _r;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      textField(_bedel, L.t('calculators_ek.tapuda_beyan_edilen_bedel'), suffix: '₺', para: true),
+      textField(_bedel, L.t('calculators_ek.tapuda_beyan_edilen_bedel'), suffix: Para.simge, para: true),
       Row(children: [
         Expanded(child: textField(_alici, L.t('calculators_ek.alici_harc_orani'), suffix: '%', number: true)),
         const SizedBox(width: 12),
         Expanded(child: textField(_satici, L.t('calculators_ek.satici_harc_orani'), suffix: '%', number: true)),
       ]),
       Row(children: [
-        Expanded(child: textField(_aliciEk, L.t('calculators_ek.alici_ek_masraf'), suffix: '₺', para: true)),
+        Expanded(child: textField(_aliciEk, L.t('calculators_ek.alici_ek_masraf'), suffix: Para.simge, para: true)),
         const SizedBox(width: 12),
-        Expanded(child: textField(_saticiEk, L.t('calculators_ek.satici_ek_masraf'), suffix: '₺', para: true)),
+        Expanded(child: textField(_saticiEk, L.t('calculators_ek.satici_ek_masraf'), suffix: Para.simge, para: true)),
       ]),
       FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
       if (r != null)
@@ -435,7 +440,7 @@ class _BirimFiyatTabState extends State<BirimFiyatTab> {
   Widget build(BuildContext context) {
     final r = _r;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      textField(_fiyat, L.t('calculators_ek.istenen_fiyat'), suffix: '₺', para: true),
+      textField(_fiyat, L.t('calculators_ek.istenen_fiyat'), suffix: Para.simge, para: true),
       textField(_m2, L.t('calculators_ek.metrekare'), suffix: L.t('calculators_ek.m2'), para: true),
       textField(_pazarlik, L.t('calculators_ek.pazarlik_payi'), suffix: '%', number: true),
       FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
@@ -493,7 +498,7 @@ class _KiraArtisTabState extends State<KiraArtisTab> {
   Widget build(BuildContext context) {
     final r = _r;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      textField(_kira, L.t('calculators_ek.mevcut_aylik_kira'), suffix: '₺', para: true),
+      textField(_kira, L.t('calculators_ek.mevcut_aylik_kira'), suffix: Para.simge, para: true),
       textField(_oran, L.t('calculators_ek.artis_orani'), suffix: '%', number: true),
       FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
       if (r != null)

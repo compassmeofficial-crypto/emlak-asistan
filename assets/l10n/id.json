@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "Ada perubahan yang belum disimpan. Jika keluar, perubahan akan hilang.",
  "form.cik": "Keluar tanpa menyimpan",
  "customers.talep_silinsin_mi": "Hapus permintaan ini?",
- "paywall.onay_bekliyor": "Pembayaran Anda belum dikonfirmasi. Pro akan aktif sendiri setelah dikonfirmasi."
+ "paywall.onay_bekliyor": "Pembayaran Anda belum dikonfirmasi. Pro akan aktif sendiri setelah dikonfirmasi.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

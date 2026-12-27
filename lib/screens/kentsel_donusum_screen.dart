@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ulke.dart';
 import '../kentsel_donusum.dart';
 import '../l10n.dart';
 import '../kesif.dart';
@@ -73,7 +74,7 @@ class _KentselDonusumScreenState extends State<KentselDonusumScreen> {
         textField(_disi, L.t('donusum.emsal_disi'), suffix: '%', number: true),
         textField(_pay, L.t('donusum.malik_payi'), suffix: '%', number: true),
         textField(_daire, L.t('donusum.daire'), keyboard: TextInputType.number),
-        textField(_birim, L.t('donusum.birim'), suffix: '₺/m²', para: true),
+        textField(_birim, L.t('donusum.birim'), suffix: '${Para.simge}/m²', para: true),
         FilledButton(onPressed: _hesapla, child: Text(L.t('calculators_ek.hesapla'))),
         if (r != null)
           Card(

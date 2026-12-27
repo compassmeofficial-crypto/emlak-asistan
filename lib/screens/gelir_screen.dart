@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../ulke.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import '../models.dart';
@@ -122,13 +123,13 @@ class GelirScreen extends StatelessWidget {
                 controller: anlasma,
                 inputFormatters: const [TutarBicimi()],
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: L.t('tahsil.anlasilan'), suffixText: '₺'),
+                decoration: InputDecoration(labelText: L.t('tahsil.anlasilan'), suffixText: Para.simge),
               ),
               TextField(
                 controller: tahsil,
                 inputFormatters: const [TutarBicimi()],
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: L.t('tahsil.tahsil_edilen'), suffixText: '₺'),
+                decoration: InputDecoration(labelText: L.t('tahsil.tahsil_edilen'), suffixText: Para.simge),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,

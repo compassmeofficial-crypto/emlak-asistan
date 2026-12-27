@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "Yadda saxlanmamış dəyişikliklər var. Çıxsanız, itəcək.",
  "form.cik": "Saxlamadan çıx",
  "customers.talep_silinsin_mi": "Bu tələb silinsin?",
- "paywall.onay_bekliyor": "Ödənişiniz hələ təsdiqlənməyib. Təsdiqlənəndə Pro özü açılacaq."
+ "paywall.onay_bekliyor": "Ödənişiniz hələ təsdiqlənməyib. Təsdiqlənəndə Pro özü açılacaq.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

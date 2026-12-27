@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import 'ulke.dart';
 import 'matching.dart' show trFold, trNorm;
 
 /// İl, ilçe ve mahalle adları (assets/data/adres.json). Formlarda öneri vermek için kullanılır;
@@ -11,17 +12,19 @@ class Adres {
 
   final List<_Il> _iller;
 
-  static Adres? _onbellek;
-  static Future<Adres>? _yukleniyor;
+  static final _onbellek = <String, Adres>{};
+  static final _yukleniyor = <String, Future<Adres>>{};
 
   /// Dosya bir kez okunur; sonraki çağrılar aynı nesneyi döner.
-  static Future<Adres> yukle() => _yukleniyor ??= () async {
-        final a = Adres.coz(await rootBundle.loadString('assets/data/adres.json'));
-        return _onbellek = a;
-      }();
+  static Future<Adres> yukle() {
+    final yol = Ulke.yol;
+    return _yukleniyor[yol] ??= () async {
+      return _onbellek[yol] = Adres.coz(await rootBundle.loadString('${yol}adres.json'));
+    }();
+  }
 
   /// Yüklenmişse hemen döner (öneri kutuları bunu kullanır).
-  static Adres? get hazir => _onbellek;
+  static Adres? get hazir => _onbellek[Ulke.yol];
 
   factory Adres.coz(String json) {
     final m = jsonDecode(json) as Map<String, dynamic>;

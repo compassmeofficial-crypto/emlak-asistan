@@ -9,6 +9,7 @@ import '../app_state.dart';
 import '../rota.dart';
 
 import '../theme.dart';
+import '../ulke.dart';
 import '../ui.dart';
 import 'calculators_screen.dart';
 import 'gelir_screen.dart';
@@ -67,7 +68,7 @@ class ToolsScreen extends StatelessWidget {
           renk2: Color(0xFFFF9A6B),
           yatay: 0,
         ),
-        arac(Icons.location_city_rounded, L.t('donusum.baslik'), L.t('donusum.aciklama'),
+        if (!Ulke.ispanya) arac(Icons.location_city_rounded, L.t('donusum.baslik'), L.t('donusum.aciklama'),
             const KentselDonusumScreen(), Color(0xFF8E5CE0), Color(0xFFB892FF)),
         arac(Icons.trending_up_rounded, L.t('calculators.kira_artisi'), L.t('piyasa.kira_arac'),
             const CalculatorsScreen(baslangic: 7), Color(0xFFE8604C), Color(0xFFFF9A6B)),

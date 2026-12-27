@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'ulke.dart';
 import 'gunluk.dart';
 import 'l10n.dart';
 import 'kira.dart';
@@ -189,12 +190,12 @@ class Bildirimler {
         L.t('tahsil.bildirim_baslik'),
         L.t('tahsil.bildirim_metin', {
           'baslik': m.baslik,
-          'tutar': NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0).format(kalan),
+          'tutar': NumberFormat.currency(locale: L.intlYerel, symbol: Para.simge, decimalDigits: 0).format(kalan),
         }),
       ));
     }
     // Kira: ödenmemiş ayın ödeme günü sabahı ve gecikirse 3 gün sonra haber verilir.
-    final para = NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+    final para = NumberFormat.currency(locale: L.intlYerel, symbol: Para.simge, decimalDigits: 0);
     for (final k in kiralar) {
       if (k.id == null || !k.aktif(simdi)) continue;
       for (final a in [DateTime(simdi.year, simdi.month), DateTime(simdi.year, simdi.month + 1)]) {

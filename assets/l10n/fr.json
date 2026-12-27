@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "Des modifications ne sont pas enregistrées. Elles seront perdues si vous quittez.",
  "form.cik": "Quitter sans enregistrer",
  "customers.talep_silinsin_mi": "Supprimer cette demande ?",
- "paywall.onay_bekliyor": "Votre paiement n'est pas encore confirmé. Pro s'activera automatiquement dès qu'il le sera."
+ "paywall.onay_bekliyor": "Votre paiement n'est pas encore confirmé. Pro s'activera automatiquement dès qu'il le sera.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

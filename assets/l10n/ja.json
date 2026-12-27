@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "保存されていない変更があります。閉じると失われます。",
  "form.cik": "保存せずに閉じる",
  "customers.talep_silinsin_mi": "この希望条件を削除しますか？",
- "paywall.onay_bekliyor": "お支払いはまだ確認されていません。確認されると Pro が自動的に有効になります。"
+ "paywall.onay_bekliyor": "お支払いはまだ確認されていません。確認されると Pro が自動的に有効になります。",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

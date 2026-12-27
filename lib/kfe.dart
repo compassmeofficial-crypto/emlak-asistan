@@ -18,7 +18,10 @@ class KfeNokta {
 }
 
 class KfeSeri {
-  KfeSeri(this.kod, this.ad, this.noktalar);
+  KfeSeri(this.kod, this.ad, this.noktalar, [this.bolge]);
+
+  /// Bölgenin kendi adı varsa (Andalucía); yoksa il adları kullanılır.
+  final String? bolge;
   final String kod;
   final String ad;
   final List<KfeNokta> noktalar;
@@ -26,6 +29,7 @@ class KfeSeri {
   /// "TR10 (İstanbul)" -> "İstanbul"; ana seri -> "Türkiye geneli".
   String get gorunenAd {
     if (kod == 'TP.KFE.TR') return L.t('kfe.turkiye_geneli');
+    if (bolge != null) return bolge!;
     final m = RegExp(r'^\S+\s+\((.*)\)$').firstMatch(ad);
     return m != null ? m.group(1)! : ad;
   }
@@ -72,7 +76,7 @@ class KfeVeri {
         final t = (p[0] as String).split('-');
         noktalar.add(KfeNokta(int.parse(t[0]), int.parse(t[1]), (p[1] as num).toDouble()));
       }
-      seriler.add(KfeSeri(s['kod'] as String, s['ad'] as String, noktalar));
+      seriler.add(KfeSeri(s['kod'] as String, s['ad'] as String, noktalar, s['bolge'] as String?));
     }
     return KfeVeri((j['kaynak'] ?? '') as String, (j['cekilme'] ?? '') as String, seriler);
   }

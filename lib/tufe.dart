@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'ulke.dart';
 import 'gunluk.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
@@ -18,7 +19,9 @@ class Tufe {
   static const adres =
       'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/main/assets/data/tufe.json';
 
-  static Tufe? _son;
+  static final _sonlar = <String, Tufe?>{};
+  static Tufe? get _son => _sonlar[Ulke.yol];
+  static set _son(Tufe? v) => _sonlar[Ulke.yol] = v;
   static Tufe? get son => _son;
 
   @visibleForTesting
@@ -38,7 +41,9 @@ class Tufe {
   static DateTime? _sonIndirme;
 
   static Future<Tufe?> yukle() async {
-    _son ??= coz(await rootBundle.loadString('assets/data/tufe.json'));
+    final yol = Ulke.yol;
+    _sonlar[yol] ??= coz(await rootBundle.loadString('${yol}tufe.json'));
+    if (Ulke.ispanya) return _son;
     if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return _son;
     // Veri ayda bir değişir; ekran her açıldığında indirmeye gerek yok, 30 dakikada bir yeter.
     final simdi = DateTime.now();

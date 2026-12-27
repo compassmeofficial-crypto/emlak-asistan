@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'doviz.dart';
+import 'ulke.dart';
 import 'bildirim.dart';
 import 'l10n.dart';
 import 'package:flutter/foundation.dart';
@@ -21,7 +23,15 @@ class AppState extends ChangeNotifier {
     super.notifyListeners();
   }
 
-  AppState(this.db);
+  AppState(this.db) {
+    L.dil.addListener(paraAyarla);
+  }
+
+  @override
+  void dispose() {
+    L.dil.removeListener(paraAyarla);
+    super.dispose();
+  }
 
   final Db db;
 
@@ -129,11 +139,27 @@ class AppState extends ChangeNotifier {
     kiralar = (await db.all('kira', orderBy: 'id DESC')).map(Kira.fromMap).toList();
     ayar = await db.readSettings();
     sonTemas = _sonTemasHesapla(await db.all('aktivite'));
+    paraAyarla();
     notifyListeners();
     unawaited(Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler, kiralar: kiralar));
   }
 
   /// Randevudan kaç dakika önce bildirim gelsin (0 = kapalı).
+  /// Kayıtların para birimi: hiç kayıt yokken ülkeyi izler, kayıt girildikten sonra değişmez.
+  void paraAyarla() {
+    final bos = mulkler.isEmpty && musteriler.isEmpty && kiralar.isEmpty;
+    final euro = bos ? Ulke.ispanya : ayar['para'] == 'EUR';
+    final kod = euro ? 'EUR' : 'TRY';
+    if ((ayar['para'] ?? 'TRY') != kod) {
+      ayar = {...ayar, 'para': kod};
+      // Yedek geri yüklenirken veritabanı kapalı olabilir; yazılamazsa sonraki açılışta yeniden hesaplanır.
+      unawaited(db.writeSetting('para', kod).catchError((Object _) {}));
+    }
+    if (Para.euro == euro) return;
+    Para.euro = euro;
+    unawaited(Doviz.paraDegisti());
+  }
+
   int get hatirlatmaDk => int.tryParse(ayar['hatirlatma_dk'] ?? '') ?? Bildirimler.varsayilanDk;
 
   Future<void> setHatirlatmaDk(int dk) async {
@@ -181,7 +207,7 @@ class AppState extends ChangeNotifier {
       // Fiyat düştüyse bu mülke uyan müşterisi olan danışmana haber ver.
       if (eskiFiyat != null && m.fiyat > 0 && m.fiyat < eskiFiyat && m.durum == 'aktif') {
         final n = eslesmelerMulk(m).where((r) => r.exact).length;
-        final f = NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+        final f = NumberFormat.currency(locale: L.intlYerel, symbol: Para.simge, decimalDigits: 0);
         unawaited(Bildirimler.fiyatDustu(m.id!, n, m.baslik, f.format(eskiFiyat), f.format(m.fiyat)));
       }
       return null;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../ulke.dart';
 import '../doviz.dart';
 
 import '../app_state.dart';
@@ -325,7 +326,7 @@ class _DovizSeciciState extends State<DovizSecici> {
           children: [
             for (final k in Doviz.birimler)
               ChoiceChip(
-                label: Text(k == 'TRY' ? L.t('doviz.tl') : '${Doviz.simgeler[k]} $k'),
+                label: Text(k == Para.kod ? L.t('doviz.tl') : '${Doviz.simgeler[k]} $k'),
                 selected: Doviz.secili == k,
                 onSelected: (_) async {
                   await Doviz.sec(k);

@@ -8,7 +8,7 @@ import 'widgets.dart' show latinRakam;
 /// "1250.50", "1.250,50" ve "15,00,000" biçimlerini tanır. Tek ayraçtan sonra üç hane varsa binlik,
 /// bir ya da iki hane varsa kuruş sayılır (yüzde ve oran alanlarında kullanılmaz; bkz. parseNum).
 double? tutarOku(String girdi) {
-  final s = latinRakam(girdi).replaceAll(RegExp(r"[\s'’₺]|TL|TRY", caseSensitive: false), '');
+  final s = latinRakam(girdi).replaceAll(RegExp(r"[\s'’₺€]|TL|TRY|EUR", caseSensitive: false), '');
   if (!RegExp(r'^\d[\d.,]*$').hasMatch(s)) return null;
   final son = s.lastIndexOf(RegExp('[.,]'));
   if (son < 0) return double.tryParse(s);

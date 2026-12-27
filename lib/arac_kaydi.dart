@@ -20,6 +20,7 @@ import 'screens/portfolio_screen.dart' show MulkFormScreen;
 import 'screens/profile_screen.dart';
 import 'screens/valuation_screen.dart';
 import 'sozlesmeler.dart';
+import 'ulke.dart';
 import 'tabela.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -74,7 +75,12 @@ Future<Mulk?> mulkSec(BuildContext context, AppState s) async {
   );
 }
 
-final List<Arac> araclar = [
+/// Türk mevzuatına göre hazırlananlar İspanya'da gösterilmez.
+List<Arac> get araclar => Ulke.ispanya
+    ? [for (final a in _araclar) if (a.id != 'sozlesme' && a.id != 'donusum') a]
+    : _araclar;
+
+final List<Arac> _araclar = [
   Arac('yeni_mulk', 'arac.yeni_mulk', Icons.add_home_work_rounded, const Color(0xFF0FA38A),
       (c, s) => _git(c, const MulkFormScreen())),
   Arac('yeni_musteri', 'arac.yeni_musteri', Icons.person_add_alt_1_rounded, const Color(0xFF7B5CE0),

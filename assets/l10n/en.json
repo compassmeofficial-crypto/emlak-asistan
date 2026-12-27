@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "You have unsaved changes. They will be lost if you leave.",
  "form.cik": "Leave without saving",
  "customers.talep_silinsin_mi": "Delete this request?",
- "paywall.onay_bekliyor": "Your payment hasn't been confirmed yet. Pro will turn on by itself once it is."
+ "paywall.onay_bekliyor": "Your payment hasn't been confirmed yet. Pro will turn on by itself once it is.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

@@ -16,7 +16,9 @@ import '../kfe_yukle.dart';
 import '../models.dart';
 import 'devlet_karti.dart';
 import '../emsal_bank.dart';
+import '../suc.dart';
 import '../theme.dart';
+import '../ulke.dart';
 import '../widgets.dart';
 import '../tutar.dart';
 
@@ -33,6 +35,41 @@ class _MapScreenState extends State<MapScreen> {
   void initState() {
     super.initState();
     kesifAcildi(context, 'harita');
+    if (Ulke.ispanya) {
+      Future.wait([SucVeri.yukle(), ilSinirYukle(), ilceYukle()]).then((v) {
+        if (!mounted) return;
+        setState(() {
+          _suc = v[0] as SucVeri;
+          _iller = (v[1] as IlceVeri).halkalar();
+          _ilceler = v[2] as IlceVeri;
+        });
+      }).catchError((Object _) {}); // renkler gelmezse harita yine çalışır
+    }
+  }
+
+  // İspanya: iller suç oranına göre boyanır, dokunulan belediyenin sınırı kendi rengiyle belirir.
+  SucVeri? _suc;
+  List<(String, String, List<(double, double)>)> _iller = const [];
+  IlceVeri? _ilceler;
+  bool _sucKatmani = true;
+
+  List<Polygon> _sucPoligonlari() {
+    final v = _suc!;
+    Polygon cokgen(List<(double, double)> h, Color r, double dolgu, double kalem) => Polygon(
+          points: [for (final p in h) LatLng(p.$1, p.$2)],
+          color: r.withValues(alpha: dolgu),
+          borderColor: r.withValues(alpha: 0.9),
+          borderStrokeWidth: kalem,
+        );
+    final k = _konum;
+    final s = k == null ? null : v.bul(k);
+    return [
+      for (final i in _iller)
+        if (v.il(i.$1) != null) cokgen(i.$3, v.renk(v.il(i.$1)!), 0.22, 0.8),
+      if (k != null && s != null)
+        for (final h in _ilceler?.halkalar(k) ?? const <(String, String, List<(double, double)>)>[])
+          cokgen(h.$3, v.renk(s.oran), 0.35, 3),
+    ];
   }
 
   final _controller = MapController();
@@ -61,15 +98,15 @@ class _MapScreenState extends State<MapScreen> {
 
   LatLng _baslangic(AppState s) {
     for (final m in s.mulkler) {
-      if (m.enlem != null && m.boylam != null) {
+      if (m.enlem != null && m.boylam != null && _sinir.contains(LatLng(m.enlem!, m.boylam!))) {
         return LatLng(m.enlem!, m.boylam!);
       }
     }
-    return const LatLng(39.0, 35.0); // Türkiye'nin ortası
+    return Ulke.ispanya ? const LatLng(40.0, -3.7) : const LatLng(39.0, 35.0); // ülkenin ortası
   }
 
   bool _varsayilanZoom(AppState s) =>
-      s.mulkler.any((m) => m.enlem != null && m.boylam != null);
+      s.mulkler.any((m) => m.enlem != null && m.boylam != null && _sinir.contains(LatLng(m.enlem!, m.boylam!)));
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +127,13 @@ class _MapScreenState extends State<MapScreen> {
       appBar: AppBar(
         title: Text(L.t('map.harita_analizi')),
         actions: [
+          if (Ulke.ispanya)
+            IconButton(
+              key: const ValueKey('suc-katmani'),
+              tooltip: L.t('suc.baslik'),
+              icon: Icon(_sucKatmani ? Icons.shield_rounded : Icons.shield_outlined),
+              onPressed: () => setState(() => _sucKatmani = !_sucKatmani),
+            ),
           if (_arcgisAnahtar.isNotEmpty)
             IconButton(
               tooltip:
@@ -114,10 +158,12 @@ class _MapScreenState extends State<MapScreen> {
                 initialCenter: _baslangic(s),
                 initialZoom: _varsayilanZoom(s) ? 11 : 6,
                 minZoom: 5,
-                // Harita Türkiye'nin dışına kaydırılamaz (veri yalnızca Türkiye için).
-                cameraConstraint: CameraConstraint.contain(bounds: _turkiye),
+                // Harita veri ülkesinin dışına kaydırılamaz.
+                cameraConstraint: Ulke.ispanya
+                    ? CameraConstraint.containCenter(bounds: _sinir)
+                    : CameraConstraint.contain(bounds: _sinir),
                 onTap: (_, p) {
-                  if (!_turkiye.contains(p)) {
+                  if (!_sinir.contains(p)) {
                     snack(context, L.t('map.veri_yalnizca_turkiye_icindeki_nok'));
                     return;
                   }
@@ -128,7 +174,14 @@ class _MapScreenState extends State<MapScreen> {
                   });
                   ilceYukle().then((v) {
                     if (!mounted || _nokta != p) return;
-                    setState(() => _konum = v.bul(p.latitude, p.longitude));
+                    final yer = v.bul(p.latitude, p.longitude);
+                    // Dikdörtgene Portekiz, Fransa ve Fas da girer; sınır dışındaki nokta kabul edilmez.
+                    if (Ulke.ispanya && yer.ilce == null) {
+                      setState(() => _nokta = null);
+                      snack(this.context, L.t('map.veri_yalnizca_turkiye_icindeki_nok'));
+                      return;
+                    }
+                    setState(() => _konum = yer);
                   }).catchError((Object e) {
                     if (!mounted) return;
                     snack(this.context, L.t('map.ilce_okunamadi', {'hata': e}));
@@ -149,6 +202,8 @@ class _MapScreenState extends State<MapScreen> {
                   userAgentPackageName: 'com.rainakara.compasspro',
                   maxNativeZoom: _uydu ? 18 : 19,
                 ),
+                if (Ulke.ispanya && _sucKatmani && _suc != null)
+                  PolygonLayer(polygons: _sucPoligonlari()),
                 if (nokta != null)
                   CircleLayer(circles: [
                     CircleMarker(
@@ -210,10 +265,13 @@ class _MapScreenState extends State<MapScreen> {
                     TextSourceAttribution(
                         L.t('map.ilce_sinirlari_openstreetmap_katki'),
                         prependCopyright: false),
+                    if (Ulke.ispanya) TextSourceAttribution(L.t('suc.atif'), prependCopyright: false),
                   ],
                 ),
               ],
             ),
+            if (Ulke.ispanya && _sucKatmani && _suc != null)
+              const Positioned(left: 8, bottom: 46, child: SucAciklamasi()),
             Positioned(
               left: 12,
               top: 12,
@@ -313,6 +371,7 @@ class _MapScreenState extends State<MapScreen> {
                         L.t('map.haritada_bir_noktaya_dokun_cevresi')),
                   )
                 else ...[
+                  if (Ulke.ispanya && _konum != null) SucKarti(konum: _konum!),
                   if (!kIsWeb)
                     KarneKarti(
                       enlem: nokta.latitude,
@@ -347,7 +406,9 @@ class _MapScreenState extends State<MapScreen> {
     ));
   }
 
-  /// Türkiye'yi kapsayan dikdörtgen (adalar ve sınır kıyıları dahil, biraz pay bırakılmış).
+  /// Ülkeyi kapsayan dikdörtgen (adalar ve sınır kıyıları dahil, biraz pay bırakılmış).
+  static LatLngBounds get _sinir => Ulke.ispanya ? _ispanya : _turkiye;
+  static final _ispanya = LatLngBounds(const LatLng(27.4, -18.5), const LatLng(44.0, 4.6));
   static final _turkiye = LatLngBounds(const LatLng(35.7, 25.6), const LatLng(42.3, 44.9));
 
   String _ilBul(LatLng p, List<Mulk> havuz) {

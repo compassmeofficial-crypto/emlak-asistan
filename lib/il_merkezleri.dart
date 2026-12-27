@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'ulke.dart';
+
 /// İl merkezlerinin yaklaşık koordinatları (il, enlem, boylam).
 /// Haritada dokunulan noktanın hangi ile ait olduğunu kabaca bulmak içindir;
 /// il sınırı verisi değildir, sınıra yakın noktalarda yanılabilir.
@@ -87,12 +89,69 @@ const ilMerkezleri = <(String, double, double)>[
   ('Zonguldak', 41.45, 31.80),
 ];
 
+/// İspanya il merkezleri (belediye sınırının ortası; IGN sınırlarından).
+const ilMerkezleriEs = <(String, double, double)>[
+  ('Álava', 42.86, -2.67),
+  ('Albacete', 38.93, -1.86),
+  ('Alicante', 38.38, -0.54),
+  ('Almería', 36.87, -2.37),
+  ('Ávila', 40.67, -4.66),
+  ('Badajoz', 38.88, -6.83),
+  ('Illes Balears', 39.59, 2.69),
+  ('Barcelona', 41.40, 2.13),
+  ('Burgos', 42.35, -3.68),
+  ('Cáceres', 39.40, -6.44),
+  ('Cádiz', 36.49, -6.26),
+  ('Castellón', 40.01, -0.07),
+  ('Ciudad Real', 38.96, -3.99),
+  ('Córdoba', 37.84, -4.67),
+  ('A Coruña', 43.35, -8.41),
+  ('Cuenca', 40.22, -2.01),
+  ('Girona', 41.98, 2.83),
+  ('Granada', 37.18, -3.60),
+  ('Guadalajara', 40.61, -3.14),
+  ('Gipuzkoa', 43.31, -1.99),
+  ('Huelva', 37.25, -6.94),
+  ('Huesca', 42.13, -0.42),
+  ('Jaén', 37.81, -3.75),
+  ('León', 42.59, -5.58),
+  ('Lleida', 41.63, 0.58),
+  ('La Rioja', 42.47, -2.46),
+  ('Lugo', 42.99, -7.55),
+  ('Madrid', 40.49, -3.69),
+  ('Málaga', 36.77, -4.43),
+  ('Murcia', 37.95, -1.14),
+  ('Navarra', 42.82, -1.65),
+  ('Ourense', 42.35, -7.91),
+  ('Asturias', 43.34, -5.87),
+  ('Palencia', 41.99, -4.57),
+  ('Las Palmas', 28.10, -15.45),
+  ('Pontevedra', 42.43, -8.62),
+  ('Salamanca', 40.96, -5.68),
+  ('Santa Cruz de Tenerife', 28.51, -16.24),
+  ('Cantabria', 43.46, -3.84),
+  ('Segovia', 40.90, -4.19),
+  ('Sevilla', 37.39, -5.95),
+  ('Soria', 41.79, -2.54),
+  ('Tarragona', 41.13, 1.26),
+  ('Teruel', 40.38, -1.12),
+  ('Toledo', 39.87, -4.03),
+  ('Valencia', 39.44, -0.37),
+  ('Valladolid', 41.63, -4.73),
+  ('Bizkaia', 43.26, -2.94),
+  ('Zamora', 41.52, -5.81),
+  ('Zaragoza', 41.69, -0.93),
+  ('Ceuta', 35.90, -5.34),
+  ('Melilla', 35.29, -2.95),
+];
+
 /// Noktaya en yakın il merkezinin adı.
 String enYakinIl(double lat, double lon) {
-  var en = ilMerkezleri.first;
+  final liste = Ulke.ispanya ? ilMerkezleriEs : ilMerkezleri;
+  var en = liste.first;
   var enMesafe = double.infinity;
   final kx = math.cos(lat * math.pi / 180);
-  for (final m in ilMerkezleri) {
+  for (final m in liste) {
     final dy = m.$2 - lat;
     final dx = (m.$3 - lon) * kx;
     final d = dx * dx + dy * dy;

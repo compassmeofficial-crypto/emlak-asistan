@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import 'dil_menusu.dart';
 import '../l10n.dart';
 import 'package:flutter/material.dart';
@@ -154,12 +155,12 @@ class _YatirimScreenState extends State<YatirimScreen> {
             Text(widget.mulk.baslik,
                 style: TextStyle(color: Renk.soluk, fontSize: 14)),
             SectionTitle(L.t('yatirim.mulk_ve_kira')),
-            _alan(_fiyat, L.t('yatirim.alis_fiyati'), ek: '₺', para: true),
+            _alan(_fiyat, L.t('yatirim.alis_fiyati'), ek: Para.simge, para: true),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: _alan(_kira, L.t('yatirim.aylik_kira'), ek: '₺', para: true)),
+              Expanded(child: _alan(_kira, L.t('yatirim.aylik_kira'), ek: Para.simge, para: true)),
               const SizedBox(width: 12),
-              Expanded(child: _alan(_gider, L.t('yatirim.aylik_gider'), ek: '₺', para: true)),
+              Expanded(child: _alan(_gider, L.t('yatirim.aylik_gider'), ek: Para.simge, para: true)),
             ]),
             const SizedBox(height: 12),
             Row(children: [

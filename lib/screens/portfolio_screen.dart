@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../ulke.dart';
 import 'dil_menusu.dart';
 import '../ilan_ayikla.dart';
 import 'ilan_aktar_screen.dart';
@@ -751,20 +752,20 @@ class MulkDetailScreen extends StatelessWidget {
                 icon: const Icon(Icons.summarize_outlined),
                 label: Text(L.t('rapor.buton')),
               ),
-              if (s.modul('belgeler'))
+              if (s.modul('belgeler') && !Ulke.ispanya)
               OutlinedButton.icon(
                 onPressed: () => sozlesmeSec(context, m),
                 icon: const Icon(Icons.description_outlined),
                 label: Text(L.t('soz.sozlesmeler')),
               ),
-              if (s.modul('belgeler'))
+              if (s.modul('belgeler') && !Ulke.ispanya)
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => BelgeEkrani(tur: BelgeTuru.yerGosterme, mulk: m))),
                 icon: const Icon(Icons.assignment_turned_in_outlined),
                 label: Text(L.t('belge.yer_gosterme')),
               ),
-              if (s.modul('belgeler'))
+              if (s.modul('belgeler') && !Ulke.ispanya)
               OutlinedButton.icon(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => BelgeEkrani(tur: BelgeTuru.yetkiSozlesmesi, mulk: m))),
@@ -777,7 +778,7 @@ class MulkDetailScreen extends StatelessWidget {
                     await Clipboard.setData(ClipboardData(text: '${m.ada}/${m.parsel}'));
                     if (!context.mounted) return;
                     snack(context, L.t('belge.parsel_kopyalandi', {'ada': m.ada, 'parsel': m.parsel}));
-                    await openUri(context, Uri.parse('https://parselsorgu.tkgm.gov.tr/'));
+                    await openUri(context, Uri.parse(Ulke.ispanya ? 'https://www.sedecatastro.gob.es/' : 'https://parselsorgu.tkgm.gov.tr/'));
                   },
                   icon: const Icon(Icons.travel_explore_outlined),
                   label: Text(L.t('belge.parsel_sorgu')),
@@ -1107,9 +1108,9 @@ class _MulkFormScreenState extends State<MulkFormScreen> with FormKoruma {
                 options: _durumlar,
                 value: _m.durum,
                 onChanged: (v) => setState(() => _m.durum = v)),
-            textField(_fiyat, L.t('portfolio.fiyat'), suffix: '₺', para: true, required: true),
+            textField(_fiyat, L.t('portfolio.fiyat'), suffix: Para.simge, para: true, required: true),
             if (_m.kapandi)
-              textField(_kapanis, L.t('portfolio.gerceklesen_kapanis_fiyati'), suffix: '₺', para: true),
+              textField(_kapanis, L.t('portfolio.gerceklesen_kapanis_fiyati'), suffix: Para.simge, para: true),
             textField(_m2, L.t('portfolio.brut_alan'), suffix: L.t('portfolio.m2'), para: true, required: true),
             Row(children: [
               Expanded(child: textField(_oda, L.t('portfolio.oda'), keyboard: TextInputType.number)),

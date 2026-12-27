@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "توجد تغييرات غير محفوظة. ستُفقد إذا خرجت.",
  "form.cik": "الخروج دون حفظ",
  "customers.talep_silinsin_mi": "هل تريد حذف هذا الطلب؟",
- "paywall.onay_bekliyor": "لم يتم تأكيد الدفع بعد. سيُفعَّل Pro تلقائيًا بعد التأكيد."
+ "paywall.onay_bekliyor": "لم يتم تأكيد الدفع بعد. سيُفعَّل Pro تلقائيًا بعد التأكيد.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

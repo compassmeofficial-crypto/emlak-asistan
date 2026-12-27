@@ -56,7 +56,7 @@ class BirimFiyatVeri {
 
   List<String> get iller => [
         for (final s in gruplar['bie_birimfiyat'] ?? const <BirimSeri>[])
-          if (s.ilAdi != 'Türkiye') s.ilAdi
+          if (s.ilAdi != 'Türkiye' && s.ilAdi != 'España') s.ilAdi
       ]..sort((a, b) => trNorm(a).compareTo(trNorm(b)));
 }
 
@@ -115,7 +115,7 @@ DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required Stri
   var s = v.seri(grup, il);
   var turkiye = false;
   if (s == null || s.son == null) {
-    s = v.seri(grup, 'Türkiye');
+    s = v.seri(grup, 'Türkiye') ?? v.seri(grup, 'España');
     turkiye = true;
   }
   if (s == null || s.son == null) {

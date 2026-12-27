@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'ulke.dart';
 import 'gunluk.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
@@ -37,8 +38,8 @@ Future<File> _yerelDosya() async =>
 
 /// Uygulamayla gelen veri ile telefona indirilen veriden hangisi yeniyse onu okur.
 Future<KfeVeri> _oku() async {
-  final paket = KfeVeri.coz(await rootBundle.loadString('assets/data/kfe.json'));
-  if (kIsWeb) return paket;
+  final paket = KfeVeri.coz(await rootBundle.loadString('${Ulke.yol}kfe.json'));
+  if (kIsWeb || Ulke.ispanya) return paket;
   try {
     final f = await _yerelDosya();
     if (await f.exists()) {
@@ -52,12 +53,15 @@ Future<KfeVeri> _oku() async {
 }
 
 /// KFE verisini bir kez okur ve bellekte tutar.
-Future<KfeVeri>? _onbellek;
-Future<KfeVeri> kfeYukle() => _onbellek ??= _oku();
+final _onbellek = <String, Future<KfeVeri>>{};
+Future<KfeVeri> kfeYukle() => _onbellek[Ulke.yol] ??= _oku();
 
 /// Güncel KFE verisini indirir; daha yeniyse telefona kaydeder ve bellekteki veriyi değiştirir.
 /// İnternet yoksa ya da veri bozuksa kayıtlı veri aynen kalır.
 Future<KfeGuncelleme> kfeGuncelle() async {
+  // İspanya verisi üç ayda bir yayımlanır ve uygulamayla gelir; indirme yalnızca Türkiye içindir.
+  if (Ulke.ispanya) return const KfeGuncelleme(basarili: false, yeniVeri: false, son: null);
+  final yol = Ulke.yol;
   final eski = await kfeYukle();
   final eskiSon = eski.seri('TP.KFE.TR')?.son;
   // Web demosunda indirme ve bildirim yapılmaz (son: null).
@@ -76,7 +80,7 @@ Future<KfeGuncelleme> kfeGuncelle() async {
       return KfeGuncelleme(basarili: true, yeniVeri: false, son: eskiSon);
     }
     await (await _yerelDosya()).writeAsString(metin);
-    _onbellek = Future.value(yeni);
+    _onbellek[yol] = Future.value(yeni);
     return KfeGuncelleme(
         basarili: true, yeniVeri: _sonAy(yeni) > _sonAy(eski), son: yeni.seri('TP.KFE.TR')?.son);
   } catch (_) {
@@ -86,18 +90,23 @@ Future<KfeGuncelleme> kfeGuncelle() async {
   }
 }
 
-Future<BirimFiyatVeri>? _birimOnbellek;
-Future<BirimFiyatVeri> birimFiyatYukle() => _birimOnbellek ??=
-    rootBundle.loadString('assets/data/birimfiyat.json').then(BirimFiyatVeri.coz);
+final _birimOnbellek = <String, Future<BirimFiyatVeri>>{};
+Future<BirimFiyatVeri> birimFiyatYukle() => _birimOnbellek[Ulke.yol] ??=
+    rootBundle.loadString('${Ulke.yol}birimfiyat.json').then(BirimFiyatVeri.coz);
 
-Future<IlceVeri>? _ilceOnbellek;
-Future<IlceVeri> ilceYukle() => _ilceOnbellek ??=
-    rootBundle.loadString('assets/data/ilce.json').then(IlceVeri.coz);
+final _ilceOnbellek = <String, Future<IlceVeri>>{};
+Future<IlceVeri> ilceYukle() => _ilceOnbellek[Ulke.yol] ??=
+    rootBundle.loadString('${Ulke.yol}ilce.json').then(IlceVeri.coz);
 
-Future<FaizVeri?>? _faizOnbellek;
+/// İspanya il sınırları: haritadaki suç oranı renkleri için.
+Future<IlceVeri>? _ilSinirOnbellek;
+Future<IlceVeri> ilSinirYukle() => _ilSinirOnbellek ??=
+    rootBundle.loadString('assets/data/es/il_sinir.json').then(IlceVeri.coz);
+
+final _faizOnbellek = <String, Future<FaizVeri?>>{};
 
 /// Faiz verisi yoksa ya da bozuksa null döner; uygulama referanssız da çalışır.
-Future<FaizVeri?> faizYukle() => _faizOnbellek ??= rootBundle
-    .loadString('assets/data/faiz.json')
+Future<FaizVeri?> faizYukle() => _faizOnbellek[Ulke.yol] ??= rootBundle
+    .loadString('${Ulke.yol}faiz.json')
     .then<FaizVeri?>(FaizVeri.coz)
     .catchError((_) => null);

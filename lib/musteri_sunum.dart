@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'ulke.dart';
 import 'app_state.dart';
 import 'doviz.dart';
 import 'l10n.dart';
@@ -43,5 +44,5 @@ Map<String, String> get sunumDilSecenekleri => {
 /// Müşteri formu için döviz seçenekleri: boş = genel seçim.
 Map<String, String> get sunumDovizSecenekleri => {
       '': L.t('musteri_sunum.otomatik'),
-      for (final k in Doviz.birimler) k: k == 'TRY' ? '₺' : '${Doviz.simgeler[k]} $k',
+      for (final k in Doviz.birimler) k: k == Para.kod ? Para.simge : '${Doviz.simgeler[k]} $k',
     };

@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
+import 'ulke.dart' show Para, Ulke;
+
 /// Uygulamanın desteklediği bir dil.
 class DilBilgi {
   const DilBilgi(this.kod, this.yerelAd, this.ingilizceAd, {this.sagdanSola = false});
@@ -91,7 +93,7 @@ class L extends ChangeNotifier {
 
   /// `{ad}` biçimindeki yer tutucuları [a] ile doldurur.
   static String t(String anahtar, [Map<String, Object?>? a]) {
-    var s = (dil._pdfModu ? dil._pdfMetin : dil._gecerli)[anahtar] ?? dil._tr[anahtar];
+    var s = dil._ulkeMetni(anahtar) ?? (dil._pdfModu ? dil._pdfMetin : dil._gecerli)[anahtar] ?? dil._tr[anahtar];
     if (s == null) {
       assert(() {
         debugPrint('Çeviri anahtarı yok: $anahtar');
@@ -99,6 +101,7 @@ class L extends ChangeNotifier {
       }());
       return anahtar;
     }
+    if (Para.euro) s = s.replaceAll('₺', '€');
     if (a != null) {
       a.forEach((k, v) => s = s!.replaceAll('{$k}', '${v ?? ''}'));
     }
@@ -111,13 +114,25 @@ class L extends ChangeNotifier {
     return {for (final e in m.entries) e.key: e.value as String};
   }
 
+  /// Türkiye'ye özgü metinlerin İspanya karşılıkları; yalnızca uygulama dili İspanyolcayken okunur.
+  Map<String, String> _ulke = const {};
+  static Future<void> _ulkeOku(String kod) async =>
+      dil._ulke = kod == 'es' ? await _oku('ulke_es') : const {};
+
+  /// Kurum ve kaynak adları her PDF dilinde aynı kalır.
+  String? _ulkeMetni(String anahtar) {
+    if (!Ulke.ispanya || (_pdfModu && _pdfKod != 'es' && !anahtar.startsWith('birimfiyat.'))) return null;
+    return _ulke[anahtar];
+  }
+
   /// Uygulama açılırken çağrılır: kayıtlı dil, yoksa cihaz dili yüklenir.
   static Future<void> baslat() async {
     dil._tr = await _oku('tr');
     final kayitli = await _kayitliOku();
     final kod = kayitli != null && destekliMi(kayitli) ? kayitli : cihazDili();
-    dil._kod = kod;
     dil._gecerli = kod == 'tr' ? dil._tr : await _oku(kod);
+    await _ulkeOku(kod);
+    dil._kod = kod;
   }
 
   /// Dili değiştirir, kaydeder ve dinleyenleri uyarır.
@@ -125,6 +140,7 @@ class L extends ChangeNotifier {
     if (!destekliMi(kod) || kod == dil._kod) return;
     if (dil._tr.isEmpty) dil._tr = await _oku('tr');
     dil._gecerli = kod == 'tr' ? dil._tr : await _oku(kod);
+    await _ulkeOku(kod);
     dil._kod = kod;
     dil._pdfMetin = const {};
     await _kaydet(kod);
@@ -213,8 +229,9 @@ class L extends ChangeNotifier {
 
   /// PDF içeriği için çeviri (seçili PDF dilinde).
   static String p(String anahtar, [Map<String, Object?>? a]) {
-    var s = dil._pdfMetin[anahtar] ?? dil._tr[anahtar];
+    var s = dil._ulkeMetni(anahtar) ?? dil._pdfMetin[anahtar] ?? dil._tr[anahtar];
     if (s == null) return anahtar;
+    if (Para.euro) s = s.replaceAll('₺', '€');
     if (a != null) {
       a.forEach((k, v) => s = s!.replaceAll('{$k}', '${v ?? ''}'));
     }

@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "Es gibt nicht gespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
  "form.cik": "Ohne Speichern verlassen",
  "customers.talep_silinsin_mi": "Dieses Gesuch löschen?",
- "paywall.onay_bekliyor": "Ihre Zahlung ist noch nicht bestätigt. Danach wird Pro automatisch freigeschaltet."
+ "paywall.onay_bekliyor": "Ihre Zahlung ist noch nicht bestätigt. Danach wird Pro automatisch freigeschaltet.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

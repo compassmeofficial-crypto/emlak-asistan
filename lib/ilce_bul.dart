@@ -66,6 +66,14 @@ class IlceVeri {
 
   int get ilceSayisi => _ilceler.length;
 
+  /// Bölgenin sınır halkaları: (il, ilçe, [(enlem, boylam), ...]).
+  List<(String, String, List<(double, double)>)> halkalar([IlceYeri? yer]) => [
+        for (final i in _ilceler)
+          if (yer == null || (i.il == yer.il && i.ilce == yer.ilce))
+            for (final h in i.halkalar)
+              (i.il, i.ilce, [for (var k = 0; k < h.length; k += 2) (h[k] / _olcek, h[k + 1] / _olcek)]),
+      ];
+
   List<YerSonuc>? _yerler;
 
   /// Tüm il ve ilçeler (il sınırı = o ilin ilçelerinin dış dikdörtgeni).

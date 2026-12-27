@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "تغییرات ذخیره‌نشده وجود دارد. اگر خارج شوید از بین می‌رود.",
  "form.cik": "خروج بدون ذخیره",
  "customers.talep_silinsin_mi": "این درخواست حذف شود؟",
- "paywall.onay_bekliyor": "پرداخت شما هنوز تأیید نشده است. پس از تأیید، Pro خودکار فعال می‌شود."
+ "paywall.onay_bekliyor": "پرداخت شما هنوز تأیید نشده است. پس از تأیید، Pro خودکار فعال می‌شود.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import '../l10n.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -19,7 +20,7 @@ import '../doviz.dart';
 
 class PdfService {
   static NumberFormat get _tl =>
-      NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+      NumberFormat.currency(locale: L.intlYerel, symbol: Para.simge, decimalDigits: 0);
 
   static String tl(double v) => _tl.format(v);
 

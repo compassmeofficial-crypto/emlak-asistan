@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import '../l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -5,7 +6,6 @@ import '../birimfiyat.dart';
 import '../kfe_yukle.dart';
 import '../theme.dart';
 import '../ui.dart';
-import '../widgets.dart' show tl;
 
 String donemMetni(String d) {
   final m = RegExp(r'^(\d{4})-Q(\d)$').firstMatch(d);
@@ -72,17 +72,17 @@ class DevletKarti extends StatelessWidget {
               Text(t.neden ?? '', style: const TextStyle(height: 1.4))
             else ...[
               if (t.toplam != null) ...[
-                Text('${tl(t.toplamDusuk!)} – ${tl(t.toplamYuksek!)}',
+                Text('${Ulke.para(t.toplamDusuk!)} – ${Ulke.para(t.toplamYuksek!)}',
                     style: Yazi.fiyat.copyWith(fontSize: 24)),
                 const SizedBox(height: 2),
-                Text(L.t('devlet.orta_deger', {'tutar': tl(t.toplam!), 'ay': kira ? L.t('ortak.her_ay') : '', 'm2': m2.toStringAsFixed(0)}),
+                Text(L.t('devlet.orta_deger', {'tutar': Ulke.para(t.toplam!), 'ay': kira ? L.t('ortak.her_ay') : '', 'm2': m2.toStringAsFixed(0)}),
                     style: const TextStyle(fontSize: 13)),
               ] else
-                Text('${tl(t.birim!)}$birimEk',
+                Text('${Ulke.para(t.birim!)}$birimEk',
                     style: Yazi.fiyat.copyWith(fontSize: 24)),
               const SizedBox(height: 6),
               Text(
-                  L.t('devlet.ortalamasi', {'il': t.ilAdi, 'tutar': tl(t.birim!), 'birim': birimEk, 'donem': donemMetni(t.donem)}) +
+                  L.t('devlet.ortalamasi', {'il': t.ilAdi, 'tutar': Ulke.para(t.birim!), 'birim': birimEk, 'donem': donemMetni(t.donem)}) +
                   (t.toplam == null ? '\n${L.t('devlet.toplam_icin_m2_gir')}' : ''),
                   style: const TextStyle(fontSize: 13, height: 1.4)),
               if (t.turkiyeOrtalamasi)

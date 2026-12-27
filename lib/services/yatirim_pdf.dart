@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import '../l10n.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -15,7 +16,7 @@ import 'pdf_imza.dart';
 /// Müşteriye gönderilen yatırım sunumu (A4, 4 sayfa).
 class YatirimPdf {
   static NumberFormat get _tl =>
-      NumberFormat.currency(locale: L.intlYerel, symbol: '₺', decimalDigits: 0);
+      NumberFormat.currency(locale: L.intlYerel, symbol: Para.simge, decimalDigits: 0);
 
   static const _lacivert = PdfColor.fromInt(0xFF0B1F3A);
   static const _lacivertAcik = PdfColor.fromInt(0xFFE8EEF7);

@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "Υπάρχουν μη αποθηκευμένες αλλαγές. Αν βγείτε, θα χαθούν.",
  "form.cik": "Έξοδος χωρίς αποθήκευση",
  "customers.talep_silinsin_mi": "Διαγραφή αυτού του αιτήματος;",
- "paywall.onay_bekliyor": "Η πληρωμή σας δεν έχει επιβεβαιωθεί ακόμη. Μόλις επιβεβαιωθεί, το Pro θα ενεργοποιηθεί αυτόματα."
+ "paywall.onay_bekliyor": "Η πληρωμή σας δεν έχει επιβεβαιωθεί ακόμη. Μόλις επιβεβαιωθεί, το Pro θα ενεργοποιηθεί αυτόματα.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

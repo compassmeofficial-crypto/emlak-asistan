@@ -8,6 +8,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:provider/provider.dart';
 
+import '../ulke.dart';
 import '../app_state.dart';
 import '../kira.dart';
 import '../form_koruma.dart';
@@ -554,9 +555,9 @@ class _KiraFormuState extends State<KiraFormu> with FormKoruma {
               ],
             ),
             textField(_tel, L.t('belge.telefon'), keyboard: TextInputType.phone),
-            textField(_aylik, L.t('kira.aylik'), para: true, suffix: '₺', required: true),
+            textField(_aylik, L.t('kira.aylik'), para: true, suffix: Para.simge, required: true),
             textField(_gun, L.t('kira.odeme_gunu_alan'), number: true),
-            textField(_depozito, L.t('kira.depozito'), para: true, suffix: '₺'),
+            textField(_depozito, L.t('kira.depozito'), para: true, suffix: Para.simge),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(L.t('kira.baslangic')),

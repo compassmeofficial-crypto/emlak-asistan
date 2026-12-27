@@ -1,17 +1,22 @@
 import '../l10n.dart';
 import '../theme.dart';
+import '../ulke.dart';
 import 'package:flutter/material.dart';
 
 /// Kullanılan veri ve harita kaynaklarının atıfları (lisans gereği görünür olmalı).
 List<MapEntry<String, String>> get kVeriKaynaklari => [
   MapEntry(L.t('veri.harita'), L.t('veri.osm_katki')),
   MapEntry(L.t('veri.uydu'), 'Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, GIS User Community'),
-  MapEntry(L.t('veri.ilce_sinirlari'), '© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)'),
+  MapEntry(L.t('veri.ilce_sinirlari'), L.t('veri.ilce_sinirlari_kaynak')),
   MapEntry(L.t('veri.adlar'), L.t('veri.adlar_kaynak')),
   MapEntry(L.t('veri.fotograflar'), L.t('veri.unsplash')),
   MapEntry(L.t('veri.yazi_tipi'), 'Great Vibes, SIL Open Font License 1.1'),
   MapEntry(L.t('veri.harita_altyapisi'), 'flutter_map (BSD-3-Clause)'),
   MapEntry(L.t('veri.konut_fiyatlari'), L.t('veri.tcmb')),
+  if (Ulke.ispanya) ...[
+    MapEntry(L.t('suc.baslik'), L.t('suc.atif')),
+    MapEntry(L.t('ulke.kira_faiz'), L.t('ulke.kira_faiz_kaynak')),
+  ],
 ];
 
 String get kYasalUyari => L.t('veri.yasal_uyari');

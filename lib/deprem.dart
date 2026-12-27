@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'ulke.dart';
 import 'l10n.dart';
 import 'models.dart';
 
@@ -9,7 +10,7 @@ import 'models.dart';
 enum DepremDonemi { eski, y1998, y2007, y2018 }
 
 DepremDonemi? depremDonemi(Mulk m, {DateTime? simdi}) {
-  if (!m.yapili || m.binaYasi < 0) return null;
+  if (Ulke.ispanya || !m.yapili || m.binaYasi < 0) return null; // Türk yönetmeliğine göre sınıflanır
   final yil = (simdi ?? DateTime.now()).year - m.binaYasi;
   if (yil < 2001) return DepremDonemi.eski;
   if (yil < 2008) return DepremDonemi.y1998;

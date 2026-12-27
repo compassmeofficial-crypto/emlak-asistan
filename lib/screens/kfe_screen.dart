@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import '../l10n.dart';
 import '../kesif.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -140,7 +141,7 @@ class _KfeScreenState extends State<KfeScreen> {
 
   /// Çip etiketi: "İstanbul", "Edirne +2" (bölgede üç il var).
   static String _kisa(KfeSeri s) {
-    if (s.iller.length > 1) return '${s.iller.first} +${s.iller.length - 1}';
+    if (s.bolge == null && s.iller.length > 1) return '${s.iller.first} +${s.iller.length - 1}';
     return s.gorunenAd;
   }
 }
@@ -261,7 +262,7 @@ class _HeroState extends State<_Hero> {
                   colors: [Colors.white, _altinAcik],
                 ).createShader(r),
                 blendMode: BlendMode.srcIn,
-                child: Text(_sayi(d),
+                child: Text(Ulke.ispanya ? '${Ulke.para(d)}/m²' : _sayi(d),
                     style: Yazi.fiyat.copyWith(fontSize: 46, color: Colors.white, letterSpacing: -0.5)),
               ),
             ),
@@ -278,8 +279,9 @@ class _HeroState extends State<_Hero> {
                   _Efsane(Colors.white70, true, L.t('kfe.turkiye_geneli')),
                 ]),
               ),
-            const SizedBox(height: 10),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            // İspanya serisi yıllık: kısa aralıklar ve aylık değişim yok.
+            if (!Ulke.ispanya) const SizedBox(height: 10),
+            if (!Ulke.ispanya) Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               for (final a in _araliklar)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -292,11 +294,19 @@ class _HeroState extends State<_Hero> {
             ]),
             const SizedBox(height: 14),
             Row(children: [
-              _Degisim(L.t('kfe.aylik'), s.degisim(1)),
-              const SizedBox(width: 8),
-              _Degisim(L.t('kfe.3_aylik'), s.degisim(3)),
-              const SizedBox(width: 8),
-              _Degisim(L.t('kfe.yillik'), s.degisim(12)),
+              if (Ulke.ispanya) ...[
+                _Degisim(L.t('kfe.yillik'), s.degisim(12)),
+                const SizedBox(width: 8),
+                _Degisim(L.t('ulke.uc_yillik'), s.degisim(36)),
+                const SizedBox(width: 8),
+                _Degisim(L.t('ulke.bes_yillik'), s.degisim(60)),
+              ] else ...[
+                _Degisim(L.t('kfe.aylik'), s.degisim(1)),
+                const SizedBox(width: 8),
+                _Degisim(L.t('kfe.3_aylik'), s.degisim(3)),
+                const SizedBox(width: 8),
+                _Degisim(L.t('kfe.yillik'), s.degisim(12)),
+              ],
             ]),
           ]),
         ),
@@ -809,7 +819,7 @@ class _SiraSatiri extends StatelessWidget {
     final d = seri.degisim(12)!;
     final artis = d >= 0;
     final renk = artis ? _yesil : Renk.kirmizi;
-    final ad = seri.iller.length > 1 ? '${seri.iller.first} +${seri.iller.length - 1}' : seri.gorunenAd;
+    final ad = seri.bolge == null && seri.iller.length > 1 ? '${seri.iller.first} +${seri.iller.length - 1}' : seri.gorunenAd;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,

@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "Есть несохранённые изменения. Если выйти, они пропадут.",
  "form.cik": "Выйти без сохранения",
  "customers.talep_silinsin_mi": "Удалить этот запрос?",
- "paywall.onay_bekliyor": "Платёж ещё не подтверждён. После подтверждения Pro включится автоматически."
+ "paywall.onay_bekliyor": "Платёж ещё не подтверждён. После подтверждения Pro включится автоматически.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

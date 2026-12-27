@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import '../l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -79,7 +80,7 @@ class _CommissionTab extends StatefulWidget {
 class _CommissionTabState extends State<_CommissionTab> {
   final _price = TextEditingController();
   final _rate = TextEditingController(text: '2');
-  final _kdv = TextEditingController(text: '20');
+  final _kdv = TextEditingController(text: Ulke.ispanya ? '21' : '20');
   String _sides = '1';
   CommissionResult? _r;
 
@@ -108,7 +109,7 @@ class _CommissionTabState extends State<_CommissionTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, L.t('calculators.satis_kira_bedeli'), suffix: '₺', para: true),
+        textField(_price, L.t('calculators.satis_kira_bedeli'), suffix: Para.simge, para: true),
         textField(_rate, L.t('calculators.komisyon_orani'), suffix: '%', number: true),
         textField(_kdv, L.t('calculators.kdv_orani'), suffix: '%', number: true),
         ChipSelect(
@@ -168,9 +169,9 @@ class _YieldTabState extends State<_YieldTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, L.t('calculators.mulk_fiyati'), suffix: '₺', para: true),
-        textField(_rent, L.t('calculators.aylik_kira'), suffix: '₺', para: true),
-        textField(_expense, L.t('calculators.aylik_gider_aidat_vergi'), suffix: '₺', para: true),
+        textField(_price, L.t('calculators.mulk_fiyati'), suffix: Para.simge, para: true),
+        textField(_rent, L.t('calculators.aylik_kira'), suffix: Para.simge, para: true),
+        textField(_expense, L.t('calculators.aylik_gider_aidat_vergi'), suffix: Para.simge, para: true),
         FilledButton(onPressed: _calc, child: Text(L.t('calculators.hesapla'))),
         if (r != null)
           _ResultCard([
@@ -225,8 +226,8 @@ class _DepositTabState extends State<_DepositTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        textField(_price, L.t('calculators.satis_bedeli'), suffix: '₺', para: true),
-        textField(_deposit, L.t('calculators.alinan_kapora'), suffix: '₺', para: true),
+        textField(_price, L.t('calculators.satis_bedeli'), suffix: Para.simge, para: true),
+        textField(_deposit, L.t('calculators.alinan_kapora'), suffix: Para.simge, para: true),
         textField(_penalty, L.t('calculators.cayma_halinde_kesinti'), suffix: '%', number: true),
         FilledButton(onPressed: _calc, child: Text(L.t('calculators.hesapla'))),
         if (r != null)

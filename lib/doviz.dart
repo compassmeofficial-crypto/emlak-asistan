@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'ulke.dart';
 import 'gunluk.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier, kIsWeb, visibleForTesting;
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
@@ -33,7 +34,19 @@ class Doviz {
   static DateTime? _sonGunlukDeneme;
 
   /// Seçilebilen para birimleri; TRY = yalnızca TL.
-  static const birimler = ['TRY', 'USD', 'EUR', 'GBP', 'RUB'];
+  static List<String> get birimler => Para.euro
+      ? const ['EUR', 'USD', 'GBP', 'TRY', 'RUB']
+      : const ['TRY', 'USD', 'EUR', 'GBP', 'RUB'];
+
+  /// Kayan panelde ve piyasa sayfasında gösterilenler.
+  static List<String> get panel => Para.euro
+      ? const ['USD', 'GBP', 'TRY', 'RUB']
+      : const ['USD', 'EUR', 'GBP', 'RUB', ...altinlar];
+
+  /// Euro kayıtlarında kurun kaynağı: Avrupa Merkez Bankası (günlük, 1 € kaç birim).
+  static const ecbAdresi = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
+  static const ecbSitesi =
+      'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html';
   static const simgeler = {'TRY': '₺', 'USD': '\$', 'EUR': '€', 'GBP': '£', 'RUB': '₽'};
 
   /// Kayan panelde gösterilen altınlar (Truncgil'den, 1 adet/gram kaç TL). Kur haritasında bu
@@ -68,7 +81,7 @@ class Doviz {
   static String kaynakSitesi = 'https://finans.truncgil.com/';
   static String secili = 'TRY';
 
-  static bool get yabanciMod => secili != 'TRY' && kurlar[secili] != null;
+  static bool get yabanciMod => secili != Para.kod && kurlar[secili] != null;
 
   /// TCMB today.xml içeriğinden kurları çıkarır (Unit 100 olan birimler bölünür).
   @visibleForTesting
@@ -84,6 +97,32 @@ class Doviz {
     return (m, tarih);
   }
 
+  static String get _secimDosyasi => Para.euro ? 'doviz_secim_eur.txt' : 'doviz_secim.txt';
+  static String get _kurDosyasi => Para.euro ? 'kurlar_eur.json' : 'kurlar.json';
+
+  /// Kayıtların para birimi değişince eski tabana göre tutulan kurlar atılır, yenileri çekilir.
+  static Future<void> paraDegisti() {
+    kurlar = {};
+    oncekiKurlar = {};
+    yonler.clear();
+    kurTarihi = '';
+    anlikZaman = _sonGunlukDeneme = null;
+    secili = Para.kod;
+    kaynakSitesi = Para.euro ? ecbSitesi : 'https://finans.truncgil.com/';
+    return baslat();
+  }
+
+  /// ECB dosyasından "1 birim kaç €" haritası ve tarihi.
+  @visibleForTesting
+  static (Map<String, double>, String) ecbCoz(String xml) {
+    final m = <String, double>{};
+    for (final e in RegExp('''currency=['"]([A-Z]{3})['"] rate=['"]([0-9.]+)['"]''').allMatches(xml)) {
+      final v = double.tryParse(e.group(2)!);
+      if (v != null && v > 0 && birimler.contains(e.group(1))) m[e.group(1)!] = 1 / v;
+    }
+    return (m, RegExp('''time=['"]([0-9-]+)['"]''').firstMatch(xml)?.group(1) ?? '');
+  }
+
   static Future<File?> _dosya(String ad) async {
     if (kIsWeb) return null;
     try {
@@ -96,12 +135,12 @@ class Doviz {
   /// Seçimi ve kayıtlı kurları okur, sonra güncel kurları indirmeyi dener.
   static Future<void> baslat() async {
     try {
-      final s = await _dosya('doviz_secim.txt');
+      final s = await _dosya(_secimDosyasi);
       if (s != null && await s.exists()) {
         final k = (await s.readAsString()).trim();
         if (birimler.contains(k)) secili = k;
       }
-      final f = await _dosya('kurlar.json');
+      final f = await _dosya(_kurDosyasi);
       if (f != null && await f.exists()) {
         final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
         kurlar = (j['kurlar'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble()));
@@ -144,7 +183,15 @@ class Doviz {
     if (durum != null && durum != AppLifecycleState.resumed) return;
     _cekiliyor = true;
     _ulasildi = _baskaHata = false;
+    final euro = Para.euro;
     try {
+      if (euro) {
+        if (gunlukGerek(DateTime.now(), kurVar: kurlar['USD'] != null, sonDeneme: _sonGunlukDeneme)) {
+          await _indirEuro();
+          internetYok = !_ulasildi && !_baskaHata;
+        }
+        return;
+      }
       var m = <String, double>{};
       for (final adres in anlikAdresleri) {
         final metin = await _getir(adres);
@@ -160,13 +207,14 @@ class Doviz {
           final eski = kurlar[e.key];
           if (eski != null && e.value != eski) yonler[e.key] = e.value > eski ? 1 : -1;
         }
+        if (Para.euro) return; // beklerken para birimi değişti
         kurlar = {...kurlar, ...m};
         anlikZaman = DateTime.now();
         kurTarihi = L.t('doviz.anlik_kaynak', {
           'saat': '${anlikZaman!.hour.toString().padLeft(2, '0')}:${anlikZaman!.minute.toString().padLeft(2, '0')}:${anlikZaman!.second.toString().padLeft(2, '0')}',
         });
         try {
-          await (await _dosya('kurlar.json'))?.writeAsString(jsonEncode({'tarih': kurTarihi, 'kurlar': kurlar}));
+          await (await _dosya(_kurDosyasi))?.writeAsString(jsonEncode({'tarih': kurTarihi, 'kurlar': kurlar}));
         } catch (_) {}
       } else if (gunlukGerek(DateTime.now(),
           kurVar: kurlar['USD'] != null, sonAnlik: anlikZaman, sonDeneme: _sonGunlukDeneme)) {
@@ -229,6 +277,38 @@ class Doviz {
     }
   }
 
+  /// Euro tabanlı günlük kurlar: önce ECB; rubleyi ve ECB'ye ulaşılamazsa hepsini yedek kaynak verir.
+  static Future<void> _indirEuro() async {
+    _sonGunlukDeneme = DateTime.now();
+    var m = <String, double>{};
+    var tarih = '';
+    final xml = await _getir(ecbAdresi);
+    if (xml != null) {
+      final c = ecbCoz(xml);
+      m = c.$1;
+      if (m['USD'] != null) {
+        tarih = 'BCE ${c.$2}';
+        kaynakSitesi = ecbSitesi;
+      }
+    }
+    final j = await _getir(yedekAdres);
+    if (j != null) {
+      final y = yedekCoz(j);
+      if (y.isNotEmpty) {
+        if (tarih.isEmpty) kaynakSitesi = 'https://www.exchangerate-api.com/';
+        tarih = tarih.isEmpty ? 'ExchangeRate-API' : '$tarih · RUB: ExchangeRate-API';
+        m = {...y, ...m};
+      }
+    }
+    // İndirme sürerken para birimi değiştiyse sonuç yanlış tabana yazılmasın.
+    if (m['USD'] == null || !Para.euro) return;
+    kurlar = m;
+    kurTarihi = tarih;
+    try {
+      await (await _dosya(_kurDosyasi))?.writeAsString(jsonEncode({'tarih': tarih, 'kurlar': m}));
+    } catch (_) {}
+  }
+
   /// Günlük kurlar (anlık kaynaklar yoksa): önce TCMB, olmazsa yedek kaynak.
   static Future<void> _indir() async {
     if (kIsWeb) return;
@@ -254,11 +334,11 @@ class Doviz {
         }
       }
     }
-    if (m['USD'] == null) return;
+    if (m['USD'] == null || Para.euro) return;
     kurlar = m;
     kurTarihi = tarih;
     try {
-      await (await _dosya('kurlar.json'))?.writeAsString(jsonEncode({'tarih': tarih, 'kurlar': m}));
+      await (await _dosya(_kurDosyasi))?.writeAsString(jsonEncode({'tarih': tarih, 'kurlar': m}));
     } catch (_) {}
   }
 
@@ -268,11 +348,11 @@ class Doviz {
     try {
       final j = jsonDecode(metin) as Map<String, dynamic>;
       final r = (j['rates'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble()));
-      final tl = r['TRY'];
+      final tl = r[Para.kod];
       if (tl == null || tl <= 0) return {};
       return {
         for (final b in birimler)
-          if (b != 'TRY' && (r[b] ?? 0) > 0) b: tl / r[b]!,
+          if (b != Para.kod && (r[b] ?? 0) > 0) b: tl / r[b]!,
       };
     } catch (_) {
       return {};
@@ -283,7 +363,7 @@ class Doviz {
     if (!birimler.contains(kod)) return;
     secili = kod;
     try {
-      await (await _dosya('doviz_secim.txt'))?.writeAsString(kod);
+      await (await _dosya(_secimDosyasi))?.writeAsString(kod);
     } catch (_) {}
   }
 
@@ -301,7 +381,7 @@ class Doviz {
   static String? karsilik(double tl, {String? kod}) {
     final k = kod ?? secili;
     final kur = kurlar[k];
-    if (k == 'TRY' || kur == null || tl <= 0) return null;
+    if (k == Para.kod || kur == null || tl <= 0) return null;
     final ham = tl / kur;
     final adim = ham >= 10000 ? 1000 : (ham >= 1000 ? 100 : 10);
     final v = (ham / adim).round() * adim;
@@ -314,6 +394,6 @@ class Doviz {
   /// gösterilir). Arsa ve tarla sayılmaz; vatandaşlığın diğer şartlarını uygulama bilemez.
   static bool vatandaslikEsiginde(Mulk m) {
     final usd = kurlar['USD'];
-    return m.islem != 'kiralik' && m.yapili && usd != null && m.fiyat / usd >= vatandaslikEsigiUsd;
+    return !Para.euro && m.islem != 'kiralik' && m.yapili && usd != null && m.fiyat / usd >= vatandaslikEsigiUsd;
   }
 }

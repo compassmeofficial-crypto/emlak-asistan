@@ -1,3 +1,4 @@
+import '../ulke.dart';
 import '../l10n.dart';
 import '../tur.dart';
 import 'dart:io';
@@ -431,7 +432,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: Text(L.t('modul.${id}_a'), style: const TextStyle(fontSize: 12.5)),
               onChanged: (v) async {
                 await s.setModul(id, v);
-                if (id == 'yabanci' && !v) await Doviz.sec('TRY');
+                if (id == 'yabanci' && !v) await Doviz.sec(Para.kod);
               },
             ),
           const SizedBox(height: 8),

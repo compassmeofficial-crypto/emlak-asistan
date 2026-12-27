@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "Há alterações não salvas. Se sair, elas serão perdidas.",
  "form.cik": "Sair sem salvar",
  "customers.talep_silinsin_mi": "Excluir esta procura?",
- "paywall.onay_bekliyor": "Seu pagamento ainda não foi confirmado. O Pro será ativado sozinho quando for."
+ "paywall.onay_bekliyor": "Seu pagamento ainda não foi confirmado. O Pro será ativado sozinho quando for.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

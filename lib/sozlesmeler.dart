@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'ulke.dart';
 import 'kesif.dart';
 
 import 'package:flutter/material.dart';
@@ -357,14 +358,14 @@ class _SozlesmeEkraniState extends State<SozlesmeEkrani> {
             ..._tarafAlanlari(s, _bEtiket, _b),
             SectionTitle(L.t('soz.sartlar')),
             if (_t == SozlesmeTuru.kira) ...[
-              textField(_tutar1, L.t('soz.aylik_kira'), para: true, suffix: '₺'),
-              textField(_tutar2, L.t('soz.depozito'), para: true, suffix: '₺'),
+              textField(_tutar1, L.t('soz.aylik_kira'), para: true, suffix: Para.simge),
+              textField(_tutar2, L.t('soz.depozito'), para: true, suffix: Para.simge),
               textField(_sureAy, L.t('soz.sure_ay'), keyboard: TextInputType.number),
               textField(_odemeGunu, L.t('soz.odeme_gunu'), keyboard: TextInputType.number),
             ],
             if (_t == SozlesmeTuru.kapora) ...[
-              textField(_tutar1, L.t('soz.satis_bedeli'), para: true, suffix: '₺'),
-              textField(_tutar2, L.t('soz.kapora_tutari'), para: true, suffix: '₺'),
+              textField(_tutar1, L.t('soz.satis_bedeli'), para: true, suffix: Para.simge),
+              textField(_tutar2, L.t('soz.kapora_tutari'), para: true, suffix: Para.simge),
             ],
             ListTile(
               contentPadding: EdgeInsets.zero,

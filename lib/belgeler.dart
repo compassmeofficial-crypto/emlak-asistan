@@ -7,6 +7,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:provider/provider.dart';
 
+import 'ulke.dart';
 import 'app_state.dart';
 import 'l10n.dart';
 import 'models.dart';
@@ -183,7 +184,7 @@ class _BelgeEkraniState extends State<BelgeEkrani> {
             textField(_tc, L.t('belge.tc'), keyboard: TextInputType.number),
             textField(_tel, L.t('belge.telefon'), keyboard: TextInputType.phone),
             if (!_yer) textField(_adres, L.t('belge.adres')),
-            if (!_yer) textField(_bedel, L.t('belge.istenen_bedel'), para: true, suffix: '₺'),
+            if (!_yer) textField(_bedel, L.t('belge.istenen_bedel'), para: true, suffix: Para.simge),
             textField(_hizmet, L.t('belge.hizmet_bedeli')),
             if (!_yer) ...[
               ListTile(

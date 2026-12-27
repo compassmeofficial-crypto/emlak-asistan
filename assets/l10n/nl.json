@@ -1342,5 +1342,6 @@
  "form.cikilsin_mi": "Er zijn niet-opgeslagen wijzigingen. Als u weggaat, gaan ze verloren.",
  "form.cik": "Weggaan zonder opslaan",
  "customers.talep_silinsin_mi": "Deze zoekopdracht verwijderen?",
- "paywall.onay_bekliyor": "Je betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan."
+ "paywall.onay_bekliyor": "Je betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan.",
+ "veri.ilce_sinirlari_kaynak": "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0)"
 }

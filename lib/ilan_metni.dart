@@ -1,3 +1,4 @@
+import 'ulke.dart';
 import 'doviz.dart';
 import 'l10n.dart';
 import 'models.dart';
@@ -18,7 +19,7 @@ class IlanMetni {
       if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
       b.write(s[i]);
     }
-    return '${v < 0 ? '-' : ''}$b ₺';
+    return '${v < 0 ? '-' : ''}$b ${Para.simge}';
   }
 
   static String _kat(Mulk m) {
