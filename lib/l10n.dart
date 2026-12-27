@@ -72,6 +72,15 @@ class L extends ChangeNotifier {
   static String sayi(num v, int hane) =>
       NumberFormat.decimalPatternDigits(locale: intlYerel, decimalDigits: hane).format(v);
 
+  static final _numaraKalibi = RegExp(r'[+(]?\d[\d\s().\-]*\d');
+
+  /// Sağdan sola dillerde harfler döner, numara dönmez: boşluklu ya da işaretli rakam grupları
+  /// (0532 111 22 33) görünmez yön işaretleriyle soldan sağa kilitlenir. Öteki dillerde metin değişmez.
+  /// Yalnızca gösterilen metin içindir; aranan ya da kaydedilen numarada kullanılmaz.
+  static String numara(String t) => sagdanSola || bilgi(intlYerel).sagdanSola
+      ? t.replaceAllMapped(_numaraKalibi, (m) => '\u2066${m[0]}\u2069')
+      : t;
+
   static DilBilgi bilgi(String kod) =>
       kDiller.firstWhere((d) => d.kod == kod, orElse: () => kDiller.first);
 

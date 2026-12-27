@@ -510,7 +510,7 @@ class KarneGorseli {
       yaz([danisman, ofis].where((e) => e.trim().isNotEmpty).join(' · '), r(kenar, 1108, genislik - 2 * kenar, 50), 36,
           kalin: true);
       // Numara sağdan sola yazıda ters dizilmesin diye soldan sağa kilitlenir.
-      yaz([if (telefon.trim().isNotEmpty) '\u2066${telefon.trim()}\u2069', if (yetkiNo.trim().isNotEmpty) L.t('belge.yetki_no_n', {'no': yetkiNo.trim()})]
+      yaz([if (telefon.trim().isNotEmpty) L.numara(telefon.trim()), if (yetkiNo.trim().isNotEmpty) L.t('belge.yetki_no_n', {'no': yetkiNo.trim()})]
           .where((e) => e.trim().isNotEmpty).join(' · '), r(kenar, 1162, genislik - 2 * kenar, 44), 30,
           renk: const Color(0xFFC9D4E4));
     } else {

@@ -168,7 +168,7 @@ class PaylasimGorseli {
     final kim = [danisman, ofis].where((e) => e.trim().isNotEmpty).join(' · ');
     y = _yaz(c, kim, kenar, y, genis, boy: 40, kalin: true, satir: 1);
     y += 6;
-    y = _yaz(c, telefon, kenar, y, genis, boy: 40, renk: const Color(0xFFD5DEEC), satir: 1);
+    y = _yaz(c, L.numara(telefon), kenar, y, genis, boy: 40, renk: const Color(0xFFD5DEEC), satir: 1);
     if (yetkiNo.trim().isNotEmpty) {
       y += 6;
       _yaz(c, L.t('belge.yetki_no_n', {'no': yetkiNo.trim()}), kenar, y, genis,

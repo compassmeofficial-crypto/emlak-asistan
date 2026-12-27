@@ -291,7 +291,7 @@ class _TopluMesajScreenState extends State<TopluMesajScreen> {
                 Avatar(k.ad, boyut: 52),
                 const SizedBox(height: 6),
                 Text(k.ad, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                Text(k.telefon, style: TextStyle(color: Renk.soluk)),
+                Text(L.numara(k.telefon), style: TextStyle(color: Renk.soluk)),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(12),

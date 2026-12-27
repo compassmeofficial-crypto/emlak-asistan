@@ -226,7 +226,7 @@ class KiraDetay extends StatelessWidget {
               ),
             ),
           KeyValue(L.t('kira.mulk'), m?.baslik ?? '—'),
-          KeyValue(L.t('kira.kiraci'), [k.kiraciAd, k.kiraciTel].where((e) => e.isNotEmpty).join(' · ')),
+          KeyValue(L.t('kira.kiraci'), [k.kiraciAd, L.numara(k.kiraciTel)].where((e) => e.isNotEmpty).join(' · ')),
           KeyValue(L.t('kira.aylik'), tl(k.aylik)),
           KeyValue(L.t('kira.odeme_gunu'), L.t('kira.her_ay', {'n': k.odemeGunu})),
           KeyValue(L.t('kira.depozito'), tl(k.depozito)),
@@ -487,7 +487,7 @@ class _KiraFormuState extends State<KiraFormu> with FormKoruma {
                 shrinkWrap: true,
                 children: [
                   for (final m in s.musteriler)
-                    ListTile(title: Text(m.ad), subtitle: Text(m.telefon), onTap: () => Navigator.pop(ctx, m)),
+                    ListTile(title: Text(m.ad), subtitle: Text(L.numara(m.telefon)), onTap: () => Navigator.pop(ctx, m)),
                 ],
               ),
             ),

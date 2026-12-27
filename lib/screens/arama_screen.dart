@@ -107,7 +107,7 @@ class _AramaScreenState extends State<AramaScreen> {
               child: ListTile(
                 leading: const Icon(Icons.person_rounded, color: Color(0xFF7B5CE0)),
                 title: Text(k.ad),
-                subtitle: k.telefon.isEmpty ? null : Text(k.telefon),
+                subtitle: k.telefon.isEmpty ? null : Text(L.numara(k.telefon)),
               ),
             ),
         ],

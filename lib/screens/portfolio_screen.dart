@@ -620,7 +620,7 @@ class MulkDetailScreen extends StatelessWidget {
           ],
           if (m.yetkiBitis != null) KeyValue(L.t('portfolio.yetki_bitisi'), fmtDate(m.yetkiBitis!)),
           if (owner != null)
-            KeyValue(L.t('portfolio.mulk_sahibi'), '${owner.ad} ${owner.telefon}'),
+            KeyValue(L.t('portfolio.mulk_sahibi'), '${owner.ad} ${L.numara(owner.telefon)}'),
           if (m.notlar.trim().isNotEmpty) KeyValue(L.t('portfolio.notlar'), m.notlar),
               ],
             ),

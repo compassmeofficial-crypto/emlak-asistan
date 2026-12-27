@@ -132,7 +132,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                       '${musteriTurleri[m.tur]}'
-                                      '${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}',
+                                      '${m.telefon.isEmpty ? '' : ' · ${L.numara(m.telefon)}'}',
                                       style: TextStyle(
                                           color: Renk.soluk, fontSize: 13)),
                                 ],
@@ -318,7 +318,7 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
               onEylem: () => DefaultTabController.of(c).animateTo(1),
             ),
           ),
-          Text('${musteriTurleri[m.tur]}${m.telefon.isEmpty ? '' : ' · ${m.telefon}'}'),
+          Text('${musteriTurleri[m.tur]}${m.telefon.isEmpty ? '' : ' · ${L.numara(m.telefon)}'}'),
           if (m.kaynak.isNotEmpty) Text(L.t('customers.kaynak_deger', {'kaynak': m.kaynak})),
           if (m.notlar.trim().isNotEmpty) ...[
             const SizedBox(height: 4),

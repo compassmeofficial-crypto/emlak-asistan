@@ -71,7 +71,7 @@ class IlanMetni {
     }
 
     final iletisim =
-        [danisman, ofis, telefon].where((e) => e.trim().isNotEmpty).join(' · ');
+        [danisman, ofis, L.numara(telefon)].where((e) => e.trim().isNotEmpty).join(' · ');
     final alt = <String>[
       if (iletisim.isNotEmpty) '📞 $iletisim',
       if (yetkiNo.trim().isNotEmpty) '📄 ${L.t('belge.yetki_no_n', {'no': yetkiNo.trim()})}',
