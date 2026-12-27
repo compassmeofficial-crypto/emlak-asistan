@@ -83,3 +83,6 @@ flutter:
     - assets/fonts/DejaVuSerif-Bold.ttf
     - assets/fonts/DejaVuSans.ttf
     - assets/fonts/DejaVuSans-Bold.ttf
+    # Çince müşteri sunumu (Noto Sans SC, sadeleştirilmiş Çince için küçültüldü).
+    - assets/fonts/NotoSansSC-Regular.ttf
+    - assets/fonts/NotoSansSC-Bold.ttf

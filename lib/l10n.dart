@@ -143,19 +143,30 @@ class L extends ChangeNotifier {
     'tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'pl', 'uk', 'el', 'nl', 'id', 'az',
   ];
 
+  /// Müşteri sunumunda ayrıca Arapça, Farsça ve Çince de vardır. Sözleşme gibi öteki belgeler
+  /// bu dillerde üretilmez.
+  static const sunumDilKodlari = [...pdfDilKodlari, 'ar', 'fa', 'zh'];
+
   static String get pdfKod => dil._pdfKod;
   static String get pdfYerel => dil._pdfKod;
   static List<DilBilgi> get pdfDilleri => [
         for (final k in pdfDilKodlari) bilgi(k),
       ];
 
+  static List<DilBilgi> get sunumDilleri => [
+        for (final k in sunumDilKodlari) bilgi(k),
+      ];
+
   /// Uygulama dilini PDF diline çevirir; PDF yazı tipi desteklemiyorsa İngilizce.
   static String pdfVarsayilan() => pdfDilKodlari.contains(dil._kod) ? dil._kod : 'en';
+
+  /// Müşteri sunumu için varsayılan dil.
+  static String sunumVarsayilan() => sunumDilKodlari.contains(dil._kod) ? dil._kod : 'en';
 
   /// PDF dilini yükler. Seçim yapılmadıysa uygulama dili kullanılır.
   static Future<void> pdfSec([String? kod]) async {
     final k = kod ?? pdfVarsayilan();
-    if (!pdfDilKodlari.contains(k)) return;
+    if (!sunumDilKodlari.contains(k)) return;
     if (dil._tr.isEmpty) dil._tr = await _oku('tr');
     dil._pdfMetin = k == dil._kod ? dil._gecerli : (k == 'tr' ? dil._tr : await _oku(k));
     dil._pdfKod = k;

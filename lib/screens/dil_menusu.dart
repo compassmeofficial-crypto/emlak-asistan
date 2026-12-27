@@ -243,8 +243,9 @@ class _DilSatiri extends StatelessWidget {
 }
 
 /// PDF'in hangi dilde hazırlanacağını sordurur (uygulama dilinden bağımsız). Vazgeçilirse null.
-Future<String?> pdfDiliSor(BuildContext context) async {
-  final varsayilan = L.pdfVarsayilan();
+/// [sunum] müşteri sunumu içindir: Arapça, Farsça ve Çince de listelenir.
+Future<String?> pdfDiliSor(BuildContext context, {bool sunum = false}) async {
+  final varsayilan = sunum ? L.sunumVarsayilan() : L.pdfVarsayilan();
   final secilen = await showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -280,7 +281,7 @@ Future<String?> pdfDiliSor(BuildContext context) async {
             child: ListView(
               controller: controller,
               children: [
-                for (final d in L.pdfDilleri)
+                for (final d in sunum ? L.sunumDilleri : L.pdfDilleri)
                   ListTile(
                     title: Text(d.yerelAd),
                     trailing: d.kod == varsayilan

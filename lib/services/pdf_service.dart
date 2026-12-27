@@ -26,13 +26,30 @@ class PdfService {
   static String _round(double v) => _tl.format((v / 10000).round() * 10000);
 
   /// Türkçe karakterler için gömülü yazı tipi kullanılır (assets/fonts).
+  /// Arapça ve Farsça harfler DejaVu'da vardır; Çince için Noto Sans SC yüklenir.
   static Future<pw.ThemeData> _theme() async {
     final regular =
         pw.Font.ttf(await rootBundle.load('assets/fonts/DejaVuSans.ttf'));
     final bold =
         pw.Font.ttf(await rootBundle.load('assets/fonts/DejaVuSans-Bold.ttf'));
+    if (L.pdfKod == 'zh') {
+      return pw.ThemeData.withFont(
+        base: pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSansSC-Regular.ttf')),
+        bold: pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSansSC-Bold.ttf')),
+        fontFallback: [regular],
+      );
+    }
     return pw.ThemeData.withFont(base: regular, bold: bold);
   }
+
+  static bool get _sagdanSola => L.bilgi(L.pdfKod).sagdanSola;
+
+  /// Sağdan sola belgede Latin harfli metin (ilan başlığı, telefon, not) kendi yönünde yazılır;
+  /// yoksa uzun metnin satır sırası bozulur ve "m²" "m2" olur.
+  static pw.Widget _metin(String t, {pw.TextStyle? style}) =>
+      _sagdanSola && !RegExp(r'[\u0590-\u08FF]').hasMatch(t)
+          ? pw.Text(t, style: style, textDirection: pw.TextDirection.ltr, textAlign: pw.TextAlign.right)
+          : pw.Text(t, style: style);
 
   static pw.Widget _row(String k, String v) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 3),
@@ -43,7 +60,7 @@ class PdfService {
               width: 140,
               child: pw.Text(k, style: const pw.TextStyle(color: PdfColors.grey700)),
             ),
-            pw.Expanded(child: pw.Text(v)),
+            pw.Expanded(child: _metin(v)),
           ],
         ),
       );
@@ -103,6 +120,7 @@ class PdfService {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(36),
+        textDirection: _sagdanSola ? pw.TextDirection.rtl : null,
         build: (ctx) => [
           pw.Container(
             padding: const pw.EdgeInsets.only(bottom: 10),
@@ -115,33 +133,33 @@ class PdfService {
                 pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Text(ofis.isEmpty ? L.p('pdf_service.gayrimenkul_danismani') : ofis,
+                    _metin(ofis.isEmpty ? L.p('pdf_service.gayrimenkul_danismani') : ofis,
                         style: pw.TextStyle(
                             fontSize: 16, fontWeight: pw.FontWeight.bold)),
-                    if (danisman.isNotEmpty) pw.Text(danisman),
+                    if (danisman.isNotEmpty) _metin(danisman),
                     if (yetkiNo.isNotEmpty)
                       pw.Text(L.p('belge.yetki_no_n', {'no': yetkiNo}),
                           style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
                   ],
                 ),
-                if (telefon.isNotEmpty) pw.Text(telefon),
+                if (telefon.isNotEmpty) _metin(telefon),
               ],
             ),
           ),
           pw.SizedBox(height: 18),
-          pw.Text(mulk.baslik.isEmpty ? L.p('pdf_service.mulk_sunumu') : mulk.baslik,
+          _metin(mulk.baslik.isEmpty ? L.p('pdf_service.mulk_sunumu') : mulk.baslik,
               style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 4),
           pw.Text('$islemAd $turAd${mulk.konum.isEmpty ? '' : ' · ${mulk.konum}'}'),
           pw.SizedBox(height: 14),
           if (mulk.fiyat > 0)
-            pw.Text(_tl.format(mulk.fiyat),
+            _metin(_tl.format(mulk.fiyat),
                 style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
           if (mulk.islem != 'kiralik' && Doviz.altinKarsilik(mulk.fiyat) != null)
             pw.Text(Doviz.altinKarsilik(mulk.fiyat)!,
                 style: pw.TextStyle(fontSize: 13, color: PdfColor.fromInt(0xFFB98A2C))),
           if (mulk.fiyat > 0 && Doviz.yabanciMod) ...[
-            pw.Text(Doviz.karsilik(mulk.fiyat) ?? '',
+            _metin(Doviz.karsilik(mulk.fiyat) ?? '',
                 style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey800)),
             if (Doviz.vatandaslikEsiginde(mulk))
               pw.Container(
@@ -190,7 +208,7 @@ class PdfService {
             _row(L.p('pdf_service.ada_parsel'), '${mulk.ada} / ${mulk.parsel}'),
           if (mulk.notlar.trim().isNotEmpty) ...[
             pw.SizedBox(height: 10),
-            pw.Text(mulk.notlar),
+            _metin(mulk.notlar),
           ],
           if (degerleme != null && degerleme.ok) ...[
             pw.SizedBox(height: 18),

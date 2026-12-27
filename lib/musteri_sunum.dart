@@ -10,7 +10,7 @@ import 'widgets.dart';
 /// Müşterinin kartında kayıtlı dil ve dövizle, soru sormadan sunum PDF'i hazırlayıp paylaşır.
 /// Müşteride dil/döviz boşsa varsayılanlar kullanılır.
 Future<void> musteriyeSunum(BuildContext context, AppState s, Mulk m, Musteri k) async {
-  final dil = L.pdfDilKodlari.contains(k.dil) ? k.dil : L.pdfVarsayilan();
+  final dil = L.sunumDilKodlari.contains(k.dil) ? k.dil : L.sunumVarsayilan();
   final eskiDoviz = Doviz.secili;
   if (Doviz.birimler.contains(k.doviz)) Doviz.secili = k.doviz;
   try {
@@ -37,7 +37,7 @@ Future<void> musteriyeSunum(BuildContext context, AppState s, Mulk m, Musteri k)
 /// Müşteri formu için dil seçenekleri: boş = otomatik.
 Map<String, String> get sunumDilSecenekleri => {
       '': L.t('musteri_sunum.otomatik'),
-      for (final d in L.pdfDilleri) d.kod: d.yerelAd,
+      for (final d in L.sunumDilleri) d.kod: d.yerelAd,
     };
 
 /// Müşteri formu için döviz seçenekleri: boş = genel seçim.

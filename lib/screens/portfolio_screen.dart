@@ -469,7 +469,7 @@ class MulkDetailScreen extends StatelessWidget {
   final int id;
 
   Future<void> _pdf(BuildContext context, AppState s, Mulk m) async {
-    if (await pdfDiliSor(context) == null || !context.mounted) return;
+    if (await pdfDiliSor(context, sunum: true) == null || !context.mounted) return;
     try {
       await L.pdfIcinCalistir(() async {
       final b = await PdfService.propertyPdfBytes(
