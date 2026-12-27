@@ -106,7 +106,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
           ),
           Expanded(
             child: list.isEmpty
-                ? BosEkran(L.t('customers.henuz_musteri_yok_sag_alttaki'))
+                ? BosEkran(L.t(s.musteriler.isEmpty ? 'customers.henuz_musteri_yok_sag_alttaki' : 'arama.sonuc_yok'))
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                     itemCount: list.length,

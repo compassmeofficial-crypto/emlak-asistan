@@ -101,7 +101,8 @@ class _KiraScreenState extends State<KiraScreen> {
           if (liste.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Text(L.t('kira.bos'), textAlign: TextAlign.center, style: TextStyle(color: Renk.soluk)),
+              child: Text(L.t(s.kiralar.isEmpty ? 'kira.bos' : 'kira.geciken_yok'),
+                  textAlign: TextAlign.center, style: TextStyle(color: Renk.soluk)),
             ),
           for (final k in liste) _KiraSatiri(k: k, simdi: simdi),
         ],

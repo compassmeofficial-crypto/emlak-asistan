@@ -165,7 +165,7 @@ class _TopluMesajScreenState extends State<TopluMesajScreen> {
         if (adaylar.isEmpty)
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(L.t('toplu.kimse_yok'), style: TextStyle(color: Renk.soluk)),
+            child: Text(L.t(s.musteriler.isEmpty ? 'toplu.musteri_yok' : 'toplu.kimse_yok'), style: TextStyle(color: Renk.soluk)),
           ),
         SectionTitle(L.t('toplu.mesaj')),
         Wrap(

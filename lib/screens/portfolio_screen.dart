@@ -229,7 +229,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           if (list.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: BosEkran(L.t('portfolio.henuz_mulk_yok_sag_alttaki')),
+              child: BosEkran(L.t(s.mulkler.isEmpty ? 'portfolio.henuz_mulk_yok_sag_alttaki' : 'arama.sonuc_yok')),
             )
           else if (izgara)
             SliverPadding(
