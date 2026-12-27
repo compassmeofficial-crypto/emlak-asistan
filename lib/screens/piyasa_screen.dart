@@ -55,7 +55,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
   String _uygulamaAyi(String ay) {
     final p = ay.split('-');
     final d = DateTime(int.parse(p[0]), int.parse(p[1]) + 1);
-    return DateFormat('MMMM y', L.intlYerel).format(d);
+    return DateFormat('LLLL y', L.intlYerel).format(d);
   }
 
   Widget _baslik(String metin) => Padding(

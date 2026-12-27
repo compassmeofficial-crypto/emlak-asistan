@@ -318,9 +318,15 @@ List<Widget> _gostergeler(Mulk m, DateTime now) {
   final bitiyor = m.yetkiBitis != null && m.yetkiBitis!.difference(now).inDays <= 30;
   return [
     if (bitiyor && m.durum == 'aktif')
-      Padding(
-        padding: EdgeInsets.only(left: 4),
-        child: Hap(L.t('portfolio.yetki_bitiyor'), ton: HapTonu.kirmizi),
+      // Uzun yazılı dillerde satırdan taşmasın, sığmazsa küçülsün.
+      Flexible(
+        child: Padding(
+          padding: EdgeInsets.only(left: 4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Hap(L.t('portfolio.yetki_bitiyor'), ton: HapTonu.kirmizi),
+          ),
+        ),
       ),
     if (m.videolar.isNotEmpty && FotoDeposu.destekli)
       Padding(

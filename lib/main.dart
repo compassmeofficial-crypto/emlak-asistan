@@ -271,7 +271,7 @@ class _HomeShellState extends State<HomeShell> {
     }
     final son = r.son;
     if (!mounted || son == null) return;
-    final donem = DateFormat('MMMM y', L.intlYerel).format(DateTime(son.yil, son.ay));
+    final donem = DateFormat('LLLL y', L.intlYerel).format(DateTime(son.yil, son.ay));
     final metin = !r.basarili
         ? L.t('kfe_guncel.hata', {'donem': donem})
         : (r.yeniVeri

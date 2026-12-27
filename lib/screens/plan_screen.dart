@@ -67,7 +67,8 @@ class _PlanScreenState extends State<PlanScreen> {
     final bugun = _gunBasi(now);
     final liste = Randevu.gunIcin(s.randevular, _gun);
     final tamam = liste.where((r) => r.yapildi).length;
-    final ay = DateFormat('MMMM y', L.intlYerel).format(_gun);
+    // LLLL: ay adı tek başına yazılır (Rusçada "Декабрь", "Декабря" değil).
+    final ay = DateFormat('LLLL y', L.intlYerel).format(_gun);
 
     return Scaffold(
       appBar: AppBar(title: Text(L.t('plan.ajanda')), actions: [
