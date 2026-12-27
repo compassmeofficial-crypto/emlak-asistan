@@ -1,0 +1,120 @@
+CCAA;00;Nacional;;;2021;2;1649.2
+CCAA;00;Nacional;;;2022;2;1740.7
+CCAA;00;Nacional;;;2023;2;1793.2
+CCAA;00;Nacional;;;2024;2;1895.6
+CCAA;00;Nacional;;;2025;2;2093.5
+CCAA;00;Nacional;;;2026;2;2355
+CCAA;01;Andalucía;;;2021;2;1327.9
+CCAA;01;Andalucía;;;2022;2;1397.1
+CCAA;01;Andalucía;;;2023;2;1477.2
+CCAA;01;Andalucía;;;2024;2;1588.7
+CCAA;01;Andalucía;;;2025;2;1741.4
+CCAA;01;Andalucía;;;2026;2;1981.6
+CCAA;02;Aragón;;;2021;2;1195.1
+CCAA;02;Aragón;;;2022;2;1274.8
+CCAA;02;Aragón;;;2023;2;1285.9
+CCAA;02;Aragón;;;2024;2;1392
+CCAA;02;Aragón;;;2025;2;1537.6
+CCAA;02;Aragón;;;2026;2;1762.8
+CCAA;03;Asturias;;;2021;2;1285.3
+CCAA;03;Asturias;;;2022;2;1319.5
+CCAA;03;Asturias;;;2023;2;1361.8
+CCAA;03;Asturias;;;2024;2;1400.4
+CCAA;03;Asturias;;;2025;2;1577.9
+CCAA;03;Asturias;;;2026;2;1798.5
+CCAA;04;Balears;;;2021;2;2443.8
+CCAA;04;Balears;;;2022;2;2630.6
+CCAA;04;Balears;;;2023;2;2869.9
+CCAA;04;Balears;;;2024;2;3108.7
+CCAA;04;Balears;;;2025;2;3518.2
+CCAA;04;Balears;;;2026;2;3980.8
+CCAA;05;Canarias;;;2021;2;1521.6
+CCAA;05;Canarias;;;2022;2;1602.2
+CCAA;05;Canarias;;;2023;2;1698.7
+CCAA;05;Canarias;;;2024;2;1811.8
+CCAA;05;Canarias;;;2025;2;1996.8
+CCAA;05;Canarias;;;2026;2;2279.4
+CCAA;06;Cantabria;;;2021;2;1468.4
+CCAA;06;Cantabria;;;2022;2;1509.6
+CCAA;06;Cantabria;;;2023;2;1547.5
+CCAA;06;Cantabria;;;2024;2;1626.5
+CCAA;06;Cantabria;;;2025;2;1851.3
+CCAA;06;Cantabria;;;2026;2;2122
+CCAA;07;Castilla y León;;;2021;2;1011.8
+CCAA;07;Castilla y León;;;2022;2;1052.4
+CCAA;07;Castilla y León;;;2023;2;1056.2
+CCAA;07;Castilla y León;;;2024;2;1083
+CCAA;07;Castilla y León;;;2025;2;1172.5
+CCAA;07;Castilla y León;;;2026;2;1349.6
+CCAA;08;Castilla-La Mancha;;;2021;2;882.4
+CCAA;08;Castilla-La Mancha;;;2022;2;913.3
+CCAA;08;Castilla-La Mancha;;;2023;2;939.9
+CCAA;08;Castilla-La Mancha;;;2024;2;964.8
+CCAA;08;Castilla-La Mancha;;;2025;2;1059.8
+CCAA;08;Castilla-La Mancha;;;2026;2;1215.4
+CCAA;09;Cataluña;;;2021;2;2041.1
+CCAA;09;Cataluña;;;2022;2;2139.6
+CCAA;09;Cataluña;;;2023;2;2171.6
+CCAA;09;Cataluña;;;2024;2;2287
+CCAA;09;Cataluña;;;2025;2;2499.6
+CCAA;09;Cataluña;;;2026;2;2752.9
+CCAA;10;Comunitat Valenciana;;;2021;2;1245.2
+CCAA;10;Comunitat Valenciana;;;2022;2;1316
+CCAA;10;Comunitat Valenciana;;;2023;2;1370.9
+CCAA;10;Comunitat Valenciana;;;2024;2;1473
+CCAA;10;Comunitat Valenciana;;;2025;2;1671.8
+CCAA;10;Comunitat Valenciana;;;2026;2;1935
+CCAA;11;Extremadura;;;2021;2;843.9
+CCAA;11;Extremadura;;;2022;2;876.8
+CCAA;11;Extremadura;;;2023;2;876.9
+CCAA;11;Extremadura;;;2024;2;898.7
+CCAA;11;Extremadura;;;2025;2;919.9
+CCAA;11;Extremadura;;;2026;2;996.6
+CCAA;12;Galicia;;;2021;2;1206.4
+CCAA;12;Galicia;;;2022;2;1265.7
+CCAA;12;Galicia;;;2023;2;1293.1
+CCAA;12;Galicia;;;2024;2;1344.6
+CCAA;12;Galicia;;;2025;2;1489.9
+CCAA;12;Galicia;;;2026;2;1656.8
+CCAA;13;Madrid;;;2021;2;2661.4
+CCAA;13;Madrid;;;2022;2;2899.7
+CCAA;13;Madrid;;;2023;2;2978.6
+CCAA;13;Madrid;;;2024;2;3198
+CCAA;13;Madrid;;;2025;2;3630.9
+CCAA;13;Madrid;;;2026;2;4089.6
+CCAA;14;Murcia;;;2021;2;1000
+CCAA;14;Murcia;;;2022;2;1016.4
+CCAA;14;Murcia;;;2023;2;1030.9
+CCAA;14;Murcia;;;2024;2;1098.5
+CCAA;14;Murcia;;;2025;2;1185
+CCAA;14;Murcia;;;2026;2;1350.1
+CCAA;15;Navarra;;;2021;2;1410.4
+CCAA;15;Navarra;;;2022;2;1519.8
+CCAA;15;Navarra;;;2023;2;1580.5
+CCAA;15;Navarra;;;2024;2;1677.5
+CCAA;15;Navarra;;;2025;2;1783.9
+CCAA;15;Navarra;;;2026;2;1936.4
+CCAA;16;País Vasco;;;2021;2;2431.1
+CCAA;16;País Vasco;;;2022;2;2500.1
+CCAA;16;País Vasco;;;2023;2;2549
+CCAA;16;País Vasco;;;2024;2;2620
+CCAA;16;País Vasco;;;2025;2;2792.5
+CCAA;16;País Vasco;;;2026;2;3102.3
+CCAA;17;Rioja;;;2021;2;1089.3
+CCAA;17;Rioja;;;2022;2;1155.4
+CCAA;17;Rioja;;;2023;2;1184.4
+CCAA;17;Rioja;;;2024;2;1209.8
+CCAA;17;Rioja;;;2025;2;1317.3
+CCAA;17;Rioja;;;2026;2;1476.8
+CCAA;18;Ceuta;;;2021;2;1796.6
+CCAA;18;Ceuta;;;2022;2;1850.7
+CCAA;18;Ceuta;;;2023;2;1862.5
+CCAA;18;Ceuta;;;2024;2;1950.3
+CCAA;18;Ceuta;;;2025;2;2079
+CCAA;18;Ceuta;;;2026;2;2214.9
+CCAA;19;Melilla;;;2021;2;1689
+CCAA;19;Melilla;;;2022;2;1772.2
+CCAA;19;Melilla;;;2023;2;1814.8
+CCAA;19;Melilla;;;2024;2;1916.1
+CCAA;19;Melilla;;;2025;2;1993.1
+CCAA;19;Melilla;;;2026;2;2164.5

@@ -1,0 +1,53 @@
+PROVINCIA;15;Navarra, Comunidad Foral de;31;Navarra;2026;2;1936.4
+PROVINCIA;19;Melilla;52;Melilla;2026;2;2164.5
+PROVINCIA;18;Ceuta;51;Ceuta;2026;2;2214.9
+PROVINCIA;17;Rioja, La;26;Rioja, La;2026;2;1476.8
+PROVINCIA;06;Cantabria;39;Cantabria;2026;2;2122
+PROVINCIA;14;Murcia, Región de;30;Murcia;2026;2;1350.1
+PROVINCIA;04;Balears, Illes;07;Balears, Illes;2026;2;3980.8
+PROVINCIA;03;Asturias, Principado de;33;Asturias;2026;2;1798.5
+PROVINCIA;00;Nacional;00;Nacional;2026;2;2355
+PROVINCIA;13;Madrid, Comunidad de;28;Madrid;2026;2;4089.6
+PROVINCIA;11;Extremadura;10;Cáceres;2026;2;950.5
+PROVINCIA;11;Extremadura;06;Badajoz;2026;2;1029
+PROVINCIA;05;Canarias;38;Santa Cruz de Tenerife;2026;2;2296.6
+PROVINCIA;05;Canarias;35;Palmas, Las;2026;2;2263
+PROVINCIA;16;País Vasco;01;Araba/Álava;2026;2;2531.3
+PROVINCIA;16;País Vasco;20;Gipuzkoa;2026;2;3514.6
+PROVINCIA;16;País Vasco;48;Bizkaia;2026;2;3024.7
+PROVINCIA;10;Comunitat Valenciana;46;Valencia/València;2026;2;1980.1
+PROVINCIA;10;Comunitat Valenciana;12;Castellón/Castelló;2026;2;1464.5
+PROVINCIA;10;Comunitat Valenciana;03;Alicante/Alacant;2026;2;2020.7
+PROVINCIA;02;Aragón;50;Zaragoza;2026;2;1944.3
+PROVINCIA;02;Aragón;44;Teruel;2026;2;1052.3
+PROVINCIA;02;Aragón;22;Huesca;2026;2;1492.9
+PROVINCIA;09;Cataluña;43;Tarragona;2026;2;1817.9
+PROVINCIA;09;Cataluña;25;Lleida;2026;2;1276.5
+PROVINCIA;09;Cataluña;17;Girona;2026;2;2162.8
+PROVINCIA;09;Cataluña;08;Barcelona;2026;2;3204.2
+PROVINCIA;12;Galicia;15;Coruña, A;2026;2;1749.5
+PROVINCIA;12;Galicia;27;Lugo;2026;2;1173.4
+PROVINCIA;12;Galicia;32;Ourense;2026;2;1070.3
+PROVINCIA;12;Galicia;36;Pontevedra;2026;2;1825.8
+PROVINCIA;08;Castilla-La Mancha;45;Toledo;2026;2;1261.3
+PROVINCIA;08;Castilla-La Mancha;19;Guadalajara;2026;2;1755.3
+PROVINCIA;08;Castilla-La Mancha;16;Cuenca;2026;2;950.3
+PROVINCIA;08;Castilla-La Mancha;13;Ciudad Real;2026;2;854.2
+PROVINCIA;08;Castilla-La Mancha;02;Albacete;2026;2;1236.2
+PROVINCIA;01;Andalucía;18;Granada;2026;2;1673.3
+PROVINCIA;01;Andalucía;11;Cádiz;2026;2;2043
+PROVINCIA;01;Andalucía;14;Córdoba;2026;2;1307.1
+PROVINCIA;01;Andalucía;21;Huelva;2026;2;1567.2
+PROVINCIA;01;Andalucía;23;Jaén;2026;2;912.7
+PROVINCIA;01;Andalucía;29;Málaga;2026;2;3083.5
+PROVINCIA;01;Andalucía;41;Sevilla;2026;2;1889.8
+PROVINCIA;01;Andalucía;04;Almería;2026;2;1492.6
+PROVINCIA;07;Castilla y León;49;Zamora;2026;2;1005.7
+PROVINCIA;07;Castilla y León;47;Valladolid;2026;2;1658.4
+PROVINCIA;07;Castilla y León;42;Soria;2026;2;1192.6
+PROVINCIA;07;Castilla y León;40;Segovia;2026;2;1530.1
+PROVINCIA;07;Castilla y León;34;Palencia;2026;2;1127.6
+PROVINCIA;07;Castilla y León;24;León;2026;2;1086.7
+PROVINCIA;07;Castilla y León;09;Burgos;2026;2;1500.1
+PROVINCIA;07;Castilla y León;37;Salamanca;2026;2;1503.5
+PROVINCIA;07;Castilla y León;05;Ávila;2026;2;1167
