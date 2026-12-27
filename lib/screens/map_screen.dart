@@ -181,6 +181,22 @@ class _MapScreenState extends State<MapScreen> {
                           size: 40, color: Colors.red),
                     ),
                 ]),
+                // Kaynak yazısı her zaman görünür; ayrıntısı sağ alttaki düğmede.
+                Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Container(
+                    key: const ValueKey('harita-kaynak'),
+                    margin: const EdgeInsets.fromLTRB(4, 0, 56, 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                        color: Renk.yuzey.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(6)),
+                    child: Text(
+                        _uydu
+                            ? L.t('map.esri_maxar_earthstar_geographics')
+                            : L.t('map.openstreetmap_katkida_bulunanlar'),
+                        style: TextStyle(fontSize: 10, color: Renk.lacivert)),
+                  ),
+                ),
                 RichAttributionWidget(
                   // Kütüphanenin kendi reklam satırı kapalı; kaynaklar Profil'deki
                   // "Veri kaynakları ve atıflar" ekranında da listelenir.

@@ -140,7 +140,7 @@ class CevreAnalizi {
       try {
         final istek = await istemci.postUrl(Uri.parse(adres));
         istek.headers.contentType = ContentType('application', 'x-www-form-urlencoded', charset: 'utf-8');
-        istek.headers.set(HttpHeaders.userAgentHeader, 'CompassPro (Android)');
+        istek.headers.set(HttpHeaders.userAgentHeader, 'CompassPro (Android; +https://compasspro.com.tr; support@compasspro.com.tr)');
         istek.write('data=${Uri.encodeQueryComponent(sorgu)}');
         final yanit = await istek.close().timeout(const Duration(seconds: 30));
         Gunluk.ag('POST', adres, sw, durum: yanit.statusCode);

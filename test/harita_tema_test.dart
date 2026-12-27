@@ -41,6 +41,7 @@ void main() {
           child: MaterialApp(theme: tasarimTemasi(koyu: koyu), home: const MapScreen())));
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
       await t.pump();
+      expect(find.byKey(const ValueKey('harita-kaynak')), findsOneWidget, reason: 'harita kaynağı açıkta durur');
       await t.enterText(find.byType(TextField).first, 'Bodrum');
       await t.pump(const Duration(milliseconds: 300));
 
