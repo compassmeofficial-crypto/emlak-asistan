@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
+import '../bolge_karnesi.dart';
 import '../cevre.dart';
 import '../il_merkezleri.dart';
 import '../ilce_bul.dart';
@@ -296,6 +297,12 @@ class _MapScreenState extends State<MapScreen> {
                         L.t('map.haritada_bir_noktaya_dokun_cevresi')),
                   )
                 else ...[
+                  if (!kIsWeb)
+                    KarneKarti(
+                      enlem: nokta.latitude,
+                      boylam: nokta.longitude,
+                      yer: _konum?.metin ?? enYakinIl(nokta.latitude, nokta.longitude),
+                    ),
                   DevletKarti(
                     il: _ilSecim ?? _ilBul(nokta, s.mulkler),
                     otomatikIl: _ilSecim == null,

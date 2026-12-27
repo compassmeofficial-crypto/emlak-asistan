@@ -15,10 +15,11 @@ import 'models.dart';
 class CevreAnalizi {
   static const yaricap = 1000;
   static const kategoriler = ['okul', 'saglik', 'eczane', 'market', 'ulasim'];
+
+  /// Her projeye açık sunucu ve eski adı. overpass-api.de ticari uygulamalara kapalı olduğu için kullanılmaz.
   static const adresler = [
-    'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
     'https://overpass.private.coffee/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
   ];
 
   /// Konuma göre alınmış sonuçlar. Cihazda saklanır: sunucular cevap vermese de görünür.
@@ -78,7 +79,7 @@ class CevreAnalizi {
         ');out center;';
   }
 
-  static String? _kategori(Map t) {
+  static String? kategori(Map t) {
     final amenity = t['amenity'], shop = t['shop'], railway = t['railway'], highway = t['highway'];
     if (const ['school', 'kindergarten', 'university', 'college'].contains(amenity)) return 'okul';
     if (const ['hospital', 'clinic', 'doctors'].contains(amenity)) return 'saglik';
@@ -104,7 +105,7 @@ class CevreAnalizi {
     final out = <String, CevreOgesi>{for (final k in kategoriler) k: const CevreOgesi(0, null)};
     for (final e in (j['elements'] as List? ?? const [])) {
       if (e is! Map) continue;
-      final k = _kategori((e['tags'] as Map?) ?? const {});
+      final k = kategori((e['tags'] as Map?) ?? const {});
       if (k == null) continue;
       final lat = (e['lat'] ?? (e['center'] as Map?)?['lat']) as num?;
       final lon = (e['lon'] ?? (e['center'] as Map?)?['lon']) as num?;
@@ -120,6 +121,19 @@ class CevreAnalizi {
   static Future<Map<String, CevreOgesi>?> analiz(Mulk m, {@visibleForTesting List<String>? sunucular}) async {
     final e = m.enlem, b = m.boylam;
     if (m.id == null || e == null || b == null) return null;
+    final sonuc = await sor(sorgu(e, b), (t) => coz(t, e, b), sunucular: sunucular);
+    if (sonuc == null) return null;
+    _onbellek.remove('$e,$b');
+    _onbellek['$e,$b'] = sonuc;
+    while (_onbellek.length > _enCok) {
+      _onbellek.remove(_onbellek.keys.first);
+    }
+    await _kaydet();
+    return sonuc;
+  }
+
+  /// Sorguyu sunuculara sırayla sorar, ilk çözülebilen cevabı döndürür; hiçbiri olmazsa null.
+  static Future<T?> sor<T>(String sorgu, T Function(String metin) cozucu, {List<String>? sunucular}) async {
     for (final adres in sunucular ?? adresler) {
       final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
       final sw = Stopwatch()..start();
@@ -127,18 +141,11 @@ class CevreAnalizi {
         final istek = await istemci.postUrl(Uri.parse(adres));
         istek.headers.contentType = ContentType('application', 'x-www-form-urlencoded', charset: 'utf-8');
         istek.headers.set(HttpHeaders.userAgentHeader, 'CompassPro (Android)');
-        istek.write('data=${Uri.encodeQueryComponent(sorgu(e, b))}');
+        istek.write('data=${Uri.encodeQueryComponent(sorgu)}');
         final yanit = await istek.close().timeout(const Duration(seconds: 30));
         Gunluk.ag('POST', adres, sw, durum: yanit.statusCode);
         if (yanit.statusCode != 200) continue;
-        final sonuc = coz(await yanit.transform(utf8.decoder).join(), e, b);
-        _onbellek.remove('$e,$b');
-        _onbellek['$e,$b'] = sonuc;
-        while (_onbellek.length > _enCok) {
-          _onbellek.remove(_onbellek.keys.first);
-        }
-        await _kaydet();
-        return sonuc;
+        return cozucu(await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 30)));
       } catch (e) {
         Gunluk.ag('POST', adres, sw, hata: e);
         // Sıradaki sunucu denenir.
@@ -160,14 +167,14 @@ class CevreOgesi {
   final double? enYakin;
 }
 
-const _simgeler = {
+const cevreSimgeleri = {
   'okul': Icons.school_rounded,
   'saglik': Icons.local_hospital_rounded,
   'eczane': Icons.medication_rounded,
   'market': Icons.shopping_cart_rounded,
   'ulasim': Icons.directions_bus_rounded,
 };
-const _renkler = {
+const cevreRenkleri = {
   'okul': Color(0xFF2F7BEA),
   'saglik': Color(0xFFDC2626),
   'eczane': Color(0xFF16A34A),
@@ -240,12 +247,12 @@ class _CevreKartiState extends State<CevreKarti> {
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(color: _renkler[k]!.withValues(alpha: 0.15), shape: BoxShape.circle),
-                    child: Icon(_simgeler[k], size: 18, color: _renkler[k]),
+                    decoration: BoxDecoration(color: cevreRenkleri[k]!.withValues(alpha: 0.15), shape: BoxShape.circle),
+                    child: Icon(cevreSimgeleri[k], size: 18, color: cevreRenkleri[k]),
                   ),
                   const SizedBox(width: 10),
                   Expanded(child: Text(CevreAnalizi.ad(k), style: const TextStyle(fontWeight: FontWeight.w600))),
-                  Text('${sonuc[k]!.sayi}', style: TextStyle(fontWeight: FontWeight.w800, color: _renkler[k])),
+                  Text('${sonuc[k]!.sayi}', style: TextStyle(fontWeight: FontWeight.w800, color: cevreRenkleri[k])),
                   const SizedBox(width: 10),
                   SizedBox(
                     width: 92,
