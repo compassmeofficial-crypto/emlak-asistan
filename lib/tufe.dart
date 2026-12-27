@@ -16,13 +16,12 @@ class Tufe {
   final String ay;
   final double oran;
 
-  static const adres =
-      'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/main/assets/data/tufe.json';
+  static String _adres(String yol) =>
+      'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/main/${yol}tufe.json';
 
+  /// Ülke başına son veri (anahtar: veri klasörü).
   static final _sonlar = <String, Tufe?>{};
-  static Tufe? get _son => _sonlar[Ulke.yol];
-  static set _son(Tufe? v) => _sonlar[Ulke.yol] = v;
-  static Tufe? get son => _son;
+  static Tufe? get son => _sonlar[Ulke.yol];
 
   @visibleForTesting
   static Tufe? coz(String metin) {
@@ -38,23 +37,24 @@ class Tufe {
   }
 
   /// Uygulamadaki ve telefondaki kayıttan yenisini okur, sonra internetten günceller.
-  static DateTime? _sonIndirme;
+  static final _sonIndirme = <String, DateTime>{};
 
   static Future<Tufe?> yukle() async {
     final yol = Ulke.yol;
     _sonlar[yol] ??= coz(await rootBundle.loadString('${yol}tufe.json'));
-    if (Ulke.ispanya) return _son;
-    if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return _son;
+    if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return _sonlar[yol];
     // Veri ayda bir değişir; ekran her açıldığında indirmeye gerek yok, 30 dakikada bir yeter.
     final simdi = DateTime.now();
-    if (_sonIndirme != null && simdi.difference(_sonIndirme!) < const Duration(minutes: 30)) return _son;
-    _sonIndirme = simdi;
+    final once = _sonIndirme[yol];
+    if (once != null && simdi.difference(once) < const Duration(minutes: 30)) return _sonlar[yol];
+    _sonIndirme[yol] = simdi;
+    final adres = _adres(yol);
     File? f;
     try {
-      f = File('${(await getApplicationSupportDirectory()).path}/tufe.json');
+      f = File('${(await getApplicationSupportDirectory()).path}/${yol.endsWith('es/') ? 'tufe_es' : 'tufe'}.json');
       if (await f.exists()) {
         final y = coz(await f.readAsString());
-        if (y != null && (_son == null || y.ay.compareTo(_son!.ay) > 0)) _son = y;
+        if (y != null && (_sonlar[yol] == null || y.ay.compareTo(_sonlar[yol]!.ay) > 0)) _sonlar[yol] = y;
       }
     } catch (_) {}
     final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
@@ -65,8 +65,8 @@ class Tufe {
       if (yanit.statusCode == 200) {
         final metin = await yanit.transform(utf8.decoder).join();
         final y = coz(metin);
-        if (y != null && (_son == null || y.ay.compareTo(_son!.ay) >= 0)) {
-          _son = y;
+        if (y != null && (_sonlar[yol] == null || y.ay.compareTo(_sonlar[yol]!.ay) >= 0)) {
+          _sonlar[yol] = y;
           await f?.writeAsString(metin);
         }
       }
@@ -75,6 +75,6 @@ class Tufe {
     } finally {
       istemci.close(force: true);
     }
-    return _son;
+    return _sonlar[yol];
   }
 }

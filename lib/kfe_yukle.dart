@@ -106,7 +106,45 @@ Future<IlceVeri> ilSinirYukle() => _ilSinirOnbellek ??=
 final _faizOnbellek = <String, Future<FaizVeri?>>{};
 
 /// Faiz verisi yoksa ya da bozuksa null döner; uygulama referanssız da çalışır.
-Future<FaizVeri?> faizYukle() => _faizOnbellek[Ulke.yol] ??= rootBundle
-    .loadString('${Ulke.yol}faiz.json')
-    .then<FaizVeri?>(FaizVeri.coz)
-    .catchError((_) => null);
+Future<FaizVeri?> faizYukle() => _faizOnbellek[Ulke.yol] ??= Ulke.ispanya
+    ? _faizEs()
+    : rootBundle
+        .loadString('${Ulke.yol}faiz.json')
+        .then<FaizVeri?>(FaizVeri.coz)
+        .catchError((_) => null);
+
+/// İspanya faizi: uygulamayla gelen, telefondaki ve depodaki dosyadan ayı en yeni olan.
+Future<FaizVeri?> _faizEs() async {
+  const yol = 'assets/data/es/faiz.json';
+  FaizVeri? en;
+  bool dene(String metin) {
+    try {
+      final v = FaizVeri.coz(metin), s = v.son;
+      if (s == null || s.yillikYuzde <= 0 || (en != null && s.tarih.isBefore(en!.son!.tarih))) return false;
+      en = v;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  dene(await rootBundle.loadString(yol));
+  if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return en;
+  final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+  try {
+    final f = File(p.join((await getApplicationSupportDirectory()).path, 'faiz_es.json'));
+    if (await f.exists()) dene(await f.readAsString());
+    final istek = await istemci.getUrl(
+        Uri.parse('https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/main/$yol'));
+    final yanit = await istek.close().timeout(const Duration(seconds: 8));
+    if (yanit.statusCode == 200) {
+      final metin = await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 8));
+      if (dene(metin)) await f.writeAsString(metin);
+    }
+  } catch (_) {
+    // İnternet yoksa eldeki veriyle devam edilir.
+  } finally {
+    istemci.close(force: true);
+  }
+  return en;
+}

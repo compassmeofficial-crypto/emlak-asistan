@@ -73,7 +73,7 @@
  "ulke.uc_yillik": "3 años",
  "ulke.bes_yillik": "5 años",
  "ulke.kira_faiz": "Alquiler e hipotecas",
- "ulke.kira_faiz_kaynak": "IRAV: Instituto Nacional de Estadística, www.ine.es (CC BY 4.0), noviembre de 2026. IRPH: Banco de España, BOE-A-2026-26571, noviembre de 2026.",
+ "ulke.kira_faiz_kaynak": "IRAV: Instituto Nacional de Estadística, www.ine.es (CC BY 4.0), tabla 72975. IRPH: Banco de España, cuadro 19.1. El mes de cada dato se indica junto al valor.",
  "calculators_ek.esit_taksitli_anuite_hesaptir_dosy": "Es un cálculo de cuotas iguales (anualidad). No incluye gastos de apertura, seguros ni tasación. La tasa anual se considera compuesta y se convierte a mensual con (1+y)^(1/12)−1; si tu banco calcula de otra forma, introduce directamente la tasa mensual. Consulta el tipo de interés con tu banco; esto no es una oferta. La tasa de referencia es el IRPH mensual que publica el Banco de España.",
  "calculators.tapu_masrafi": "Impuestos y gastos",
  "piyasa.canli": "Tipos de cambio",
