@@ -1,0 +1,42 @@
+name: Harita verisini yenile
+
+# Turkiye'nin OpenStreetMap dosyasini ayiklar, sonucu harita-veri dalina tek kayit olarak koyar.
+# Dogrulama gecmezse dal degismez, eski veri yayinda kalir. Zamanlama ana daldayken calisir.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 3 3 * *'
+  push:
+    branches: [harita-kur]
+
+permissions:
+  contents: write
+
+concurrency: harita-veri
+
+jobs:
+  yenile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araclar
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: Indir ve dogrula
+        run: |
+          curl -fsSL --retry 3 -o turkey-latest.osm.pbf https://download.geofabrik.de/europe/turkey-latest.osm.pbf
+          curl -fsSL --retry 3 https://download.geofabrik.de/europe/turkey-latest.osm.pbf.md5 | md5sum -c -
+      - name: Ayikla
+        run: python3 tool/harita_veri.py turkey-latest.osm.pbf cikti/tr
+      - name: Yayimla
+        run: |
+          cd cikti
+          printf 'Harita verisi: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Geofabrik dosyasindan tool/harita_veri.py ile uretilir.\n' > OKU.md
+          git init -q -b harita-veri
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Harita verisi $(date +%F) [skip ci]"
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" harita-veri
+        env:
+          TOKEN: ${{ github.token }}

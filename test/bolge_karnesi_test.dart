@@ -87,7 +87,7 @@ void main() {
     await BolgeKarnesi.getir(e0, b0, sunucular: u);
     expect(sayi, 1);
     await srv.close(force: true);
-    expect(CevreAnalizi.adresler.any((a) => a.contains('overpass-api.de')), isFalse);
+    expect(CevreAnalizi.adresler.any((a) => a.contains('overpass-api.de') || a.contains('kumi')), isFalse);
     expect(BolgeKarnesi.sorgu(e0, b0), contains('coastline'));
   });
 

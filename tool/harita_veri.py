@@ -1,0 +1,174 @@
+# OpenStreetMap ülke dosyasından (Geofabrik, ODbL 1.0) kendi çevre verimizi üretir.
+#   python3 tool/harita_veri.py turkey-latest.osm.pbf cikti/tr
+# Çıktı: k/<satır>/<sütun>.json   0,05 derecelik kareler. Her karede kendi noktaları, 1,1 km pay ve
+#                                 10 km içindeki kıyı çizgisi vardır; uygulama tek dosya indirir.
+#        tumu.ndjson.gz           seçilen bütün yerler tek dosyada (ileride kullanmak için)
+#        bilgi.json               tarih ve sayılar
+# osmium-tool gerekir. Sayılar beklenenin altındaysa hata verir, eski veri yayında kalır.
+import collections, gzip, json, math, os, subprocess, sys
+
+ADIM = 20  # 1/0,05
+PAY, KIYI = 1100, 10500
+ANAHTAR = ["amenity", "healthcare", "shop", "office", "craft", "tourism", "leisure", "historic"]
+DEGER = {
+    "railway": {"station", "halt", "tram_stop", "subway_entrance"},
+    "highway": {"bus_stop"},
+    "public_transport": {"station"},
+    "aeroway": {"aerodrome", "terminal", "helipad"},
+    "natural": {"beach"},
+    "emergency": {"ambulance_station"},
+}
+# Emlakçıya yararı olmayan, sayısı çok sokak donanımı.
+ATLA = {"bench", "waste_basket", "waste_disposal", "parking_space", "bicycle_parking", "hunting_stand",
+        "swimming_pool", "garden", "picnic_table", "grit_bin", "firepit", "yes", "no", "vacant"}
+
+
+def calistir(*a):
+    print("+", " ".join(a), flush=True)
+    subprocess.run(a, check=True)
+
+
+def etiketler(p):
+    out = []
+    for k in ANAHTAR:
+        v = p.get(k)
+        if v and v not in ATLA:
+            out.append(f"{k}={v}")
+    for k, izin in DEGER.items():
+        if p.get(k) in izin:
+            out.append(f"{k}={p[k]}")
+    return out
+
+
+def noktalar(g):
+    if g["type"] == "Point":
+        yield g["coordinates"]
+        return
+    yigin = [g.get("coordinates")]
+    while yigin:
+        x = yigin.pop()
+        if x and isinstance(x[0], (int, float)):
+            yield x
+        else:
+            yigin.extend(x or [])
+
+
+def kimlik(i):
+    # Kapalı yol hem çizgi (w5) hem alan (a10) olarak gelir; ikisi aynı nesnedir.
+    if i[0] == "a":
+        n = int(i[1:])
+        return f"{'r' if n % 2 else 'w'}{n // 2}"
+    return i
+
+
+def metre(la1, lo1, la2, lo2):
+    return math.hypot((la1 - la2) * 110574, (lo1 - lo2) * 111320 * math.cos(math.radians(la1)))
+
+
+def kare(la, lo):
+    return math.floor(la * ADIM + 1e-9), math.floor(lo * ADIM + 1e-9)
+
+
+def kareler(la, lo, pay):
+    de = pay / 110574
+    db = pay / (111320 * math.cos(math.radians(la)))
+    a, b = kare(la - de, lo - db), kare(la + de, lo + db)
+    for y in range(a[0], b[0] + 1):
+        for x in range(a[1], b[1] + 1):
+            yield y, x
+
+
+def main(girdi, cikti, en_az):
+    os.makedirs(cikti, exist_ok=True)
+    ara, satir = cikti + ".pbf", cikti + ".geojsonseq"
+    calistir("osmium", "tags-filter", "--overwrite", "-o", ara, girdi,
+             *["nwr/" + k for k in ANAHTAR], *[f"nwr/{k}={','.join(sorted(v))}" for k, v in DEGER.items()],
+             "w/natural=coastline")
+    calistir("osmium", "export", "--overwrite", "-f", "geojsonseq", "-x", "print_record_separator=false",
+             "--add-unique-id=type_id", "-o", satir, ara)
+
+    yerler, kiyi = {}, {}
+    for l in open(satir, encoding="utf-8"):
+        f = json.loads(l)
+        p, g, i = f["properties"], f["geometry"], kimlik(str(f["id"]))
+        if p.get("natural") == "coastline":
+            if g["type"] == "LineString":
+                kiyi[i] = g["coordinates"]
+            elif i not in kiyi and g["type"] == "MultiPolygon":
+                kiyi[i] = g["coordinates"][0][0]
+        e = etiketler(p)
+        if not e or i in yerler:
+            continue
+        # Ortası: çevreleyen dikdörtgenin merkezi (Overpass "center" ile aynı).
+        x0 = y0 = 999.0
+        x1 = y1 = -999.0
+        for x, y in noktalar(g):
+            x0, x1, y0, y1 = min(x0, x), max(x1, x), min(y0, y), max(y1, y)
+        yerler[i] = (e, (p.get("name") or "").strip()[:90], round((y0 + y1) / 2, 5), round((x0 + x1) / 2, 5))
+    os.remove(ara)
+    os.remove(satir)
+
+    sayi = collections.Counter(t for e, *_ in yerler.values() for t in e)
+    print(len(yerler), "yer,", len(kiyi), "kıyı parçası", sayi.most_common(40), flush=True)
+    eksik = {k: sayi[k] for k, v in en_az.items() if sayi[k] < v}
+    if eksik or (en_az and len(kiyi) < 100):
+        raise SystemExit(f"beklenenden az veri, yayımlanmadı: {eksik} kıyı {len(kiyi)}")
+
+    kn = collections.defaultdict(list)
+    for v in yerler.values():
+        for k in kareler(v[2], v[3], PAY):
+            kn[k].append(v)
+    kk = collections.defaultdict(list)
+    for c in kiyi.values():
+        # 25 m'den sık noktalar seyreltilir; uçlar korunur.
+        s = [c[0]]
+        for q in c[1:-1]:
+            if metre(s[-1][1], s[-1][0], q[1], q[0]) >= 25:
+                s.append(q)
+        s.append(c[-1])
+        acik = {}
+        for n, (lo, la) in enumerate(s):
+            pay = KIYI
+            # Uzun düz parçada kare iki uç arasında kalabilir: komşuya uzaklık kadar pay eklenir.
+            for m in (n - 1, n + 1):
+                if 0 <= m < len(s):
+                    pay = max(pay, KIYI + metre(la, lo, s[m][1], s[m][0]))
+            for k in kareler(la, lo, pay):
+                son = acik.get(k)
+                if son and son[0] == n - 1:
+                    son[1].extend((round(la * 1e5), round(lo * 1e5)))
+                    son[0] = n
+                else:
+                    cizgi = [round(la * 1e5), round(lo * 1e5)]
+                    kk[k].append(cizgi)
+                    acik[k] = [n, cizgi]
+
+    boy = 0
+    enb = (0, None)
+    for k in kn.keys() | kk.keys():
+        sozluk = {}
+        n = [[[sozluk.setdefault(t, len(sozluk)) for t in e], ad, round(la * 1e5), round(lo * 1e5)]
+             for e, ad, la, lo in sorted(kn.get(k, ()), key=lambda v: (v[2], v[3]))]
+        d = f"{cikti}/k/{k[0]}"
+        os.makedirs(d, exist_ok=True)
+        m = json.dumps({"e": list(sozluk), "n": n, "k": [c for c in kk.get(k, ()) if len(c) > 2]},
+                       ensure_ascii=False, separators=(",", ":")).encode()
+        open(f"{d}/{k[1]}.json", "wb").write(m)
+        boy += len(m)
+        enb = max(enb, (len(m), k))
+    with gzip.open(f"{cikti}/tumu.ndjson.gz", "wt", encoding="utf-8", compresslevel=9) as f:
+        for i, (e, ad, la, lo) in sorted(yerler.items()):
+            f.write(json.dumps([i, e, ad, la, lo], ensure_ascii=False, separators=(",", ":")) + "\n")
+    tarih = subprocess.run(["osmium", "fileinfo", "-g", "header.option.osmosis_replication_timestamp", girdi],
+                           capture_output=True, text=True).stdout.strip()
+    kareS = len(kn.keys() | kk.keys())
+    json.dump({"kaynak": "© OpenStreetMap contributors (ODbL 1.0), Geofabrik", "tarih": tarih, "adim": 1 / ADIM,
+               "yer": len(yerler), "kare": kareS, "sayilar": dict(sayi.most_common())},
+              open(f"{cikti}/bilgi.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    print("kare", kareS, "toplam MB", round(boy / 1e6, 1), "en büyük", enb, "tarih", tarih)
+
+
+if __name__ == "__main__":
+    TR = {"amenity=school": 10000, "amenity=pharmacy": 4000, "amenity=hospital": 700, "shop=supermarket": 5000,
+          "highway=bus_stop": 10000}
+    main(sys.argv[1], sys.argv[2], TR if len(sys.argv) < 4 else {})

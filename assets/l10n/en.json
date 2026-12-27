@@ -982,7 +982,7 @@
  "cevre.analiz_et": "Analyse",
  "cevre.yenile": "Refresh",
  "cevre.konum_yok": "Add a map location to the property to analyse its surroundings.",
- "cevre.hata": "Could not get neighbourhood data. Check your connection and try again.",
+ "cevre.hata": "Area data is unavailable right now. Try again shortly.",
  "cevre.aciklama": "Shows schools, healthcare, pharmacies, shops and public transport within 1 km.",
  "cevre.okul": "Schools",
  "cevre.saglik": "Healthcare",

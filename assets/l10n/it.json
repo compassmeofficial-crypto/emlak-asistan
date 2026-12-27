@@ -982,7 +982,7 @@
  "cevre.analiz_et": "Analizza",
  "cevre.yenile": "Aggiorna",
  "cevre.konum_yok": "Aggiungi una posizione sulla mappa per analizzare la zona.",
- "cevre.hata": "Impossibile ottenere i dati della zona. Controlla la connessione e riprova.",
+ "cevre.hata": "Dati della zona non disponibili al momento. Riprova tra poco.",
  "cevre.aciklama": "Mostra scuole, sanità, farmacie, negozi e trasporti entro 1 km.",
  "cevre.okul": "Scuole",
  "cevre.saglik": "Sanità",

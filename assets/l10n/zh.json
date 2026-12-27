@@ -982,7 +982,7 @@
  "cevre.analiz_et": "分析",
  "cevre.yenile": "刷新",
  "cevre.konum_yok": "为房源添加地图位置后即可分析周边。",
- "cevre.hata": "无法获取周边数据。请检查网络后重试。",
+ "cevre.hata": "周边数据暂时无法获取，请稍后重试。",
  "cevre.aciklama": "显示 1 公里内的学校、医疗、药店、超市和公共交通。",
  "cevre.okul": "学校",
  "cevre.saglik": "医疗",

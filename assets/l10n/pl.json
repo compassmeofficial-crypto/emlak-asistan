@@ -982,7 +982,7 @@
  "cevre.analiz_et": "Analizuj",
  "cevre.yenile": "Odśwież",
  "cevre.konum_yok": "Dodaj lokalizację na mapie, aby przeanalizować okolicę.",
- "cevre.hata": "Nie udało się pobrać danych o okolicy. Sprawdź połączenie i spróbuj ponownie.",
+ "cevre.hata": "Dane o okolicy są teraz niedostępne. Spróbuj ponownie za chwilę.",
  "cevre.aciklama": "Pokazuje szkoły, opiekę zdrowotną, apteki, sklepy i komunikację w promieniu 1 km.",
  "cevre.okul": "Szkoły",
  "cevre.saglik": "Zdrowie",

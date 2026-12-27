@@ -127,7 +127,7 @@ class BolgeKarnesi {
   static Future<BolgeKarnesi?> getir(double e, double b, {@visibleForTesting List<String>? sunucular}) async {
     final eski = kayitli(e, b);
     if (eski != null) return eski;
-    final k = await CevreAnalizi.sor(sorgu(e, b), (t) => coz(t, e, b), sunucular: sunucular);
+    final k = await CevreAnalizi.getir(e, b, sorgu(e, b), (t) => coz(t, e, b), sunucular: sunucular);
     if (k != null) kaydet(e, b, k);
     return k;
   }

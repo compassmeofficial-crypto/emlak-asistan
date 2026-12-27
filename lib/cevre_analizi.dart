@@ -7,20 +7,19 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'harita_veri.dart';
 import 'l10n.dart';
 import 'models.dart';
 
-/// Mülkün çevresi: OpenStreetMap (Overpass, anahtarsız) verisinden 1 km içindeki okul, hastane,
+/// Mülkün çevresi: OpenStreetMap verisinden (kendi kopyamız, yedeği Overpass) 1 km içindeki okul, hastane,
 /// eczane, market ve toplu taşıma noktalarının sayısı ve en yakınına uzaklık.
 class CevreAnalizi {
   static const yaricap = 1000;
   static const kategoriler = ['okul', 'saglik', 'eczane', 'market', 'ulasim'];
 
-  /// Her projeye açık sunucu ve eski adı. overpass-api.de ticari uygulamalara kapalı olduğu için kullanılmaz.
-  static const adresler = [
-    'https://overpass.private.coffee/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
-  ];
+  /// Kendi verimize (HaritaVeri) ulaşılamazsa denenen açık sunucu. overpass.kumi.systems bunun eski
+  /// adıdır, yedek sayılmaz; overpass-api.de ticari uygulamalara kapalıdır.
+  static const adresler = ['https://overpass.private.coffee/api/interpreter'];
 
   /// Konuma göre alınmış sonuçlar. Cihazda saklanır: sunucular cevap vermese de görünür.
   static final _onbellek = <String, Map<String, CevreOgesi>>{};
@@ -121,7 +120,7 @@ class CevreAnalizi {
   static Future<Map<String, CevreOgesi>?> analiz(Mulk m, {@visibleForTesting List<String>? sunucular}) async {
     final e = m.enlem, b = m.boylam;
     if (m.id == null || e == null || b == null) return null;
-    final sonuc = await sor(sorgu(e, b), (t) => coz(t, e, b), sunucular: sunucular);
+    final sonuc = await getir(e, b, sorgu(e, b), (t) => coz(t, e, b), sunucular: sunucular);
     if (sonuc == null) return null;
     _onbellek.remove('$e,$b');
     _onbellek['$e,$b'] = sonuc;
@@ -130,6 +129,16 @@ class CevreAnalizi {
     }
     await _kaydet();
     return sonuc;
+  }
+
+  /// Önce kendi verimiz, olmazsa Overpass. Testte sunucu verildiyse yalnızca o sorulur.
+  static Future<T?> getir<T>(double e, double b, String sorgu, T Function(String metin) cozucu,
+      {List<String>? sunucular}) async {
+    if (sunucular == null) {
+      final t = await HaritaVeri.cevre(e, b);
+      if (t != null) return cozucu(t);
+    }
+    return sor(sorgu, cozucu, sunucular: sunucular);
   }
 
   /// Sorguyu sunuculara sırayla sorar, ilk çözülebilen cevabı döndürür; hiçbiri olmazsa null.

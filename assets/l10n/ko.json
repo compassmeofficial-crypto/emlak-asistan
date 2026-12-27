@@ -982,7 +982,7 @@
  "cevre.analiz_et": "분석",
  "cevre.yenile": "새로고침",
  "cevre.konum_yok": "주변을 분석하려면 매물에 지도 위치를 추가하세요.",
- "cevre.hata": "주변 데이터를 가져오지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+ "cevre.hata": "지금은 주변 정보를 가져올 수 없습니다. 잠시 후 다시 시도하세요.",
  "cevre.aciklama": "반경 1km 내 학교, 의료, 약국, 마트, 대중교통을 보여줍니다.",
  "cevre.okul": "학교",
  "cevre.saglik": "의료",

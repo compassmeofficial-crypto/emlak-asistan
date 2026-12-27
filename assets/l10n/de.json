@@ -982,7 +982,7 @@
  "cevre.analiz_et": "Analysieren",
  "cevre.yenile": "Aktualisieren",
  "cevre.konum_yok": "Fügen Sie dem Objekt einen Kartenstandort hinzu, um die Umgebung zu analysieren.",
- "cevre.hata": "Umgebungsdaten konnten nicht geladen werden. Verbindung prüfen und erneut versuchen.",
+ "cevre.hata": "Umgebungsdaten sind gerade nicht verfügbar. Bitte gleich erneut versuchen.",
  "cevre.aciklama": "Zeigt Schulen, Gesundheit, Apotheken, Märkte und ÖPNV im Umkreis von 1 km.",
  "cevre.okul": "Schulen",
  "cevre.saglik": "Gesundheit",
