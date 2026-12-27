@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "Scegli lingua e valuta della presentazione nella scheda cliente; il prezzo compare anche in quella valuta e le vendite oltre 400.000 $ ricevono il badge «Raggiunge la soglia di prezzo per la cittadinanza».",
  "doviz.anlik_kaynak": "Cambio in tempo reale · {saat} · approssimativo",
  "doviz.yukleniyor": "Caricamento dei cambi",
+ "doviz.internet_yok": "Il telefono è senza internet",
+ "doviz.internet_gelince": "I cambi appariranno da soli quando torna internet.",
  "doviz.panel_notu": "Fonte: cambi di mercato Truncgil Finans, riserva TCMB · Aggiornato a ogni giro · Valori approssimativi",
  "doviz.gram_altin": "Grammo d'oro",
  "doviz.ceyrek_altin": "Quarto d'oro",

@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "Müşteri kartında sunum dili ve dövizi seç; fiyat o dövizle de yazılır, 400.000 $ üstü satılıklarda \"Vatandaşlık fiyat eşiğini karşılıyor\" rozeti çıkar.",
  "doviz.anlik_kaynak": "Anlık kur · {saat} · yaklaşık",
  "doviz.yukleniyor": "Kurlar yükleniyor",
+ "doviz.internet_yok": "Telefonda internet yok",
+ "doviz.internet_gelince": "Kurlar, internet gelince kendiliğinden görünür.",
  "doviz.panel_notu": "Kaynak: Truncgil Finans serbest piyasa kurları, yedek TCMB · Her turda güncellenir · Değerler yaklaşıktır",
  "doviz.gram_altin": "Gram altın",
  "doviz.ceyrek_altin": "Çeyrek altın",

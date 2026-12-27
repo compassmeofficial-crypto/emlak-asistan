@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "在客户卡片中选择资料语言和货币；价格也会以该货币显示，售价超过 40 万美元的房源会显示“达到入籍价格门槛”标识。",
  "doviz.anlik_kaynak": "实时汇率 · {saat} · 约值",
  "doviz.yukleniyor": "正在加载汇率",
+ "doviz.internet_yok": "手机没有网络",
+ "doviz.internet_gelince": "恢复网络后，汇率会自动显示。",
  "doviz.panel_notu": "来源：Truncgil Finans 市场汇率，备用 TCMB · 每轮更新 · 数值为估算",
  "doviz.gram_altin": "克金",
  "doviz.ceyrek_altin": "四分之一金币",

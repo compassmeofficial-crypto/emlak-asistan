@@ -76,7 +76,12 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _baslik(L.t('piyasa.canli')),
             if (liste.isEmpty)
-              Padding(padding: const EdgeInsets.all(8), child: Text(L.t('doviz.yukleniyor')))
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(Doviz.internetYok
+                    ? '${L.t('doviz.internet_yok')}\n${L.t('doviz.internet_gelince')}'
+                    : L.t('doviz.yukleniyor')),
+              )
             else
               GridView.count(
                 crossAxisCount: 2,

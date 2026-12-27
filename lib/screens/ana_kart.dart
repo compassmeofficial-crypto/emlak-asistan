@@ -367,7 +367,10 @@ class _KurPaneliState extends State<KurPaneli> with SingleTickerProviderStateMix
                       child: birimler.isEmpty
                           ? Align(
                               alignment: Alignment.centerLeft,
-                              child: Text(L.t('doviz.yukleniyor'), style: kalin))
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(L.t(Doviz.internetYok ? 'doviz.internet_yok' : 'doviz.yukleniyor'), style: kalin),
+                              ))
                           // Haplar art arda sonsuz akar; her tur başında kurlar yenilenir.
                           : ListView.builder(
                               controller: _kaydirma,

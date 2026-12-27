@@ -59,6 +59,11 @@ class Doviz {
   static final yonler = <String, int>{};
   static String kurTarihi = '';
 
+  /// Telefonda internet yok: bütün kaynaklar denendi ve hiçbir sunucuya ulaşılamadı. Bir kaynağın
+  /// cevap vermemesi ya da hata döndürmesi internetsizlik sayılmaz.
+  static bool internetYok = false;
+  static bool _ulasildi = false, _baskaHata = false;
+
   /// Kurların en son alındığı kaynağın sitesi (paneline dokununca açılır).
   static String kaynakSitesi = 'https://finans.truncgil.com/';
   static String secili = 'TRY';
@@ -116,10 +121,13 @@ class Doviz {
       final istek = await istemci.getUrl(Uri.parse(adres));
       istek.headers.set(HttpHeaders.userAgentHeader, 'Mozilla/5.0 (Linux; Android) CompassPro');
       final yanit = await istek.close().timeout(const Duration(seconds: 8));
+      _ulasildi = true;
+      internetYok = false;
       Gunluk.ag('GET', adres, sw, durum: yanit.statusCode);
       if (yanit.statusCode != 200) return null;
       return await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 8));
     } catch (e) {
+      if (e is! SocketException) _baskaHata = true;
       Gunluk.ag('GET', adres, sw, hata: e);
       return null;
     } finally {
@@ -135,6 +143,7 @@ class Doviz {
     final durum = WidgetsBinding.instance.lifecycleState;
     if (durum != null && durum != AppLifecycleState.resumed) return;
     _cekiliyor = true;
+    _ulasildi = _baskaHata = false;
     try {
       var m = <String, double>{};
       for (final adres in anlikAdresleri) {
@@ -162,6 +171,7 @@ class Doviz {
       } else if (gunlukGerek(DateTime.now(),
           kurVar: kurlar['USD'] != null, sonAnlik: anlikZaman, sonDeneme: _sonGunlukDeneme)) {
         await _indir();
+        internetYok = !_ulasildi && !_baskaHata;
       }
     } finally {
       _cekiliyor = false;

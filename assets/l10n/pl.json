@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "Na karcie klienta wybierz język i walutę prezentacji; cena pojawi się też w tej walucie, a oferty sprzedaży powyżej 400 000 $ dostaną odznakę „Osiąga próg cenowy dla obywatelstwa”.",
  "doviz.anlik_kaynak": "Kurs na żywo · {saat} · przybliżony",
  "doviz.yukleniyor": "Wczytywanie kursów",
+ "doviz.internet_yok": "Telefon nie ma internetu",
+ "doviz.internet_gelince": "Kursy pojawią się same, gdy wróci internet.",
  "doviz.panel_notu": "Źródło: kursy rynkowe Truncgil Finans, zapas TCMB · Aktualizacja w każdym cyklu · Wartości przybliżone",
  "doviz.gram_altin": "Gram złota",
  "doviz.ceyrek_altin": "Ćwierć złota",

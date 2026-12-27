@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "Pilih bahasa dan mata uang presentasi di kartu klien; harga juga ditampilkan dalam mata uang itu, dan penjualan di atas 400.000 $ mendapat lencana \"Mencapai ambang harga kewarganegaraan\".",
  "doviz.anlik_kaynak": "Kurs langsung · {saat} · perkiraan",
  "doviz.yukleniyor": "Memuat kurs",
+ "doviz.internet_yok": "Ponsel tidak ada internet",
+ "doviz.internet_gelince": "Kurs akan muncul otomatis saat internet kembali.",
  "doviz.panel_notu": "Sumber: kurs pasar Truncgil Finans, cadangan TCMB · Diperbarui setiap putaran · Nilai perkiraan",
  "doviz.gram_altin": "Gram emas",
  "doviz.ceyrek_altin": "Seperempat emas",

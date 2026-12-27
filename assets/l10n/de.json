@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "Wählen Sie auf der Kundenkarte Präsentationssprache und Währung; der Preis erscheint auch in dieser Währung, Kaufobjekte über 400.000 $ erhalten das Abzeichen „Preisschwelle für die Staatsbürgerschaft erreicht“.",
  "doviz.anlik_kaynak": "Live-Kurs · {saat} · ungefähr",
  "doviz.yukleniyor": "Kurse werden geladen",
+ "doviz.internet_yok": "Ihr Telefon ist offline",
+ "doviz.internet_gelince": "Die Kurse erscheinen automatisch, sobald wieder Internet da ist.",
  "doviz.panel_notu": "Quelle: Truncgil Finans Marktkurse, Ersatz TCMB · Bei jedem Durchlauf aktualisiert · Ungefähre Werte",
  "doviz.gram_altin": "Gramm Gold",
  "doviz.ceyrek_altin": "Viertel Gold",

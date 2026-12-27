@@ -3,12 +3,15 @@ import 'dart:io';
 
 import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
+import 'package:emlak_asistan/doviz.dart';
 import 'package:emlak_asistan/filigran.dart';
 import 'package:emlak_asistan/kira.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/models.dart';
 import 'package:emlak_asistan/screens/customers_screen.dart';
+import 'package:emlak_asistan/screens/ana_kart.dart';
 import 'package:emlak_asistan/screens/kira_screen.dart';
+import 'package:emlak_asistan/screens/piyasa_screen.dart';
 import 'package:emlak_asistan/screens/portfolio_screen.dart';
 import 'package:emlak_asistan/screens/toplu_mesaj_screen.dart';
 import 'package:emlak_asistan/tel/tel_istemci.dart';
@@ -138,4 +141,32 @@ void main() {
       }
     });
   }
+
+  testWidgets('kurlar: yalnızca telefonda internet yokken internetsiz yazar', (w) async {
+    Doviz.kurlar = {};
+    addTearDown(() => Doviz.internetYok = false);
+    Doviz.internetYok = false;
+    await ac(w, const Scaffold(body: PiyasaSekmesi()));
+    expect(find.text(L.t('doviz.yukleniyor')), findsWidgets);
+    expect(find.textContaining(L.t('doviz.internet_yok')), findsNothing);
+
+    Doviz.internetYok = true;
+    Doviz.surum.value++;
+    await w.pump();
+    expect(find.text('${L.t('doviz.internet_yok')}\n${L.t('doviz.internet_gelince')}'), findsOneWidget);
+    await w.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('ana kart: internetsiz yazısı 20 dilde taşmaz', (w) async {
+    Doviz.kurlar = {};
+    Doviz.internetYok = true;
+    addTearDown(() => Doviz.internetYok = false);
+    for (final d in kDiller) {
+      await w.runAsync(() => L.sec(d.kod));
+      await ac(w, const Scaffold(body: KurPaneli()));
+      expect(find.text(L.t('doviz.internet_yok')), findsOneWidget, reason: d.kod);
+      expect(w.takeException(), isNull, reason: d.kod);
+    }
+    await w.pumpWidget(const SizedBox());
+  });
 }

@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "Choisissez la langue et la devise de présentation sur la fiche client ; le prix apparaît aussi dans cette devise, et les ventes au-delà de 400 000 $ reçoivent le badge « Seuil de prix pour la citoyenneté atteint ».",
  "doviz.anlik_kaynak": "Taux en direct · {saat} · approximatif",
  "doviz.yukleniyor": "Chargement des taux",
+ "doviz.internet_yok": "Votre téléphone est hors ligne",
+ "doviz.internet_gelince": "Les taux s'afficheront automatiquement au retour d'Internet.",
  "doviz.panel_notu": "Source : taux du marché Truncgil Finans, secours TCMB · Mis à jour à chaque passage · Valeurs approximatives",
  "doviz.gram_altin": "Gramme d'or",
  "doviz.ceyrek_altin": "Quart d'or",

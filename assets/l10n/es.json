@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "Elige el idioma y la divisa de presentación en la ficha del cliente; el precio aparece también en esa divisa y las ventas de más de 400.000 $ llevan la insignia «Alcanza el umbral de precio para la ciudadanía».",
  "doviz.anlik_kaynak": "Cambio en directo · {saat} · aproximado",
  "doviz.yukleniyor": "Cargando tipos de cambio",
+ "doviz.internet_yok": "Tu teléfono no tiene internet",
+ "doviz.internet_gelince": "Los tipos de cambio aparecerán solos cuando vuelva internet.",
  "doviz.panel_notu": "Fuente: tipos de mercado de Truncgil Finans, respaldo TCMB · Se actualiza en cada vuelta · Valores aproximados",
  "doviz.gram_altin": "Gramo de oro",
  "doviz.ceyrek_altin": "Cuarto de oro",

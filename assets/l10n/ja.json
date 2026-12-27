@@ -897,6 +897,8 @@
  "tur10.yabanci_metin": "顧客カードで資料の言語と通貨を選ぶと、価格がその通貨でも表示され、40万ドル以上の売り物件には「国籍取得の価格基準を満たす」バッジが付きます。",
  "doviz.anlik_kaynak": "リアルタイムレート · {saat} · 概算",
  "doviz.yukleniyor": "レートを読み込み中",
+ "doviz.internet_yok": "スマホがオフラインです",
+ "doviz.internet_gelince": "インターネットに接続すると、レートが自動で表示されます。",
  "doviz.panel_notu": "出典：Truncgil Finansの市場レート、予備はTCMB · 1周ごとに更新 · 概算値です",
  "doviz.gram_altin": "金（1g）",
  "doviz.ceyrek_altin": "クォーター金貨",
