@@ -1,8 +1,10 @@
 # 3D haritanın çizgileri, sokakları, binaları ve yer adları (OpenStreetMap, ODbL 1.0; Geofabrik GeoPackage'ından).
-#   python3 tool/katman.py arazi/tr turkey.gpkg      (numpy, shapely)
+#   python3 tool/katman.py arazi/tr turkey.gpkg [adımlar] [bina.py çıktısı]      (numpy, shapely)
 # Çıktı (arazi/tr/p altında):
 #   c/<kademe 0-6>/<satır>/<sütun>.gz  yollar, demiryolları, akarsular; tool/arazi_kademe.py kareleriyle aynı (2^k x 0,2 derece)
-#   s/<satır>/<sütun>.gz               0,05 derecelik karede sokaklar ve binalar
+#   t/<satır>/<sütun>.gz               0,05 derecelik karede sokaklar (1.0.13'ten sonra)
+#   b/<satır>/<sütun>.gz               aynı karede binalar ve yükseklikleri (biçimi: tool/bina.py)
+#   s/<satır>/<sütun>.gz               1.0.12 için: sokaklar ve OpenStreetMap binaları bir arada
 #     int16 (küçük uçlu) dizi: tür, nokta sayısı, ilk noktanın x ve y'si, sonra farklar. Karenin kenarı 16384.
 #     Tür 90 bina: sayı bina adedidir, her bina 6 değer (köşe x, y ve iki kenar vektörü).
 #   n/<satır>/<sütun>.json.gz          0,05 derecelik karede mekânlar: [ad, enlem, boylam, grup]
@@ -21,7 +23,7 @@ SOKAK = {"residential": 20, "living_street": 20, "service": 21, "pedestrian": 22
          "track": 24, "track_grade1": 24, "track_grade2": 24, "track_grade3": 24, "track_grade4": 24, "track_grade5": 24, "busway": 20}
 RAY = {"rail": 30, "subway": 31, "tram": 31, "light_rail": 31, "narrow_gauge": 30, "funicular": 31}
 SU = {"river": 40, "canal": 41, "stream": 42, "drain": 43}
-YASAK = re.compile(r"asker|kışla|jandarma|komutanlı|military|garnizon|cezaevi|nato\b|mühimmat|radar", re.I)
+YASAK = re.compile(r"asker|kışla|jandarma|komutanlı|military|garnizon|cezaevi|nato\b|mühimmat|radar|orduevi|harp ok|savunma üni|süvari|subay|astsubay|piyade|topçu|tugay|alay komut|poligon", re.I)
 
 
 def geo(b):
@@ -93,11 +95,15 @@ def jyaz(yol, v):
     open(yol, "wb").write(gzip.compress(json.dumps(v, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
 
 
-def main(kok, gpkg, adim="cns"):  # c: çizgiler, n: adlar, s: sokak ve binalar
+def main(kok, gpkg, adim="cns", bina=None):  # c: çizgiler, n: adlar, s: sokaklar (s ve t), b: binalar
     kok += "/p"
-    for d in adim + ("y" if "n" in adim else ""):
+    for d in adim + ("y" if "n" in adim else "") + ("t" if "s" in adim else ""):
         shutil.rmtree(f"{kok}/{'yer' if d == 'y' else d}", ignore_errors=True)
     c = sqlite3.connect(f"file:{gpkg}?mode=ro", uri=True)
+    if "b" in adim:
+        binalar(kok, c, bina)
+        if adim == "b":
+            return
     v = lambda d: "fclass IN (" + ",".join(f"'{k}'" for k in d) + ")"
 
     W, A = oku(c, "gis_osm_waterways_free", "fclass, name", v(SU))
@@ -149,11 +155,41 @@ def cizgiler(kok, c, v, W, su, toplam):
         print("çizgi", k, int(m.sum()), "MB", round(t / 1e6, 1), flush=True)
 
 
+def yasak_alan(c):
+    """Askeri alanlar: içlerindeki sokak ve bina çizilmez."""
+    G, _ = oku(c, "gis_osm_landuse_a_free", "fclass", "fclass='military'")
+    return shapely.STRtree(shapely.make_valid(G))
+
+
+def binalar(kok, c, bina):
+    agac = yasak_alan(c)
+    n = at = boy = 0
+    for y in sorted(os.listdir(bina + "/b"), key=int):
+        for f in sorted(os.listdir(f"{bina}/b/{y}")):
+            x = int(f[:-3])
+            b = np.frombuffer(gzip.decompress(open(f"{bina}/b/{y}/{f}", "rb").read()), "<i2").reshape(-1, 7)
+            o = (b[:, :2] + (b[:, 2:4] + b[:, 4:6]) / 2) / Q
+            k = np.zeros(len(b), bool)
+            if len(agac.query(shapely.box(x * .05, int(y) * .05, (x + 1) * .05, (int(y) + 1) * .05))):
+                k[agac.query(shapely.points((x + o[:, 0]) * .05, (int(y) + o[:, 1]) * .05), predicate="intersects")[0]] = True
+            n, at = n + len(b), at + int(k.sum())
+            os.makedirs(f"{kok}/b/{y}", exist_ok=True)
+            m = gzip.compress(b[~k].tobytes(), 9, mtime=0)
+            open(f"{kok}/b/{y}/{f}", "wb").write(m)
+            boy += len(m)
+    print("bina", n, "askeri alanda, alınmadı", at, "MB", round(boy / 1e6, 1), flush=True)
+
+
 def sokaklar(kok, c, v):
+    agac = yasak_alan(c)
     kare = 0.05
     G, A = oku(c, "gis_osm_roads_free", "fclass", v(SOKAK))
     S = np.array([SOKAK[a[0]] for a in A])
     del A
+    m = np.ones(len(G), bool)
+    m[agac.query(shapely.point_on_surface(G), predicate="intersects")[0]] = False
+    print("askeri alanda sokak", int((~m).sum()), flush=True)
+    G, S = G[m], S[m]
     L = parcala(shapely.simplify(G, 0.00002, preserve_topology=False), S, kare)
     del G
     print("sokak", len(S), "kare", len(L), flush=True)
@@ -162,6 +198,9 @@ def sokaklar(kok, c, v):
     im = c.execute("SELECT geom FROM gis_osm_buildings_a_free")
     while r := im.fetchmany(300000):
         g = shapely.from_wkb([geo(x[0]) for x in r])
+        k = np.ones(len(g), bool)
+        k[agac.query(shapely.centroid(g), predicate="intersects")[0]] = False
+        g = g[k]
         m = shapely.centroid(g)
         cx, cy = shapely.get_x(m), shapely.get_y(m)
         # Enlem ve boylam farkı köşeleri bozmasın diye yerel ölçekte dikdörtgene oturtulur.
@@ -190,6 +229,7 @@ def sokaklar(kok, c, v):
     t = 0
     for y, x in set(L) | set(B):
         o = cizgi(L.get((y, x), []), y, x, kare)
+        yaz(f"{kok}/t/{y}/{x}.gz", o)
         if (y, x) in B:
             b = np.concatenate(B[y, x])
             b = b[np.lexsort((b[:, 0], b[:, 1] // 256))]
@@ -219,10 +259,12 @@ GRUP = {
 def adlar(kok, c, W, akarsu):
     kare, yer = collections.defaultdict(list), []
     n = collections.Counter()
+    agac = yasak_alan(c)
+    yasak = lambda la, lo: len(agac.query(shapely.Point(lo, la), predicate="intersects")) > 0
 
     def ekle(ad, la, lo, tur, esik):
         ad = (ad or "").strip()
-        if not ad or YASAK.search(ad) or len(ad) > 60:
+        if not ad or YASAK.search(ad) or len(ad) > 60 or (tur not in ("dag", "nehir", "gol", "ada", "havaalani") and yasak(la, lo)):
             return
         x = [ad, round(la, 4), round(lo, 4), tur, esik]
         n[tur] += 1
@@ -323,7 +365,7 @@ def adlar(kok, c, W, akarsu):
         for p, (ad, f) in zip(shapely.point_on_surface(G), A):
             ad = ad.strip()
             k = (ad, round(p.y, 3), round(p.x, 3))
-            if k in gor or YASAK.search(ad) or len(ad) > 60:
+            if k in gor or YASAK.search(ad) or len(ad) > 60 or yasak(p.y, p.x):
                 continue
             gor.add(k)
             n[d[f]] += 1

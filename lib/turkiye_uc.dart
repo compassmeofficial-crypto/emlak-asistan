@@ -312,7 +312,7 @@ class UcBakis {
   static const my = 110574.0;
 
   /// Hücresi 1,8-3,6 piksel olan kademe. Sıfırın altında yükseklik kademe 0'dan büyütülür, çizgiler incelir.
-  int get kademe => (math.log(olcek * 3.6 / 92.1) / math.ln2).floor().clamp(-3, 6);
+  int get kademe => (math.log(olcek * 3.6 / 92.1) / math.ln2).floor().clamp(-4, 6);
 }
 
 /// Kare hücreli arazi parçası; satır 0 güney, sütun 0 batı.
@@ -359,7 +359,7 @@ class UcResim {
   static const _ortuGucu = [0.0, 0.72, 0.55, 0.6, 0.55, 0.5, 0.6, 0.35, 0.4, 0.55, 0.65, 0.6, 0.9, 0.55, 0.9];
 
   /// [p] penceresinin ([bs], [bx]) hücresinden başlayan ve [boy] hücre süren kare bölümünü [son] piksel olarak çizer;
-  /// ilk satır güneydir. [cizgi]: yolların okunacağı kademe; [sokak]: sokaklar ve binalar da çizilir.
+  /// ilk satır güneydir. [cizgi]: yolların okunacağı kademe; [sokak], [bina]: sokaklar ve binaların tabanı da çizilir.
   static Future<ui.Image> ciz(UcVeri v, UcPencere p,
       {required double bs,
       required double bx,
@@ -370,7 +370,8 @@ class UcResim {
       required double abarti,
       required double enlem,
       required int cizgi,
-      required bool sokak}) async {
+      required bool sokak,
+      required bool bina}) async {
     final h = p.hucre;
     final g0 = (p.s0 + bs) * h, b0 = (p.x0 + bx) * h, en = boy * h; // güney, batı, kenar (derece)
     final ex = abarti / (2 * h * 111320 * math.cos(enlem * math.pi / 180)), ey = abarti / (2 * h * UcBakis.my);
@@ -385,13 +386,14 @@ class UcResim {
     }
 
     ekle('c/$cizgi', 0.2 * (1 << cizgi), 0);
-    if (sokak) ekle('s', 0.05, 0);
+    if (sokak) ekle('t', 0.05, 0);
+    if (bina) ekle('b', 0.05, 0);
     final (piksel, cizgiler) = await (
-      _arka(p, bs, bx, boy / g, g, ex, ey, manzara, solma, sokak),
+      _arka(p, bs, bx, boy / g, g, ex, ey, manzara, solma, bina),
       Future.wait([for (final y in yollar) v.ham(y.$1)]).then((ham) {
-        final dolu = <(Uint8List, double, double, double)>[
+        final dolu = <(Uint8List, double, double, double, bool)>[
           for (var i = 0; i < ham.length; i++)
-            if (ham[i] case final b?) (b, yollar[i].$2 / en * son, (yollar[i].$4 * yollar[i].$2 - b0) / en * son, (yollar[i].$3 * yollar[i].$2 - g0) / en * son),
+            if (ham[i] case final b?) (b, yollar[i].$2 / en * son, (yollar[i].$4 * yollar[i].$2 - b0) / en * son, (yollar[i].$3 * yollar[i].$2 - g0) / en * son, yollar[i].$1.startsWith('b/')),
         ];
         return _coz(dolu, son.toDouble());
       }).catchError((Object e) {
@@ -490,33 +492,34 @@ class UcResim {
   }
 
   /// Çizgi karelerini (tool/katman.py) resmin piksellerine çevirir: tür -> doğru parçaları; 90 -> bina üçgenleri.
-  /// Her kare: (dosya, karenin kenarı, sol, alt) piksel.
-  static Future<Map<int, Float32List>> _coz(List<(Uint8List, double, double, double)> kareler, double son) =>
+  /// Her kare: (dosya, karenin kenarı, sol, alt) piksel ve bina dosyası mı (tool/bina.py).
+  static Future<Map<int, Float32List>> _coz(List<(Uint8List, double, double, double, bool)> kareler, double son) =>
       Isolate.run(() => coz(kareler, son));
 
-  static Map<int, Float32List> coz(List<(Uint8List, double, double, double)> kareler, double son) {
+  static Map<int, Float32List> coz(List<(Uint8List, double, double, double, bool)> kareler, double son) {
     final out = <int, List<double>>{};
-    for (final (ham, kenar, sol, alt) in kareler) {
+    for (final (ham, kenar, sol, alt, bina) in kareler) {
       final b = gzip.decode(ham);
       final d = ByteData.sublistView(b is Uint8List ? b : Uint8List.fromList(b));
       final n = d.lengthInBytes ~/ 2, k = kenar / 16384;
       int v(int i) => d.getInt16(2 * i, Endian.little);
       var i = 0;
+      if (bina) {
+        final o = out[90] ??= [];
+        for (; i + 6 < n; i += 7) {
+          final x = sol + v(i) * k, y = alt + v(i + 1) * k;
+          if (x < -20 || y < -20 || x > son + 20 || y > son + 20) continue;
+          final ux = v(i + 2) * k, uy = v(i + 3) * k, wx = v(i + 4) * k, wy = v(i + 5) * k;
+          o
+            ..add(x)..add(y)..add(x + ux)..add(y + uy)..add(x + ux + wx)..add(y + uy + wy)
+            ..add(x)..add(y)..add(x + ux + wx)..add(y + uy + wy)..add(x + wx)..add(y + wy);
+        }
+        continue;
+      }
       while (i + 1 < n) {
         final t = v(i), adet = v(i + 1);
         i += 2;
         final o = out[t] ??= [];
-        if (t == 90) {
-          for (var q = 0; q < adet; q++, i += 6) {
-            final x = sol + v(i) * k, y = alt + v(i + 1) * k;
-            if (x < -20 || y < -20 || x > son + 20 || y > son + 20) continue;
-            final ux = v(i + 2) * k, uy = v(i + 3) * k, wx = v(i + 4) * k, wy = v(i + 5) * k;
-            o
-              ..add(x)..add(y)..add(x + ux)..add(y + uy)..add(x + ux + wx)..add(y + uy + wy)
-              ..add(x)..add(y)..add(x + ux + wx)..add(y + uy + wy)..add(x + wx)..add(y + wy);
-          }
-          continue;
-        }
         var x = sol + v(i) * k, y = alt + v(i + 1) * k;
         i += 2;
         for (var q = 1; q < adet; q++, i += 2) {
@@ -663,9 +666,89 @@ class UcResim {
   }
 }
 
+/// Penceredeki binalar (tool/bina.py). Boyu yazmayan binanınki tahmindir.
+class UcYapilar {
+  UcYapilar._(this.guney, this.bati, this.veri);
+
+  /// Pencerenin güneybatı köşesi (derece).
+  final double guney, bati;
+
+  /// Bina başına [boy] değer: orta x, y; yarım kenar vektörleri ux, uy, wx, wy (m, güneybatı köşeye göre);
+  /// tabanın rakımı; yükseklik (m); çatı türü ve tonu.
+  final Float32List veri;
+  static const boy = 9;
+  int get adet => veri.length ~/ boy;
+
+  static Future<UcYapilar?> getir(UcVeri v, UcPencere p, double guney, double bati, double en) async {
+    try {
+      final yer = <(int, int)>[
+        for (var y = (guney * 20).floor(); y <= ((guney + en) * 20).floor(); y++)
+          for (var x = (bati * 20).floor(); x <= ((bati + en) * 20).floor(); x++) (y, x),
+      ];
+      final ham = await Future.wait([for (final (y, x) in yer) v.ham('b/$y/$x.gz')]);
+      final dolu = [
+        for (var i = 0; i < ham.length; i++)
+          if (ham[i] case final b?) (b, yer[i].$1, yer[i].$2),
+      ];
+      return UcYapilar._(guney, bati, await _arkada(dolu, p, guney, bati, en));
+    } catch (e) {
+      Gunluk.yaz('3D BİNA okunamadı: $e');
+      return null;
+    }
+  }
+
+  static Future<Float32List> _arkada(List<(Uint8List, int, int)> k, UcPencere p, double g, double b, double en) =>
+      Isolate.run(() => coz(k, p, g, b, en));
+
+  static Float32List coz(List<(Uint8List, int, int)> kareler, UcPencere p, double guney, double bati, double en) {
+    final mx = 111320 * math.cos((guney + en / 2) * math.pi / 180);
+    const my = UcBakis.my, k = 0.05 / 16384;
+    final out = <double>[];
+    for (final (ham, ky, kx) in kareler) {
+      final h = gzip.decode(ham);
+      final d = ByteData.sublistView(h is Uint8List ? h : Uint8List.fromList(h));
+      final n = d.lengthInBytes ~/ 14;
+      int v(int i) => d.getInt16(2 * i, Endian.little);
+      for (var i = 0; i < n; i++) {
+        final o = i * 7;
+        final ux = v(o + 2) * k / 2, uy = v(o + 3) * k / 2, wx = v(o + 4) * k / 2, wy = v(o + 5) * k / 2;
+        final bo = kx * 0.05 + v(o) * k + ux + wx, e = ky * 0.05 + v(o + 1) * k + uy + wy;
+        if (e < guney || bo < bati || e > guney + en || bo > bati + en) continue;
+        final alan = 4 * (ux * wy - uy * wx).abs() * mx * my;
+        final s = (e / p.hucre).floor() - p.s0, x = (bo / p.hucre).floor() - p.x0;
+        final ic = s >= 0 && x >= 0 && s < p.w && x < p.w;
+        final yogun = ic ? p.yapi[s * p.w + x] : 0, ortu = ic ? p.ortu[s * p.w + x] : 0;
+        final yh = v(o + 6);
+        var boyu = yh > 0 ? yh / 10 : yh < 0 ? -yh * 3.0 + 0.6 : tahmin(alan, yogun, ortu, v(o) + v(o + 1));
+        // Geniş yapıda yazan boy içindeki kulenindir; bütün alan o kadar yükselmez.
+        if (alan > 4000 && boyu > 40) boyu = 14;
+        // Çatı: 0 kiremit (küçük ev), 1 açık (apartman), 2 gri (sanayi, büyük yapı)
+        final cati = ortu == 9 || alan > 2500 ? 2.0 : boyu > 9.5 ? 1.0 : 0.0;
+        // Yön vektörleri saat yönünün tersine dizilir ki duvarların dışı bilinsin.
+        final ters = ux * wy - uy * wx < 0;
+        out
+          ..add((bo - bati) * mx)..add((e - guney) * my)
+          ..add((ters ? wx : ux) * mx)..add((ters ? wy : uy) * my)..add((ters ? ux : wx) * mx)..add((ters ? uy : wy) * my)
+          ..add(p.yukseklik(e, bo))..add(boyu)..add(cati + ((v(o) ^ v(o + 1)) & 7) / 16);
+      }
+    }
+    return Float32List.fromList(out);
+  }
+
+  /// Boyu bilinmeyen bina: taban alanı (m2) ve çevrenin sıklığından (%).
+  static double tahmin(double alan, int yogun, int ortu, int tohum) {
+    final oynama = ((tohum * 7919) & 3) * 0.75; // hepsi aynı boyda durmasın
+    if (ortu == 9) return 7.5 + oynama;
+    if (alan < 45) return 3.0;
+    if (alan > 1500) return 9 + oynama;
+    if (alan < 130) return (yogun > 28 ? 9.0 : 5.0) + oynama;
+    return (yogun > 28 ? 14.5 : yogun > 14 ? 10.5 : 7.0) + oynama;
+  }
+}
+
 /// Bakılan yerin çevresindeki arazi: seyrek bir yükseklik ağı ve üstüne serilen ince resim.
 class UcAlan {
-  UcAlan._(this.kademe, this.s0, this.x0, this.rakim, this.resim, this.manzara, this.denizGorur);
+  UcAlan._(this.kademe, this.s0, this.x0, this.rakim, this.resim, this.manzara, this.denizGorur, this.yapilar);
 
   /// Pencerenin hücre sayısı; ağın bir gözü iki hücredir ([n] köşe), resim hücre başına dört pikseldir.
   static const m = 481, n = 241;
@@ -678,6 +761,9 @@ class UcAlan {
 
   /// Pencerede denizi gören yer var mı; yoksa manzara düğmesi çıkmaz.
   final bool denizGorur;
+
+  /// Yakında ayağa kalkan binalar.
+  final UcYapilar? yapilar;
 
   static double hucreBoyu(int k) => math.pow(2, k) / 1200;
   double get hucre => hucreBoyu(kademe);
@@ -701,6 +787,9 @@ class UcAlan {
     final ps = (s0 * f).floor() - 2, px = (x0 * f).floor() - 2;
     final p = await v.pencere(kk, k < 0 ? ps : s0, k < 0 ? px : x0, k < 0 ? (m * f).ceil() + 5 : m);
     if (p == null) return null;
+    final hb = hucreBoyu(k);
+    final yapilar =
+        k > -3 || manzara ? Future<UcYapilar?>.value() : UcYapilar.getir(v, p, s0 * hb, x0 * hb, m * hb);
     final resim = await UcResim.ciz(v, p,
         bs: k < 0 ? s0 * f - ps : 0,
         bx: k < 0 ? x0 * f - px : 0,
@@ -711,7 +800,8 @@ class UcAlan {
         abarti: b.abarti,
         enlem: b.enlem,
         cizgi: kk,
-        sokak: k <= -2);
+        sokak: k <= -2,
+        bina: k <= -3);
     final ag = Float32List(n * n), r = p.rakim;
     final h = hucreBoyu(k);
     for (var y = 0; y < n; y++) {
@@ -726,7 +816,7 @@ class UcAlan {
         ag[y * n + x] = u ? 0.5 * r[i] + 0.125 * (r[i - 1] + r[i + 1] + r[i - m] + r[i + m]) : r[i].toDouble();
       }
     }
-    return UcAlan._(k, s0, x0, ag, resim, manzara, p.sinif.any((c) => c > 0 && c <= 72));
+    return UcAlan._(k, s0, x0, ag, resim, manzara, p.sinif.any((c) => c > 0 && c <= 72), await yapilar);
   }
 
   /// Noktanın yüksekliği; pencere dışındaysa 0.
@@ -871,6 +961,7 @@ class UcCizer extends CustomPainter {
 
     if (alt case final x?) _ag(canvas, iz, x);
     _ag(canvas, iz, a);
+    if (a.yapilar case final y? when b.olcek < 5.5) _yapilar(canvas, size, iz, y);
     final h = a.hucre;
 
     if (isaret case (final e, final bo)) {
@@ -982,8 +1073,12 @@ class UcCizer extends CustomPainter {
         });
     final aday = <(double, Offset, UcAd)>[];
     final orta = Offset(size.width / 2, size.height * 0.56);
+    final h = a.hucre, cap = UcAlan.m / 2 * h * 0.82;
+    final ortaE = (a.s0 + UcAlan.m / 2) * h, ortaB = (a.x0 + UcAlan.m / 2) * h;
     for (final y in adlar) {
       if (y.tur == null || b.olcek > y.esik) continue;
+      // Arazisi çizilmeyen uzaktaki ad gökte asılı kalmasın.
+      if ((y.enlem - ortaE).abs() > cap || (y.boylam - ortaB).abs() > cap) continue;
       final p = nokta(y.enlem, y.boylam);
       if (p.dx < 14 || p.dx > size.width - 14 || p.dy < 14 || p.dy > size.height - 14) continue;
       aday.add((y.basamak * 1e7 - math.min(y.esik, 5000) * 1e3 + (p - orta).distance, p, y));
@@ -1022,6 +1117,103 @@ class UcCizer extends CustomPainter {
       if (simge == null) adet++;
       t.paint(canvas, ust);
     }
+  }
+
+  static const _enCokYapi = 4500;
+  static final _yp = Float32List(_enCokYapi * 36), _yr = Int32List(_enCokYapi * 18);
+  static const _cati = [0xC67F5E, 0xE4D6C3, 0xC4CAD1], _duvar = [0xF3E6D4, 0xEFE4D6, 0xDDE0E3];
+
+  /// Binalar: çatı ve bize bakan duvarlar, uzaktan yakına. Çok sıkışık yerde yakındakiler çizilir.
+  void _yapilar(Canvas canvas, Size size, UcIzdusum iz, UcYapilar y) {
+    final v = y.veri, n = y.adet, ab = b.abarti;
+    final kx = (y.bati - b.boylam) * b.mx, ky = (y.guney - b.enlem) * UcBakis.my;
+    final sy = iz.sy, cy = iz.cy, se = iz.se, ce = iz.ce, uzak = iz.uzak;
+    const odak = UcIzdusum.odak;
+    final secilen = <int>[];
+    final derinlik = Float32List(n), kova = Int32List(256);
+    int uzaklik(double ileri) => ((ileri / uzak + 1) * 64).floor().clamp(0, 255);
+    for (var i = 0; i < n; i++) {
+      final o = i * UcYapilar.boy;
+      final d = kx + v[o], k = ky + v[o + 1];
+      final ileri = d * sy + k * cy, z = (v[o + 6] - taban) * ab;
+      final der = uzak + ileri * ce - z * se;
+      if (der < uzak * 0.2) continue;
+      final px = iz.mx + (d * cy - k * sy) * odak / der, py = iz.my - (z * ce + ileri * se) * odak / der;
+      if (px < -60 || px > size.width + 60 || py < -20 || py > size.height + 120) continue;
+      derinlik[i] = ileri;
+      secilen.add(i);
+      kova[uzaklik(ileri)]++;
+    }
+    var son = 255;
+    for (var i = 0, t = 0; i < 256; i++) {
+      t += kova[i];
+      if (t > _enCokYapi) {
+        son = i - 1;
+        break;
+      }
+    }
+    if (son < 255) secilen.removeWhere((i) => uzaklik(derinlik[i]) > son);
+    secilen.sort((p, q) => derinlik[q].compareTo(derinlik[p]));
+    // Kameranın yerdeki izdüşümü
+    final kd = -uzak * ce * sy, kk = -uzak * ce * cy;
+    final ex = Float64List(8), ey = Float64List(8);
+    var t = 0, r = 0;
+    void ucgen(int p, int q, int w, int c1, int c2, int c3) {
+      _yp[t++] = ex[p];
+      _yp[t++] = ey[p];
+      _yp[t++] = ex[q];
+      _yp[t++] = ey[q];
+      _yp[t++] = ex[w];
+      _yp[t++] = ey[w];
+      _yr[r++] = c1;
+      _yr[r++] = c2;
+      _yr[r++] = c3;
+    }
+
+    int isikli(int renk, double k) {
+      int c(int kay) => (((renk >> kay) & 255) * k).round().clamp(0, 255) << kay;
+      return 0xFF000000 | c(16) | c(8) | c(0);
+    }
+
+    for (final i in secilen) {
+      if (r + 18 > _yr.length) break;
+      final o = i * UcYapilar.boy;
+      final d = kx + v[o], k = ky + v[o + 1];
+      final ux = v[o + 2], uy = v[o + 3], wx = v[o + 4], wy = v[o + 5];
+      final z0 = (v[o + 6] - taban) * ab - 2, z1 = z0 + 2 + v[o + 7];
+      final tur = v[o + 8].floor(), ton = 0.93 + (v[o + 8] - tur) * 0.3;
+      // Köşeler: 0 (-u,-w), 1 (+u,-w), 2 (+u,+w), 3 (-u,+w); 4-7 çatı
+      for (var c = 0; c < 4; c++) {
+        final a = c == 0 || c == 3 ? -1.0 : 1.0, e = c < 2 ? -1.0 : 1.0;
+        final dd = d + a * ux + e * wx, k2 = k + a * uy + e * wy;
+        final sag = dd * cy - k2 * sy, ileri = dd * sy + k2 * cy;
+        for (var u = 0; u < 2; u++) {
+          final z = u == 0 ? z0 : z1;
+          final or = odak / math.max(uzak + ileri * ce - z * se, uzak * 0.14);
+          ex[c + 4 * u] = iz.mx + sag * or;
+          ey[c + 4 * u] = iz.my - (z * ce + ileri * se) * or;
+        }
+      }
+      for (var c = 0; c < 4; c++) {
+        // Duvarın dışa bakan yönü: 0-1 arası -w, 1-2 arası +u, 2-3 arası +w, 3-0 arası -u
+        final nx = c == 0 ? -wx : c == 1 ? ux : c == 2 ? wx : -ux, ny = c == 0 ? -wy : c == 1 ? uy : c == 2 ? wy : -uy;
+        if (nx * (kd - d - nx) + ny * (kk - k - ny) <= 0) continue;
+        final boyu = math.sqrt(nx * nx + ny * ny);
+        final isik = 0.80 + (boyu < 0.01 ? 0 : 0.20 * (-0.6 * nx + 0.8 * ny) / boyu);
+        final ust = isikli(_duvar[tur], isik * ton), alt = isikli(_duvar[tur], isik * ton * 0.74);
+        final q = (c + 1) & 3;
+        ucgen(c, q, q + 4, alt, alt, ust);
+        ucgen(c, q + 4, c + 4, alt, ust, ust);
+      }
+      final cati = isikli(_cati[tur], ton);
+      ucgen(4, 5, 6, cati, cati, cati);
+      ucgen(4, 6, 7, cati, cati, cati);
+    }
+    if (r == 0) return;
+    canvas.drawVertices(
+        ui.Vertices.raw(VertexMode.triangles, Float32List.sublistView(_yp, 0, t), colors: Int32List.sublistView(_yr, 0, r)),
+        BlendMode.dst,
+        Paint());
   }
 
   /// Araziyi uzaktan yakına çizer.
@@ -1138,7 +1330,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
 
   void _git(UcBakis b) {
     setState(() {
-      _b = UcBakis(b.enlem.clamp(35.4, 42.4), b.boylam.clamp(25.4, 45.0), b.olcek.clamp(2.0, _enUzak * 1.3), b.yon,
+      _b = UcBakis(b.enlem.clamp(35.4, 42.4), b.boylam.clamp(25.4, 45.0), b.olcek.clamp(0.7, _enUzak * 1.3), b.yon,
           b.egim.clamp(0.36, 1.5));
       final a = _alan;
       if (a != null) _taban += (a.yukseklik(_b!.enlem, _b!.boylam) - _taban) * 0.18;
@@ -1220,7 +1412,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
       _secili = y;
     });
     final b = _b!;
-    _ucAc(UcBakis(y.enlem, y.boylam, olcek.clamp(2.0, _enUzak), b.yon, 0.72), 2600);
+    _ucAc(UcBakis(y.enlem, y.boylam, olcek.clamp(0.7, _enUzak), b.yon, 0.72), 2600);
   }
 
   Future<void> _ilceyeUc(YerSonuc y) async {
@@ -1244,7 +1436,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
     if (k.mulkler.length > 1 && b.olcek > 3) {
       final e = k.mulkler.map((m) => m.enlem!).reduce((x, y) => x + y) / k.mulkler.length;
       final bo = k.mulkler.map((m) => m.boylam!).reduce((x, y) => x + y) / k.mulkler.length;
-      _ucAc(UcBakis(e, bo, math.max(2, b.olcek / 4), b.yon, b.egim), 1200);
+      _ucAc(UcBakis(e, bo, math.max(0.7, b.olcek / 4), b.yon, b.egim), 1200);
       return;
     }
     showModalBottomSheet<void>(
@@ -1282,7 +1474,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
             leading: const Icon(Icons.my_location_rounded, size: 20),
             title: Text('${konum.lat}, ${konum.lon}'),
             subtitle: Text('${L.t('map.enlem')}, ${L.t('map.boylam')}'),
-            onTap: () => _yereUc(UcAd('${konum.lat}, ${konum.lon}', konum.lat, konum.lon, 4), 5),
+            onTap: () => _yereUc(UcAd('${konum.lat}, ${konum.lon}', konum.lat, konum.lon, 4), 1.8),
           ),
         for (final y in ilce)
           ListTile(
@@ -1398,7 +1590,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
                   onTapUp: (d) => _dokun(d.localPosition, kumeler),
                   onDoubleTapDown: (d) {
                     final h = _yer(d.localPosition, c.biggest);
-                    _ucAc(UcBakis(h.$1, h.$2, math.max(2, b.olcek / 3), b.yon, b.egim), 900);
+                    _ucAc(UcBakis(h.$1, h.$2, math.max(0.7, b.olcek / 3), b.yon, b.egim), 900);
                   },
                   onDoubleTap: () {},
                   onScaleStart: (_) {
@@ -1454,7 +1646,9 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
                   start: 8,
                   bottom: _manzara && yakin ? 48 : 8,
                   child: IgnorePointer(
-                    child: Text('${b.enlem.toStringAsFixed(5)}, ${b.boylam.toStringAsFixed(5)}',
+                    child: Text(
+                        '${b.enlem.toStringAsFixed(5)}, ${b.boylam.toStringAsFixed(5)}'
+                        '${a.yapilar == null || b.olcek >= 5.5 ? '' : '\n${L.t('uc.bina')}'}',
                         textDirection: TextDirection.ltr,
                         style: const TextStyle(
                             color: Colors.white,

@@ -54,7 +54,8 @@ class AraziAlani {
   /// Hücre başına piksel.
   static const ince = 16;
 
-  Future<ui.Image> resim({required bool manzara, UcVeri? veri}) => UcResim.ciz(veri ?? UcVeri.genel, p,
+  /// [ayrinti]: sokaklar ve binalar da çizilir; küçük önizleme internet harcamasın diye onlarsızdır.
+  Future<ui.Image> resim({required bool manzara, bool ayrinti = true, UcVeri? veri}) => UcResim.ciz(veri ?? UcVeri.genel, p,
       bs: 0,
       bx: 0,
       boy: n.toDouble(),
@@ -64,7 +65,8 @@ class AraziAlani {
       abarti: AraziCizer.abarti,
       enlem: enlem,
       cizgi: 0,
-      sokak: true);
+      sokak: ayrinti,
+      bina: ayrinti);
 
   /// Bir hücrenin boyu (m): doğu-batı ve kuzey-güney.
   double get hucreX => 111320 / 1200 * math.cos(enlem * math.pi / 180);
@@ -408,7 +410,7 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
     final e = widget.enlem, b = widget.boylam;
     final a = widget.hazir ?? await AraziAlani.getir(e, b, veri: widget.veri);
     if (!mounted || e != widget.enlem || b != widget.boylam) return;
-    final r = await a?.resim(manzara: false, veri: widget.veri);
+    final r = await a?.resim(manzara: false, ayrinti: false, veri: widget.veri);
     if (!mounted || e != widget.enlem || b != widget.boylam) {
       r?.dispose();
       return;

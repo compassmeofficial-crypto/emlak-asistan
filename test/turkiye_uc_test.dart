@@ -92,9 +92,9 @@ void main() {
     expect(b(9).kademe, -2);
     expect(b(30).kademe, 0);
     expect(b(4300).kademe, 6);
-    expect(b(2).kademe, -3);
-    var once = -3;
-    for (var o = 2.0; o < 5000; o *= 1.1) {
+    expect(b(2).kademe, -4);
+    var once = -4;
+    for (var o = 0.7; o < 5000; o *= 1.1) {
       expect(b(o).kademe, greaterThanOrEqualTo(once));
       once = b(o).kademe;
     }
@@ -122,18 +122,32 @@ void main() {
     }
   });
 
+  Uint8List dosya(List<int> v) => Uint8List.fromList(gzip.encode(Int16List.fromList(v).buffer.asUint8List()));
+
   test('çizgi ve bina karesi çözülür, dışarıda kalan atılır', () {
-    List<int> kare(List<int> v) => gzip.encode(Int16List.fromList(v).buffer.asUint8List());
     final v = UcResim.coz([
-      (
-        Uint8List.fromList(kare([3, 3, 0, 0, 8192, 0, 0, 8192, 90, 2, 1000, 1000, 160, 0, 0, 160, 30000, 100, 5, 0, 0, 5])),
-        100.0,
-        10.0,
-        20.0
-      ),
+      (dosya([3, 3, 0, 0, 8192, 0, 0, 8192]), 100.0, 10.0, 20.0, false),
+      (dosya([1000, 1000, 160, 0, 0, 160, 0, 30000, 100, 5, 0, 0, 5, 0]), 100.0, 10.0, 20.0, true),
     ], 150);
     expect(v[3], [10, 20, 60, 20, 60, 20, 60, 70]);
     expect(v[90]!.length, 12); // ikinci bina resmin dışında
+  });
+
+  test('bina ayağa kalkar: ölçülmüş boy, kat sayısı, tahmin', () {
+    final p = UcPencere(0, 44400, 32880, 60); // 37,00 27,40
+    p.rakim.fillRange(0, 3600, 50);
+    p.yapi.fillRange(0, 3600, 40);
+    final d = UcYapilar.coz([
+      (dosya([100, 100, 50, 0, 0, 40, 125, 300, 300, 50, 0, 0, 40, -4, 600, 600, 50, 0, 0, 40, 0, 16000, 16000, 50, 0, 0, 40, 0]), 740, 548),
+    ], p, 37.0, 27.4, 0.04);
+    const n = UcYapilar.boy;
+    expect(d.length, 3 * n, reason: 'sonuncu pencerenin dışında');
+    expect(d[7], 12.5);
+    expect(d[n + 7], closeTo(12.6, 0.001));
+    expect(d[2 * n + 7], inInclusiveRange(14, 18));
+    expect(d[6], 50);
+    expect(UcYapilar.tahmin(30, 50, 0, 1), 3);
+    expect(UcYapilar.tahmin(200, 5, 0, 0), lessThan(UcYapilar.tahmin(200, 50, 0, 0)));
   });
 
   Future<void> bekle(WidgetTester w, bool Function() olana) async {
