@@ -126,11 +126,35 @@ void main() {
 
   test('çizgi ve bina karesi çözülür, dışarıda kalan atılır', () {
     final v = UcResim.coz([
-      (dosya([3, 3, 0, 0, 8192, 0, 0, 8192]), 100.0, 10.0, 20.0, false),
-      (dosya([1000, 1000, 160, 0, 0, 160, 0, 30000, 100, 5, 0, 0, 5, 0]), 100.0, 10.0, 20.0, true),
+      UcDosya(dosya([3, 3, 0, 0, 8192, 0, 0, 8192]), 100, 10, 20, 0, 0, false),
+      UcDosya(dosya([1000, 1000, 160, 0, 0, 160, 0, 30000, 100, 5, 0, 0, 5, 0]), 100, 10, 20, 0, 0, true),
     ], 150);
     expect(v[3], [10, 20, 60, 20, 60, 20, 60, 70]);
     expect(v[90]!.length, 12); // ikinci bina resmin dışında
+  });
+
+  test('fırça: çizgi boyanır, ek yeri koyulaşmaz, saydam yere değmez', () {
+    const g = 40;
+    final px = Uint8List(g * g * 4)..fillRange(0, g * g * 4, 255);
+    for (var i = 0; i < g * 5; i++) {
+      px.fillRange(i * 4, i * 4 + 4, 0); // ilk beş satır saydam
+    }
+    UcFirca(px, g).hat(Float32List.fromList([5, 20, 20, 20, 20, 20, 35, 20, 20, 0, 20, 10]), 4, 0x80000000);
+    List<int> p(int y, int x) => px.sublist((y * g + x) * 4, (y * g + x) * 4 + 4);
+    expect(p(20, 12).first, closeTo(127, 2));
+    expect(p(20, 20), p(20, 12), reason: 'ek yeri');
+    expect(p(30, 12), [255, 255, 255, 255]);
+    expect(p(2, 20), [0, 0, 0, 0]);
+    expect(p(8, 20).first, closeTo(127, 2));
+  });
+
+  test('kademe sınırda gidip gelmez', () {
+    for (var o = 0.7; o < 4000; o *= 1.07) {
+      final b = UcBakis(39, 35, o, 0, 1);
+      expect(b.kademeyle(b.kademe), b.kademe);
+    }
+    expect(const UcBakis(39, 35, 53, 0, 1).kademeyle(0), 0); // hücre 1,74 piksel
+    expect(const UcBakis(39, 35, 70, 0, 1).kademeyle(0), 1);
   });
 
   test('bina ayağa kalkar: ölçülmüş boy, kat sayısı, tahmin', () {
@@ -138,7 +162,7 @@ void main() {
     p.rakim.fillRange(0, 4096, 50);
     p.yapi.fillRange(0, 4096, 40);
     final d = UcYapilar.coz([
-      (dosya([100, 100, 50, 0, 0, 40, 125, 300, 300, 50, 0, 0, 40, -4, 600, 600, 50, 0, 0, 40, 0, 16000, 16000, 50, 0, 0, 40, 0]), 740, 548),
+      UcDosya(dosya([100, 100, 50, 0, 0, 40, 125, 300, 300, 50, 0, 0, 40, -4, 600, 600, 50, 0, 0, 40, 0, 16000, 16000, 50, 0, 0, 40, 0]), 0, 0, 0, 740, 548, true),
     ], p, 37.0, 27.4, 0.04);
     const n = UcYapilar.boy;
     expect(d.length, 3 * n, reason: 'sonuncu pencerenin dışında');

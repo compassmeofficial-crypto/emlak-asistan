@@ -55,7 +55,7 @@ class AraziAlani {
   static const ince = 16;
 
   /// [ayrinti]: sokaklar ve binalar da çizilir; küçük önizleme internet harcamasın diye onlarsızdır.
-  Future<ui.Image> resim({required bool manzara, bool ayrinti = true, UcVeri? veri}) => UcResim.ciz(veri ?? UcVeri.genel, p,
+  Future<ui.Image> resim({required bool manzara, bool ayrinti = true, UcVeri? veri}) async => (await UcResim.ciz(veri ?? UcVeri.genel, p,
       bs: 0,
       bx: 0,
       boy: n.toDouble(),
@@ -66,7 +66,7 @@ class AraziAlani {
       enlem: enlem,
       cizgi: 0,
       sokak: ayrinti,
-      bina: ayrinti);
+      bina: ayrinti)).$1;
 
   /// Bir hücrenin boyu (m): doğu-batı ve kuzey-güney.
   double get hucreX => 111320 / 1200 * math.cos(enlem * math.pi / 180);
@@ -230,7 +230,7 @@ class AraziCizer extends CustomPainter {
                     fontWeight: FontWeight.w700,
                     fontStyle: dogal && y.tur != 'dag' ? FontStyle.italic : null,
                     fontFamily: Yazi.sans,
-                    shadows: const [Shadow(color: Color(0xDD0B1F3A), blurRadius: 3), Shadow(color: Color(0xDD0B1F3A), blurRadius: 1.5)])),
+                    shadows: ucHale)),
             textDirection: TextDirection.ltr)
           ..layout();
       });
