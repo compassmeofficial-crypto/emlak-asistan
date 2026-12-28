@@ -1,10 +1,9 @@
-// 3D arazi: komşu kareler doğru yere oturur, önizleme çizilir.
+// 3D arazi: komşu kareler doğru yere oturur, bütün bakış yönlerinde ve 20 dilde sorunsuz çizilir.
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:emlak_asistan/arazi_uc.dart';
 import 'package:emlak_asistan/l10n.dart';
-import 'package:emlak_asistan/turkiye_uc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,6 +20,7 @@ List<int> kare(int metre, {int gorus = 10}) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   const n = AraziAlani.n;
   // Alan (740, 548) karesinin ortasını merkez alır; batıdaki kare yok, yani açık deniz.
   final alan = AraziAlani.birlestir({
@@ -44,14 +44,47 @@ void main() {
     expect(renk[i(40, 0)], isNot(renk[i(0, 40)]));
   });
 
-  testWidgets('önizleme kendiliğinden döner, dokununca 3D Türkiye o noktada açılır', (w) async {
+  test('alanın ölçüleri', () async {
+    expect(alan.enKm, closeTo(8.89, 0.02));
+    expect(alan.boyKm, closeTo(11.06, 0.01));
+    await L.sec('tr');
+    final e = EksenYazilari(alan);
+    expect(e.x, 'Doğu-Batı 8,9 km');
+    expect(e.y, 'Kuzey-Güney 11,1 km');
+    expect(e.ozet, '8,9 × 11,1 km  ·  98 km²');
+    expect(e.rakim, 'Rakım 0 – 400 m');
+  });
+
+  testWidgets('20 dilde açılır, çevrilir, manzaraya geçilir', (w) async {
+    w.view.physicalSize = const Size(360, 700);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    addTearDown(() => L.sec('tr'));
+    for (final d in kDiller) {
+      await w.runAsync(() => L.sec(d.kod));
+      await w.pumpWidget(MaterialApp(
+          key: UniqueKey(), home: AraziUcEkrani(enlem: 37.02, boylam: 27.42, yer: 'Örnek Mahallesi, Bodrum, Muğla', hazir: alan)));
+      await w.pumpAndSettle();
+      await w.tap(find.text(L.t('uc.manzara')));
+      await w.pump();
+      expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget, reason: d.kod);
+      expect(w.takeException(), isNull, reason: d.kod);
+    }
+    for (var i = 0; i < 9; i++) {
+      await w.dragFrom(const Offset(180, 350), Offset(90, i.isEven ? 60 : -80));
+      await w.pump();
+    }
+    expect(w.takeException(), isNull);
+  });
+
+  testWidgets('önizleme kendiliğinden döner, dokununca tam ekran açılır', (w) async {
     await w.pumpWidget(MaterialApp(
-        home: Scaffold(body: ListView(children: [AraziOnizleme(enlem: 37.02, boylam: 27.42, yer: 'Bodrum', hazir: alan)]))));
+        home: Scaffold(
+            body: ListView(children: [AraziOnizleme(enlem: 37.02, boylam: 27.42, yer: 'Bodrum', manzaraVar: false, hazir: alan)]))));
     await w.pumpAndSettle();
     await w.tap(find.text(L.t('uc.dugme')));
-    await w.pump();
-    await w.pump(const Duration(seconds: 1));
-    final e = w.widget<TurkiyeUcEkrani>(find.byType(TurkiyeUcEkrani));
-    expect((e.enlem, e.boylam, e.yer), (37.02, 27.42, 'Bodrum'));
+    await w.pumpAndSettle();
+    expect(find.byType(AraziUcEkrani), findsOneWidget);
+    expect(find.text(L.t('uc.manzara')), findsNothing);
   });
 }
