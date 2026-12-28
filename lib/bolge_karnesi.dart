@@ -45,6 +45,20 @@ class BolgeKarnesi {
   final double? deniz;
 
   static const denizSiniri = 10000;
+
+  /// Yalnızca karnede gösterilenler; mülk sayfasındaki çevre analizine girmez.
+  static const ekKategoriler = ['park', 'plaj', 'yeme', 'banka'];
+
+  @visibleForTesting
+  static String? ekKategori(Map t) {
+    final amenity = t['amenity'], leisure = t['leisure'];
+    if (leisure == 'park' || leisure == 'playground') return 'park';
+    if (t['natural'] == 'beach' || leisure == 'beach_resort') return 'plaj';
+    if (const ['cafe', 'restaurant', 'fast_food'].contains(amenity)) return 'yeme';
+    if (amenity == 'bank' || amenity == 'atm') return 'banka';
+    return null;
+  }
+
   static final _onbellek = <String, BolgeKarnesi>{};
   static String _anahtar(double e, double b) => '${e.toStringAsFixed(4)},${b.toStringAsFixed(4)}';
   static BolgeKarnesi? kayitli(double e, double b) => _onbellek[_anahtar(e, b)];
@@ -52,13 +66,18 @@ class BolgeKarnesi {
   @visibleForTesting
   static void kaydet(double e, double b, BolgeKarnesi k) => _onbellek[_anahtar(e, b)] = k;
 
-  /// Çevre analizi sorgusuna yakındaki kıyı çizgisini ekler; kıyı yalnızca gereken dikdörtgen kadar iner.
+  /// Çevre analizi sorgusuna karnenin ek yerlerini ve yakındaki kıyı çizgisini ekler; kıyı yalnızca gereken dikdörtgen kadar iner.
   @visibleForTesting
   static String sorgu(double e, double b) {
     const de = denizSiniri / 111000;
     final db = de / math.cos(e * math.pi / 180);
     String s(double v) => v.toStringAsFixed(5);
+    final a = 'around:${CevreAnalizi.yaricap},$e,$b';
     return '${CevreAnalizi.sorgu(e, b)}'
+        '(nwr["leisure"~"^(park|playground|beach_resort)\$"]($a);'
+        'nwr["natural"="beach"]($a);'
+        'nwr["amenity"~"^(cafe|restaurant|fast_food|bank|atm)\$"]($a);'
+        ');out center;'
         'way["natural"="coastline"](around:$denizSiniri,$e,$b);'
         'out geom(${s(e - de)},${s(b - db)},${s(e + de)},${s(b + db)});';
   }
@@ -66,6 +85,7 @@ class BolgeKarnesi {
   @visibleForTesting
   static BolgeKarnesi coz(String metin, double e, double b) {
     final ogeler = CevreAnalizi.coz(metin, e, b);
+    final ek = <String, List<double>>{for (final k in ekKategoriler) k: []};
     final okullar = <KarneOkulu>[];
     double? deniz;
     for (final x in ((jsonDecode(metin) as Map)['elements'] as List? ?? const [])) {
@@ -74,10 +94,14 @@ class BolgeKarnesi {
       if (t['natural'] == 'coastline') {
         final d = _kiyiUzakligi(x['geometry'], e, b);
         if (d != null && (deniz == null || d < deniz)) deniz = d;
-      } else if (CevreAnalizi.kategori(t) == 'okul') {
-        final lat = (x['lat'] ?? (x['center'] as Map?)?['lat']) as num?;
-        final lon = (x['lon'] ?? (x['center'] as Map?)?['lon']) as num?;
-        if (lat == null || lon == null) continue;
+        continue;
+      }
+      final lat = (x['lat'] ?? (x['center'] as Map?)?['lat']) as num?;
+      final lon = (x['lon'] ?? (x['center'] as Map?)?['lon']) as num?;
+      if (lat == null || lon == null) continue;
+      final uzak = CevreAnalizi.mesafe(e, b, lat.toDouble(), lon.toDouble());
+      ek[ekKategori(t)]?.add(uzak);
+      if (CevreAnalizi.kategori(t) == 'okul') {
         okullar.add(KarneOkulu(
           '${t['name'] ?? ''}'.trim(),
           switch (t['amenity']) {
@@ -85,7 +109,7 @@ class BolgeKarnesi {
             'university' || 'college' => 'universite',
             _ => 'okul',
           },
-          CevreAnalizi.mesafe(e, b, lat.toDouble(), lon.toDouble()),
+          uzak,
         ));
       }
     }
@@ -94,6 +118,9 @@ class BolgeKarnesi {
     final gorulen = <String>{};
     okullar.removeWhere((o) => o.ad.isNotEmpty && !gorulen.add(o.ad.toLowerCase()));
     ogeler['okul'] = CevreOgesi(okullar.length, okullar.isEmpty ? null : okullar.first.uzak);
+    for (final x in ek.entries) {
+      ogeler[x.key] = CevreOgesi(x.value.length, x.value.isEmpty ? null : x.value.reduce(math.min));
+    }
     return BolgeKarnesi(ogeler, okullar, deniz != null && deniz <= denizSiniri ? deniz : null);
   }
 
@@ -135,6 +162,10 @@ class BolgeKarnesi {
   /// Karnedeki satırlar: anahtar, ad, sayı (denizde yok), en yakın uzaklık.
   List<(String, String, int?, double?)> get satirlar => [
         for (final k in CevreAnalizi.kategoriler) (k, CevreAnalizi.ad(k), ogeler[k]!.sayi, ogeler[k]!.enYakin),
+        for (final k in ekKategoriler)
+          // Denizi olmayan yerde "0 plaj" yazılmaz.
+          if (ogeler[k] case final o? when k != 'plaj' || deniz != null || o.sayi > 0)
+            (k, L.t('karne.$k'), o.sayi, o.enYakin),
         if (deniz != null) ('deniz', L.t('karne.deniz'), null, deniz),
       ];
 
@@ -145,8 +176,20 @@ class BolgeKarnesi {
       ];
 }
 
-Color _renk(String k) => cevreRenkleri[k] ?? _denizRengi;
-IconData _simge(String k) => cevreSimgeleri[k] ?? Icons.waves_rounded;
+const _ekRenkler = {
+  'park': Color(0xFF4D7C0F),
+  'plaj': Color(0xFFD97706),
+  'yeme': Color(0xFFBE4B2A),
+  'banka': Color(0xFF475569),
+};
+const _ekSimgeler = {
+  'park': Icons.park_rounded,
+  'plaj': Icons.beach_access_rounded,
+  'yeme': Icons.local_cafe_rounded,
+  'banka': Icons.account_balance_rounded,
+};
+Color _renk(String k) => cevreRenkleri[k] ?? _ekRenkler[k] ?? _denizRengi;
+IconData _simge(String k) => cevreSimgeleri[k] ?? _ekSimgeler[k] ?? Icons.waves_rounded;
 
 /// Haritanın altındaki karne kartı. Nokta değişince kısa bir bekleyişten sonra kendisi yüklenir.
 class KarneKarti extends StatefulWidget {
@@ -291,9 +334,10 @@ class _Kutular extends StatelessWidget {
       for (var i = 0; i < l.length; i += 3) ...[
         if (i > 0) const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (var j = i; j < i + 3; j++) ...[
+          // Son satırda eksik kalan kutuların yeri diğerlerine paylaşılır.
+          for (var j = i; j < math.min(i + 3, l.length); j++) ...[
             if (j > i) const SizedBox(width: 8),
-            Expanded(child: j < l.length ? kutu(l[j]) : const SizedBox()),
+            Expanded(child: kutu(l[j])),
           ],
         ]),
       ],
@@ -490,19 +534,30 @@ class KarneGorseli {
     amblem.dispose();
 
     final l = k.dolular;
-    const ara = 24.0, kw = (genislik - 2 * kenar - ara) / 2, kh = 218.0;
+    const ara = 24.0, alan = genislik - 2 * kenar;
+    // Altı kutuya kadar iki, fazlasında üç sütun. Artan kutular ilk satırı doldurur (deniz başta geniş durur).
+    final sutun = l.length <= 6 ? 2 : 3;
+    final ilk = l.length % sutun == 0 ? sutun : l.length % sutun;
+    final satirSayisi = (l.length / sutun).ceil();
+    final kh = math.min(218.0, (724 - (satirSayisi - 1) * ara) / math.max(1, satirSayisi));
+    final o = kh / 218;
     for (var i = 0; i < l.length; i++) {
       final s = l[i];
-      // Kutu sayısı tekse sonuncusu satırı doldurur.
-      final tek = i == l.length - 1 && i.isEven;
-      final kutu = r(kenar + (i.isEven ? 0 : kw + ara), 316 + (i ~/ 2) * (kh + ara), tek ? 2 * kw + ara : kw, kh);
-      c.drawRRect(RRect.fromRectAndRadius(kutu, const Radius.circular(32)), Paint()..color = const Color(0xFF14305A));
-      final ic = Rect.fromLTWH(kutu.left + 32, kutu.top, kutu.width - 64, kutu.height);
-      yaz(s.$2, Rect.fromLTWH(ic.left, ic.top + 28, ic.width, 40), 30, renk: const Color(0xFFC9D4E4));
-      yaz(s.$4 == null ? '–' : CevreAnalizi.mesafeMetni(s.$4!), Rect.fromLTWH(ic.left, ic.top + 76, ic.width, 72), 54,
+      final satir = i < ilk ? 0 : 1 + (i - ilk) ~/ sutun;
+      final adet = satir == 0 ? ilk : sutun;
+      final sira = satir == 0 ? i : (i - ilk) % sutun;
+      final kw = (alan - (adet - 1) * ara) / adet;
+      final kutu = r(kenar + sira * (kw + ara), 316 + satir * (kh + ara), kw, kh);
+      c.drawRRect(RRect.fromRectAndRadius(kutu, Radius.circular(32 * o)), Paint()..color = const Color(0xFF14305A));
+      final ic = Rect.fromLTWH(kutu.left + 32 * o, kutu.top, kutu.width - 64 * o, kutu.height);
+      // Kutu alçaldıkça yazı onun kadar küçülmez, okunur kalır.
+      final yazi = (1 + o) / 2;
+      yaz(s.$2, Rect.fromLTWH(ic.left, ic.top + 28 * o, ic.width, 40 * yazi), 30 * yazi, renk: const Color(0xFFC9D4E4));
+      yaz(s.$4 == null ? '–' : CevreAnalizi.mesafeMetni(s.$4!),
+          Rect.fromLTWH(ic.left, ic.top + 78 * o, ic.width, 72 * o), 54 * o,
           kalin: true);
       yaz(s.$3 == null ? L.t('karne.en_yakin_kiyi') : L.t('karne.n_icinde', {'n': s.$3!}),
-          Rect.fromLTWH(ic.left, ic.top + 154, ic.width, 40), 28, renk: const Color(0xFFC9D4E4));
+          Rect.fromLTWH(ic.left, ic.top + 154 * o, ic.width, 40 * yazi), 28 * yazi, renk: const Color(0xFFC9D4E4));
     }
 
     c.drawRect(r(kenar, 1080, 120, 5), Paint()..color = _altin);

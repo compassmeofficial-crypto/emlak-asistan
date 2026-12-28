@@ -26,17 +26,25 @@ const cevap = '''
  {"type":"node","lat":37.005,"lon":27.0,"tags":{"amenity":"kindergarten"}},
  {"type":"node","lat":37.002,"lon":27.0,"tags":{"amenity":"pharmacy"}},
  {"type":"node","lat":37.001,"lon":27.0,"tags":{"shop":"supermarket"}},
+ {"type":"way","center":{"lat":37.004,"lon":27.0},"tags":{"leisure":"park"}},
+ {"type":"node","lat":37.002,"lon":27.0,"tags":{"leisure":"playground"}},
+ {"type":"node","lat":37.003,"lon":27.0,"tags":{"amenity":"cafe"}},
+ {"type":"node","lat":37.004,"lon":27.0,"tags":{"amenity":"atm"}},
  {"type":"way","bounds":{},"geometry":[null,{"lat":36.99,"lon":26.9},{"lat":36.99,"lon":27.1},null,{"lat":37.0,"lon":27.2}],
   "tags":{"natural":"coastline"}}
 ]}''';
 
 BolgeKarnesi ornek({bool deniz = true}) => BolgeKarnesi(
-      const {
-        'okul': CevreOgesi(4, 350),
-        'saglik': CevreOgesi(2, 600),
-        'eczane': CevreOgesi(3, 280),
-        'market': CevreOgesi(6, 150),
-        'ulasim': CevreOgesi(0, null),
+      {
+        'okul': const CevreOgesi(4, 350),
+        'saglik': const CevreOgesi(2, 600),
+        'eczane': const CevreOgesi(3, 280),
+        'market': const CevreOgesi(6, 150),
+        'ulasim': const CevreOgesi(0, null),
+        'park': const CevreOgesi(3, 220),
+        'plaj': CevreOgesi(deniz ? 1 : 0, deniz ? 900 : null),
+        'yeme': const CevreOgesi(128, 40),
+        'banka': const CevreOgesi(14, 180),
       },
       const [
         KarneOkulu('Örnek İlkokulu', 'okul', 350),
@@ -56,7 +64,11 @@ void main() {
     expect(k.ogeler['okul']!.sayi, 2);
     expect(k.ogeler['eczane']!.sayi, 1);
     expect(k.ogeler['saglik']!.sayi, 0);
-    expect(k.dolular.map((s) => s.$1), ['deniz', 'okul', 'eczane', 'market']);
+    expect(k.dolular.map((s) => s.$1), ['deniz', 'okul', 'eczane', 'market', 'park', 'yeme', 'banka']);
+    expect(k.ogeler['park']!.sayi, 2);
+    expect(k.ogeler['park']!.enYakin, closeTo(222, 3));
+    expect(k.ogeler['plaj']!.sayi, 0);
+    expect(k.satirlar.map((s) => s.$1), contains('plaj')); // denizi olan yerde 0 da yazılır
     // Kıyının köşe noktaları 9 km uzakta, çizgi ise 1,1 km güneyde.
     expect(k.deniz, closeTo(1106, 10));
   });
@@ -65,6 +77,7 @@ void main() {
     final k = BolgeKarnesi.coz('{"elements":[]}', e0, b0);
     expect(k.deniz, isNull);
     expect(k.satirlar.map((s) => s.$1), isNot(contains('deniz')));
+    expect(k.satirlar.map((s) => s.$1), isNot(contains('plaj')));
     expect(() => BolgeKarnesi.coz('{"elements":[],"remark":"runtime error: timed out"}', e0, b0),
         throwsFormatException);
   });

@@ -1,6 +1,6 @@
 # OpenStreetMap ülke dosyasından (Geofabrik, ODbL 1.0) kendi çevre verimizi üretir.
 #   python3 tool/harita_veri.py turkey-latest.osm.pbf cikti/tr [overture-tr.ndjson.gz]
-# Overture dosyası verilirse okul, sağlık, eczane ve marketler süzülerek eklenir (overture_birlestir.py).
+# Overture dosyası verilirse okul, sağlık, eczane, market, park, plaj, kafe-restoran, banka ve ATM'ler süzülerek eklenir (overture_birlestir.py).
 # Çıktı: k/<satır>/<sütun>.json   0,05 derecelik kareler. Her karede kendi noktaları, 1,1 km pay ve
 #                                 10 km içindeki kıyı çizgisi vardır; uygulama tek dosya indirir.
 #        tumu.ndjson.gz           seçilen bütün yerler tek dosyada (ileride kullanmak için)
@@ -80,6 +80,36 @@ def kareler(la, lo, pay):
             yield y, x
 
 
+def yaz(cikti, yerler, kk, tarih, ov, sayi):
+    """Kareleri, tumu.ndjson.gz ve bilgi.json dosyalarını yazar. kk: kare -> kıyı çizgileri."""
+    kn = collections.defaultdict(list)
+    for v in yerler.values():
+        for k in kareler(v[2], v[3], PAY):
+            kn[k].append(v)
+    boy = 0
+    enb = (0, None)
+    for k in kn.keys() | kk.keys():
+        sozluk = {}
+        n = [[[sozluk.setdefault(t, len(sozluk)) for t in e], ad, round(la * 1e5), round(lo * 1e5)]
+             for e, ad, la, lo in sorted(kn.get(k, ()), key=lambda v: (v[2], v[3]))]
+        d = f"{cikti}/k/{k[0]}"
+        os.makedirs(d, exist_ok=True)
+        m = json.dumps({"e": list(sozluk), "n": n, "k": [c for c in kk.get(k, ()) if len(c) > 2]},
+                       ensure_ascii=False, separators=(",", ":")).encode()
+        open(f"{d}/{k[1]}.json", "wb").write(m)
+        boy += len(m)
+        enb = max(enb, (len(m), k))
+    with gzip.open(f"{cikti}/tumu.ndjson.gz", "wt", encoding="utf-8", compresslevel=9) as f:
+        for i, (e, ad, la, lo) in sorted(yerler.items()):
+            f.write(json.dumps([i, e, ad, la, lo], ensure_ascii=False, separators=(",", ":")) + "\n")
+    kareS = len(kn.keys() | kk.keys())
+    json.dump({"kaynak": "© OpenStreetMap contributors (ODbL 1.0), Geofabrik; Overture Maps Foundation", "tarih": tarih,
+               "overture": ov, "adim": 1 / ADIM,
+               "yer": len(yerler), "kare": kareS, "sayilar": dict(sayi.most_common())},
+              open(f"{cikti}/bilgi.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    print("kare", kareS, "toplam MB", round(boy / 1e6, 1), "en büyük", enb, "tarih", tarih)
+
+
 def main(girdi, cikti, en_az, overture=None):
     os.makedirs(cikti, exist_ok=True)
     ara, satir = cikti + ".pbf", cikti + ".geojsonseq"
@@ -127,10 +157,6 @@ def main(girdi, cikti, en_az, overture=None):
     if eksik or (en_az and len(kiyi) < 100):
         raise SystemExit(f"beklenenden az veri, yayımlanmadı: {eksik} kıyı {len(kiyi)}")
 
-    kn = collections.defaultdict(list)
-    for v in yerler.values():
-        for k in kareler(v[2], v[3], PAY):
-            kn[k].append(v)
     kk = collections.defaultdict(list)
     for c in kiyi.values():
         # 25 m'den sık noktalar seyreltilir; uçlar korunur.
@@ -156,30 +182,9 @@ def main(girdi, cikti, en_az, overture=None):
                     kk[k].append(cizgi)
                     acik[k] = [n, cizgi]
 
-    boy = 0
-    enb = (0, None)
-    for k in kn.keys() | kk.keys():
-        sozluk = {}
-        n = [[[sozluk.setdefault(t, len(sozluk)) for t in e], ad, round(la * 1e5), round(lo * 1e5)]
-             for e, ad, la, lo in sorted(kn.get(k, ()), key=lambda v: (v[2], v[3]))]
-        d = f"{cikti}/k/{k[0]}"
-        os.makedirs(d, exist_ok=True)
-        m = json.dumps({"e": list(sozluk), "n": n, "k": [c for c in kk.get(k, ()) if len(c) > 2]},
-                       ensure_ascii=False, separators=(",", ":")).encode()
-        open(f"{d}/{k[1]}.json", "wb").write(m)
-        boy += len(m)
-        enb = max(enb, (len(m), k))
-    with gzip.open(f"{cikti}/tumu.ndjson.gz", "wt", encoding="utf-8", compresslevel=9) as f:
-        for i, (e, ad, la, lo) in sorted(yerler.items()):
-            f.write(json.dumps([i, e, ad, la, lo], ensure_ascii=False, separators=(",", ":")) + "\n")
     tarih = subprocess.run(["osmium", "fileinfo", "-g", "header.option.osmosis_replication_timestamp", girdi],
                            capture_output=True, text=True).stdout.strip()
-    kareS = len(kn.keys() | kk.keys())
-    json.dump({"kaynak": "© OpenStreetMap contributors (ODbL 1.0), Geofabrik; Overture Maps Foundation", "tarih": tarih,
-               "overture": ov, "adim": 1 / ADIM,
-               "yer": len(yerler), "kare": kareS, "sayilar": dict(sayi.most_common())},
-              open(f"{cikti}/bilgi.json", "w"), ensure_ascii=False, separators=(",", ":"))
-    print("kare", kareS, "toplam MB", round(boy / 1e6, 1), "en büyük", enb, "tarih", tarih)
+    yaz(cikti, yerler, kk, tarih, ov, sayi)
 
 
 if __name__ == "__main__":

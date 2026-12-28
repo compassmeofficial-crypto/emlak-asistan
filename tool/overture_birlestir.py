@@ -1,4 +1,5 @@
-# Overture yerlerini süzer ve OpenStreetMap yerleriyle birleştirir (okul, sağlık, eczane, market).
+# Overture yerlerini süzer ve OpenStreetMap yerleriyle birleştirir (okul, sağlık, eczane, market, park, plaj,
+# kafe-restoran, banka, ATM).
 # Kaynaktaki tür tek başına güvenilmez ("Van Ticaret Merkezi" ilkokul görünür); yer ancak adı da türünü
 # doğruluyorsa alınır. Şüpheli olan alınmaz: karne müşteriye gider, eksik sayı yanlış sayıdan iyidir.
 import collections, gzip, json, math, re
@@ -6,7 +7,10 @@ import collections, gzip, json, math, re
 _CEV = str.maketrans("çğıöşüâîûÇĞİÖŞÜI", "cgiosuaiucgiosui")
 # Meta kaynaklı kayıtlar için en düşük güven. İki kaynakta da adı aynı olan yerlerin uzaklığıyla ölçüldü
 # (28.12.2026): okulda 0,9 ve üstü %92, altı %60-70 oranında 300 m içinde; eczanede puan fark etmiyor.
-GUVEN = {"okul": 0.9, "saglik": 0.9, "market": 0.85, "eczane": 0.5}
+# Kafe-restoranda 0,95 altı kayıtların üçte biri bulunduğu yerde değil; plajda 0,9 altının yarısı.
+GUVEN = {"okul": 0.9, "saglik": 0.9, "market": 0.85, "eczane": 0.5, "yeme": 0.95, "park": 0.9, "plaj": 0.9, "banka": 0.9, "atm": 0.9}
+# Bu türlerde Foursquare ve Microsoft kayıtları da Meta kadar elenir (aynı ölçüm).
+_HEPSI = {"yeme", "park", "plaj", "banka"}
 
 
 def sade(s):
@@ -49,6 +53,48 @@ def marka(a):
             return k
 
 
+_yemeTur = re.compile(r"_restaurant$|^(restaurant|cafe|coffee_shop|tea_room|steakhouse|cafeteria|diner|bistro)$")
+_yemeDegil = re.compile(r"\b(internet|playstation|oyun|catering|toptan|ekipman\w*|makina\w*|makine\w*|mobilya|dugun|nikah|otel|hotel|pansiyon|emlak|insaat|"
+                        r"kuafor\w*|market|dernegi|yemek fabrikasi|okulu|lisesi|koyu|sirketi)\b")
+_kafe = re.compile(r"^(cafe|coffee_shop|tea_room)$")
+_park = re.compile(r"\b(park|parki|parklari|mesire|koru|korusu|botanik|millet bahcesi)\b")
+_parkDegil = re.compile(r"\b(otopark\w*|oto|sitesi|site|konut\w*|evleri|residence|rezidans|dugun|hali saha|otel|hotel|cafe|kafe|restoran\w*|restaurant|mangal|et|avm|"
+                        r"hastane\w*|medical|medikal|poliklini\w*|kumevi|aquapark|aqua|lunapark|transport|tir|karavan|camping|kamp|teknopark|sanayi|outlet|plaza|oyuncak\w*|muze\w*|bufe\w*|cay|bahce)\b")
+_plaj = re.compile(r"\b(plaj|plaji|plajlari|kumsal|kumsali|sahili|beach|koyu|halk plaji)\b")
+_plajDegil = re.compile(r"\b(cafe|kafe|restaurant|restoran|otel|hotel|resort|club|clup|kulup|bar|bistro|lounge|suit\w*|apart|tatil|evleri|residence|villa\w*|camping|kamp|sitesi|mahallesi)\b")
+BANKA = {"ziraat katilim": r"ziraat katilim", "ziraat": r"ziraat", "is": r"is ?bank", "garanti": r"garanti", "akbank": r"akbank", "yapi kredi": r"yapi ?(ve )?kredi",
+         "vakif katilim": r"vakif katilim", "vakif": r"vakif ?bank|vakiflar bank", "halk": r"halk ?bank", "qnb": r"qnb|finansbank", "deniz": r"deniz ?bank",
+         "teb": r"\bteb\b|ekonomi bankasi", "kuveyt": r"kuveyt", "albaraka": r"albaraka", "turkiye finans": r"turkiye finans", "seker": r"seker ?bank",
+         "ing": r"\bing\b", "odea": r"odea", "fiba": r"fiba", "hsbc": r"hsbc", "emlak katilim": r"emlak katilim"}
+_atm = re.compile(r"\batm\b|bankamatik|paramatik")
+
+
+def banka(a):
+    for k, r in BANKA.items():
+        if re.search(r, a):
+            return k
+
+
+def sinif_ek(a, tur, kaynak):
+    """Park, plaj, kafe-restoran, banka ve ATM; sinif() ile aynı biçimde."""
+    tur = tur or ""
+    if tur in ("park", "playground"):
+        if not _park.search(a) or _parkDegil.search(a):
+            return None
+        return "park", "leisure=playground" if "cocuk" in a else "leisure=park", None
+    if tur == "beach":
+        return ("plaj", "natural=beach", None) if _plaj.search(a) and not _plajDegil.search(a) else None
+    if _yemeTur.search(tur):
+        return None if _yemeDegil.search(a) else ("yeme", "amenity=cafe" if _kafe.search(tur) else "amenity=restaurant", None)
+    if tur in ("atm", "bank", "bank_or_credit_union"):
+        b = banka(a)
+        if tur == "atm" or _atm.search(a):
+            # Bankaların kendi listeleri ATM'yi yerinin adıyla yazar.
+            return ("atm", "amenity=atm", b) if "AllThePlaces" in (kaynak or []) or b else None
+        return ("banka", "amenity=bank", b) if b else None
+    return None
+
+
 def sinif(ad, tur, basit, kaynak):
     """(grup, OSM etiketi, alt) ya da None."""
     a, t = sade(ad), f"{tur or ''} {basit or ''}"
@@ -72,12 +118,13 @@ def sinif(ad, tur, basit, kaynak):
             return None
         if m or "AllThePlaces" in (kaynak or []) or (_mar.search(a) and not _marDegil.search(a)):
             return "market", "shop=convenience" if m == "ekomini" or tur == "convenience_store" else "shop=supermarket", m
-    return None
+        return None
+    return sinif_ek(a, tur, kaynak)
 
 
 _genel = re.compile(r"\b(ozel|t ?c|meb|sehit|okulu|okullari|okul|ilkokul\w*|ortaokul\w*|ilkogretim|lise|lisesi|anadolu|mesleki|meslek|teknik|cok programli|imam hatip|ve|"
                     r"fen|sosyal bilimler|anaokul\w*|ana|kres|kresi|kolej|koleji|kolejleri|hastane|hastanesi|devlet|egitim|arastirma|aile sagligi merkezi|asm|"
-                    r"saglik|ocagi|merkezi|poliklinigi|tip|eczane|eczanesi|pharmacy|market|marketi|supermarket|the|no|nolu)\b")
+                    r"saglik|ocagi|merkezi|poliklinigi|tip|eczane|eczanesi|pharmacy|market|marketi|supermarket|park|parki|cocuk|plaj|plaji|beach|cafe|kafe|restaurant|restoran|lokanta|lokantasi|the|no|nolu)\b")
 
 
 def ozet(ad):
@@ -96,13 +143,17 @@ def metre(a, b, c, d):
 
 
 ETIKET = {"amenity=school": "okul", "amenity=kindergarten": "okul", "amenity=pharmacy": "eczane", "amenity=hospital": "saglik",
-          "amenity=clinic": "saglik", "amenity=doctors": "saglik", "shop=supermarket": "market", "shop=convenience": "market"}
+          "amenity=clinic": "saglik", "amenity=doctors": "saglik", "shop=supermarket": "market", "shop=convenience": "market",
+          "leisure=park": "park", "leisure=playground": "park", "natural=beach": "plaj", "leisure=beach_resort": "plaj",
+          "amenity=cafe": "yeme", "amenity=restaurant": "yeme", "amenity=fast_food": "yeme", "amenity=bank": "banka", "amenity=atm": "atm"}
 
 
 def alt_bul(g, ad, e):
     a = sade(ad)
     if g == "market":
         return marka(a)
+    if g in ("banka", "atm"):
+        return banka(a)
     if g == "okul":
         s = sinif(ad, "school", "", [])
         return s[2] if s else ("ana" if "amenity=kindergarten" in e else None)
@@ -119,6 +170,16 @@ def ayni(g, y, k):
             # her şube tek kayıtla eşleşir (birlestir içinde).
             return y[3] == k[3] and d < (350 if k[3] == "bim" else 150) and k[5] == "osm"
         return d < 40 or (d < 300 and benzer(y[4], k[4]))
+    if g == "yeme":
+        return d < 15 or (d < 400 and benzer(y[4], k[4]))
+    if g == "banka":
+        return d < 25 or (d < 250 and y[3] == k[3])
+    if g == "atm":
+        return d < 40
+    if g == "park":
+        return d < 60 or (d < 500 and benzer(y[4], k[4]))
+    if g == "plaj":
+        return d < 250 or (d < 1200 and benzer(y[4], k[4]))
     if g == "okul" and y[3] and k[3] and y[3] != k[3]:
         return False
     if not k[2]:
@@ -195,7 +256,7 @@ def birlestir(osm, ham, yerlesim=()):
             continue
         say["aday " + s[0]] += 1
         meta = "meta" in (r[8] or []) and not {"AllThePlaces", "Foursquare", "Microsoft"} & set(r[8])
-        if r[5] == "permanently_closed" or (r[4] or 0) < (GUVEN[s[0]] if meta else 0.6):
+        if r[5] == "permanently_closed" or (r[4] or 0) < (GUVEN[s[0]] if meta or s[0] in _HEPSI and "AllThePlaces" not in r[8] else 0.6):
             say["güven düşük"] += 1
         elif yigin[(r[6], r[7])] >= 5:
             say["yığın nokta"] += 1
