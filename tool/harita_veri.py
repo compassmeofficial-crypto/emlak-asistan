@@ -103,7 +103,7 @@ def yaz(cikti, yerler, kk, tarih, ov, sayi):
         for i, (e, ad, la, lo) in sorted(yerler.items()):
             f.write(json.dumps([i, e, ad, la, lo], ensure_ascii=False, separators=(",", ":")) + "\n")
     kareS = len(kn.keys() | kk.keys())
-    json.dump({"kaynak": "© OpenStreetMap contributors (ODbL 1.0), Geofabrik; Overture Maps Foundation", "tarih": tarih,
+    json.dump({"kaynak": "© OpenStreetMap contributors (ODbL 1.0), Geofabrik; Overture Maps Foundation; Foursquare OS Places (Apache-2.0)", "tarih": tarih,
                "overture": ov, "adim": 1 / ADIM,
                "yer": len(yerler), "kare": kareS, "sayilar": dict(sayi.most_common())},
               open(f"{cikti}/bilgi.json", "w"), ensure_ascii=False, separators=(",", ":"))
@@ -150,6 +150,13 @@ def main(girdi, cikti, en_az, overture=None):
         print("Overture", ov, len(ham), "yer;", dict(ozet), flush=True)
         for n, y in enumerate(ek):
             yerler[f"o{n}"] = tuple(y)
+    fsq = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fsq-tr.json.gz")
+    if overture and os.path.exists(fsq):
+        import fsq_birlestir
+        ek, ozet = fsq_birlestir.birlestir(list(yerler.values()), fsq_birlestir.ac(fsq), yerlesim)
+        print("Foursquare", len(ek), dict(ozet), flush=True)
+        for n, y in enumerate(ek):
+            yerler[f"f{n}"] = tuple(y)
 
     sayi = collections.Counter(t for e, *_ in yerler.values() for t in e)
     print(len(yerler), "yer,", len(kiyi), "kıyı parçası", sayi.most_common(40), flush=True)
