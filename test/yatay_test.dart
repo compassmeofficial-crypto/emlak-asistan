@@ -195,6 +195,42 @@ void main() {
     await kapat(w);
   });
 
+  testWidgets('üst üste ve uçuşun ortasında çevirince parça kaybolmaz, hata çıkmaz', (w) async {
+    await ac(w, const HomeShell(), boy: dik);
+    Navigator.push(w.element(find.byType(HomeShell)), MaterialPageRoute<void>(builder: (_) => const MapScreen()));
+    await w.pump();
+    await w.pump(const Duration(seconds: 1));
+    for (final ms in [2000, 2000, 300, 40, 300, 2000]) {
+      w.view.physicalSize = w.view.physicalSize == dik ? yan : dik;
+      await w.pump();
+      await w.pump();
+      await w.pump(Duration(milliseconds: ms));
+      expect(w.takeException(), isNull);
+    }
+    await w.pump(const Duration(seconds: 2));
+    void gorunur() {
+      final parca = find.byType(YerineKay);
+      expect(parca, findsWidgets);
+      for (final e in parca.evaluate()) {
+        final o = find.descendant(of: find.byWidget(e.widget), matching: find.byType(Opacity)).first;
+        expect(w.widget<Opacity>(o).opacity, 1, reason: (e.widget as YerineKay).ad);
+      }
+    }
+
+    gorunur();
+    Navigator.pop(w.element(find.byType(MapScreen)));
+    await w.pump();
+    await w.pump(const Duration(seconds: 2));
+    gorunur();
+    w.view.physicalSize = yan;
+    await w.pump();
+    await w.pump();
+    await w.pump(const Duration(seconds: 2));
+    gorunur();
+    expect(w.takeException(), isNull);
+    await kapat(w);
+  });
+
   testWidgets('tablet yan tutulunca telefon sayılmaz', (w) async {
     late bool y;
     await ac(w, Builder(builder: (c) {

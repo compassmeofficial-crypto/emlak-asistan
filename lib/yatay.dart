@@ -55,11 +55,17 @@ class _YerineKayState extends State<YerineKay> with SingleTickerProviderStateMix
   static final _son = <String, (Offset, double, bool)>{};
   static const _ucus = 780, _aralik = 65;
 
-  AnimationController? _c;
+  late final AnimationController _c;
   bool? _yatay;
   bool _gizli = false;
   Offset _fark = Offset.zero;
   double _olcek = 1, _egik = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: Duration(milliseconds: _ucus + widget.sira * _aralik), value: 1);
+  }
 
   @override
   void didChangeDependencies() {
@@ -105,9 +111,7 @@ class _YerineKayState extends State<YerineKay> with SingleTickerProviderStateMix
     }
     final (orta, kutu, ekran) = m;
     final fark = Offset(oran.dx * ekran.width, oran.dy * ekran.height) - orta;
-    final sure = _ucus + widget.sira * _aralik;
-    _c?.dispose();
-    _c = AnimationController(vsync: this, duration: Duration(milliseconds: sure))..forward();
+    _c.forward(from: 0);
     setState(() {
       _gizli = false;
       _fark = Offset(fark.dx.clamp(-ekran.width, ekran.width), fark.dy.clamp(-ekran.height, ekran.height));
@@ -118,19 +122,18 @@ class _YerineKayState extends State<YerineKay> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
-    _c?.dispose();
+    _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = _c;
     return AnimatedBuilder(
-      animation: c ?? kAlwaysCompleteAnimation,
+      animation: _c,
       child: widget.child,
       builder: (_, child) {
         final bas = widget.sira * _aralik / (_ucus + widget.sira * _aralik);
-        final v = c == null ? 1.0 : ((c.value - bas) / (1 - bas)).clamp(0.0, 1.0);
+        final v = ((_c.value - bas) / (1 - bas)).clamp(0.0, 1.0);
         // Varınca hafifçe geçip yerine oturur.
         final t = Curves.easeOutBack.transform(v), kalan = 1 - t, yay = math.sin(v * math.pi);
         return Opacity(
