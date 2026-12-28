@@ -18,6 +18,7 @@ import 'l10n.dart';
 import 'screens/paywall.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'yer_bilgisi.dart';
 
 const _denizRengi = Color(0xFF0E86B8);
 const _altin = Color(0xFFE9B94E);
@@ -64,9 +65,12 @@ class KarneOkulu {
 
 /// Haritada dokunulan noktanın çevresi: 1 km içindeki yerler, okullar ve denize uzaklık (OpenStreetMap).
 class BolgeKarnesi {
-  const BolgeKarnesi(this.ogeler, this.okullar, this.deniz);
+  const BolgeKarnesi(this.ogeler, this.okullar, this.deniz, [this.bilgi = const YerBilgisi()]);
   final Map<String, CevreOgesi> ogeler;
   final List<KarneOkulu> okullar;
+
+  /// Mahalle, arazi ve dikkat edilecekler; ulaşılamazsa boş.
+  final YerBilgisi bilgi;
 
   /// En yakın kıyı (m, kuş uçuşu); [denizSiniri] içinde kıyı yoksa null.
   final double? deniz;
@@ -181,9 +185,12 @@ class BolgeKarnesi {
   static Future<BolgeKarnesi?> getir(double e, double b, {@visibleForTesting List<String>? sunucular}) async {
     final eski = kayitli(e, b);
     if (eski != null) return eski;
+    final bilgi = sunucular == null ? YerBilgisi.getir(e, b) : Future.value(const YerBilgisi());
     final k = await CevreAnalizi.getir(e, b, sorgu(e, b), (t) => coz(t, e, b), sunucular: sunucular);
-    if (k != null) kaydet(e, b, k);
-    return k;
+    if (k == null) return null;
+    final tam = BolgeKarnesi(k.ogeler, k.okullar, k.deniz, await bilgi);
+    kaydet(e, b, tam);
+    return tam;
   }
 
   /// Karnedeki satırlar: anahtar, ad, sayı (denizde yok), en yakın uzaklık.
@@ -195,6 +202,11 @@ class BolgeKarnesi {
             (k, L.t('karne.$k'), o.sayi, o.enYakin),
         if (deniz != null) ('deniz', L.t('karne.deniz'), null, deniz),
       ];
+
+  /// Denizi 10 km'den uzak yerde manzara satırı çıkmaz.
+  String? get manzara => deniz == null ? null : bilgi.manzara;
+
+  String yerAdi(String yer) => bilgi.mahalle == null || yer.contains(bilgi.mahalle!) ? yer : '${bilgi.mahalle}, $yer';
 
   /// Müşteriye giden görselin kutuları: önce deniz; bulunamayanlar yazılmaz.
   List<(String, String, int?, double?)> get dolular => [
@@ -304,8 +316,16 @@ class _KarneKartiState extends State<KarneKarti> {
               Expanded(child: Text(L.t('karne.yukleniyor'), style: TextStyle(color: Renk.soluk, fontSize: 13))),
             ])
           else ...[
+            if (k.bilgi.mahalle != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(k.yerAdi(widget.yer), style: TextStyle(color: Renk.soluk, fontSize: 13, fontWeight: FontWeight.w600)),
+              ),
             _Kutular(k),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
+            _Arazi(k),
+            _Dikkat(k, enCok: 3),
+            const SizedBox(height: 2),
             Row(children: [
               Expanded(
                 child: OutlinedButton(
@@ -374,6 +394,92 @@ class _Kutular extends StatelessWidget {
   }
 }
 
+/// Rakım, eğim ve deniz manzarası ihtimali.
+class _Arazi extends StatelessWidget {
+  const _Arazi(this.k);
+  final BolgeKarnesi k;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = k.bilgi, m = k.manzara;
+    if (b.rakim == null) return const SizedBox();
+    Widget satir(IconData simge, String ad, String deger, {Color? renk}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Icon(simge, size: 18, color: renk ?? const Color(0xFF7A6A4F)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(ad, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+            const SizedBox(width: 10),
+            Text(deger, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: renk ?? Renk.lacivert)),
+          ]),
+        );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+          color: Renk.zemin, borderRadius: BorderRadius.circular(14), border: Border.all(color: Renk.cizgi)),
+      child: Column(children: [
+        satir(Icons.terrain_rounded, L.t('karne.rakim'), L.t('cevre.metre', {'n': b.rakim!})),
+        satir(Icons.trending_up_rounded, L.t('karne.egim'), L.numara('%${b.egim}')),
+        if (m != null)
+          satir(Icons.waves_rounded, L.t('karne.manzara'), L.t('karne.manzara_$m'),
+              renk: m == 'yok' ? Renk.soluk : _denizRengi),
+      ]),
+    );
+  }
+}
+
+const _dikkatSimgeleri = {
+  'anayol': Icons.add_road_rounded,
+  'demiryolu': Icons.train_rounded,
+  'sanayi': Icons.factory_rounded,
+  'ocak': Icons.construction_rounded,
+  'copluk': Icons.delete_rounded,
+  'mezarlik': Icons.park_outlined,
+  'koruma': Icons.shield_rounded,
+};
+
+/// Emlakçının önceden bilmesi gerekenler; müşteriye giden görselde yer almaz.
+class _Dikkat extends StatelessWidget {
+  const _Dikkat(this.k, {this.enCok = 99});
+  final BolgeKarnesi k;
+  final int enCok;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = k.bilgi.dikkat;
+    if (l.isEmpty) return const SizedBox();
+    const renk = Color(0xFFB45309);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      decoration: BoxDecoration(
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.warning_amber_rounded, size: 18, color: renk),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text(L.t('karne.dikkat'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))),
+        ]),
+        const SizedBox(height: 4),
+        for (final (tur, uzak) in l.take(enCok))
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(children: [
+              Icon(_dikkatSimgeleri[tur], size: 16, color: Renk.soluk),
+              const SizedBox(width: 10),
+              Expanded(child: Text(L.t('karne.d_$tur'), style: const TextStyle(fontSize: 13))),
+              const SizedBox(width: 10),
+              Text(uzak == 0 ? L.t('karne.icinde') : CevreAnalizi.mesafeMetni(uzak),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
 class _GonderDugmesi extends StatefulWidget {
   const _GonderDugmesi({required this.karne, required this.yer});
   final BolgeKarnesi karne;
@@ -436,7 +542,7 @@ class KarneEkrani extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(yer, style: Yazi.baslik.copyWith(color: Colors.white, fontSize: 19)),
+                Text(karne.yerAdi(yer), style: Yazi.baslik.copyWith(color: Colors.white, fontSize: 19)),
                 const SizedBox(height: 4),
                 Text(L.t('karne.cevre'), style: const TextStyle(color: _altin, fontSize: 13)),
               ]),
@@ -490,6 +596,7 @@ class KarneEkrani extends StatelessWidget {
             ]),
           ),
         ),
+        if (!karne.bilgi.bos) ...[const SizedBox(height: 8), _Arazi(karne), _Dikkat(karne)],
         const SizedBox(height: 10),
         _GonderDugmesi(karne: karne, yer: yer),
         if (!pro)
@@ -500,7 +607,7 @@ class KarneEkrani extends StatelessWidget {
         const SizedBox(height: 6),
         const _RainaCore(),
         const SizedBox(height: 6),
-        Text('${L.t('karne.kus_ucusu')} ${L.t('karne.eksik')}\n${L.t('cevre.kaynak')}',
+        Text('${L.t('karne.kus_ucusu')} ${L.t('karne.eksik')}${karne.bilgi.rakim == null ? '' : ' ${L.t('karne.arazi_notu')}'}\n${L.t('cevre.kaynak')}',
             textAlign: TextAlign.center, style: TextStyle(color: Renk.soluk, fontSize: 11, height: 1.4)),
       ]),
     );
@@ -555,7 +662,7 @@ class KarneGorseli {
 
     const kenar = 64.0;
     yaz(L.t('karne.neler'), r(kenar, 74, 700, 44), 30, renk: _altin);
-    yaz(yer, r(kenar, 124, 700, 150), 62, kalin: true, serif: true, satir: 2);
+    yaz(k.yerAdi(yer), r(kenar, 124, 700, 150), 62, kalin: true, serif: true, satir: 2);
     final codec = await ui.instantiateImageCodec(
         (await rootBundle.load('assets/logo/amblem_ikon.png')).buffer.asUint8List());
     final amblem = (await codec.getNextFrame()).image;

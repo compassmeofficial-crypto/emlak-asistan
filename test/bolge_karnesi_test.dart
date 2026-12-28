@@ -7,6 +7,7 @@ import 'package:emlak_asistan/cevre_analizi.dart';
 import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/theme.dart';
+import 'package:emlak_asistan/yer_bilgisi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -52,6 +53,13 @@ BolgeKarnesi ornek({bool deniz = true}) => BolgeKarnesi(
         KarneOkulu('Örnek Üniversitesi Uygulamalı Bilimler Yüksekokulu Yerleşkesi', 'universite', 800),
       ],
       deniz ? 2400 : null,
+      YerBilgisi(
+        mahalle: 'Yeniköy Mahallesi',
+        rakim: 85,
+        egim: 12,
+        gorus: 24,
+        dikkat: const [('koruma', 0), ('anayol', 120), ('copluk', 640), ('sanayi', 780)],
+      ),
     );
 
 void main() {
@@ -129,7 +137,7 @@ void main() {
     });
 
     Future<void> ac(WidgetTester w, Widget ekran, {bool koyu = false}) async {
-      w.view.physicalSize = const Size(360, 1100);
+      w.view.physicalSize = const Size(360, 1500);
       w.view.devicePixelRatio = 1;
       addTearDown(w.view.reset);
       Renk.koyu = koyu;
@@ -170,14 +178,18 @@ void main() {
         expect(w.takeException(), isNull, reason: '${d.kod} kart');
         expect(find.text(L.t('karne.gonder')), findsOneWidget);
         expect(find.text(rainaCore), findsOneWidget);
+        expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget);
+        expect(find.text(L.t('karne.d_sanayi')), findsNothing); // kartta en yakın üçü
         if (const ['tr', 'de', 'ar'].contains(d.kod)) await cek(w, 'kart-${d.kod}');
         await ac(w, KarneEkrani(karne: ornek(), yer: 'Bodrum, Muğla'));
         expect(w.takeException(), isNull, reason: '${d.kod} ekran');
+        expect(find.text(L.t('karne.d_sanayi')), findsOneWidget);
         if (const ['tr', 'ar'].contains(d.kod)) await cek(w, 'ekran-${d.kod}');
       }
       await w.runAsync(() => L.sec('tr'));
       await ac(w, KarneEkrani(karne: ornek(deniz: false), yer: 'Ankara'), koyu: true);
       expect(w.takeException(), isNull);
+      expect(find.text(L.t('karne.manzara')), findsNothing); // deniz uzakta
       await cek(w, 'ekran-koyu');
     });
 
