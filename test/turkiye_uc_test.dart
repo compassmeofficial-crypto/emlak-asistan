@@ -1,12 +1,18 @@
-// 3D Türkiye: kare çözülür, bakışa göre kademe seçilir, ekran 20 dilde açılır, gezilir, yakınlaşılır.
+// 3D Türkiye: kare çözülür, bakışa göre kademe seçilir, ekran 20 dilde açılır, gezilir, aranır, portföy görünür.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:emlak_asistan/app_state.dart';
+import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/l10n.dart';
+import 'package:emlak_asistan/matching.dart' show trFold;
+import 'package:emlak_asistan/models.dart';
 import 'package:emlak_asistan/turkiye_uc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const n = UcKare.n;
 
@@ -14,11 +20,13 @@ const n = UcKare.n;
 class _Sahte extends UcVeri {
   _Sahte({this.kapali = false});
   bool kapali;
-  final kademeler = <int>{};
+  List<UcYer> koyler = const [];
+
+  @override
+  Future<List<UcYer>> yerler() async => koyler;
 
   @override
   Future<UcKare?> kare(int k, int y, int x) async {
-    kademeler.add(k);
     if (kapali) return null;
     final h = (1 << k) / 1200;
     final r = Int16List(n * n), s = Uint8List(n * n), yp = Uint8List(n * n);
@@ -35,7 +43,28 @@ class _Sahte extends UcVeri {
       const [UcAd('Ankara', 39.92, 32.85, 0), UcAd('Bodrum', 37.03, 27.43, 2)];
 }
 
+const _koyler = [
+  ('Yalıkavak', 'Bodrum, Muğla', 37.1, 27.29),
+  ('Yalı', 'Kepez, Çanakkale', 40.1, 26.4),
+  ('Yalıköy', 'Çatalca, İstanbul', 41.5, 28.3),
+  ('Aşağıyalı', 'Ula, Muğla', 37.1, 28.4),
+];
+
 void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+  final koyler = [for (final (a, u, e, b) in _koyler) UcYer(a, u, e, b, trFold(a))];
+
+  test('arama: tam ad, sonra başlayan, sonra içeren; ilçeyle daraltılır', () {
+    List<String> ara(String y) => [for (final x in UcVeri.ara(koyler, y)) x.ad];
+    expect(ara('YALI'), ['Yalı', 'Yalıkavak', 'Yalıköy', 'Aşağıyalı']);
+    expect(ara('yali bodrum'), ['Yalıkavak']);
+    expect(ara('Yalıkavak, Muğla'), ['Yalıkavak']);
+    expect(ara('y'), isEmpty);
+  });
+
   test('kare çözülür; eksi yükseklik ve satır farkları doğru', () {
     final p = Uint8List(4 * n * n);
     void fark(int i, int v) {
@@ -119,6 +148,58 @@ void main() {
     expect(cizer(w).b.egim, inInclusiveRange(0.36, math.pi / 2));
     await w.tap(find.byIcon(Icons.public_rounded));
     await bekle(w, () => cizer(w).a.kademe == 6 && cizer(w).b.olcek > 4000);
+    expect(w.takeException(), isNull);
+  });
+
+  testWidgets('köy aranır, seçilince oraya uçulur', (w) async {
+    w.view.physicalSize = const Size(360, 700);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    final v = _Sahte()..koyler = koyler;
+    await w.pumpWidget(MaterialApp(home: TurkiyeUcEkrani(veri: v)));
+    await bekle(w, () => cizildi(w));
+    await w.tap(find.byIcon(Icons.search_rounded));
+    await w.pump();
+    await w.enterText(find.byType(TextField), 'yalıkav');
+    await bekle(w, () => find.text('Yalıkavak').evaluate().isNotEmpty);
+    expect(find.text('Bodrum, Muğla'), findsOneWidget);
+    await w.tap(find.text('Yalıkavak'));
+    await bekle(w, () => cizer(w).b.olcek < 25 && cizer(w).a.kademe == 0);
+    expect(cizer(w).b.enlem, closeTo(37.1, 0.001));
+    expect(cizer(w).secili?.ad, 'Yalıkavak');
+    // İlçe: çevrimdışı sınırlardan, merkezi biliniyorsa merkeze
+    await w.tap(find.byIcon(Icons.search_rounded));
+    await w.pump();
+    await w.enterText(find.byType(TextField), 'bodrum');
+    await bekle(w, () => find.widgetWithText(ListTile, 'Bodrum').evaluate().isNotEmpty);
+    await w.tap(find.widgetWithText(ListTile, 'Bodrum').first);
+    await bekle(w, () => cizer(w).secili?.ad == 'Bodrum' && cizer(w).b.enlem == 37.03);
+    expect(w.takeException(), isNull);
+  });
+
+  testWidgets('portföy: uzakta tek işarette toplanır, dokununca yaklaşır, tekine dokununca mülk açılır', (w) async {
+    w.view.physicalSize = const Size(360, 700);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    Mulk m(int id, double e, double b) => Mulk(id: id, baslik: 'Örnek $id', il: 'Muğla', ilce: 'Bodrum', enlem: e, boylam: b, fiyat: 100);
+    final kok = Directory.systemTemp.createTempSync('uc');
+    addTearDown(() => kok.deleteSync(recursive: true));
+    final db = (await w.runAsync(() => Db.open(path: '${kok.path}/a.db')))!;
+    addTearDown(db.db.close);
+    final s = AppState(db)..mulkler = [m(1, 37.10, 27.30), m(2, 37.13, 27.36), Mulk(id: 3, baslik: 'Konumsuz')];
+    await w.pumpWidget(ChangeNotifierProvider.value(value: s, child: MaterialApp(home: TurkiyeUcEkrani(veri: _Sahte()))));
+    await bekle(w, () => cizildi(w) && cizer(w).b.yon == 0);
+    Offset yer(UcKume k) => w.getTopLeft(find.byWidgetPredicate((x) => x is CustomPaint && x.painter is UcCizer)) + k.bas;
+    expect(cizer(w).kumeler.single.mulkler.length, 2);
+    for (var i = 0; i < 6 && cizer(w).kumeler.length == 1; i++) {
+      final once = cizer(w).b.olcek;
+      await w.tapAt(yer(cizer(w).kumeler.single));
+      await bekle(w, () => cizer(w).b.olcek < once * 0.26);
+    }
+    expect(cizer(w).kumeler.length, 2);
+    await w.tapAt(yer(cizer(w).kumeler.first));
+    await bekle(w, () => find.textContaining('Örnek').evaluate().isNotEmpty);
+    expect(find.text('Örnek 1'), findsOneWidget);
     expect(w.takeException(), isNull);
   });
 
