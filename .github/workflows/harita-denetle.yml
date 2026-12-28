@@ -1,0 +1,84 @@
+name: Harita denetimi
+
+# Ayda bir: guncel OpenStreetMap ve Overture verisinden haritayi yeniden uretir, yayindakiyle karsilastirir (tool/harita_denetle.py).
+# Saglamsa yalniz degisen kareler yayina girer; supheliyse yayindaki harita kalir. Sonuc her seferinde "issue" olarak yazilir.
+# Zamanlama ana daldayken calisir. harita-denetle dalina gonderince DENEME calisir: hicbir sey yayinlamaz.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 8 * *'
+  push:
+    branches: [harita-denetle]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: harita-denetle
+
+jobs:
+  denetle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      DENEME: ${{ github.event_name == 'push' && '1' || '' }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araclar
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          pip install -q duckdb numpy scipy shapely rasterio opencv-python-headless pillow
+          python3 tool/harita_denetle_test.py
+      - name: Yayindaki harita
+        run: |
+          git clone -q --depth 1 -b arazi-veri "https://github.com/${GITHUB_REPOSITORY}.git" arazi
+          cp -r arazi yeni && rm -rf yeni/.git
+      - name: Guncel kaynaklar
+        run: |
+          curl -fsSL --retry 3 -o g.zip https://download.geofabrik.de/europe/turkey-latest-free.gpkg.zip
+          unzip -q g.zip -d g && rm g.zip && mv g/*.gpkg turkey.gpkg
+          python3 tool/bina.py bina_yeni
+          rm -f bina.parquet
+      - name: Haritayi yeniden uret
+        run: |
+          python3 tool/katman.py yeni/tr turkey.gpkg cnsb bina_yeni
+          python3 -c "import sys,sqlite3;sys.path.insert(0,'tool');import shutil,arazi_kademe as k;shutil.rmtree('yeni/tr/p/ad');k.adlar('yeni/tr',sqlite3.connect('turkey.gpkg'))"
+          rm -rf yeni/tr/p/g
+          python3 tool/manzara.py yeni/tr ara
+      - name: Yayindakiyle karsilastir
+        id: denetim
+        run: |
+          set +e
+          python3 tool/harita_denetle.py arazi/tr yeni/tr rapor.md; K=$?
+          echo "sonuc=$K" >> "$GITHUB_OUTPUT"
+          cat rapor.md >> "$GITHUB_STEP_SUMMARY"
+          [ $K = 0 ] || [ $K = 3 ] || [ $K = 4 ]
+      - name: Paketle
+        if: steps.denetim.outputs.sonuc == '0'
+        run: |
+          rsync -a --delete yeni/tr/ arazi/tr/
+          cd arazi && git config user.name github-actions && git config user.email actions@users.noreply.github.com
+          git add -A && T=$(git write-tree) && git reset -q --soft "$(git commit-tree "$T" -m "Harita $(date +%F) [skip ci]")" && cd ..
+          HARITA=arazi PAKET=paket python3 tool/harita_paket.py
+          python3 tool/harita_yayinla.py paket --liste liste.json
+      - name: GitHub'daki yedegi yenile
+        if: steps.denetim.outputs.sonuc == '0' && env.DENEME == ''
+        run: |
+          cd arazi
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:arazi-veri
+      - name: Cloudflare'e koy
+        if: steps.denetim.outputs.sonuc == '0' && env.DENEME == ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then printf '\n> Cloudflare anahtari tanimli degil: yeni harita GitHub yedeginde, uygulamanin okudugu adrese henuz konmadi.\n' >> rapor.md; exit 0; fi
+          python3 tool/harita_yayinla.py paket
+      - name: Haber ver
+        if: always() && env.DENEME == ''
+        run: |
+          [ -s rapor.md ] || printf '# Harita denetimi\n\nIs yarida kaldi; yayindaki harita degismedi mi diye bakin: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > rapor.md
+          gh issue create -R "$GITHUB_REPOSITORY" -t "Harita denetimi $(date +%F): ${{ job.status }}" -F rapor.md
+        env:
+          GH_TOKEN: ${{ github.token }}

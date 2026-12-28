@@ -1,6 +1,7 @@
+# Harita dosyaları -> Cloudflare paketleri: HARITA=arazi PAKET=paket python3 tool/harita_paket.py   (lib/harita_onbellek.dart okur)
 # arazi-veri -> paketler. Paket: b'CP1' + u16 adet + adet x (u8 ad boyu, ad, u32 boy) + icerikler (gz halleri aynen)
 import subprocess,struct,os,collections,shutil,sys,re
-D='/home/claude/arazi'; C='/home/claude/paket/cikis'
+D=os.environ.get('HARITA','arazi'); C=os.environ.get('PAKET','paket')  # arazi-veri dalının kopyası ve çıktı
 def gr(y):
     p=y.split('/')            # tr/...
     if p[1]=='k': r=int(p[2]);x=int(p[3].split('.')[0]); return f'k/{r//4}/{x//4}.p', f'{r}/{x}'
