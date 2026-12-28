@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:emlak_asistan/app_state.dart';
+import 'package:emlak_asistan/bolge_karnesi.dart';
 import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/kfe_yukle.dart';
 import 'package:emlak_asistan/l10n.dart';
@@ -66,6 +67,15 @@ void main() {
       harita.options.onTap!(const TapPosition(Offset.zero, Offset.zero), const LatLng(37.0344, 27.4305));
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await t.pump();
+      // 3D yalnızca arsa seçiliyken çıkar.
+      final uc = find.byKey(const ValueKey('harita-3d'));
+      bool karnede() => t.widget<KarneKarti>(find.byType(KarneKarti)).ucBoyut;
+      for (final (tur, var_) in [('daire', false), ('arsa', true), ('isyeri', false)]) {
+        await t.tap(find.text(L.t('map.$tur')).first);
+        await t.pump();
+        expect(uc, var_ ? findsOneWidget : findsNothing, reason: tur);
+        expect(karnede(), var_, reason: tur);
+      }
       final etiket = find.byIcon(Icons.place);
       expect(etiket, findsWidgets);
       expect(_karsitlik(t.widget<Icon>(etiket.first).color!, kutu(etiket.first)), greaterThan(4.5),

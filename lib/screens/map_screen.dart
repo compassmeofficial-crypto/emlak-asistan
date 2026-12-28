@@ -221,18 +221,19 @@ class _MapScreenState extends State<MapScreen> {
               right: 12,
               child: _AramaCubugu(onSec: _yereGit),
             ),
-            PositionedDirectional(
-              end: 12,
-              top: 66,
-              child: IconButton.filled(
-                key: const ValueKey('harita-3d'),
-                tooltip: L.t('uc.turkiye'),
-                style: IconButton.styleFrom(backgroundColor: Renk.lacivert, foregroundColor: Renk.yuzey, elevation: 3),
-                onPressed: () =>
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const TurkiyeUcEkrani())),
-                icon: const Icon(Icons.view_in_ar_rounded),
+            if (_tur == 'arsa')
+              PositionedDirectional(
+                end: 12,
+                top: 66,
+                child: IconButton.filled(
+                  key: const ValueKey('harita-3d'),
+                  tooltip: L.t('uc.turkiye'),
+                  style: IconButton.styleFrom(backgroundColor: Renk.lacivert, foregroundColor: Renk.yuzey, elevation: 3),
+                  onPressed: () =>
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => const TurkiyeUcEkrani())),
+                  icon: const Icon(Icons.view_in_ar_rounded),
+                ),
               ),
-            ),
             if (_konum != null)
               Positioned(
                 left: 12,
@@ -331,6 +332,7 @@ class _MapScreenState extends State<MapScreen> {
                       enlem: nokta.latitude,
                       boylam: nokta.longitude,
                       yer: _konum?.metin ?? enYakinIl(nokta.latitude, nokta.longitude),
+                      ucBoyut: _tur == 'arsa',
                     ),
                   DevletKarti(
                     il: _ilSecim ?? _ilBul(nokta, s.mulkler),

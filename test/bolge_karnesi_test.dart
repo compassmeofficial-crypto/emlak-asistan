@@ -173,7 +173,7 @@ void main() {
             w,
             Scaffold(
                 body: ListView(padding: const EdgeInsets.all(12), children: const [
-              KarneKarti(enlem: 38, boylam: 28, yer: 'Bodrum, Muğla'),
+              KarneKarti(enlem: 38, boylam: 28, yer: 'Bodrum, Muğla', ucBoyut: true),
             ])));
         expect(w.takeException(), isNull, reason: '${d.kod} kart');
         expect(find.text(L.t('karne.gonder')), findsOneWidget);
@@ -194,7 +194,7 @@ void main() {
     });
 
     testWidgets('bağlantı yoksa hata ve yeniden deneme çıkar', (w) async {
-      await ac(w, const Scaffold(body: KarneKarti(enlem: 39, boylam: 29, yer: 'X')));
+      await ac(w, const Scaffold(body: KarneKarti(enlem: 39, boylam: 29, yer: 'X', ucBoyut: true)));
       expect(find.text(L.t('karne.yukleniyor')), findsOneWidget);
       await w.pump(const Duration(seconds: 1));
       await w.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
