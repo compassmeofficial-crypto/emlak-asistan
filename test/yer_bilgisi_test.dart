@@ -25,6 +25,14 @@ void main() {
     return gzip.encode(p);
   }
 
+  // 0,2 derecelik kare: satır 37.0344 * 1200 % 240 = 41, sütun 27.4305 * 1200 % 240 = 36
+  List<int> deniz(int kat2, int kat5) {
+    final p = Uint8List(2 * 240 * 240);
+    p[41 * 240 + 36] = kat2;
+    p[240 * 240 + 41 * 240 + 36] = kat5;
+    return gzip.encode(p);
+  }
+
   final cevre = utf8.encode(jsonEncode({
     'mahalle': [
       ['Komşu Mahallesi', 3710000, 2743000, 3710000, 2744000, 3711000, 2744000, 3710000, 2743000],
@@ -45,11 +53,11 @@ void main() {
   }));
 
   test('mahalle, arazi ve dikkat edilecekler okunur', () {
-    final y = YerBilgisi.coz(arazi(20), cevre, e, b);
+    final y = YerBilgisi.coz(arazi(20), cevre, e, b, deniz: deniz(9, 23));
     expect(y.mahalle, 'Örnek Mahallesi');
     expect(y.rakim, 85);
     expect(y.egim, 12);
-    expect(y.manzara, 'yuksek');
+    expect((y.manzara, y.manzara5), ('orta', 'yuksek'));
     // Koruma alanı yakında ama nokta içinde değil; mezarlık 663 m uzakta.
     expect(y.dikkat.map((d) => d.$1), ['sanayi', 'anayol']);
     expect(y.dikkat.first.$2, 0);
@@ -57,10 +65,14 @@ void main() {
   });
 
   test('manzara basamakları; deniz üstünde arazi yazılmaz; bozuk ya da eksik veri çökertmez', () {
-    expect([0, 3, 10, 40].map((g) => YerBilgisi.coz(arazi(g), null, e, b).manzara), ['yok', 'az', 'orta', 'yuksek']);
-    final deniz = YerBilgisi.coz(arazi(255), null, e, b);
-    expect(deniz.rakim, isNull);
-    expect(deniz.manzara, isNull);
+    expect([0, 8, 9, 22, 23, 40].map((g) => YerBilgisi.coz(arazi(72), null, e, b, deniz: deniz(g, 0)).manzara),
+        ['yok', 'az', 'orta', 'orta', 'yuksek', 'yuksek']);
+    final kara = YerBilgisi.coz(arazi(72), null, e, b, deniz: const []);
+    expect((kara.manzara, kara.manzara5), ('yok', 'yok'), reason: 'karesi yoksa deniz görünmüyor');
+    expect(YerBilgisi.coz(arazi(72), null, e, b).manzara, isNull, reason: 'inmediyse bir şey söylenmez');
+    final su = YerBilgisi.coz(arazi(255), null, e, b, deniz: deniz(40, 40));
+    expect(su.rakim, isNull);
+    expect(su.manzara, isNull);
     expect(YerBilgisi.coz([1, 2, 3], [4, 5], e, b).bos, isTrue);
     expect(YerBilgisi.coz(null, null, e, b).bos, isTrue);
   });

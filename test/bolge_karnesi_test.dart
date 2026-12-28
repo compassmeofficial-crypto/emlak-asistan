@@ -57,7 +57,8 @@ BolgeKarnesi ornek({bool deniz = true}) => BolgeKarnesi(
         mahalle: 'Yeniköy Mahallesi',
         rakim: 85,
         egim: 12,
-        gorus: 24,
+        gorus: 3,
+        gorus5: 24,
         dikkat: const [('koruma', 0), ('anayol', 120), ('copluk', 640), ('sanayi', 780)],
       ),
     );
@@ -189,7 +190,7 @@ void main() {
       await w.runAsync(() => L.sec('tr'));
       await ac(w, KarneEkrani(karne: ornek(deniz: false), yer: 'Ankara'), koyu: true);
       expect(w.takeException(), isNull);
-      expect(find.text(L.t('karne.manzara')), findsNothing); // deniz uzakta
+      expect(find.textContaining(L.t('karne.manzara')), findsNothing); // deniz uzakta
       await cek(w, 'ekran-koyu');
     });
 

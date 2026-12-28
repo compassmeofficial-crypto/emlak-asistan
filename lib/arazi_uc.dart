@@ -56,18 +56,28 @@ class AraziAlani {
   static const ince = 16;
 
   /// [ayrinti]: sokaklar ve binalar da çizilir; küçük önizleme internet harcamasın diye onlarsızdır.
-  Future<ui.Image> resim({required bool manzara, bool ayrinti = true, UcVeri? veri}) async => (await UcResim.ciz(veri ?? UcVeri.genel, p,
+  /// [kat]: 0 arazi; 2 ya da 5 o kattan deniz manzarası. Ulaşılamazsa null.
+  Future<ui.Image?> resim({int kat = 0, bool ayrinti = true, UcVeri? veri}) async {
+    final v = veri ?? UcVeri.genel;
+    var q = p;
+    if (kat > 0) {
+      final y = await v.pencere(p.kademe, p.s0, p.x0, p.w, tam: true);
+      if (y == null || !await v.manzaraIsle(y, kat)) return null;
+      q = y;
+    }
+    return (await UcResim.ciz(v, q,
       bs: 0,
       bx: 0,
       boy: n.toDouble(),
       son: n * ince,
       solma: false,
-      manzara: manzara,
+      manzara: kat > 0,
       abarti: AraziCizer.abarti,
       enlem: enlem,
       cizgi: 0,
       sokak: ayrinti,
       bina: ayrinti)).$1;
+  }
 
   /// Bir hücrenin boyu (m): doğu-batı ve kuzey-güney.
   double get hucreX => 111320 / 1200 * math.cos(enlem * math.pi / 180);
@@ -412,7 +422,7 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
     final e = widget.enlem, b = widget.boylam;
     final a = widget.hazir ?? await AraziAlani.getir(e, b, veri: widget.veri);
     if (!mounted || e != widget.enlem || b != widget.boylam) return;
-    final r = await a?.resim(manzara: false, ayrinti: false, veri: widget.veri);
+    final r = await a?.resim(ayrinti: false, veri: widget.veri);
     if (!mounted || e != widget.enlem || b != widget.boylam) {
       r?.dispose();
       return;
@@ -501,12 +511,14 @@ class AraziUcEkrani extends StatefulWidget {
 
 class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProviderStateMixin {
   AraziAlani? _alan;
-  bool _hata = false, _manzara = false;
+  bool _hata = false;
+  int _kat = 0;
   ui.Image? _resim;
   EksenYazilari? _eksen;
 
   /// Arazi ve deniz manzarası resimleri.
-  ui.Image? _duz, _gorus;
+  ui.Image? _duz;
+  final _gorus = <int, ui.Image>{};
   double _yon = 0, _egim = 0.73, _yakin = 0.74, _ilkYakin = 1;
 
   // Açılışta maket kendi etrafında biraz döner; dokununca durur.
@@ -529,7 +541,9 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
   void dispose() {
     _giris.dispose();
     _duz?.dispose();
-    _gorus?.dispose();
+    for (final r in _gorus.values) {
+      r.dispose();
+    }
     super.dispose();
   }
 
@@ -537,7 +551,7 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
     if (_hata) setState(() => _hata = false);
     final a = widget.hazir ?? await AraziAlani.getir(widget.enlem, widget.boylam, veri: widget.veri);
     if (!mounted) return;
-    final r = await a?.resim(manzara: false, veri: widget.veri);
+    final r = await a?.resim(veri: widget.veri);
     if (!mounted) {
       r?.dispose();
       return;
@@ -553,29 +567,34 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
     if (a != null) _giris.forward();
   }
 
-  Future<void> _katman(bool manzara) async {
-    setState(() => _manzara = manzara);
-    if (manzara && _gorus == null) {
-      final r = await _alan!.resim(manzara: true, veri: widget.veri);
-      if (!mounted || _gorus != null) return r.dispose();
-      _gorus = r;
+  Future<void> _katman(int kat) async {
+    setState(() => _kat = kat);
+    if (kat > 0 && _gorus[kat] == null) {
+      final r = await _alan!.resim(kat: kat, veri: widget.veri);
+      if (!mounted || _gorus[kat] != null) return r?.dispose();
+      if (r != null) _gorus[kat] = r;
     }
-    if (mounted) setState(() => _resim = _manzara ? _gorus ?? _duz : _duz);
+    if (!mounted) return;
+    // İnternet yoksa arazide kalınır; araziyi manzara sanmasın.
+    setState(() {
+      if (_kat == kat && kat > 0 && _gorus[kat] == null) _kat = 0;
+      _resim = _gorus[_kat] ?? _duz;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final a = _alan;
-    Widget secim(String t, bool deger) => ChoiceChip(
+    Widget secim(String t, int deger) => ChoiceChip(
           label: Text(t),
-          selected: _manzara == deger,
+          selected: _kat == deger,
           onSelected: (_) => _katman(deger),
           showCheckmark: false,
           selectedColor: const Color(0xFFE9B94E),
           backgroundColor: const Color(0xFF14305A),
           side: BorderSide.none,
           labelStyle: TextStyle(
-              fontWeight: FontWeight.w700, color: _manzara == deger ? const Color(0xFF0B1F3A) : Colors.white),
+              fontWeight: FontWeight.w700, color: _kat == deger ? const Color(0xFF0B1F3A) : Colors.white),
         );
     return Scaffold(
       backgroundColor: const Color(0xFF0B1F3A),
@@ -613,8 +632,8 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
-                      secim(L.t('karne.arazi'), false),
-                      secim(L.t('uc.manzara'), true),
+                      secim(L.t('karne.arazi'), 0),
+                      for (final n in const [2, 5]) secim(L.t('uc.deniz_kat', {'n': n}), n),
                     ]),
                   ),
                 Padding(
@@ -643,7 +662,7 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                     ),
                   ),
                 ),
-                if (_manzara)
+                if (_kat > 0)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                     child: Wrap(spacing: 14, runSpacing: 6, alignment: WrapAlignment.center, children: [
@@ -659,7 +678,7 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                 if (!yatayTelefon(context))
                   Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                  child: Text('${L.t('uc.ipucu')}\n${L.t('uc.abarti')} ${L.t('karne.arazi_notu')}',
+                  child: Text('${L.t('uc.ipucu')}\n${L.t('uc.abarti')} ${L.t(_kat > 0 ? 'uc.manzara_not' : 'karne.arazi_notu')}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Color(0xFF9DB0CC), fontSize: 11, height: 1.4)),
                 ),

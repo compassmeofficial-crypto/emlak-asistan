@@ -206,6 +206,7 @@ class BolgeKarnesi {
 
   /// Denizi 10 km'den uzak yerde manzara satırı çıkmaz.
   String? get manzara => deniz == null ? null : bilgi.manzara;
+  String? get manzara5 => deniz == null ? null : bilgi.manzara5;
 
   String yerAdi(String yer) => bilgi.mahalle == null || yer.contains(bilgi.mahalle!) ? yer : '${bilgi.mahalle}, $yer';
 
@@ -408,7 +409,7 @@ class _Arazi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final b = k.bilgi, m = k.manzara;
+    final b = k.bilgi;
     if (b.rakim == null) return const SizedBox();
     Widget satir(IconData simge, String ad, String deger, {Color? renk}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -428,9 +429,10 @@ class _Arazi extends StatelessWidget {
       child: Column(children: [
         satir(Icons.terrain_rounded, L.t('karne.rakim'), L.t('cevre.metre', {'n': b.rakim!})),
         satir(Icons.trending_up_rounded, L.t('karne.egim'), L.numara('%${b.egim}')),
-        if (m != null)
-          satir(Icons.waves_rounded, L.t('karne.manzara'), L.t('karne.manzara_$m'),
-              renk: m == 'yok' ? Renk.soluk : _denizRengi),
+        for (final (kat, m) in [(2, k.manzara), (5, k.manzara5)])
+          if (m != null)
+            satir(Icons.waves_rounded, '${L.t('karne.manzara')} (${L.t('uc.kat', {'n': kat})})', L.t('karne.manzara_$m'),
+                renk: m == 'yok' ? Renk.soluk : _denizRengi),
       ]),
     );
   }

@@ -26,6 +26,9 @@ class _Sahte extends UcVeri {
   }
 
   @override
+  Future<Uint8List?> manzaraKare(int k, int y, int x) async => kopuk ? null : Uint8List(0);
+
+  @override
   Future<Uint8List?> ham(String yol) async => null;
   @override
   Future<List<UcAd>> adlar(UcBakis b) async =>
@@ -80,7 +83,7 @@ void main() {
           key: UniqueKey(), home: AraziUcEkrani(enlem: 37.02, boylam: 27.42, yer: 'Örnek Mahallesi, Bodrum, Muğla', hazir: alan, veri: veri)));
       await bekle(w, maket);
       await w.pumpAndSettle();
-      await w.tap(find.text(L.t('uc.manzara')));
+      await w.tap(find.text(L.t('uc.deniz_kat', {'n': 5})));
       await w.pump();
       expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget, reason: d.kod);
       expect(w.takeException(), isNull, reason: d.kod);
@@ -102,6 +105,6 @@ void main() {
     await w.pump();
     await bekle(w, find.descendant(of: find.byType(AraziUcEkrani), matching: maket));
     expect(find.byType(AraziUcEkrani), findsOneWidget);
-    expect(find.text(L.t('uc.manzara')), findsNothing);
+    expect(find.text(L.t('uc.deniz_kat', {'n': 2})), findsNothing);
   });
 }

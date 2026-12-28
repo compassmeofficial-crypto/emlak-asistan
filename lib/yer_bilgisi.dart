@@ -12,14 +12,14 @@ import 'harita_veri.dart';
 /// Noktanın mahallesi, arazisi ve yakınındaki dikkat edilecek yerler. Kendi verimizden okunur:
 /// arazi-veri (Copernicus yükseklik modeli, tool/arazi_veri.py) ve cevre-veri (OpenStreetMap, tool/cevre_veri.py).
 class YerBilgisi {
-  const YerBilgisi({this.mahalle, this.rakim, this.egim, this.gorus, this.dikkat = const []});
+  const YerBilgisi({this.mahalle, this.rakim, this.egim, this.gorus, this.gorus5, this.dikkat = const []});
   final String? mahalle;
 
   /// Metre; yüzde.
   final int? rakim, egim;
 
-  /// Denizin göründüğü yön sayısı (72 yönden); deniz üstünde ve bilinmeyende null.
-  final int? gorus;
+  /// Denizin göründüğü yön sayısı (72 yönden), 2. ve 5. kattan; deniz üstünde ve bilinmeyende null.
+  final int? gorus, gorus5;
 
   /// (tür, uzaklık m), yakından uzağa. 0: içinde.
   final List<(String, double)> dikkat;
@@ -33,25 +33,25 @@ class YerBilgisi {
     'koruma': 0.0,
   };
 
+  /// Bir cepheden en çok yarım daire (36 yön) görünür: dörtte 2,5'i yüksek (3), dörtte biri orta (2), azı az (1), hiçi 0.
+  static int manzaraBasamagi(int yon) => yon >= 23 ? 3 : yon >= 9 ? 2 : yon > 0 ? 1 : 0;
+  static String? _ad(int? yon) => yon == null ? null : const ['yok', 'az', 'orta', 'yuksek'][manzaraBasamagi(yon)];
+
   /// Manzara ihtimali: 'yuksek', 'orta', 'az' ya da 'yok'.
-  String? get manzara => switch (gorus) {
-        null => null,
-        0 => 'yok',
-        < 6 => 'az',
-        < 18 => 'orta',
-        _ => 'yuksek',
-      };
+  String? get manzara => _ad(gorus);
+  String? get manzara5 => _ad(gorus5);
 
   static const kok = 'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan';
 
   /// Ulaşılamayan bölüm boş kalır; karne yine gösterilir.
   static Future<YerBilgisi> getir(double e, double b, {@visibleForTesting String? adres}) async {
     final k = HaritaVeri.kare(e, b);
-    final (arazi, cevre) = await (
+    final (arazi, cevre, deniz) = await (
       HaritaOnbellek.genel.indir('${adres ?? kok}/arazi-veri/tr/k/$k.bin.gz'),
       indir('${adres ?? kok}/cevre-veri/tr/k/$k.json'),
+      HaritaOnbellek.genel.indir('${adres ?? kok}/arazi-veri/tr/p/g/0/${(e * 5 + 1e-6).floor()}/${(b * 5 + 1e-6).floor()}.gz'),
     ).wait;
-    return coz(arazi.$2, cevre.$2, e, b);
+    return coz(arazi.$2, cevre.$2, e, b, deniz: deniz.$1 == 404 ? const [] : deniz.$2);
   }
 
   /// (HTTP durumu, içerik); ulaşılamazsa durum 0.
@@ -74,8 +74,9 @@ class YerBilgisi {
   }
 
   @visibleForTesting
-  static YerBilgisi coz(List<int>? arazi, List<int>? cevre, double e, double b) {
-    int? rakim, egim, gorus;
+  /// [deniz]: tool/manzara.py karesi; boşsa deniz hiç görünmüyor.
+  static YerBilgisi coz(List<int>? arazi, List<int>? cevre, double e, double b, {List<int>? deniz}) {
+    int? rakim, egim, gorus, gorus5;
     if (arazi != null) {
       try {
         final p = gzip.decode(arazi);
@@ -91,7 +92,12 @@ class YerBilgisi {
         if (g != 255) {
           rakim = r >= 0x8000 ? r - 0x10000 : r;
           egim = p[2 * kat + s * n + x];
-          gorus = g;
+          if (deniz != null) {
+            const m = 240;
+            final d = deniz.isEmpty ? null : gzip.decode(deniz), o = (e * 1200 + 1e-6).floor() % m * m + (b * 1200 + 1e-6).floor() % m;
+            gorus = d?[o] ?? 0;
+            gorus5 = d?[m * m + o] ?? 0;
+          }
         }
       } catch (x) {
         Gunluk.yaz('ARAZİ VERİSİ okunamadı: $x');
@@ -120,7 +126,7 @@ class YerBilgisi {
         Gunluk.yaz('ÇEVRE VERİSİ okunamadı: $x');
       }
     }
-    return YerBilgisi(mahalle: mahalle, rakim: rakim, egim: egim, gorus: gorus, dikkat: dikkat);
+    return YerBilgisi(mahalle: mahalle, rakim: rakim, egim: egim, gorus: gorus, gorus5: gorus5, dikkat: dikkat);
   }
 
   /// Çizgiye uzaklık (m); [alan] ise halkanın içi 0 sayılır. [l]: enlem, boylam, enlem, ... (1e-5 derece).

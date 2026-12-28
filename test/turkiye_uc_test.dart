@@ -26,6 +26,10 @@ class _Sahte extends UcVeri {
   Future<Uint8List?> ham(String yol) async => null;
 
   @override
+  Future<Uint8List?> manzaraKare(int k, int y, int x) async =>
+      kapali ? null : (Uint8List(2 * n * n)..fillRange(n * n, 2 * n * n, 30));
+
+  @override
   Future<List<UcYer>> yerler() async => koyler;
 
   @override
@@ -186,6 +190,18 @@ void main() {
       w.widgetList<CustomPaint>(find.byType(CustomPaint)).map((c) => c.painter).whereType<UcCizer>().single;
   bool cizildi(WidgetTester w) => w.widgetList<CustomPaint>(find.byType(CustomPaint)).any((c) => c.painter is UcCizer);
 
+  test('manzara: kat katmanı kara hücrelere yazılır, denize dokunmaz; inmezse null', () async {
+    final v = _Sahte();
+    final p = (await v.pencere(0, 44380, 32870, 40))!;
+    expect(await v.manzaraIsle(p, 2), isTrue);
+    expect([p.sinif[0], p.sinif[39 * 40]], [255, 0]);
+    final q = (await v.pencere(0, 44380, 32870, 40))!;
+    await v.manzaraIsle(q, 5);
+    expect([q.sinif[0], q.sinif[39 * 40]], [255, 30]);
+    v.kapali = true;
+    expect(await v.manzaraIsle(q, 5), isFalse);
+  });
+
   testWidgets('noktaya iner, manzaraya geçer, ülkeye geri çıkar', (w) async {
     w.view.physicalSize = const Size(360, 700);
     w.view.devicePixelRatio = 1;
@@ -193,8 +209,11 @@ void main() {
     final v = _Sahte();
     await w.pumpWidget(MaterialApp(home: TurkiyeUcEkrani(enlem: 37.03, boylam: 27.43, yer: 'Bodrum', veri: v)));
     await bekle(w, () => cizildi(w) && cizer(w).b.olcek < 35 && cizer(w).a.kademe == 0);
-    await w.tap(find.text(L.t('uc.manzara')));
-    await bekle(w, () => cizer(w).a.manzara);
+    await w.tap(find.text(L.t('uc.deniz_kat', {'n': 2})));
+    await bekle(w, () => cizer(w).a.kat == 2);
+    expect(find.text(L.t('uc.manzara_not')), findsOneWidget);
+    await w.tap(find.text(L.t('uc.deniz_kat', {'n': 5})));
+    await bekle(w, () => cizer(w).a.kat == 5);
     expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget);
     final once = cizer(w).b;
     await w.dragFrom(const Offset(180, 400), const Offset(0, 90));

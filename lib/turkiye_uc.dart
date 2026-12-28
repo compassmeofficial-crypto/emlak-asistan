@@ -113,6 +113,37 @@ class UcVeri {
   }
 
   // Çözme işleri ayrı iş parçacığında: ekran takılmasın.
+  /// [p] penceresindeki kara hücrelerinin sınıfını [kat]. kattan denizin göründüğü yön sayısıyla değiştirir
+  /// (tool/manzara.py; binalar hesaba katılmıştır). Ulaşılamazsa false.
+  Future<bool> manzaraIsle(UcPencere p, int kat) async {
+    const kn = UcKare.n;
+    final yer = <(int, int)>[
+      for (var y = (p.s0 / kn).floor(); y <= ((p.s0 + p.w - 1) / kn).floor(); y++)
+        for (var x = (p.x0 / kn).floor(); x <= ((p.x0 + p.w - 1) / kn).floor(); x++) (y, x),
+    ];
+    final gelen = await Future.wait([for (final (y, x) in yer) manzaraKare(p.kademe, y, x)]);
+    if (gelen.contains(null)) return false;
+    for (var i = 0; i < yer.length; i++) {
+      final g = gelen[i]!, ys = yer[i].$1 * kn - p.s0, xs = yer[i].$2 * kn - p.x0, kay = kat >= 5 ? kn * kn : 0;
+      for (var a = math.max(0, -ys); a < kn && ys + a < p.w; a++) {
+        for (var c = math.max(0, -xs); c < kn && xs + c < p.w; c++) {
+          final o = (ys + a) * p.w + xs + c;
+          if (p.sinif[o] <= 72) p.sinif[o] = g.isEmpty ? 0 : g[kay + a * kn + c];
+        }
+      }
+    }
+    return true;
+  }
+
+  /// 2. ve 5. kat için denizin göründüğü yön sayısı; denizi hiç görmeyen karede boş, ulaşılamazsa null.
+  Future<Uint8List?> manzaraKare(int k, int y, int x) async {
+    final (durum, b) = await HaritaOnbellek.genel.indir('$adres/arazi-veri/tr/p/g/$k/$y/$x.gz');
+    if (durum == 404) return Uint8List(0);
+    if (b == null) return null;
+    final v = gzip.decode(b);
+    return v is Uint8List ? v : Uint8List.fromList(v);
+  }
+
   static Future<UcKare> _kareCoz(Uint8List b) => Isolate.run(() => UcKare.coz(b));
 
   final _hamlar = <String, Uint8List?>{};
@@ -620,7 +651,7 @@ class UcResim {
           b = 122 * 0.62 + palet[h + 1] * 0.38;
           d = 138 * 0.62 + palet[h + 2] * 0.38;
         } else if (manzara) {
-          final q = mr[c == 0 ? 0 : c < 6 ? 1 : c < 18 ? 2 : 3];
+          final q = mr[YerBilgisi.manzaraBasamagi(c)];
           (a, b, d) = (q[0], q[1], q[2]);
         } else {
           final ort = p.ortu[i] < _ortuRengi.length ? p.ortu[i] : 0;
@@ -912,7 +943,7 @@ class UcYapilar {
 
 /// Bakılan yerin çevresindeki arazi: seyrek bir yükseklik ağı ve üstüne serilen ince resim.
 class UcAlan {
-  UcAlan._(this.kademe, this.s0, this.x0, this.rakim, this.resim, this.manzara, this.denizGorur, this.yapilar);
+  UcAlan._(this.kademe, this.s0, this.x0, this.rakim, this.resim, this.kat, this.denizGorur, this.yapilar);
 
   /// Pencerenin hücre sayısı; ağın bir gözü iki hücredir ([n] köşe), resim hücre başına dört pikseldir.
   static const m = 481, n = 241;
@@ -921,7 +952,8 @@ class UcAlan {
   /// Ağ köşelerinin yüksekliği (n x n).
   final Float32List rakim;
   final ui.Image resim;
-  final bool manzara;
+  /// 0: arazi; 2 ya da 5: o kattan deniz manzarası.
+  final int kat;
 
   /// Pencerede denizi gören yer var mı; yoksa manzara düğmesi çıkmaz.
   final bool denizGorur;
@@ -965,21 +997,21 @@ class UcAlan {
   }
 
   /// Hiçbir kareye ulaşılamazsa null.
-  static Future<UcAlan?> getir(UcVeri v, UcBakis b, {required bool manzara, int? kademe}) async {
+  static Future<UcAlan?> getir(UcVeri v, UcBakis b, {required int kat, int? kademe}) async {
     final k = kademe ?? b.kademe, kk = math.max(0, k);
     final (s0, x0) = kose(b, k);
     // Kademe 0'ın altında aynı yerin kademe 0 hücreleri alınır.
     final f = math.pow(2, k - kk).toDouble();
     final ps = (s0 * f).floor() - 2, px = (x0 * f).floor() - 2;
     final p = await v.pencere(kk, k < 0 ? ps : s0, k < 0 ? px : x0, k < 0 ? (m * f).ceil() + 5 : m);
-    if (p == null) return null;
+    if (p == null || (kat > 0 && !await v.manzaraIsle(p, kat))) return null;
     final (resim, s) = await UcResim.ciz(v, p,
         bs: k < 0 ? s0 * f - ps : 0,
         bx: k < 0 ? x0 * f - px : 0,
         boy: m * f,
         son: m * 4,
         solma: true,
-        manzara: manzara,
+        manzara: kat > 0,
         abarti: b.abarti,
         enlem: b.enlem,
         cizgi: kk,
@@ -987,7 +1019,7 @@ class UcAlan {
         bina: k <= -3,
         kademe: (k, s0, x0));
     final h = hucreBoyu(k);
-    return UcAlan._(k, s0, x0, s.ag!, resim, manzara, s.denizGorur,
+    return UcAlan._(k, s0, x0, s.ag!, resim, kat, s.denizGorur,
         s.yapilar == null ? null : UcYapilar(s0 * h, x0 * h, s.yapilar!));
   }
 
@@ -1478,7 +1510,8 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
   List<UcAlan> _altlar = const [];
   List<UcAd> _adlar = const [];
   double _taban = 0;
-  bool _hata = false, _manzara = false;
+  bool _hata = false;
+  int _kat = 0; // 0: arazi; 2 ya da 5: o kattan deniz manzarası
   double _ilkOlcek = 1, _sonDonus = 0;
 
   // Uzak yere uçarken yükselinir.
@@ -1670,7 +1703,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
   /// Hazır pencerelerden çizilecekleri seçer: en incesi üstte, ekranı dolduran bulunana kadar altına kabaları.
   void _sec() {
     final b = _b!;
-    var aday = [for (final x in _hazir) if (x.manzara == _manzara && x.icerir(b) && x.piksel(b) >= 0.9) x];
+    var aday = [for (final x in _hazir) if (x.kat == _kat && x.icerir(b) && x.piksel(b) >= 0.9) x];
     if (aday.isEmpty) aday = [for (final x in _hazir) if (x.icerir(b) && x.piksel(b) >= 0.9) x];
     double uzak(UcAlan x) => x._uzak(b.enlem, b.boylam);
     aday.sort((x, y) => x.kademe != y.kademe ? x.kademe - y.kademe : uzak(x).compareTo(uzak(y)));
@@ -1714,21 +1747,21 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
   }
 
   /// [b] bakışının [k] kademesi hazırsa ya da hazırlanıyorsa yeniden çizilmez.
-  bool _var(UcBakis b, int k, bool m, int pay) {
+  bool _var(UcBakis b, int k, int m, int pay) {
     final (s, c) = UcAlan.kose(b, k);
     bool yakin(int s0, int x0) => math.max((s - s0).abs(), (c - x0).abs()) <= pay;
-    return [..._hazir, if (_ulke case final u?) u].any((x) => x.kademe == k && x.manzara == m && yakin(x.s0, x.x0)) ||
+    return [..._hazir, if (_ulke case final u?) u].any((x) => x.kademe == k && x.kat == m && yakin(x.s0, x.x0)) ||
         _suren.any((x) {
           final (s0, x0) = UcAlan.kose(x.$1, x.$2);
           return x.$2 == k && x.$3 == m && yakin(s0, x0);
         });
   }
 
-  /// Hazırlanan pencereler (bakış, kademe, manzara); aynı anda en çok iki.
-  final _suren = <(UcBakis, int, bool)>[];
+  /// Hazırlanan pencereler (bakış, kademe, kat); aynı anda en çok iki.
+  final _suren = <(UcBakis, int, int)>[];
 
   /// Hazırlanacak sıradaki pencere: gidilen yer, sonra dört ve on altı kat genişi (uzaklaşınca hazır olsun), sonra ülke.
-  (UcBakis, int, bool)? _siradaki() {
+  (UcBakis, int, int)? _siradaki() {
     final v = _b!, ilk = _ilkUcus?.$1;
     final UcBakis b;
     if (_ucus.isAnimating) {
@@ -1739,15 +1772,15 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
       b = _suruklenen(UcBakis(v.enlem, v.boylam, o.clamp(0.7, _enUzak * 1.3), v.yon, v.egim), _hiz.distance < 1 ? Offset.zero : _hiz * math.min(0.5, 160 / _hiz.distance));
     }
     final k = _alan == null || _ucus.isAnimating ? b.kademe : b.kademeyle(_alan!.kademe), pay = _hareketli ? 64 : 32;
-    final ulke = (_butun, _butun.kademe, false);
-    if (k >= 6 && !_manzara) return _ulke == null && !_suren.contains(ulke) ? ulke : null;
+    final ulke = (_butun, _butun.kademe, 0);
+    if (k >= 6 && _kat == 0) return _ulke == null && !_suren.contains(ulke) ? ulke : null;
     for (final (x, y, p) in [
       (b, k, pay),
       if (ilk != null) (ilk, ilk.kademe, 0),
       if (k + 2 < 6) (b, k + 2, 64),
       if (k + 4 < 6) (b, k + 4, 64),
     ]) {
-      if (!_var(x, y, _manzara, p)) return (x, y, _manzara);
+      if (!_var(x, y, _kat, p)) return (x, y, _kat);
     }
     return _ulke == null && !_suren.contains(ulke) ? ulke : null;
   }
@@ -1764,9 +1797,9 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
     }
   }
 
-  Future<void> _hazirla((UcBakis, int, bool) s) async {
+  Future<void> _hazirla((UcBakis, int, int) s) async {
     final (b, k, m) = s;
-    final a = await UcAlan.getir(_veri, b, manzara: m, kademe: k);
+    final a = await UcAlan.getir(_veri, b, kat: m, kademe: k);
     _suren.remove(s);
     if (!mounted) {
       a?.resim.dispose();
@@ -1780,7 +1813,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
     }
     setState(() {
       _hata = false;
-      if (_ulke == null && k >= 6 && !m) {
+      if (_ulke == null && k >= 6 && m == 0) {
         _ulke = a;
       } else {
         _hazir.add(a);
@@ -1806,9 +1839,9 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
 
   int _bekle = 0;
 
-  void _katman(bool m) {
+  void _katman(int m) {
     setState(() {
-      _manzara = m;
+      _kat = m;
       _sec();
     });
     _yenile();
@@ -1927,16 +1960,16 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
   @override
   Widget build(BuildContext context) {
     final mulkler = context.watch<AppState?>()?.mulkler ?? const <Mulk>[];
-    Widget secim(String t, bool deger) => ChoiceChip(
+    Widget secim(String t, int deger) => ChoiceChip(
           label: Text(t),
-          selected: _manzara == deger,
+          selected: _kat == deger,
           onSelected: (_) => _katman(deger),
           showCheckmark: false,
           visualDensity: VisualDensity.compact,
           selectedColor: _altin,
           backgroundColor: _lacivert.withValues(alpha: 0.85),
           side: BorderSide.none,
-          labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: _manzara == deger ? _lacivert : Colors.white),
+          labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: _kat == deger ? _lacivert : Colors.white),
         );
     Widget dugme(IconData simge, String ipucu, VoidCallback f) => Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -2050,12 +2083,15 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                     ),
                   ),
                 ),
-                if (yakin && (a.denizGorur || _manzara))
+                if (yakin && (a.denizGorur || _kat > 0))
                   Positioned(
                     top: 8,
                     left: 8,
                     right: 60,
-                    child: Wrap(spacing: 8, children: [secim(L.t('karne.arazi'), false), secim(L.t('uc.manzara'), true)]),
+                    child: Wrap(spacing: 8, children: [
+                      secim(L.t('karne.arazi'), 0),
+                      for (final n in const [2, 5]) secim(L.t('uc.deniz_kat', {'n': n}), n),
+                    ]),
                   ),
                 PositionedDirectional(
                   top: 0,
@@ -2069,7 +2105,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                 ),
                 PositionedDirectional(
                   start: 8,
-                  bottom: _manzara && yakin ? 48 : 8,
+                  bottom: _kat > 0 && yakin ? 82 : 8,
                   child: IgnorePointer(
                     child: Text(
                         '${b.enlem.toStringAsFixed(5)}, ${b.boylam.toStringAsFixed(5)}'
@@ -2082,7 +2118,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                             shadows: [Shadow(color: Colors.black87, blurRadius: 3)])),
                   ),
                 ),
-                if (_manzara && yakin)
+                if (_kat > 0 && yakin)
                   Positioned(
                     left: 8,
                     right: 8,
@@ -2092,7 +2128,8 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration:
                             BoxDecoration(color: _lacivert.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(12)),
-                        child: Wrap(spacing: 12, runSpacing: 5, alignment: WrapAlignment.center, children: [
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Wrap(spacing: 12, runSpacing: 5, alignment: WrapAlignment.center, children: [
                           for (final m in UcResim.manzaraRenkleri.entries)
                             Row(mainAxisSize: MainAxisSize.min, children: [
                               Container(
@@ -2102,6 +2139,10 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                               const SizedBox(width: 5),
                               Text(L.t('karne.manzara_${m.key}'), style: const TextStyle(color: Colors.white, fontSize: 12)),
                             ]),
+                          const SizedBox(height: 4),
+                          Text(L.t('uc.manzara_not'),
+                              textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFD6E0EA), fontSize: 11, height: 1.3)),
+                        ]),
                         ]),
                       ),
                     ),
