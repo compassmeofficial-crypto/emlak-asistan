@@ -76,6 +76,27 @@ void main() {
         expect(uc, var_ ? findsOneWidget : findsNothing, reason: tur);
         expect(karnede(), var_, reason: tur);
       }
+      // Dokunulan nokta koordinat kutularına yazılır; elle yazılan koordinata gidilir.
+      final enlem = find.byKey(const ValueKey('enlem')), boylam = find.byKey(const ValueKey('boylam'));
+      String kutudaki(Finder f) => t.widget<TextField>(f).controller!.text;
+      LatLng secilen() => LatLng(t.widget<KarneKarti>(find.byType(KarneKarti)).enlem, t.widget<KarneKarti>(find.byType(KarneKarti)).boylam);
+      expect((kutudaki(enlem), kutudaki(boylam)), ('37.034400', '27.430500'));
+      await t.enterText(enlem, '38,6431'); // ondalık virgül
+      await t.enterText(boylam, '34.8289');
+      await t.tap(find.text(L.t('map.git')));
+      await t.pump();
+      expect(secilen(), const LatLng(38.6431, 34.8289));
+      await t.enterText(enlem, '41.0082, 28.9784'); // iki sayı birden yapıştırılır
+      expect((kutudaki(enlem), kutudaki(boylam)), ('41.0082', '28.9784'));
+      await t.enterText(enlem, '55');
+      await t.tap(find.text(L.t('map.git')));
+      await t.pump();
+      expect(secilen(), const LatLng(38.6431, 34.8289), reason: 'Türkiye dışı kabul edilmez');
+      await t.enterText(enlem, '37.0344');
+      await t.enterText(boylam, '27.4305');
+      await t.tap(find.text(L.t('map.git')));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump();
       final etiket = find.byIcon(Icons.place);
       expect(etiket, findsWidgets);
       expect(_karsitlik(t.widget<Icon>(etiket.first).color!, kutu(etiket.first)), greaterThan(4.5),

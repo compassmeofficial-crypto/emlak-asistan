@@ -23,6 +23,9 @@ class _Sahte extends UcVeri {
   List<UcYer> koyler = const [];
 
   @override
+  Future<Uint8List?> ham(String yol) async => null;
+
+  @override
   Future<List<UcYer>> yerler() async => koyler;
 
   @override
@@ -39,7 +42,7 @@ class _Sahte extends UcVeri {
   }
 
   @override
-  Future<List<UcAd>> adlar(double e, double b, {required bool koy}) async =>
+  Future<List<UcAd>> adlar(UcBakis b) async =>
       const [UcAd('Ankara', 39.92, 32.85, 0), UcAd('Bodrum', 37.03, 27.43, 2)];
 }
 
@@ -86,28 +89,51 @@ void main() {
 
   test('kademe uzaklıkla artar', () {
     UcBakis b(double o) => UcBakis(39, 35, o, 0, 1);
-    expect(b(9).kademe, 0);
+    expect(b(9).kademe, -2);
+    expect(b(30).kademe, 0);
     expect(b(4300).kademe, 6);
-    var once = 0;
-    for (var o = 9.0; o < 5000; o *= 1.1) {
+    expect(b(2).kademe, -3);
+    var once = -3;
+    for (var o = 2.0; o < 5000; o *= 1.1) {
       expect(b(o).kademe, greaterThanOrEqualTo(once));
       once = b(o).kademe;
     }
   });
 
-  test('deniz mavi, kara mavi değil, kenar saydam', () {
-    const m = UcAlan.m, g = m * 2;
-    final r = Int16List(m * m), s = Uint8List(m * m)..fillRange(0, m * m, 255), y = Uint8List(m * m);
+  test('deniz ve göl mavi, kara değil, orman yeşil; kenar yalnızca istenince solar', () {
+    const m = 121, g = 242;
+    final p = UcPencere(0, 44400, 32760, m);
     for (var i = m * (m ~/ 2); i < m * m; i++) {
-      s[i] = 10;
-      r[i] = 100;
+      final gol = i ~/ m > 90 && i % m > 30 && i % m < 90;
+      p.sinif[i] = gol ? 253 : 10;
+      p.rakim[i] = 100;
+      if (i % m < 20) p.ortu[i] = 1;
     }
-    final p = UcAlan.boya(r, s, y, 0.01, 0.01, false);
     int o(int sat, int sut) => (sat * g + sut) * 4;
-    final su = o(m - 150, m), ka = o(m + 150, m);
-    expect(p[su + 2], greaterThan(p[su] + 60));
-    expect(p[ka + 1], greaterThan(p[ka + 2]));
-    expect((p[su + 3], p[ka + 3], p[o(0, 0) + 3]), (255, 255, 0));
+    for (final solma in [true, false]) {
+      final r = UcResim.boya(p, 0, 0, 0.5, g, 0.01, 0.01, manzara: false, solma: solma);
+      for (final su in [o(50, 120), o(212, 120)]) {
+        expect(r[su + 2], greaterThan(r[su] + 60));
+      }
+      final kara = o(150, 120), orman = o(150, 30);
+      expect(r[kara + 1], greaterThan(r[kara + 2]));
+      expect(r[orman], lessThan(r[kara]));
+      expect(r[o(0, 0) + 3], solma ? 0 : 255);
+    }
+  });
+
+  test('çizgi ve bina karesi çözülür, dışarıda kalan atılır', () {
+    List<int> kare(List<int> v) => gzip.encode(Int16List.fromList(v).buffer.asUint8List());
+    final v = UcResim.coz([
+      (
+        Uint8List.fromList(kare([3, 3, 0, 0, 8192, 0, 0, 8192, 90, 2, 1000, 1000, 160, 0, 0, 160, 30000, 100, 5, 0, 0, 5])),
+        100.0,
+        10.0,
+        20.0
+      ),
+    ], 150);
+    expect(v[3], [10, 20, 60, 20, 60, 20, 60, 70]);
+    expect(v[90]!.length, 12); // ikinci bina resmin dışında
   });
 
   Future<void> bekle(WidgetTester w, bool Function() olana) async {
@@ -164,7 +190,7 @@ void main() {
     await bekle(w, () => find.text('Yalıkavak').evaluate().isNotEmpty);
     expect(find.text('Bodrum, Muğla'), findsOneWidget);
     await w.tap(find.text('Yalıkavak'));
-    await bekle(w, () => cizer(w).b.olcek < 25 && cizer(w).a.kademe == 0);
+    await bekle(w, () => (cizer(w).b.olcek - 16).abs() < 1e-6 && cizer(w).a.kademe == -1);
     expect(cizer(w).b.enlem, closeTo(37.1, 0.001));
     expect(cizer(w).secili?.ad, 'Yalıkavak');
     // İlçe: çevrimdışı sınırlardan, merkezi biliniyorsa merkeze

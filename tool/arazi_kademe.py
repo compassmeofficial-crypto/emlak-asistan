@@ -3,7 +3,7 @@
 # Çıktı: p/<kademe 0-6>/<satır>/<sütun>.bin.gz  240 x 240 hücre; kademe k'de hücre 2^k x 3 saniye, kare 2^k x 0,2 derece.
 #   Kademe 0 ve 1'de Türkiye'ye değmeyen kareler yazılmaz (uygulama üst kademeden büyütür); açık deniz hiç yazılmaz.
 #   Katmanlar: rakım farkının düşük ve yüksek baytı, sınıf (0-72 deniz görünen yön, 253 göl, 254 Türkiye dışı ya da
-#   yüksekliği yayımlanmamış kara, 255 deniz), yapıların kapladığı alan %.
+#   yüksekliği yayımlanmamış kara, 255 deniz), yapıların kapladığı alan %, arazi örtüsü (ORTU).
 #   ek: tool/arazi_ek.py çıktısı (Türkiye'nin çevresinin yüksekliği, 3/ ve 12/).
 #   p/ara.json.gz: arama için bütün köy ve mahalleler, ["ilçe, il", [ad, enlem, boylam], ...] listesi.
 #   p/ad.json: iller ve ilçeler [ad, enlem, boylam, basamak 0-3]; p/ad/<enlem>/<boylam>.json: 1 derecelik karede köy ve mahalleler.
@@ -17,6 +17,10 @@ from PIL import Image, ImageDraw
 from shapely.geometry import Polygon
 
 N, KARE, SON = 60, 240, 6
+# Arazi örtüsü (OpenStreetMap); 0 bilinmiyor. Askeri alanlar bilerek alınmaz.
+ORTU = {"farmland": 2, "farmyard": 2, "meadow": 4, "grass": 4, "heath": 5, "scrub": 5, "forest": 1, "orchard": 3, "vineyard": 6, "allotments": 3,
+        "residential": 7, "commercial": 8, "retail": 8, "industrial": 9, "park": 10, "recreation_ground": 10, "cemetery": 10, "quarry": 11, "landfill": 11}
+OY0, OX0, OH, OW = 35, 25, 8 * 1200, 21 * 1200  # örtü ve su dizilerinin kapsamı (3 saniye): enlem 35-43, boylam 25-46
 # Kapsam, kademe 6 hücreleriyle hizalı: enlem 32-44,8; boylam 19,2-51,2
 G, B, K, D = 32.0, 19.2, 44.8, 51.2
 Image.MAX_IMAGE_PIXELS = None
@@ -55,22 +59,17 @@ def main(kok, kara, gpkg, ek):
         dis = ~tr[q] & (s != 255)
         s[dis] = 254
         c1[q], r1[q], y1[q] = s, np.where(s > 72, 0, np.round(ort(r.astype(int)))), np.where(s > 72, 0, np.round(ort(yp.astype(int))))
-    # Göller
-    m = Image.new("1", (w, h))
-    d = ImageDraw.Draw(m)
     c = sqlite3.connect(f"file:{gpkg}?mode=ro", uri=True)
-    n = 0
-    for (b,) in c.execute("SELECT geom FROM gis_osm_water_a_free WHERE fclass IN ('water','reservoir')"):
-        g = shapely.from_wkb(b[8 + (0, 32, 48, 48, 64)[(b[3] >> 1) & 7]:])
-        if g.area < 1e-4:
-            continue
-        n += 1
-        for p in getattr(g, "geoms", [g]):
-            d.polygon(X(p.exterior.coords), fill=1)
-            for ic in p.interiors:
-                d.polygon(X(ic.coords), fill=0)
-    c1[np.asarray(m) & (c1 <= 72)] = 253
-    print("göl", n, "Türkiye hücresi", int((c1 <= 72).sum()), "dışı", int((c1 == 254).sum()), flush=True)
+    ort3, su3 = ortu_su(c)
+    # Kademe 1: hücrenin en az yarısı su
+    q = np.s_[(OY0 * 600 - round(G * 600)):(OY0 * 600 - round(G * 600)) + OH // 2, (OX0 * 600 - round(B * 600)):(OX0 * 600 - round(B * 600)) + OW // 2]
+    gol = np.zeros((h, w), bool)
+    gol[q] = su3.reshape(OH // 2, 2, OW // 2, 2).sum((1, 3)) >= 2
+    c1[gol & (c1 <= 72)] = 253
+    o1 = np.zeros((h, w), np.uint8)
+    o1[q] = cogu(ort3)
+    del gol
+    print("Türkiye hücresi", int((c1 <= 72).sum()), "göl", int((c1 == 253).sum()), "örtülü %", round(100 * (o1 > 0).sum() / (c1 <= 72).sum()), flush=True)
 
     # Türkiye dışı: uzakta 12 saniyelik, yakında 3 saniyelik yükseklik
     a, b = round((G - UG) * 300), round((B - UB) * 300)
@@ -92,25 +91,17 @@ def main(kok, kara, gpkg, ek):
         c1[q] = np.where(m, np.where(ks, 254, 255), c1[q])
         r1[q] = np.where(m, np.where(ks, np.round(ort), 0), r1[q])
 
-    ince(kok, c1, r1, tr, ek)
-    r, s, yp = r1.astype(np.float32), c1, y1.astype(np.float32)
+    ince(kok, c1, r1, tr, ek, ort3, su3)
+    del ort3, su3
+    r, s, yp, o_ = r1.astype(np.float32), c1, y1.astype(np.float32), o1
     for k in range(1, SON + 1):
         if k > 1:
-            H, W = s.shape[0] // 2, s.shape[1] // 2
-            q = lambda v: v.reshape(H, 2, W, 2).swapaxes(1, 2).reshape(H, W, 4)
-            S, R, Yy = q(s), q(r), q(yp)
-            t = S <= 72
-            nt = t.sum(2)
-            ort = lambda v, t=t, nt=nt: np.where(t, v, 0).sum(2) / np.maximum(nt, 1)
-            yeni = np.where(nt >= 2, np.round(ort(S.astype(np.float32))), np.where((S == 255).sum(2) >= 2, 255, np.where((S == 253).sum(2) >= 2, 253, 254)))
-            tepe = np.where(t, R, -999).max(2)
-            diger = (S == 253) | (S == 254)
-            # Doruklar ortalamada erimesin diye yarı yarıya en yüksek hücreyle karıştırılır.
-            r = np.where(yeni <= 72, 0.55 * ort(R) + 0.45 * tepe, np.where(yeni < 255, ort(R, diger, diger.sum(2)), 0)).astype(np.float32)
-            yp = np.where(yeni <= 72, ort(Yy), 0).astype(np.float32)
-            s = yeni.astype(np.uint8)
+            # Bellek yetsin diye 960 satırlık parçalarla
+            v = [yarila(s[i:i + 960], r[i:i + 960], yp[i:i + 960], o_[i:i + 960]) for i in range(0, s.shape[0], 960)]
+            s, r, yp, o_ = (np.concatenate(t) for t in zip(*v))
+            del v
         ol = 1200 / 2 ** k
-        g, b, S, R, Yy = G, B, s, r, yp
+        g, b, S, R, Yy, O = G, B, s, r, yp, o_
         if k >= 4:  # uzaktan bakınca çevredeki ülkeler de görünür
             g, b = 25.6, 0.0
             H, W = round(32 * ol), round(64 * ol)
@@ -122,21 +113,73 @@ def main(kok, kara, gpkg, ek):
             z = np.s_[round((UG - g) * ol):round((UG - g) * ol) + uR.shape[0], round((UB - b) * ol):round((UB - b) * ol) + uR.shape[1]]
             S[z], R[z] = np.where(uK, 254, 255), np.where(uK, uR, 0)
             z = np.s_[round((G - g) * ol):round((G - g) * ol) + s.shape[0], round((B - b) * ol):round((B - b) * ol) + s.shape[1]]
-            S[z], R[z], Yy[z] = s, r, yp
+            O = np.zeros((H, W), np.uint8)
+            S[z], R[z], Yy[z], O[z] = s, r, yp, o_
         y0, x0 = round(g * ol), round(b * ol)
         boy = 0
         for y in range(y0 // KARE, (y0 + S.shape[0] - 1) // KARE + 1):
             for x in range(x0 // KARE, (x0 + S.shape[1] - 1) // KARE + 1):
-                k3 = [np.full((KARE, KARE), v, np.float32) for v in (255, 0, 0)]
+                k3 = [np.full((KARE, KARE), v, np.float32) for v in (255, 0, 0, 0)]
                 a0, a1 = max(y * KARE, y0), min((y + 1) * KARE, y0 + S.shape[0])
                 c0, c2 = max(x * KARE, x0), min((x + 1) * KARE, x0 + S.shape[1])
-                for hedef, v in zip(k3, (S, R, Yy)):
+                for hedef, v in zip(k3, (S, R, Yy, O)):
                     hedef[a0 - y * KARE:a1 - y * KARE, c0 - x * KARE:c2 - x * KARE] = v[a0 - y0:a1 - y0, c0 - x0:c2 - x0]
                 if (k3[0] == 255).all() or (k == 1 and not (k3[0] <= 253).any()):
                     continue
                 boy += yaz(kok, k, y, x, *k3)
         print("kademe", k, S.shape, "MB", round(boy / 1e6, 1), "en yüksek", int(r.max()), flush=True)
     adlar(kok, c)
+
+
+def ortu_su(c):
+    """3 saniyelik arazi örtüsü ve su (göl, baraj, gölet, geniş nehir)."""
+    m = Image.new("L", (OW, OH))
+    d = ImageDraw.Draw(m)
+    X = lambda p: list(map(tuple, (shapely.get_coordinates(p) - (OX0, OY0)) * 1200))
+    def ciz(d, m, tablo, kosul, deger):
+        r = c.execute(f"SELECT geom, fclass FROM {tablo} WHERE {kosul}").fetchall()
+        g = shapely.from_wkb([b[8 + (0, 32, 48, 48, 64)[(b[3] >> 1) & 7]:] for b, _ in r])
+        for i in np.argsort(-shapely.area(g)):  # büyükler altta kalır
+            v = deger(r[i][1])
+            for p in shapely.get_parts(g[i]):
+                q = X(p.exterior)
+                x0, y0, x1, y1 = p.bounds
+                if (x1 - x0) * 1200 < 0.7 and (y1 - y0) * 1200 < 0.7:
+                    continue
+                d.polygon(q, fill=v)
+                for ic in p.interiors:
+                    if shapely.area(Polygon(ic)) > 2e-6:
+                        d.polygon(X(ic), fill=0)
+    ciz(d, m, "gis_osm_landuse_a_free", "fclass IN (" + ",".join(f"'{k}'" for k in ORTU) + ")", ORTU.get)
+    ciz(d, m, "gis_osm_natural_a_free", "fclass IN ('beach','glacier')", lambda f: 12 if f == "beach" else 14)
+    ciz(d, m, "gis_osm_water_a_free", "fclass LIKE 'wetland%'", lambda f: 13)
+    w = Image.new("1", (OW, OH))
+    ciz(ImageDraw.Draw(w), w, "gis_osm_water_a_free", "fclass IN ('water','reservoir','riverbank','dock')", lambda f: 1)
+    return np.asarray(m), np.asarray(w)
+
+
+def yarila(s, r, yp, o_):
+    """Bir üst kademe."""
+    H, W = s.shape[0] // 2, s.shape[1] // 2
+    q = lambda v: v.reshape(H, 2, W, 2).swapaxes(1, 2).reshape(H, W, 4)
+    S, R, Yy = q(s), q(r), q(yp)
+    t = S <= 72
+    nt = t.sum(2)
+    ort = lambda v, t=t, nt=nt: np.where(t, v, 0).sum(2) / np.maximum(nt, 1)
+    yeni = np.where(nt >= 2, np.round(ort(S.astype(np.float32))), np.where((S == 255).sum(2) >= 2, 255, np.where((S == 253).sum(2) >= 2, 253, 254)))
+    tepe = np.where(t, R, -999).max(2)
+    diger = (S == 253) | (S == 254)
+    # Doruklar ortalamada erimesin diye yarı yarıya en yüksek hücreyle karıştırılır.
+    r = np.where(yeni <= 72, 0.55 * ort(R) + 0.45 * tepe, np.where(yeni < 255, ort(R, diger, diger.sum(2)), 0)).astype(np.float32)
+    yp = np.where(yeni <= 72, ort(Yy), 0).astype(np.float32)
+    s, o_ = yeni.astype(np.uint8), cogu(o_)
+    return s, r, yp, o_
+
+
+def cogu(a):
+    """2 x 2 hücrenin çoğunluğu; eşitlikte dolu olan."""
+    q = np.sort(a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2).swapaxes(1, 2).reshape(a.shape[0] // 2, a.shape[1] // 2, 4), axis=2)
+    return np.where(q[..., 1] == q[..., 2], q[..., 1], np.where((q[..., 0] == q[..., 1]) & (q[..., 0] > 0), q[..., 0], q[..., 3]))
 
 
 # Uzak çevre: enlem 25,6-52,8; boylam 16-54,4 (kademe 6 ile hizalı)
@@ -190,15 +233,15 @@ def kara_maske(kara, g, b, w, h, ol):
     return np.asarray(m)
 
 
-def yaz(kok, k, y, x, s, r, yp):
+def yaz(kok, k, y, x, s, r, yp, o):
     f = np.diff(np.round(r).astype(np.int32), axis=1, prepend=0).astype(np.int16).view(np.uint16)
-    b = gzip.compress(b"".join(v.astype(np.uint8).tobytes() for v in (f & 255, f >> 8, s, np.round(yp))), 9, mtime=0)
+    b = gzip.compress(b"".join(v.astype(np.uint8).tobytes() for v in (f & 255, f >> 8, s, np.round(yp), o)), 9, mtime=0)
     os.makedirs(f"{kok}/p/{k}/{y}", exist_ok=True)
     open(f"{kok}/p/{k}/{y}/{x}.bin.gz", "wb").write(b)
     return len(b)
 
 
-def ince(kok, c1, r1, tr, ek):
+def ince(kok, c1, r1, tr, ek, ort3, su3):
     """Kademe 0: özgün kareler ve yakın çevre 4 x 4 birleştirilir."""
     boy = n = 0
     kareler = {(int(a[-2]) // 4, int(a[-1][:-7]) // 4) for a in (f.split("/") for f in glob.glob(kok + "/k/*/*.bin.gz"))}
@@ -233,11 +276,14 @@ def ince(kok, c1, r1, tr, ek):
                     q = np.s_[i * N:(i + 1) * N, j * N:(j + 1) * N]
                     r[q], s[q], yp[q] = oku(f)
         s[~ut & (s != 255)] = 254
-        d = (us == 253) & (s != 255)
-        s[d], r[d] = 253, ur[d]
+        a, b = y * KARE - OY0 * 1200, x * KARE - OX0 * 1200
+        o = np.zeros((KARE, KARE), np.uint8)
+        if 0 <= a < OH and 0 <= b < OW:
+            o = ort3[a:a + KARE, b:b + KARE]
+            s[su3[a:a + KARE, b:b + KARE] & (s != 255) & (s != 254)] = 253
         r[s == 255] = 0
         yp[s > 72] = 0
-        boy += yaz(kok, 0, y, x, s, r, yp)
+        boy += yaz(kok, 0, y, x, s, r, yp, o)
         n += 1
     print("kademe 0", n, "kare, MB", round(boy / 1e6, 1), flush=True)
 

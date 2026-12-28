@@ -1,47 +1,50 @@
 // 3D arazi: komşu kareler doğru yere oturur, bütün bakış yönlerinde ve 20 dilde sorunsuz çizilir.
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:emlak_asistan/arazi_uc.dart';
 import 'package:emlak_asistan/l10n.dart';
+import 'package:emlak_asistan/turkiye_uc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Her hücresi aynı yükseklikte kare.
-List<int> kare(int metre, {int gorus = 10}) {
-  final p = Uint8List(6 * 3600);
-  for (var s = 0; s < 60; s++) {
-    p[s * 60] = metre & 255;
-    p[3600 + s * 60] = metre >> 8;
+/// Batısı deniz, ortasında göl olan düz arazi.
+class _Sahte extends UcVeri {
+  bool kopuk = false;
+
+  @override
+  Future<UcKare?> kare(int k, int y, int x) async {
+    if (kopuk && x.isEven) return null;
+    const n = UcKare.n;
+    final r = Int16List(n * n), s = Uint8List(n * n);
+    for (var i = 0; i < n * n; i++) {
+      final b = x * n + i % n, e = y * n + i ~/ n;
+      final deniz = b < 32884;
+      s[i] = deniz ? 255 : (b - 32904).abs() < 6 && (e - 44424).abs() < 6 ? 253 : 30;
+      r[i] = deniz ? 0 : 400;
+    }
+    return UcKare(r, s, Uint8List(n * n));
   }
-  p.fillRange(3 * 3600, 4 * 3600, gorus);
-  p.fillRange(5 * 3600, 6 * 3600, 30);
-  return gzip.encode(p);
+
+  @override
+  Future<Uint8List?> ham(String yol) async => null;
+  @override
+  Future<List<UcAd>> adlar(UcBakis b) async =>
+      const [UcAd('Örnekköy', 37.03, 27.43, 4), UcAd('Uzakköy', 38, 28, 4), UcAd('Örnek Gölü', 37.02, 27.42, 5, tur: 'gol', esik: 90)];
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const n = AraziAlani.n;
-  // Alan (740, 548) karesinin ortasını merkez alır; batıdaki kare yok, yani açık deniz.
-  final alan = AraziAlani.birlestir({
-    (740, 548): kare(100),
-    (741, 548): kare(400, gorus: 0),
-    (740, 549): kare(250, gorus: 30),
-  }, 740 * 60 + 30 - n ~/ 2, 548 * 60 + 30 - n ~/ 2, 37.02);
+  final veri = _Sahte();
+  late AraziAlani alan;
+  setUpAll(() async => alan = (await AraziAlani.getir(37.02, 27.42, veri: veri))!);
 
-  test('kareler yerine oturur, olmayan kare denizdir', () {
-    int i(int s, int x) => (n ~/ 2 + s) * n + n ~/ 2 + x;
-    expect(alan.rakim[i(0, 0)], 100);
-    expect(alan.rakim[i(29, 29)], 100);
-    expect(alan.rakim[i(30, 0)], 400);
-    expect(alan.rakim[i(0, 30)], 250);
-    expect(alan.deniz(i(0, -31)), isTrue);
-    expect(alan.rakim[i(0, -31)], 0);
-    expect(alan.deniz(i(0, -30)), isFalse);
-    final renk = araziRenkleri(alan, manzara: true);
-    expect(renk.length, n * n);
-    expect(renk.every((c) => (c >> 24) & 255 == 255), isTrue);
-    expect(renk[i(40, 0)], isNot(renk[i(0, 40)]));
+  test('deniz ve göl su sayılır; alan dışındaki ad alınmaz; eksik kare varsa çizilmez', () async {
+    const n = AraziAlani.n;
+    expect(alan.su(n * (n ~/ 2) + n ~/ 2), isTrue, reason: 'göl');
+    expect(alan.su(n * (n ~/ 2)), isTrue, reason: 'deniz');
+    expect(alan.su(n * 5 + n - 5), isFalse);
+    expect([for (final y in alan.adlar) y.ad], ['Örnekköy', 'Örnek Gölü']);
+    expect(await AraziAlani.getir(38.52, 30.1, veri: _Sahte()..kopuk = true), isNull);
   });
 
   test('alanın ölçüleri', () async {
@@ -55,6 +58,17 @@ void main() {
     expect(e.rakim, 'Rakım 0 – 400 m');
   });
 
+  // Resim ayrı iş parçacığında boyanır; gelene kadar beklenir.
+  Future<void> bekle(WidgetTester w, Finder f) async {
+    for (var i = 0; i < 300 && f.evaluate().isEmpty; i++) {
+      await w.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await w.pump(const Duration(milliseconds: 20));
+    }
+    expect(f, findsWidgets);
+  }
+
+  final maket = find.byWidgetPredicate((x) => x is CustomPaint && x.painter is AraziCizer);
+
   testWidgets('20 dilde açılır, çevrilir, manzaraya geçilir', (w) async {
     w.view.physicalSize = const Size(360, 700);
     w.view.devicePixelRatio = 1;
@@ -63,7 +77,8 @@ void main() {
     for (final d in kDiller) {
       await w.runAsync(() => L.sec(d.kod));
       await w.pumpWidget(MaterialApp(
-          key: UniqueKey(), home: AraziUcEkrani(enlem: 37.02, boylam: 27.42, yer: 'Örnek Mahallesi, Bodrum, Muğla', hazir: alan)));
+          key: UniqueKey(), home: AraziUcEkrani(enlem: 37.02, boylam: 27.42, yer: 'Örnek Mahallesi, Bodrum, Muğla', hazir: alan, veri: veri)));
+      await bekle(w, maket);
       await w.pumpAndSettle();
       await w.tap(find.text(L.t('uc.manzara')));
       await w.pump();
@@ -80,10 +95,12 @@ void main() {
   testWidgets('önizleme kendiliğinden döner, dokununca tam ekran açılır', (w) async {
     await w.pumpWidget(MaterialApp(
         home: Scaffold(
-            body: ListView(children: [AraziOnizleme(enlem: 37.02, boylam: 27.42, yer: 'Bodrum', manzaraVar: false, hazir: alan)]))));
+            body: ListView(children: [AraziOnizleme(enlem: 37.02, boylam: 27.42, yer: 'Bodrum', manzaraVar: false, hazir: alan, veri: veri)]))));
+    await bekle(w, maket);
     await w.pumpAndSettle();
     await w.tap(find.text(L.t('uc.dugme')));
-    await w.pumpAndSettle();
+    await w.pump();
+    await bekle(w, find.descendant(of: find.byType(AraziUcEkrani), matching: maket));
     expect(find.byType(AraziUcEkrani), findsOneWidget);
     expect(find.text(L.t('uc.manzara')), findsNothing);
   });

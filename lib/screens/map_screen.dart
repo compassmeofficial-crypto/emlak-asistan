@@ -44,6 +44,7 @@ class _MapScreenState extends State<MapScreen> {
   String? _ilSecim;
   IlceYeri? _konum; // dokunulan noktanın ilçe/il bilgisi
   bool _uydu = false;
+  final _enlem = TextEditingController(), _boylam = TextEditingController();
   int _uyduHata = 0;
 
   // ArcGIS anahtarı derlemede GitHub Secret'tan gelir (--dart-define).
@@ -53,6 +54,8 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void dispose() {
     _m2.dispose();
+    _enlem.dispose();
+    _boylam.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -117,24 +120,7 @@ class _MapScreenState extends State<MapScreen> {
                 minZoom: 5,
                 // Harita Türkiye'nin dışına kaydırılamaz (veri yalnızca Türkiye için).
                 cameraConstraint: CameraConstraint.contain(bounds: _turkiye),
-                onTap: (_, p) {
-                  if (!_turkiye.contains(p)) {
-                    snack(context, L.t('map.veri_yalnizca_turkiye_icindeki_nok'));
-                    return;
-                  }
-                  setState(() {
-                    _nokta = p;
-                    _ilSecim = null;
-                    _konum = null;
-                  });
-                  ilceYukle().then((v) {
-                    if (!mounted || _nokta != p) return;
-                    setState(() => _konum = v.bul(p.latitude, p.longitude));
-                  }).catchError((Object e) {
-                    if (!mounted) return;
-                    snack(this.context, L.t('map.ilce_okunamadi', {'hata': e}));
-                  });
-                },
+                onTap: (_, p) => _sec(p),
               ),
               children: [
                 TileLayer(
@@ -319,6 +305,27 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                   ),
                 ]),
+                const SizedBox(height: 8),
+                // Koordinatla nokta atışı; haritaya dokununca kendiliğinden dolar.
+                Row(children: [
+                  for (final (c, ad, anahtar) in [(_enlem, 'map.enlem', 'enlem'), (_boylam, 'map.boylam', 'boylam')]) ...[
+                    Expanded(
+                      child: TextField(
+                        key: ValueKey(anahtar),
+                        controller: c,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                        textDirection: TextDirection.ltr,
+                        textInputAction: anahtar == 'enlem' ? TextInputAction.next : TextInputAction.go,
+                        decoration: InputDecoration(
+                            labelText: L.t(ad), hintText: anahtar == 'enlem' ? '41.0082' : '28.9784', border: const OutlineInputBorder(), isDense: true),
+                        onChanged: anahtar == 'enlem' ? _yapistirildi : null,
+                        onSubmitted: anahtar == 'boylam' ? (_) => _koordinataGit() : null,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  FilledButton(onPressed: _koordinataGit, child: Text(L.t('map.git'))),
+                ]),
                 const SizedBox(height: 12),
                 if (nokta == null)
                   Padding(
@@ -354,6 +361,49 @@ class _MapScreenState extends State<MapScreen> {
 
   /// Yakında (5 km) kayıtlı bir mülk varsa onun ili, yoksa en yakın il merkezi.
   /// Aramada seçilen il/ilçeye gidip sığacak kadar yakınlaşır.
+  void _sec(LatLng p) {
+    if (!_turkiye.contains(p)) {
+      snack(context, L.t('map.veri_yalnizca_turkiye_icindeki_nok'));
+      return;
+    }
+    _enlem.text = p.latitude.toStringAsFixed(6);
+    _boylam.text = p.longitude.toStringAsFixed(6);
+    setState(() {
+      _nokta = p;
+      _ilSecim = null;
+      _konum = null;
+    });
+    ilceYukle().then((v) {
+      if (!mounted || _nokta != p) return;
+      setState(() => _konum = v.bul(p.latitude, p.longitude));
+    }).catchError((Object e) {
+      if (!mounted) return;
+      snack(context, L.t('map.ilce_okunamadi', {'hata': e}));
+    });
+  }
+
+  /// "41.0082, 28.9784" ilk kutuya yapıştırılırsa ikiye bölünür.
+  void _yapistirildi(String t) {
+    if (!RegExp(r'\d[,;\s]+\d.*[.,]').hasMatch(t)) return;
+    final k = koordinatOku(t);
+    if (k == null) return;
+    _enlem.text = '${k.lat}';
+    _boylam.text = '${k.lon}';
+  }
+
+  void _koordinataGit() {
+    double? sayi(TextEditingController c) => double.tryParse(latinRakam(c.text.trim()).replaceAll(',', '.'));
+    final e = sayi(_enlem), b = sayi(_boylam);
+    if (e == null || b == null) {
+      snack(context, L.t('portfolio.koordinat_bicimi_41_0082_28'));
+      return;
+    }
+    final p = LatLng(e.clamp(-90, 90), b.clamp(-180, 180));
+    FocusScope.of(context).unfocus();
+    if (_turkiye.contains(p)) _controller.move(p, 15);
+    _sec(p);
+  }
+
   void _yereGit(YerSonuc y) {
     _controller.fitCamera(CameraFit.bounds(
       bounds: LatLngBounds(LatLng(y.minLat, y.minLon), LatLng(y.maxLat, y.maxLon)),

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -6,28 +5,66 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
-import 'gunluk.dart';
-import 'harita_veri.dart';
 import 'l10n.dart';
 import 'theme.dart';
 import 'turkiye_uc.dart';
-import 'yer_bilgisi.dart';
 
 /// Noktanın çevresindeki yaklaşık 11 x 9 km'lik arazi: [n] x [n] köşe, satır 0 güney, sütun 0 batı.
+/// Verisi ve boyası 3D Türkiye ile ortaktır (turkiye_uc.dart).
 class AraziAlani {
-  AraziAlani(this.rakim, this.gorus, this.yapi, this.enlem);
+  AraziAlani(this.p, this.enlem, {this.adlar = const []});
 
   static const n = 121, _yari = n ~/ 2;
-  final Float32List rakim;
-
-  /// Denizin göründüğü yön sayısı (0-72); 255 deniz.
-  final Uint8List gorus;
-
-  /// Yapıların kapladığı alan, %.
-  final Uint8List yapi;
+  final UcPencere p;
   final double enlem;
 
-  bool deniz(int i) => gorus[i] == 255;
+  /// Alanın içindeki yerleşimler, dağlar ve sular.
+  final List<UcAd> adlar;
+
+  Int16List get rakim => p.rakim;
+
+  /// Deniz, göl, baraj ya da geniş nehir.
+  bool su(int i) => p.sinif[i] == 255 || p.sinif[i] == 253;
+
+  static final _onbellek = <String, AraziAlani>{};
+
+  /// Ulaşılamazsa null.
+  static Future<AraziAlani?> getir(double e, double b, {UcVeri? veri}) async {
+    final v = veri ?? UcVeri.genel;
+    final anahtar = '${e.toStringAsFixed(3)},${b.toStringAsFixed(3)}';
+    if (_onbellek[anahtar] case final a?) return a;
+    final s0 = (e * 1200 + 1e-6).floor() - _yari, x0 = (b * 1200 + 1e-6).floor() - _yari;
+    final (p, adlar) = await (v.pencere(0, s0, x0, n, tam: true), v.adlar(UcBakis(e, b, 25, 0, 1))).wait;
+    if (p == null) return null;
+    final h = p.hucre;
+    final a = AraziAlani(p, e, adlar: [
+      for (final y in adlar)
+        if ((y.tur == null || const {'dag', 'gol', 'nehir', 'ada'}.contains(y.tur)) &&
+            (y.tur == null || y.esik >= 25) &&
+            y.enlem > (s0 + 2) * h &&
+            y.enlem < (s0 + n - 2) * h &&
+            y.boylam > (x0 + 2) * h &&
+            y.boylam < (x0 + n - 2) * h)
+          y,
+    ]);
+    if (_onbellek.length >= 4) _onbellek.remove(_onbellek.keys.first);
+    return _onbellek[anahtar] = a;
+  }
+
+  /// Hücre başına piksel.
+  static const ince = 16;
+
+  Future<ui.Image> resim({required bool manzara, UcVeri? veri}) => UcResim.ciz(veri ?? UcVeri.genel, p,
+      bs: 0,
+      bx: 0,
+      boy: n.toDouble(),
+      son: n * ince,
+      solma: false,
+      manzara: manzara,
+      abarti: AraziCizer.abarti,
+      enlem: enlem,
+      cizgi: 0,
+      sokak: true);
 
   /// Bir hücrenin boyu (m): doğu-batı ve kuzey-güney.
   double get hucreX => 111320 / 1200 * math.cos(enlem * math.pi / 180);
@@ -37,130 +74,16 @@ class AraziAlani {
   double get enKm => (n - 1) * hucreX / 1000;
   double get boyKm => (n - 1) * hucreY / 1000;
 
-  late final double enAlcak = rakim.reduce(math.min), enYuksek = rakim.reduce(math.max);
-
-  static final _onbellek = <String, AraziAlani>{};
-
-  /// Ulaşılamazsa null.
-  static Future<AraziAlani?> getir(double e, double b, {@visibleForTesting String? adres}) async {
-    final anahtar = '${e.toStringAsFixed(3)},${b.toStringAsFixed(3)}';
-    if (_onbellek[anahtar] case final a?) return a;
-    final s0 = (e * 1200 + 1e-6).floor() - _yari, x0 = (b * 1200 + 1e-6).floor() - _yari;
-    final kareler = <(int, int)>[
-      for (var y = (s0 / 60).floor(); y <= ((s0 + n - 1) / 60).floor(); y++)
-        for (var x = (x0 / 60).floor(); x <= ((x0 + n - 1) / 60).floor(); x++) (y, x),
-    ];
-    final gelen = await Future.wait([
-      for (final (y, x) in kareler) YerBilgisi.indir('${adres ?? YerBilgisi.kok}/arazi-veri/tr/k/$y/$x.bin.gz'),
-    ]);
-    // Olmayan kare (404) açık denizdir; ulaşılamayan varsa ya da noktanın karesi yoksa çizilmez.
-    if (gelen.any((g) => g.$1 != 200 && g.$1 != 404)) return null;
-    final orta = HaritaVeri.kare(e, b);
-    if (gelen[kareler.indexWhere((k) => '${k.$1}/${k.$2}' == orta)].$2 == null) return null;
-    try {
-      final a = birlestir({
-        for (var i = 0; i < kareler.length; i++)
-          if (gelen[i].$2 case final b?) kareler[i]: b,
-      }, s0, x0, e);
-      if (_onbellek.length >= 4) _onbellek.remove(_onbellek.keys.first);
-      return _onbellek[anahtar] = a;
-    } catch (x) {
-      Gunluk.yaz('ARAZİ VERİSİ okunamadı: $x');
-      return null;
-    }
-  }
-
-  @visibleForTesting
-  static AraziAlani birlestir(Map<(int, int), List<int>> kareler, int s0, int x0, double enlem) {
-    final r = Float32List(n * n), g = Uint8List(n * n)..fillRange(0, n * n, 255), y = Uint8List(n * n);
-    for (final k in kareler.entries) {
-      final p = gzip.decode(k.value);
-      for (var s = 0; s < 60; s++) {
-        final hs = k.key.$1 * 60 + s - s0;
-        if (hs < 0 || hs >= n) continue;
-        var top = 0;
-        for (var x = 0; x < 60; x++) {
-          final o = s * 60 + x;
-          top = (top + (p[o] | (p[3600 + o] << 8))) & 0xFFFF;
-          final hx = k.key.$2 * 60 + x - x0;
-          if (hx < 0 || hx >= n) continue;
-          final h = hs * n + hx;
-          g[h] = p[3 * 3600 + o];
-          y[h] = p[5 * 3600 + o];
-          r[h] = g[h] == 255 ? 0 : (top >= 0x8000 ? top - 0x10000 : top).toDouble();
-        }
-      }
-    }
-    return AraziAlani(r, g, y, enlem);
-  }
-}
-
-const _manzaraRenkleri = {
-  'yok': Color(0xFFC4CAD2),
-  'az': Color(0xFFFAE8AA),
-  'orta': Color(0xFFF0963C),
-  'yuksek': Color(0xFFC82D3C),
-};
-
-/// Köşe renkleri; ışık kuzeybatıdan gelir.
-Int32List araziRenkleri(AraziAlani a, {required bool manzara}) {
-  const n = AraziAlani.n;
-  final out = Int32List(n * n);
-  final dx = 92.8 * math.cos(a.enlem * math.pi / 180);
-  const dy = 92.1;
-  double r(int s, int x) => a.rakim[s.clamp(0, n - 1) * n + x.clamp(0, n - 1)];
-  const basamak = [0.0, 40, 150, 350, 700, 1500, 2600];
-  const renk = [
-    Color(0xFFA3AA68), Color(0xFF809A58), Color(0xFF66804E), Color(0xFF9E8A68), Color(0xFFA89A78), Color(0xFFBDB2A0), Color(0xFFF2F2F0),
-  ];
-  Color yukseklik(double v) {
-    for (var i = 1; i < basamak.length; i++) {
-      if (v <= basamak[i]) return Color.lerp(renk[i - 1], renk[i], (v - basamak[i - 1]) / (basamak[i] - basamak[i - 1]))!;
-    }
-    return renk.last;
-  }
-
-  for (var s = 0; s < n; s++) {
-    for (var x = 0; x < n; x++) {
-      final i = s * n + x;
-      Color c;
-      if (a.deniz(i)) {
-        // Kıyıya yakın su açık renktir.
-        var kiyi = 4;
-        for (var ds = -3; ds <= 3; ds++) {
-          for (var dc = -3; dc <= 3; dc++) {
-            final ss = s + ds, xx = x + dc;
-            if (ss < 0 || xx < 0 || ss >= n || xx >= n || a.deniz(ss * n + xx)) continue;
-            kiyi = math.min(kiyi, math.max(ds.abs(), dc.abs()));
-          }
-        }
-        c = Color.lerp(const Color(0xFF45AFC4), const Color(0xFF12406F), (kiyi - 1) / 3)!;
-      } else {
-        final gx = (r(s, x + 1) - r(s, x - 1)) * 1.5 / (2 * dx), gy = (r(s + 1, x) - r(s - 1, x)) * 1.5 / (2 * dy);
-        final isik = ((gx * 0.6 - gy * 0.4 + 0.7) / math.sqrt(1 + gx * gx + gy * gy)).clamp(0.05, 1.2);
-        if (manzara) {
-          final g = a.gorus[i];
-          c = _manzaraRenkleri[YerBilgisi(gorus: g).manzara]!;
-        } else {
-          c = Color.lerp(yukseklik(a.rakim[i]), const Color(0xFFEFE8DE), (a.yapi[i] / 22).clamp(0.0, 1.0) * 0.8)!;
-        }
-        final k = 0.42 + 0.76 * isik;
-        c = Color.from(
-            alpha: 1, red: (c.r * k).clamp(0, 1), green: (c.g * k).clamp(0, 1), blue: (c.b * k).clamp(0, 1));
-      }
-      out[i] = c.toARGB32();
-    }
-  }
-  return out;
+  late final double enAlcak = rakim.reduce(math.min).toDouble(), enYuksek = rakim.reduce(math.max).toDouble();
 }
 
 /// Araziyi döndürülebilir maket gibi çizer. Derinlik tamponu yoktur: hücreler uzaktan yakına sıralanır.
 class AraziCizer extends CustomPainter {
-  AraziCizer(this.a, this.renkler, {required this.yon, required this.egim, required this.yakinlik, this.eksen})
+  AraziCizer(this.a, this.resim, {required this.yon, required this.egim, required this.yakinlik, this.eksen})
       : _dx = a.hucreX;
 
   final AraziAlani a;
-  final Int32List renkler;
+  final ui.Image resim;
 
   /// Bakış yönü (radyan, 0 kuzey), yukarıdan bakış açısı ve yakınlaştırma.
   final double yon, egim, yakinlik;
@@ -171,6 +94,17 @@ class AraziCizer extends CustomPainter {
 
   static const n = AraziAlani.n, abarti = 1.5, _dy = AraziAlani.hucreY, _taban = -260.0;
   static final _siralar = <int, Uint16List>{};
+  static final _birim = Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+  /// Köşelerin resimdeki yeri (hücre ortası).
+  static final _doku = () {
+    final o = Float32List(n * n * 2);
+    for (var i = 0; i < n * n; i++) {
+      o[2 * i] = (i % n + 0.5) * AraziAlani.ince;
+      o[2 * i + 1] = (i ~/ n + 0.5) * AraziAlani.ince;
+    }
+    return o;
+  }();
 
   /// Uzaktan yakına üçgen sırası; bakış yönüne göre sekiz düzen vardır.
   static Uint16List _sira(bool satirOnce, bool sTers, bool xTers) =>
@@ -224,9 +158,10 @@ class AraziCizer extends CustomPainter {
     final satirOnce = cy.abs() >= sy.abs();
     final beyaz = Paint()..color = const Color(0xFFFFFFFF);
     canvas.drawVertices(
-        ui.Vertices.raw(VertexMode.triangles, poz, colors: renkler, indices: _sira(satirOnce, cy > 0, sy > 0)),
-        BlendMode.modulate,
-        beyaz);
+        ui.Vertices.raw(VertexMode.triangles, poz, textureCoordinates: _doku, indices: _sira(satirOnce, cy > 0, sy > 0)),
+        BlendMode.srcOver,
+        Paint()
+          ..shader = ImageShader(resim, TileMode.clamp, TileMode.clamp, _birim, filterQuality: FilterQuality.medium));
 
     // Maketin bize bakan yan yüzleri.
     void yan(int Function(int) kose, double isik) {
@@ -238,7 +173,7 @@ class AraziCizer extends CustomPainter {
         p[4 * i + 1] = poz[2 * v + 1];
         p[4 * i + 2] = ax;
         p[4 * i + 3] = ay;
-        final t = a.deniz(v) ? const Color(0xFF1B5A8C) : const Color(0xFF8A7355);
+        final t = a.su(v) ? const Color(0xFF1B5A8C) : const Color(0xFF8A7355);
         r[2 * i] = Color.lerp(const Color(0xFF000000), t, isik)!.toARGB32();
         r[2 * i + 1] = Color.lerp(const Color(0xFF000000), t, isik * 0.45)!.toARGB32();
         if (i < n - 1) {
@@ -254,6 +189,7 @@ class AraziCizer extends CustomPainter {
     if (sy > 0.02) yan((i) => i * n, 1); // batı
     if (sy < -0.02) yan((i) => i * n + n - 1, 0.6); // doğu
 
+    if (eksen != null) _adlar(canvas, size, nokta, dip);
     if (eksen case final y?) _eksenler(canvas, size, y, nokta, dip, sy, cy);
 
     // Seçilen nokta
@@ -270,8 +206,41 @@ class AraziCizer extends CustomPainter {
 
   @override
   bool shouldRepaint(AraziCizer e) =>
-      e.yon != yon || e.egim != egim || e.yakinlik != yakinlik || e.renkler != renkler || e.eksen != eksen;
+      e.yon != yon || e.egim != egim || e.yakinlik != yakinlik || e.resim != resim || e.eksen != eksen;
 
+  /// Yer adları; üst üste binen yazılmaz.
+  void _adlar(Canvas canvas, Size size, (double, double) Function(double, double, double) nokta, double dip) {
+    const orta = (n - 1) / 2;
+    final dolu = <Rect>[Rect.fromCenter(center: Offset(size.width / 2, nokta(0, 0, 0).$2), width: 40, height: 60)];
+    for (final y in a.adlar) {
+      final x = y.boylam * 1200 - a.p.x0 - 0.5, s = y.enlem * 1200 - a.p.s0 - 0.5;
+      final h = (a.p.yukseklik(y.enlem, y.boylam) - dip) * abarti;
+      final (px, py) = nokta((x - orta) * _dx, (s - orta) * _dy, h);
+      final dogal = y.tur != null;
+      final t = _yazilar.putIfAbsent('${y.tur}${y.ad}', () {
+        if (_yazilar.length > 120) _yazilar.clear();
+        return TextPainter(
+            text: TextSpan(
+                text: y.tur == 'dag' ? '▲ ${y.ad}' : y.ad,
+                style: TextStyle(
+                    color: y.tur == 'dag' ? const Color(0xFFFFE9CF) : dogal ? const Color(0xFFBFE6FF) : Colors.white,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    fontStyle: dogal && y.tur != 'dag' ? FontStyle.italic : null,
+                    fontFamily: Yazi.sans,
+                    shadows: const [Shadow(color: Color(0xDD0B1F3A), blurRadius: 3), Shadow(color: Color(0xDD0B1F3A), blurRadius: 1.5)])),
+            textDirection: TextDirection.ltr)
+          ..layout();
+      });
+      final k = Rect.fromLTWH(px - t.width / 2, py - t.height - 4, t.width, t.height);
+      if (k.left < 2 || k.right > size.width - 2 || dolu.any(k.inflate(2).overlaps)) continue;
+      dolu.add(k);
+      if (!dogal) canvas.drawCircle(Offset(px, py), 2.6, Paint()..color = const Color(0xFFE9B94E));
+      t.paint(canvas, k.topLeft);
+    }
+  }
+
+  static final _yazilar = <String, TextPainter>{};
   static const _xRengi = Color(0xFFFF6B6B), _yRengi = Color(0xFF5BE08A), _zRengi = Color(0xFF6CB8FF);
 
   static TextPainter _metin(String s, Color renk, double boy) => TextPainter(
@@ -398,13 +367,14 @@ class EksenYazilari {
 /// Karnenin tepesinde kendiliğinden açılan küçük maket: bir kez döner ve durur, dokununca tam ekran açılır.
 /// Veri gelmezse yer kaplamaz.
 class AraziOnizleme extends StatefulWidget {
-  const AraziOnizleme({super.key, required this.enlem, required this.boylam, required this.yer, required this.manzaraVar, this.hazir});
+  const AraziOnizleme({super.key, required this.enlem, required this.boylam, required this.yer, required this.manzaraVar, this.hazir, this.veri});
   final double enlem, boylam;
   final String yer;
   final bool manzaraVar;
 
   @visibleForTesting
   final AraziAlani? hazir;
+  final UcVeri? veri;
 
   @override
   State<AraziOnizleme> createState() => _AraziOnizlemeState();
@@ -412,7 +382,7 @@ class AraziOnizleme extends StatefulWidget {
 
 class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProviderStateMixin {
   AraziAlani? _alan;
-  Int32List? _renk;
+  ui.Image? _resim;
   late final AnimationController _donus = AnimationController(vsync: this, duration: const Duration(seconds: 7));
 
   @override
@@ -430,24 +400,32 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
   @override
   void dispose() {
     _donus.dispose();
+    _resim?.dispose();
     super.dispose();
   }
 
   Future<void> _yukle() async {
     final e = widget.enlem, b = widget.boylam;
-    final a = widget.hazir ?? await AraziAlani.getir(e, b);
+    final a = widget.hazir ?? await AraziAlani.getir(e, b, veri: widget.veri);
     if (!mounted || e != widget.enlem || b != widget.boylam) return;
+    final r = await a?.resim(manzara: false, veri: widget.veri);
+    if (!mounted || e != widget.enlem || b != widget.boylam) {
+      r?.dispose();
+      return;
+    }
+    final eski = _resim;
     setState(() {
       _alan = a;
-      _renk = a == null ? null : araziRenkleri(a, manzara: false);
+      _resim = r;
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) => eski?.dispose());
     if (a != null) _donus.forward(from: 0);
   }
 
   @override
   Widget build(BuildContext context) {
     final a = _alan;
-    if (a == null) return const SizedBox();
+    if (a == null || _resim == null) return const SizedBox();
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Semantics(
@@ -458,7 +436,7 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
               context,
               MaterialPageRoute(
                   builder: (_) => AraziUcEkrani(
-                      enlem: widget.enlem, boylam: widget.boylam, yer: widget.yer, manzaraVar: widget.manzaraVar, hazir: a))),
+                      enlem: widget.enlem, boylam: widget.boylam, yer: widget.yer, manzaraVar: widget.manzaraVar, hazir: a, veri: widget.veri))),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: Container(
@@ -471,7 +449,7 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
                   child: AnimatedBuilder(
                     animation: _donus,
                     builder: (_, _) => CustomPaint(
-                      painter: AraziCizer(a, _renk!,
+                      painter: AraziCizer(a, _resim!,
                           yon: -1.3 + 1.0 * Curves.easeInOutSine.transform(_donus.value), egim: 0.6, yakinlik: 0.86),
                     ),
                   ),
@@ -502,7 +480,7 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
 /// Haritada seçilen noktanın çevrilebilen 3D arazisi.
 class AraziUcEkrani extends StatefulWidget {
   const AraziUcEkrani(
-      {super.key, required this.enlem, required this.boylam, required this.yer, this.manzaraVar = true, this.hazir});
+      {super.key, required this.enlem, required this.boylam, required this.yer, this.manzaraVar = true, this.hazir, this.veri});
   final double enlem, boylam;
   final String yer;
 
@@ -511,6 +489,7 @@ class AraziUcEkrani extends StatefulWidget {
 
   @visibleForTesting
   final AraziAlani? hazir;
+  final UcVeri? veri;
 
   @override
   State<AraziUcEkrani> createState() => _AraziUcEkraniState();
@@ -519,8 +498,11 @@ class AraziUcEkrani extends StatefulWidget {
 class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProviderStateMixin {
   AraziAlani? _alan;
   bool _hata = false, _manzara = false;
-  Int32List? _renk;
+  ui.Image? _resim;
   EksenYazilari? _eksen;
+
+  /// Arazi ve deniz manzarası resimleri.
+  ui.Image? _duz, _gorus;
   double _yon = 0, _egim = 0.73, _yakin = 0.74, _ilkYakin = 1;
 
   // Açılışta maket kendi etrafında biraz döner; dokununca durur.
@@ -542,28 +524,40 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
   @override
   void dispose() {
     _giris.dispose();
+    _duz?.dispose();
+    _gorus?.dispose();
     super.dispose();
   }
 
   Future<void> _yukle() async {
     if (_hata) setState(() => _hata = false);
-    final a = widget.hazir ?? await AraziAlani.getir(widget.enlem, widget.boylam);
+    final a = widget.hazir ?? await AraziAlani.getir(widget.enlem, widget.boylam, veri: widget.veri);
     if (!mounted) return;
+    final r = await a?.resim(manzara: false, veri: widget.veri);
+    if (!mounted) {
+      r?.dispose();
+      return;
+    }
     setState(() {
       _alan = a;
       _hata = a == null;
       if (a != null) {
-        _renk = araziRenkleri(a, manzara: _manzara);
+        _resim = _duz = r;
         _eksen = EksenYazilari(a);
       }
     });
     if (a != null) _giris.forward();
   }
 
-  void _katman(bool manzara) => setState(() {
-        _manzara = manzara;
-        _renk = araziRenkleri(_alan!, manzara: manzara);
-      });
+  Future<void> _katman(bool manzara) async {
+    setState(() => _manzara = manzara);
+    if (manzara && _gorus == null) {
+      final r = await _alan!.resim(manzara: true, veri: widget.veri);
+      if (!mounted || _gorus != null) return r.dispose();
+      _gorus = r;
+    }
+    if (mounted) setState(() => _resim = _manzara ? _gorus ?? _duz : _duz);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -640,7 +634,7 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                     child: ClipRect(
                       child: CustomPaint(
                         size: Size.infinite,
-                        painter: AraziCizer(a, _renk!, yon: _yon, egim: _egim, yakinlik: _yakin, eksen: _eksen),
+                        painter: AraziCizer(a, _resim!, yon: _yon, egim: _egim, yakinlik: _yakin, eksen: _eksen),
                       ),
                     ),
                   ),
@@ -649,7 +643,7 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                     child: Wrap(spacing: 14, runSpacing: 6, alignment: WrapAlignment.center, children: [
-                      for (final m in _manzaraRenkleri.entries)
+                      for (final m in UcResim.manzaraRenkleri.entries)
                         Row(mainAxisSize: MainAxisSize.min, children: [
                           Container(
                               width: 14, height: 14, decoration: BoxDecoration(color: m.value, borderRadius: BorderRadius.circular(4))),
