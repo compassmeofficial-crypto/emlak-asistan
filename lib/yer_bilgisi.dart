@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'gunluk.dart';
+import 'harita_onbellek.dart';
 import 'harita_veri.dart';
 
 /// Noktanın mahallesi, arazisi ve yakınındaki dikkat edilecek yerler. Kendi verimizden okunur:
@@ -47,7 +48,7 @@ class YerBilgisi {
   static Future<YerBilgisi> getir(double e, double b, {@visibleForTesting String? adres}) async {
     final k = HaritaVeri.kare(e, b);
     final (arazi, cevre) = await (
-      indir('${adres ?? kok}/arazi-veri/tr/k/$k.bin.gz'),
+      HaritaOnbellek.genel.indir('${adres ?? kok}/arazi-veri/tr/k/$k.bin.gz'),
       indir('${adres ?? kok}/cevre-veri/tr/k/$k.json'),
     ).wait;
     return coz(arazi.$2, cevre.$2, e, b);
