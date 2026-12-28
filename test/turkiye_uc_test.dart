@@ -215,6 +215,49 @@ void main() {
     expect(w.takeException(), isNull);
   });
 
+  testWidgets('savrulan harita süzülüp durur, dokununca hemen durur; uzaklaşınca altta boşluk kalmaz', (w) async {
+    w.view.physicalSize = const Size(360, 700);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    await w.pumpWidget(MaterialApp(home: TurkiyeUcEkrani(enlem: 39.92, boylam: 32.8, veri: _Sahte())));
+    bool dolu() => [cizer(w).a, ...cizer(w).altlar].any((x) => x.doldurur(cizer(w).b, const Size(360, 560)));
+    await bekle(w, () => cizildi(w) && cizer(w).b.olcek < 35 && cizer(w).a.kademe == 0 && cizer(w).altlar.isNotEmpty);
+    Future<void> savur() => w.flingFrom(const Offset(180, 400), const Offset(0, 120), 1500);
+    await savur();
+    final birak = cizer(w).b.enlem;
+    await w.pump(const Duration(milliseconds: 16));
+    await w.pump(const Duration(milliseconds: 100));
+    final kayan = cizer(w).b.enlem;
+    expect(kayan, greaterThan(birak));
+    await bekle(w, () => !w.binding.hasScheduledFrame);
+    final duran = cizer(w).b.enlem;
+    expect(duran, greaterThan(kayan));
+    await savur();
+    await w.pump(const Duration(milliseconds: 16));
+    await w.pump(const Duration(milliseconds: 60));
+    final p = await w.startGesture(const Offset(180, 300));
+    final tutulan = cizer(w).b.enlem;
+    await w.pump(const Duration(milliseconds: 200));
+    expect(cizer(w).b.enlem, tutulan);
+    await p.up();
+    // Geniş pencere önceden hazır: iki kat uzaklaşınca yenisi beklenmeden her yer dolu.
+    await bekle(w, () => cizer(w).altlar.isNotEmpty && !w.binding.hasScheduledFrame);
+    final once = cizer(w).b.olcek;
+    final x = await w.startGesture(const Offset(80, 350)), y = await w.startGesture(const Offset(280, 350));
+    for (var i = 0; i < 5; i++) {
+      await x.moveBy(const Offset(12, 0));
+      await y.moveBy(const Offset(-12, 0));
+      await w.pump(const Duration(milliseconds: 16));
+      expect(dolu(), isTrue);
+    }
+    await x.up();
+    await y.up();
+    expect(cizer(w).b.olcek, greaterThan(once * 1.5));
+    expect(cizer(w).altlar.every((a) => a.kademe < 6), isTrue, reason: 'ülkenin bulanık zemini görünmez');
+    await w.pumpWidget(const SizedBox());
+    expect(w.takeException(), isNull);
+  });
+
   testWidgets('köy aranır, seçilince oraya uçulur', (w) async {
     w.view.physicalSize = const Size(360, 700);
     w.view.devicePixelRatio = 1;

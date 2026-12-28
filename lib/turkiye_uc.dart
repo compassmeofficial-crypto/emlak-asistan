@@ -6,12 +6,15 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:provider/provider.dart';
 
 import 'app_state.dart';
 import 'emsal_bank.dart' show koordinatOku;
 import 'gunluk.dart';
+import 'harita_onbellek.dart';
 import 'ilce_bul.dart';
 import 'kfe_yukle.dart' show ilceYukle;
 import 'l10n.dart';
@@ -97,7 +100,7 @@ class UcVeri {
 
   Future<UcKare?> _getir(int k, int y, int x) async {
     try {
-      final (durum, b) = await YerBilgisi.indir('$adres/arazi-veri/tr/p/$k/$y/$x.bin.gz');
+      final (durum, b) = await HaritaOnbellek.genel.indir('$adres/arazi-veri/tr/p/$k/$y/$x.bin.gz');
       if (b != null) return await _kareCoz(b);
       if (durum != 404) return null;
       if (k >= 2) return UcKare.deniz;
@@ -120,7 +123,7 @@ class UcVeri {
       final v = _hamlar.remove(yol);
       return _hamlar[yol] = v;
     }
-    final (durum, b) = await YerBilgisi.indir('$adres/arazi-veri/tr/p/$yol');
+    final (durum, b) = await HaritaOnbellek.genel.indir('$adres/arazi-veri/tr/p/$yol');
     if (durum != 200 && durum != 404) return null;
     if (_hamlar.length > 160) _hamlar.remove(_hamlar.keys.first);
     return _hamlar[yol] = b;
@@ -159,7 +162,7 @@ class UcVeri {
   Future<List<UcYer>> yerler() async {
     if (_yerler case final y?) return y;
     try {
-      final (_, v) = await YerBilgisi.indir('$adres/arazi-veri/tr/p/ara.json.gz');
+      final (_, v) = await HaritaOnbellek.genel.indir('$adres/arazi-veri/tr/p/ara.json.gz');
       if (v == null) return const [];
       return _yerler = await _yerCoz(v);
     } catch (e) {
@@ -200,7 +203,7 @@ class UcVeri {
 
   Future<List<UcAd>> _adOku(String yol, List<UcAd> Function(List<Object?> v) coz) async {
     if (_adlar[yol] case final v?) return v;
-    final (durum, b) = await YerBilgisi.indir('$adres/arazi-veri/tr/p/$yol');
+    final (durum, b) = await HaritaOnbellek.genel.indir('$adres/arazi-veri/tr/p/$yol');
     if (durum != 200 && durum != 404) return const [];
     var v = const <UcAd>[];
     if (b != null) v = await _adCoz(b, yol.endsWith('.gz'), coz);
@@ -929,6 +932,28 @@ class UcAlan {
   static double hucreBoyu(int k) => math.pow(2, k) / 1200;
   double get hucre => hucreBoyu(kademe);
 
+  /// Bir hücre [b] bakışında kaç piksel.
+  double piksel(UcBakis b) => 92.1 * math.pow(2, kademe) / b.olcek;
+
+  /// Noktanın pencere ortasından uzaklığı; 1 kenar.
+  double _uzak(double e, double b) {
+    final dy = (e / hucre - s0 - m / 2).abs() / (m / 2), dx = (b / hucre - x0 - m / 2).abs() / (m / 2);
+    return math.sqrt(math.sqrt(dx * dx * dx * dx + dy * dy * dy * dy));
+  }
+
+  /// Bakılan yer pencerenin solmamış bölümünde mi.
+  bool icerir(UcBakis b) => _uzak(b.enlem, b.boylam) < 0.78;
+
+  /// Ekranın bakılan yerden aşağısını boşluk bırakmadan kaplar mı.
+  bool doldurur(UcBakis b, Size s) {
+    final iz = UcIzdusum(b, s);
+    for (final p in [Offset(0, s.height), Offset(s.width, s.height), Offset(0, iz.my), Offset(s.width, iz.my)]) {
+      final (e, bo) = iz.zemin(p);
+      if (_uzak(e, bo) > 0.78) return false;
+    }
+    return true;
+  }
+
   /// Pencerenin güneybatı köşesi. Uzak taraf dolsun diye bakılan yönde biraz ileri kaydırılır.
   static (int, int) kose(UcBakis b, int k) {
     final h = hucreBoyu(k);
@@ -967,8 +992,8 @@ class UcAlan {
   }
 
   /// Ad, arazinin görünen bölümünde mi.
-  bool icinde(UcAd y) =>
-      (y.enlem / hucre - s0 - m / 2).abs() < m * 0.41 && (y.boylam / hucre - x0 - m / 2).abs() < m * 0.41;
+  bool icinde(UcAd y) => kapsar(y.enlem, y.boylam);
+  bool kapsar(double e, double b) => (e / hucre - s0 - m / 2).abs() < m * 0.41 && (b / hucre - x0 - m / 2).abs() < m * 0.41;
 
   /// Noktanın yüksekliği; pencere dışındaysa 0.
   double yukseklik(double e, double b) {
@@ -1008,6 +1033,14 @@ class UcIzdusum {
     final der = math.max(uzak + ileri * ce - z * se, uzak * 0.14);
     return Offset(mx + sag * odak / der, my - (z * ce + ileri * se) * odak / der);
   }
+
+  /// Ekrandaki noktanın yaklaşık enlem ve boylamı (düz zemin sayılır).
+  (double, double) zemin(Offset p) {
+    final x = p.dx - mx, y = my - p.dy;
+    final ileri = (y * odak / math.max(odak * se - y * ce, 60)) * b.olcek;
+    final sag = x * (uzak + ileri * ce) / odak;
+    return (b.enlem + (ileri * cy - sag * sy) / UcBakis.my, b.boylam + (sag * cy + ileri * sy) / b.mx);
+  }
 }
 
 /// Portföydeki mülkler; ekranda üst üste binenler tek işarette toplanır.
@@ -1036,7 +1069,7 @@ class UcKume {
 }
 
 class UcCizer extends CustomPainter {
-  UcCizer(this.a, this.b, this.adlar, {required this.taban, this.isaret, this.secili, this.kumeler = const [], this.alt, this.sagdanSola = false});
+  UcCizer(this.a, this.b, this.adlar, {required this.taban, this.isaret, this.secili, this.kumeler = const [], this.altlar = const [], this.hafif = false, this.sagdanSola = false});
   final UcAlan a;
   final UcBakis b;
   final List<UcAd> adlar;
@@ -1052,28 +1085,36 @@ class UcCizer extends CustomPainter {
   final UcAd? secili;
   final List<UcKume> kumeler;
 
-  /// Bütün ülkenin kaba arazisi: ince olan henüz gelmediyse altına çizilir.
-  final UcAlan? alt;
+  /// Altta görünen daha kaba pencereler, inceden kabaya.
+  final List<UcAlan> altlar;
+
+  /// Telefon yetişemiyorsa hareket sürerken uzaktaki binalar ve bazı adlar çizilmez.
+  final bool hafif;
+
+  bool _gorunur(UcAd y) => a.icinde(y) || altlar.any((x) => x.icinde(y));
 
   static const n = UcAlan.n;
   static final _siralar = <int, Uint16List>{};
-  static final _poz = Float32List(n * n * 2);
+  static final _pozlar = {1: Float32List(n * n * 2), 2: Float32List((n ~/ 2 + 1) * (n ~/ 2 + 1) * 2)};
 
-  /// Köşelerin resimdeki yeri (hücre ortası).
-  static final _doku = () {
-    final o = Float32List(n * n * 2);
-    for (var i = 0; i < n * n; i++) {
-      o[2 * i] = (i % n) * 8 + 2;
-      o[2 * i + 1] = (i ~/ n) * 8 + 2;
+  /// Köşelerin resimdeki yeri (hücre ortası). Anahtar: ağın kaçta bir köşesi kullanılır.
+  static final _dokular = {for (final a in const [1, 2]) a: _dokuYap(a)};
+  static Float32List _dokuYap(int adim) {
+    final g = (n - 1) ~/ adim + 1, o = Float32List(g * g * 2);
+    for (var i = 0; i < g * g; i++) {
+      o[2 * i] = (i % g) * 8.0 * adim + 2;
+      o[2 * i + 1] = (i ~/ g) * 8.0 * adim + 2;
     }
     return o;
-  }();
+  }
+
   static final _birim = Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   static final _yazilar = <String, TextPainter>{};
 
   /// Uzaktan yakına üçgen sırası; bakış yönüne göre sekiz düzen vardır.
-  static Uint16List _sira(bool satirOnce, bool sTers, bool xTers) =>
-      _siralar.putIfAbsent((satirOnce ? 4 : 0) | (sTers ? 2 : 0) | (xTers ? 1 : 0), () {
+  static Uint16List _sira(int adim, bool satirOnce, bool sTers, bool xTers) =>
+      _siralar.putIfAbsent(adim * 8 + (satirOnce ? 4 : 0) | (sTers ? 2 : 0) | (xTers ? 1 : 0), () {
+        final n = (UcAlan.n - 1) ~/ adim + 1;
         final o = Uint16List((n - 1) * (n - 1) * 6);
         var k = 0;
         for (var p = 0; p < n - 1; p++) {
@@ -1116,10 +1157,18 @@ class UcCizer extends CustomPainter {
               [0, (260 / (my + 300 - ufuk)).clamp(0.0, 0.7), (330 / (my + 300 - ufuk)).clamp(0.0, 0.85), 1]));
 
     final iz = UcIzdusum(b, size);
-    Offset nokta(double e, double bo) => iz.yer(e, bo, a.yukseklik(e, bo) - taban);
+    Offset nokta(double e, double bo) {
+      for (final x in altlar) {
+        if (a.kapsar(e, bo)) break;
+        if (x.kapsar(e, bo)) return iz.yer(e, bo, x.yukseklik(e, bo) - taban);
+      }
+      return iz.yer(e, bo, a.yukseklik(e, bo) - taban);
+    }
 
-    if (alt case final x?) _ag(canvas, iz, x);
-    _ag(canvas, iz, a);
+    for (final x in altlar.reversed) {
+      _ag(canvas, iz, x, 2);
+    }
+    _ag(canvas, iz, a, 1);
     if (a.yapilar case final y? when b.olcek < 5.5) _yapilar(canvas, size, iz, y);
 
     if (isaret case (final e, final bo)) {
@@ -1160,7 +1209,7 @@ class UcCizer extends CustomPainter {
     for (final (sira, y) in [if (secili case final x?) x, for (final x in adlar) if (x.tur == null) x].indexed) {
       final secik = secili != null && sira == 0;
       if (!secik && secili?.ad == y.ad) continue;
-      if (!secik && (y.basamak > sinir || !a.icinde(y))) continue;
+      if (!secik && (y.basamak > sinir || !_gorunur(y))) continue;
       final Offset(dx: px, dy: py) = nokta(y.enlem, y.boylam);
       if (px < 4 || px > size.width - 4 || py < 40 || py > size.height - 6) continue;
       // Köylerde ortaya yakın olan, ötekilerde kalabalık olan önce.
@@ -1232,7 +1281,7 @@ class UcCizer extends CustomPainter {
     for (final y in adlar) {
       if (y.tur == null || b.olcek > y.esik) continue;
       // Arazisi çizilmeyen uzaktaki ad gökte asılı kalmasın.
-      if (!a.icinde(y)) continue;
+      if (!_gorunur(y)) continue;
       final p = nokta(y.enlem, y.boylam);
       if (p.dx < 14 || p.dx > size.width - 14 || p.dy < 14 || p.dy > size.height - 14) continue;
       aday.add((y.basamak * 1e7 - math.min(y.esik, 5000) * 1e3 + (p - orta).distance, p, y));
@@ -1240,7 +1289,7 @@ class UcCizer extends CustomPainter {
     aday.sort((x, y) => x.$1.compareTo(y.$1));
     var adet = 0;
     for (final (_, p, y) in aday) {
-      if (adet >= 46) break;
+      if (adet >= (hafif ? 22 : 46)) break;
       final simge = _simgeler[y.tur];
       final TextPainter t;
       final Offset ust; // yazının sol üst köşesi
@@ -1301,7 +1350,7 @@ class UcCizer extends CustomPainter {
     var son = 255;
     for (var i = 0, t = 0; i < 256; i++) {
       t += kova[i];
-      if (t > _enCokYapi) {
+      if (t > (hafif ? _enCokYapi ~/ 2 : _enCokYapi)) {
         son = i - 1;
         break;
       }
@@ -1371,18 +1420,18 @@ class UcCizer extends CustomPainter {
   }
 
   /// Araziyi uzaktan yakına çizer.
-  void _ag(Canvas canvas, UcIzdusum iz, UcAlan x) {
+  void _ag(Canvas canvas, UcIzdusum iz, UcAlan x, int adim) {
     final Offset(dx: mx, dy: my) = Offset(iz.mx, iz.my);
     final sy = iz.sy, cy = iz.cy, se = iz.se, ce = iz.ce, uzak = iz.uzak, ab = b.abarti;
     const odak = UcIzdusum.odak;
     final h = x.hucre, adx = 2 * h * b.mx, ady = 2 * h * UcBakis.my;
     final d0 = ((x.x0 + 0.5) * h - b.boylam) * b.mx, k0 = ((x.s0 + 0.5) * h - b.enlem) * UcBakis.my;
-    final poz = _poz, r = x.rakim;
+    final poz = _pozlar[adim]!, r = x.rakim;
     var i = 0;
-    for (var s = 0; s < n; s++) {
+    for (var s = 0; s < n; s += adim) {
       final k = k0 + s * ady, ksy = k * sy, kcy = k * cy;
-      for (var q = 0; q < n; q++, i++) {
-        final d = d0 + q * adx, z = (r[i] - taban) * ab;
+      for (var q = 0; q < n; q += adim, i++) {
+        final d = d0 + q * adx, z = (r[s * n + q] - taban) * ab;
         final ileri = d * sy + kcy;
         var der = uzak + ileri * ce - z * se;
         if (der < uzak * 0.14) der = uzak * 0.14;
@@ -1393,14 +1442,14 @@ class UcCizer extends CustomPainter {
     }
     canvas.drawVertices(
         ui.Vertices.raw(VertexMode.triangles, poz,
-            textureCoordinates: _doku, indices: _sira(cy.abs() >= sy.abs(), cy > 0, sy > 0)),
+            textureCoordinates: _dokular[adim], indices: _sira(adim, cy.abs() >= sy.abs(), cy > 0, sy > 0)),
         BlendMode.srcOver,
         Paint()
           ..shader = ImageShader(x.resim, TileMode.clamp, TileMode.clamp, _birim, filterQuality: FilterQuality.medium));
   }
 
   @override
-  bool shouldRepaint(UcCizer e) => e.b != b || e.a != a || e.taban != taban || e.adlar != adlar || e.secili != secili || e.kumeler != kumeler || e.alt != alt;
+  bool shouldRepaint(UcCizer e) => e.b != b || e.a != a || e.taban != taban || e.adlar != adlar || e.secili != secili || e.kumeler != kumeler || e.altlar != altlar || e.hafif != hafif;
 }
 
 /// Gezilebilen 3D Türkiye. Nokta verilirse oraya iner, verilmezse bütün ülkeyi gösterir.
@@ -1414,14 +1463,22 @@ class TurkiyeUcEkrani extends StatefulWidget {
   State<TurkiyeUcEkrani> createState() => _TurkiyeUcEkraniState();
 }
 
-class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProviderStateMixin {
+class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderStateMixin {
   late final UcVeri _veri = widget.veri ?? UcVeri.genel;
   double _en = 1; // görünümün genişliği
+  Size _boy = Size.zero;
   UcBakis? _b;
-  UcAlan? _alan, _ulke;
+  UcAlan? _alan, _ulke; // _alan: en üstte çizilen
+
+  /// Hazır pencereler, en son kullanılan sonda. Her biri 15 MB resim tutar.
+  final _hazir = <UcAlan>[];
+  static const _enCokHazir = 5;
+
+  /// [_alan]ın altında çizilenler, inceden kabaya.
+  List<UcAlan> _altlar = const [];
   List<UcAd> _adlar = const [];
   double _taban = 0;
-  bool _hata = false, _manzara = false, _isliyor = false, _tekrar = false;
+  bool _hata = false, _manzara = false;
   double _ilkOlcek = 1, _sonDonus = 0;
 
   // Uzak yere uçarken yükselinir.
@@ -1448,10 +1505,123 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
   double get _enUzak => 1690000 / _en;
   UcBakis get _butun => UcBakis(38.9, 35.2, _enUzak, 0, 0.95);
 
+  // Parmak kalkınca harita aynı hızla kayar ve yavaşça durur.
+  late final Ticker _kayma = createTicker(_kay);
+  Duration _kaymaAni = Duration.zero;
+  Offset _hiz = Offset.zero; // piksel/sn
+  double _zoomHizi = 0; // ln(ölçek)/sn
+  bool _parmak = false;
+  final _saat = Stopwatch()..start();
+  int _sonCimdik = -10000, _sonKare = 0;
+  static const _surtunme = 3.4;
+
+  bool get _hareketli => _parmak || _kayma.isActive || _ucus.isAnimating;
+
+  void _kay(Duration t) {
+    final dt = ((t - _kaymaAni).inMicroseconds / 1e6).clamp(0.0, 0.05);
+    _kaymaAni = t;
+    final v = _b!;
+    final f = _hiz * dt, z = _zoomHizi * dt;
+    final yavas = math.exp(-_surtunme * dt);
+    _hiz *= yavas;
+    _zoomHizi *= yavas;
+    _git(_suruklenen(UcBakis(v.enlem, v.boylam, v.olcek * math.exp(z), v.yon, v.egim), f));
+    if (_hiz.distance < 14 && _zoomHizi.abs() < 0.04) {
+      _kayma.stop();
+      _hiz = Offset.zero;
+      _zoomHizi = 0;
+      _durdu();
+    }
+  }
+
+  /// Parmak haritayı tutup [f] kadar sürükler.
+  static UcBakis _suruklenen(UcBakis v, Offset f) {
+    final sag = -f.dx * v.olcek, ileri = f.dy * v.olcek / math.sin(v.egim);
+    final cy = math.cos(v.yon), sy = math.sin(v.yon);
+    return UcBakis(
+        v.enlem + (ileri * cy - sag * sy) / UcBakis.my, v.boylam + (sag * cy + ileri * sy) / v.mx, v.olcek, v.yon, v.egim);
+  }
+
+  void _parmakBasla(ScaleStartDetails d) {
+    _ucus.stop();
+    _kayma.stop();
+    _hiz = Offset.zero;
+    // Çimdikten sonra parmaklar aynı anda kalkmaz; tek parmak kalınca hız unutulmasın.
+    if (d.pointerCount > 1 || _saat.elapsedMilliseconds - _sonCimdik > 150) _zoomHizi = 0;
+    _parmak = true;
+    _ilkOlcek = _b!.olcek;
+    _sonDonus = 0;
+    _sonKare = _saat.elapsedMilliseconds;
+  }
+
+  void _parmakGit(ScaleUpdateDetails d) {
+    final v = _b!, f = d.focalPointDelta;
+    final an = _saat.elapsedMilliseconds, dt = math.max(1, an - _sonKare) / 1000;
+    _sonKare = an;
+    if (d.pointerCount < 2) {
+      _hiz = _hiz * 0.6 + f / dt * 0.4;
+      _git(_suruklenen(v, f));
+      return;
+    }
+    final don = d.rotation - _sonDonus;
+    _sonDonus = d.rotation;
+    final o = _ilkOlcek / d.scale;
+    _zoomHizi = _zoomHizi * 0.6 + math.log(o / v.olcek) / dt * 0.4;
+    _sonCimdik = an;
+    _git(UcBakis(v.enlem, v.boylam, o, v.yon - don, v.egim + f.dy * 0.005));
+  }
+
+  void _parmakBitti(ScaleEndDetails d) {
+    final an = _saat.elapsedMilliseconds, cimdik = an - _sonCimdik < 150;
+    if (d.pointerCount > 0) return; // öteki parmak hâlâ basılı
+    _parmak = false;
+    final h = d.velocity.pixelsPerSecond;
+    _hiz = cimdik || h.distance < 80 ? Offset.zero : h * math.min(1, 4000 / h.distance);
+    _zoomHizi = cimdik ? _zoomHizi.clamp(-5.0, 5.0) : 0;
+    if (_hiz == Offset.zero && _zoomHizi.abs() < 0.3) {
+      _zoomHizi = 0;
+      _durdu();
+      return;
+    }
+    _kaymaAni = Duration.zero;
+    _kayma.start();
+  }
+
+  /// Hareket bitince eksik kalanlar çizilir, pencere bakılan yere göre tazelenir.
+  void _durdu() {
+    if (!mounted) return;
+    setState(() => _hafif = false);
+    _yenile();
+  }
+
+  /// Hareket sırasında kareler gecikiyorsa çizim sadeleşir; yetişen telefonda hiçbir şey eksilmez.
+  bool _hafif = false;
+  double _kareSuresi = 0;
+  void _kareler(List<ui.FrameTiming> l) {
+    if (!_hareketli) return;
+    for (final t in l) {
+      _kareSuresi += (math.max(t.buildDuration.inMicroseconds, t.rasterDuration.inMicroseconds) / 1000 - _kareSuresi) * 0.2;
+    }
+    if (_kareSuresi > 17) _hafif = true;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addTimingsCallback(_kareler);
+    _ucus.addStatusListener((d) {
+      if (d == AnimationStatus.completed) _durdu();
+    });
+  }
+
   @override
   void dispose() {
-    if (_alan != _ulke) _alan?.resim.dispose();
+    WidgetsBinding.instance.removeTimingsCallback(_kareler);
+    for (final a in _hazir) {
+      a.resim.dispose();
+    }
     _ulke?.resim.dispose();
+    _kayma.dispose();
     _ucus.dispose();
     _yazi.dispose();
     super.dispose();
@@ -1462,89 +1632,185 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
     final e = widget.enlem, b = widget.boylam;
     if (e != null && b != null) {
       _b = UcBakis(e, b, 420, -0.5, 1.15);
-      _ucAc(UcBakis(e, b, 34, -0.2, 0.66), 3400);
+      _ilkUcus = (UcBakis(e, b, 34, -0.2, 0.66), 3400);
     } else {
       _b = UcBakis(38.9, 35.2, _enUzak * 1.25, -0.35, 1.35);
-      _ucAc(_butun, 2400);
+      _ilkUcus = (_butun, 2400);
     }
-    _yenile().then((_) async {
-      final u = await UcAlan.getir(_veri, _butun, manzara: false);
-      mounted ? setState(() => _ulke = u) : u?.resim.dispose();
-    });
+    _yenile();
   }
 
+  /// İlk görüntü gelince başlayacak uçuş; boş ekranda uçulmasın.
+  (UcBakis, int)? _ilkUcus;
+
   void _ucAc(UcBakis hedef, int ms) {
+    _kayma.stop();
+    _hiz = Offset.zero;
+    _zoomHizi = 0;
     _nereden = _b!;
     _nereye = hedef;
     final uzaklik = math.sqrt(math.pow((hedef.enlem - _b!.enlem) * UcBakis.my, 2) + math.pow((hedef.boylam - _b!.boylam) * hedef.mx, 2));
     _yay = (uzaklik / (math.max(hedef.olcek, _b!.olcek) * 900) - 0.5).clamp(0.0, 60.0);
     _ucus.duration = Duration(milliseconds: ms);
     _ucus.forward(from: 0);
+    _yenile();
   }
 
   void _git(UcBakis b) {
     setState(() {
       _b = UcBakis(b.enlem.clamp(35.4, 42.4), b.boylam.clamp(25.4, 45.0), b.olcek.clamp(0.7, _enUzak * 1.3), b.yon,
           b.egim.clamp(0.36, 1.5));
+      _sec();
       final a = _alan;
       if (a != null) _taban += (a.yukseklik(_b!.enlem, _b!.boylam) - _taban) * 0.18;
     });
-    final a = _alan;
-    if (a == null) return;
-    if (_b!.kademeyle(a.kademe) != a.kademe || _uzaklik(a) > 64) _yenile();
+    _yenile();
   }
 
-  /// Bakılan yerin [a] penceresinin ortasından uzaklığı (hücre).
-  int _uzaklik(UcAlan a) {
-    final (s, x) = UcAlan.kose(_b!, a.kademe);
-    return math.max((s - a.s0).abs(), (x - a.x0).abs());
+  /// Hazır pencerelerden çizilecekleri seçer: en incesi üstte, ekranı dolduran bulunana kadar altına kabaları.
+  void _sec() {
+    final b = _b!;
+    var aday = [for (final x in _hazir) if (x.manzara == _manzara && x.icerir(b) && x.piksel(b) >= 0.9) x];
+    if (aday.isEmpty) aday = [for (final x in _hazir) if (x.icerir(b) && x.piksel(b) >= 0.9) x];
+    double uzak(UcAlan x) => x._uzak(b.enlem, b.boylam);
+    aday.sort((x, y) => x.kademe != y.kademe ? x.kademe - y.kademe : uzak(x).compareTo(uzak(y)));
+    final sira = <UcAlan>[];
+    var dolu = false;
+    for (final x in aday) {
+      sira.add(x);
+      dolu = dolu || x.doldurur(b, _boy);
+      if (sira.length == 3 || (dolu && sira.length == 2)) break;
+    }
+    // Bütün ülke yalnızca boşluk kalacaksa.
+    if (_ulke case final u? when !dolu && !sira.contains(u)) {
+      if (sira.length == 3) sira.removeLast();
+      sira.add(u);
+    }
+    if (sira.isEmpty) return;
+    for (final x in sira) {
+      if (_hazir.remove(x)) _hazir.add(x);
+    }
+    final alt = sira.sublist(1);
+    if (!listEquals(alt, _altlar)) _altlar = alt;
+    if (_alan != sira.first) {
+      final ilk = _alan == null;
+      _alan = sira.first;
+      if (ilk) _taban = _alan!.yukseklik(b.enlem, b.boylam);
+      _adGetir(b);
+    }
   }
 
-  /// Bakışa göre yeni pencere hazırlar; yenisi gelene kadar eskisi durur.
-  Future<void> _yenile() async {
-    if (_isliyor) {
-      _tekrar = true;
+  int _adSira = 0;
+
+  /// Bakışa göre yazılacak adları getirir; geç gelen eskisi yenisini ezmez.
+  Future<void> _adGetir(UcBakis b) async {
+    final s = ++_adSira;
+    final l = await _veri.adlar(b);
+    if (!mounted || s != _adSira) return;
+    setState(() => _adlar = [
+          for (final y in l)
+            if ((_alan?.icinde(y) ?? true) || _altlar.any((x) => x != _ulke && x.icinde(y))) y,
+        ]);
+  }
+
+  /// [b] bakışının [k] kademesi hazırsa ya da hazırlanıyorsa yeniden çizilmez.
+  bool _var(UcBakis b, int k, bool m, int pay) {
+    final (s, c) = UcAlan.kose(b, k);
+    bool yakin(int s0, int x0) => math.max((s - s0).abs(), (c - x0).abs()) <= pay;
+    return [..._hazir, if (_ulke case final u?) u].any((x) => x.kademe == k && x.manzara == m && yakin(x.s0, x.x0)) ||
+        _suren.any((x) {
+          final (s0, x0) = UcAlan.kose(x.$1, x.$2);
+          return x.$2 == k && x.$3 == m && yakin(s0, x0);
+        });
+  }
+
+  /// Hazırlanan pencereler (bakış, kademe, manzara); aynı anda en çok iki.
+  final _suren = <(UcBakis, int, bool)>[];
+
+  /// Hazırlanacak sıradaki pencere: gidilen yer, sonra dört ve on altı kat genişi (uzaklaşınca hazır olsun), sonra ülke.
+  (UcBakis, int, bool)? _siradaki() {
+    final v = _b!, ilk = _ilkUcus?.$1;
+    final UcBakis b;
+    if (_ucus.isAnimating) {
+      b = _nereye;
+    } else {
+      // Kayarken yarım saniye sonra varılacak yer ve uzaklık.
+      final o = v.olcek * math.exp((_zoomHizi * 0.4).clamp(-0.7, 1.4));
+      b = _suruklenen(UcBakis(v.enlem, v.boylam, o.clamp(0.7, _enUzak * 1.3), v.yon, v.egim), _hiz.distance < 1 ? Offset.zero : _hiz * math.min(0.5, 160 / _hiz.distance));
+    }
+    final k = _alan == null || _ucus.isAnimating ? b.kademe : b.kademeyle(_alan!.kademe), pay = _hareketli ? 64 : 32;
+    final ulke = (_butun, _butun.kademe, false);
+    if (k >= 6 && !_manzara) return _ulke == null && !_suren.contains(ulke) ? ulke : null;
+    for (final (x, y, p) in [
+      (b, k, pay),
+      if (ilk != null) (ilk, ilk.kademe, 0),
+      if (k + 2 < 6) (b, k + 2, 64),
+      if (k + 4 < 6) (b, k + 4, 64),
+    ]) {
+      if (!_var(x, y, _manzara, p)) return (x, y, _manzara);
+    }
+    return _ulke == null && !_suren.contains(ulke) ? ulke : null;
+  }
+
+  /// Eksik pencereleri hazırlatır; o sırada hazır olanlar çizilir.
+  void _yenile() {
+    if (_b == null || _saat.elapsedMilliseconds < _bekle) return;
+    while (_suren.length < 2) {
+      final s = _siradaki();
+      if (s == null) return;
+      _suren.add(s);
+      if (_alan == null) unawaited(_adGetir(s.$1));
+      unawaited(_hazirla(s));
+    }
+  }
+
+  Future<void> _hazirla((UcBakis, int, bool) s) async {
+    final (b, k, m) = s;
+    final a = await UcAlan.getir(_veri, b, manzara: m, kademe: k);
+    _suren.remove(s);
+    if (!mounted) {
+      a?.resim.dispose();
       return;
     }
-    _isliyor = true;
-    do {
-      _tekrar = false;
-      final b = _b!;
-      final (a, adlar) = await (
-        UcAlan.getir(_veri, b, manzara: _manzara, kademe: _alan == null ? null : b.kademeyle(_alan!.kademe)),
-        _veri.adlar(b),
-      ).wait;
-      if (!mounted) {
-        a?.resim.dispose();
-        return;
+    if (a == null) {
+      // İnternet yok: her karede yeniden istenmesin.
+      _bekle = _saat.elapsedMilliseconds + 2000;
+      setState(() => _hata = _alan == null);
+      return;
+    }
+    setState(() {
+      _hata = false;
+      if (_ulke == null && k >= 6 && !m) {
+        _ulke = a;
+      } else {
+        _hazir.add(a);
       }
-      setState(() {
-        _hata = a == null && _alan == null;
-        if (a != null) {
-          if (_alan == null) _taban = a.yukseklik(b.enlem, b.boylam);
-          final eski = _alan;
-          if (eski != null && eski != _ulke) {
-            WidgetsBinding.instance.addPostFrameCallback((_) => eski.resim.dispose());
-          }
-          _alan = a;
+      _sec();
+      for (var i = 0; _hazir.length > _enCokHazir && i < _hazir.length;) {
+        final x = _hazir[i];
+        if (x == a || x == _alan || _altlar.contains(x)) {
+          i++;
+          continue;
         }
-        final g = _alan;
-        _adlar = g == null ? adlar : [for (final y in adlar) if (g.icinde(y)) y];
-      });
-      if (a == null) break;
-    } while (_tekrar);
-    _isliyor = false;
+        _hazir.removeAt(i);
+        WidgetsBinding.instance.addPostFrameCallback((_) => x.resim.dispose());
+      }
+    });
+    if (_ilkUcus case (final h, final ms)? when _alan != null) {
+      _ilkUcus = null;
+      _ucAc(h, ms);
+    } else {
+      _yenile();
+    }
   }
 
-  /// İnce arazi bakılan yere yetişemediyse altta görünecek kaba arazi.
-  UcAlan? get _alttaki {
-    final a = _alan, b = _b;
-    if (a == null || b == null || a == _ulke) return null;
-    return 92.1 * math.pow(2, a.kademe) / b.olcek < 1.45 || _uzaklik(a) > 72 ? _ulke : null;
-  }
+  int _bekle = 0;
 
   void _katman(bool m) {
-    setState(() => _manzara = m);
+    setState(() {
+      _manzara = m;
+      _sec();
+    });
     _yenile();
   }
 
@@ -1722,6 +1988,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
                 });
               }
               _en = c.maxWidth;
+              _boy = c.biggest;
               final a = _alan, b = _b;
               if (a == null || b == null) {
                 return Center(
@@ -1733,58 +2000,53 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
                             TextButton(
                                 onPressed: () {
                                   setState(() => _hata = false);
+                                  _bekle = 0;
                                   _yenile();
                                 },
                                 child: Text(L.t('cevre.yenile'), style: const TextStyle(color: _altin))),
                           ]),
                         )
-                      : const CircularProgressIndicator(color: _altin),
+                      : Stack(alignment: Alignment.center, children: [
+                          Image.asset('assets/logo/amblem_ikon.png', width: 74),
+                          const SizedBox.square(dimension: 116, child: CircularProgressIndicator(color: _altin, strokeWidth: 3)),
+                        ]),
                 );
               }
               final yakin = b.olcek < 130;
               final kumeler = UcKume.topla(mulkler, a, b, _taban, c.biggest);
               return Stack(fit: StackFit.expand, children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (d) => _dokun(d.localPosition, kumeler),
-                  onDoubleTapDown: (d) {
-                    final h = _yer(d.localPosition, c.biggest);
-                    _ucAc(UcBakis(h.$1, h.$2, math.max(0.7, b.olcek / 3), b.yon, b.egim), 900);
+                Listener(
+                  onPointerDown: (_) {
+                    // Kayan harita dokununca durur.
+                    if (!_kayma.isActive) return;
+                    _kayma.stop();
+                    _hiz = Offset.zero;
+                    _zoomHizi = 0;
+                    _durdu();
                   },
-                  onDoubleTap: () {},
-                  onScaleStart: (_) {
-                    _ucus.stop();
-                    _ilkOlcek = _b!.olcek;
-                    _sonDonus = 0;
-                  },
-                  onScaleEnd: (_) {
-                    final a = _alan;
-                    if (a != null && _uzaklik(a) > 24) _yenile();
-                  },
-                  onScaleUpdate: (d) {
-                    final v = _b!, f = d.focalPointDelta;
-                    if (d.pointerCount < 2) {
-                      // Parmak haritayı tutup sürükler.
-                      final sag = -f.dx * v.olcek, ileri = f.dy * v.olcek / math.sin(v.egim);
-                      final cy = math.cos(v.yon), sy = math.sin(v.yon);
-                      _git(UcBakis(v.enlem + (ileri * cy - sag * sy) / UcBakis.my, v.boylam + (sag * cy + ileri * sy) / v.mx,
-                          v.olcek, v.yon, v.egim));
-                    } else {
-                      final don = d.rotation - _sonDonus;
-                      _sonDonus = d.rotation;
-                      _git(UcBakis(v.enlem, v.boylam, _ilkOlcek / d.scale, v.yon - don, v.egim + f.dy * 0.005));
-                    }
-                  },
-                  child: ClipRect(
-                    child: CustomPaint(
-                      size: Size.infinite,
-                      painter: UcCizer(a, b, _adlar,
-                          taban: _taban,
-                          secili: _secili,
-                          kumeler: kumeler,
-                          alt: _alttaki,
-                          sagdanSola: Directionality.of(context) == TextDirection.rtl,
-                          isaret: widget.enlem == null ? null : (widget.enlem!, widget.boylam!)),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (d) => _dokun(d.localPosition, kumeler),
+                    onDoubleTapDown: (d) {
+                      final h = UcIzdusum(b, c.biggest).zemin(d.localPosition);
+                      _ucAc(UcBakis(h.$1, h.$2, math.max(0.7, b.olcek / 3), b.yon, b.egim), 900);
+                    },
+                    onDoubleTap: () {},
+                    onScaleStart: _parmakBasla,
+                    onScaleUpdate: _parmakGit,
+                    onScaleEnd: _parmakBitti,
+                    child: ClipRect(
+                      child: CustomPaint(
+                        size: Size.infinite,
+                        painter: UcCizer(a, b, _adlar,
+                            taban: _taban,
+                            secili: _secili,
+                            kumeler: kumeler,
+                            altlar: _altlar,
+                            hafif: _hafif,
+                            sagdanSola: Directionality.of(context) == TextDirection.rtl,
+                            isaret: widget.enlem == null ? null : (widget.enlem!, widget.boylam!)),
+                      ),
                     ),
                   ),
                 ),
@@ -1856,16 +2118,5 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
         ]),
       ),
     );
-  }
-
-  /// Ekrandaki noktanın yaklaşık enlem ve boylamı (düz zemin sayılır).
-  (double, double) _yer(Offset p, Size s) {
-    final b = _b!;
-    final x = p.dx - s.width / 2, y = s.height * 0.56 - p.dy;
-    final se = math.sin(b.egim), ce = math.cos(b.egim);
-    final ileri = (y * 760 / math.max(760 * se - y * ce, 60)) * b.olcek;
-    final sag = x * (760 * b.olcek + ileri * ce) / 760;
-    final cy = math.cos(b.yon), sy = math.sin(b.yon);
-    return (b.enlem + (ileri * cy - sag * sy) / UcBakis.my, b.boylam + (sag * cy + ileri * sy) / b.mx);
   }
 }
