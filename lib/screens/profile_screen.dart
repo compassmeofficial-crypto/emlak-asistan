@@ -1,3 +1,4 @@
+import '../kartvizit.dart';
 import '../l10n.dart';
 import '../tur.dart';
 import 'dart:io';
@@ -403,6 +404,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () => abonelikYonet(context),
               ),
             ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.badge_outlined),
+              title: Text(L.t('kartvizit.baslik')),
+              subtitle: Text(L.t('kartvizit.alt')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KartvizitEkrani())),
+            ),
+          ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.notifications_active_outlined),

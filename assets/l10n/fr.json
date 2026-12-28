@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "Des modifications ne sont pas enregistrées. Elles seront perdues si vous quittez.",
  "form.cik": "Quitter sans enregistrer",
  "customers.talep_silinsin_mi": "Supprimer cette demande ?",
- "paywall.onay_bekliyor": "Votre paiement n'est pas encore confirmé. Pro s'activera automatiquement dès qu'il le sera."
+ "paywall.onay_bekliyor": "Votre paiement n'est pas encore confirmé. Pro s'activera automatiquement dès qu'il le sera.",
+ "kartvizit.baslik": "Ma carte de visite",
+ "kartvizit.alt": "Envoyez votre carte numérique avec QR code",
+ "kartvizit.gorunum": "Apparence",
+ "kartvizit.lacivert": "Bleu marine",
+ "kartvizit.beyaz": "Blanc",
+ "kartvizit.altin": "Or",
+ "kartvizit.dil": "Langue de la carte",
+ "kartvizit.yetki": "Afficher le numéro de licence",
+ "kartvizit.paylas": "Partager la carte",
+ "kartvizit.karekod": "Afficher le QR code en plein écran",
+ "kartvizit.eksik": "Votre carte est créée à partir de votre profil. Saisissez d’abord votre nom et votre téléphone, puis enregistrez."
 }

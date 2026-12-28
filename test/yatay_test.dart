@@ -4,6 +4,7 @@ import 'dart:ui' show ImageByteFormat;
 
 import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
+import 'package:emlak_asistan/kartvizit.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/main.dart';
 import 'package:emlak_asistan/models.dart';
@@ -121,6 +122,7 @@ void main() {
     'kentsel': () => const KentselDonusumScreen(),
     'musteri_formu': () => const MusteriFormScreen(),
     'endeks': () => const KfeScreen(),
+    'kartvizit': () => const KartvizitEkrani(),
   };
 
   for (final dil in ['tr', 'de', 'ru', 'ar']) {

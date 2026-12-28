@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "Es gibt nicht gespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
  "form.cik": "Ohne Speichern verlassen",
  "customers.talep_silinsin_mi": "Dieses Gesuch löschen?",
- "paywall.onay_bekliyor": "Ihre Zahlung ist noch nicht bestätigt. Danach wird Pro automatisch freigeschaltet."
+ "paywall.onay_bekliyor": "Ihre Zahlung ist noch nicht bestätigt. Danach wird Pro automatisch freigeschaltet.",
+ "kartvizit.baslik": "Meine Visitenkarte",
+ "kartvizit.alt": "Digitale Karte mit QR-Code an Kunden senden",
+ "kartvizit.gorunum": "Aussehen",
+ "kartvizit.lacivert": "Dunkelblau",
+ "kartvizit.beyaz": "Weiß",
+ "kartvizit.altin": "Gold",
+ "kartvizit.dil": "Sprache der Karte",
+ "kartvizit.yetki": "Lizenznummer anzeigen",
+ "kartvizit.paylas": "Karte teilen",
+ "kartvizit.karekod": "QR-Code im Vollbild zeigen",
+ "kartvizit.eksik": "Ihre Karte wird aus Ihrem Profil erstellt. Tragen Sie zuerst Namen und Telefonnummer im Profil ein und speichern Sie."
 }

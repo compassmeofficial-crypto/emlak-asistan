@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "Yadda saxlanmamış dəyişikliklər var. Çıxsanız, itəcək.",
  "form.cik": "Saxlamadan çıx",
  "customers.talep_silinsin_mi": "Bu tələb silinsin?",
- "paywall.onay_bekliyor": "Ödənişiniz hələ təsdiqlənməyib. Təsdiqlənəndə Pro özü açılacaq."
+ "paywall.onay_bekliyor": "Ödənişiniz hələ təsdiqlənməyib. Təsdiqlənəndə Pro özü açılacaq.",
+ "kartvizit.baslik": "Vizit kartım",
+ "kartvizit.alt": "QR kodlu rəqəmsal kartınızı müştəriyə göndərin",
+ "kartvizit.gorunum": "Görünüş",
+ "kartvizit.lacivert": "Tünd mavi",
+ "kartvizit.beyaz": "Ağ",
+ "kartvizit.altin": "Qızılı",
+ "kartvizit.dil": "Kartın dili",
+ "kartvizit.yetki": "Lisenziya nömrəsi görünsün",
+ "kartvizit.paylas": "Kartı paylaş",
+ "kartvizit.karekod": "QR kodu tam ekran göstər",
+ "kartvizit.eksik": "Kartınız profil məlumatlarınızdan hazırlanır. Əvvəlcə profilə adınızı və telefonunuzu yazıb yadda saxlayın."
 }

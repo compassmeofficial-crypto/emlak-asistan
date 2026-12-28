@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "تغییرات ذخیره‌نشده وجود دارد. اگر خارج شوید از بین می‌رود.",
  "form.cik": "خروج بدون ذخیره",
  "customers.talep_silinsin_mi": "این درخواست حذف شود؟",
- "paywall.onay_bekliyor": "پرداخت شما هنوز تأیید نشده است. پس از تأیید، Pro خودکار فعال می‌شود."
+ "paywall.onay_bekliyor": "پرداخت شما هنوز تأیید نشده است. پس از تأیید، Pro خودکار فعال می‌شود.",
+ "kartvizit.baslik": "کارت ویزیت من",
+ "kartvizit.alt": "کارت دیجیتال خود را با کد QR برای مشتری بفرستید",
+ "kartvizit.gorunum": "ظاهر",
+ "kartvizit.lacivert": "سرمه‌ای",
+ "kartvizit.beyaz": "سفید",
+ "kartvizit.altin": "طلایی",
+ "kartvizit.dil": "زبان کارت",
+ "kartvizit.yetki": "نمایش شماره مجوز",
+ "kartvizit.paylas": "اشتراک‌گذاری کارت",
+ "kartvizit.karekod": "نمایش کد QR تمام‌صفحه",
+ "kartvizit.eksik": "کارت شما از نمایه ساخته می‌شود. ابتدا نام و تلفن را در نمایه بنویسید و ذخیره کنید."
 }

@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "Ada perubahan yang belum disimpan. Jika keluar, perubahan akan hilang.",
  "form.cik": "Keluar tanpa menyimpan",
  "customers.talep_silinsin_mi": "Hapus permintaan ini?",
- "paywall.onay_bekliyor": "Pembayaran Anda belum dikonfirmasi. Pro akan aktif sendiri setelah dikonfirmasi."
+ "paywall.onay_bekliyor": "Pembayaran Anda belum dikonfirmasi. Pro akan aktif sendiri setelah dikonfirmasi.",
+ "kartvizit.baslik": "Kartu nama saya",
+ "kartvizit.alt": "Kirim kartu digital dengan kode QR ke pelanggan",
+ "kartvizit.gorunum": "Tampilan",
+ "kartvizit.lacivert": "Biru tua",
+ "kartvizit.beyaz": "Putih",
+ "kartvizit.altin": "Emas",
+ "kartvizit.dil": "Bahasa kartu",
+ "kartvizit.yetki": "Tampilkan nomor izin",
+ "kartvizit.paylas": "Bagikan kartu",
+ "kartvizit.karekod": "Tampilkan kode QR layar penuh",
+ "kartvizit.eksik": "Kartu dibuat dari profil Anda. Isi nama dan nomor telepon di profil terlebih dahulu, lalu simpan."
 }

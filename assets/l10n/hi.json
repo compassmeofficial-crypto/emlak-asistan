@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "कुछ बदलाव सहेजे नहीं गए हैं। बाहर जाने पर वे खो जाएँगे।",
  "form.cik": "बिना सहेजे बाहर जाएँ",
  "customers.talep_silinsin_mi": "क्या यह ज़रूरत हटाएँ?",
- "paywall.onay_bekliyor": "आपके भुगतान की अभी पुष्टि नहीं हुई है। पुष्टि होते ही Pro अपने आप चालू हो जाएगा।"
+ "paywall.onay_bekliyor": "आपके भुगतान की अभी पुष्टि नहीं हुई है। पुष्टि होते ही Pro अपने आप चालू हो जाएगा।",
+ "kartvizit.baslik": "मेरा विज़िटिंग कार्ड",
+ "kartvizit.alt": "QR कोड वाला डिजिटल कार्ड ग्राहकों को भेजें",
+ "kartvizit.gorunum": "रूप",
+ "kartvizit.lacivert": "गहरा नीला",
+ "kartvizit.beyaz": "सफ़ेद",
+ "kartvizit.altin": "सुनहरा",
+ "kartvizit.dil": "कार्ड की भाषा",
+ "kartvizit.yetki": "लाइसेंस नंबर दिखाएँ",
+ "kartvizit.paylas": "कार्ड साझा करें",
+ "kartvizit.karekod": "QR कोड पूरी स्क्रीन पर दिखाएँ",
+ "kartvizit.eksik": "आपका कार्ड प्रोफ़ाइल से बनता है। पहले प्रोफ़ाइल में नाम और फ़ोन नंबर लिखकर सहेजें।"
 }

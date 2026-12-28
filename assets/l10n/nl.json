@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "Er zijn niet-opgeslagen wijzigingen. Als u weggaat, gaan ze verloren.",
  "form.cik": "Weggaan zonder opslaan",
  "customers.talep_silinsin_mi": "Deze zoekopdracht verwijderen?",
- "paywall.onay_bekliyor": "Je betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan."
+ "paywall.onay_bekliyor": "Je betaling is nog niet bevestigd. Daarna gaat Pro vanzelf aan.",
+ "kartvizit.baslik": "Mijn visitekaartje",
+ "kartvizit.alt": "Stuur uw digitale kaartje met QR-code naar klanten",
+ "kartvizit.gorunum": "Uiterlijk",
+ "kartvizit.lacivert": "Marineblauw",
+ "kartvizit.beyaz": "Wit",
+ "kartvizit.altin": "Goud",
+ "kartvizit.dil": "Taal van het kaartje",
+ "kartvizit.yetki": "Vergunningsnummer tonen",
+ "kartvizit.paylas": "Kaartje delen",
+ "kartvizit.karekod": "QR-code op volledig scherm",
+ "kartvizit.eksik": "Uw kaartje wordt gemaakt van uw profiel. Vul eerst uw naam en telefoonnummer in en sla op."
 }

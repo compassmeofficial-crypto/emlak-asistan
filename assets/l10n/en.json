@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "You have unsaved changes. They will be lost if you leave.",
  "form.cik": "Leave without saving",
  "customers.talep_silinsin_mi": "Delete this request?",
- "paywall.onay_bekliyor": "Your payment hasn't been confirmed yet. Pro will turn on by itself once it is."
+ "paywall.onay_bekliyor": "Your payment hasn't been confirmed yet. Pro will turn on by itself once it is.",
+ "kartvizit.baslik": "My business card",
+ "kartvizit.alt": "Send your digital card with a QR code to customers",
+ "kartvizit.gorunum": "Appearance",
+ "kartvizit.lacivert": "Navy",
+ "kartvizit.beyaz": "White",
+ "kartvizit.altin": "Gold",
+ "kartvizit.dil": "Card language",
+ "kartvizit.yetki": "Show licence number",
+ "kartvizit.paylas": "Share card",
+ "kartvizit.karekod": "Show QR code full screen",
+ "kartvizit.eksik": "Your card is prepared from your profile. First enter your name and phone number in your profile and save."
 }

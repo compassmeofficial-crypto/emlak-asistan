@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "保存されていない変更があります。閉じると失われます。",
  "form.cik": "保存せずに閉じる",
  "customers.talep_silinsin_mi": "この希望条件を削除しますか？",
- "paywall.onay_bekliyor": "お支払いはまだ確認されていません。確認されると Pro が自動的に有効になります。"
+ "paywall.onay_bekliyor": "お支払いはまだ確認されていません。確認されると Pro が自動的に有効になります。",
+ "kartvizit.baslik": "マイ名刺",
+ "kartvizit.alt": "QRコード付きデジタル名刺をお客様に送信",
+ "kartvizit.gorunum": "デザイン",
+ "kartvizit.lacivert": "ネイビー",
+ "kartvizit.beyaz": "ホワイト",
+ "kartvizit.altin": "ゴールド",
+ "kartvizit.dil": "名刺の言語",
+ "kartvizit.yetki": "免許番号を表示",
+ "kartvizit.paylas": "名刺を共有",
+ "kartvizit.karekod": "QRコードを全画面表示",
+ "kartvizit.eksik": "名刺はプロフィールから作成されます。先に名前と電話番号を入力して保存してください。"
 }

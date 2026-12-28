@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "Ci sono modifiche non salvate. Se esci andranno perse.",
  "form.cik": "Esci senza salvare",
  "customers.talep_silinsin_mi": "Eliminare questa richiesta?",
- "paywall.onay_bekliyor": "Il pagamento non è ancora confermato. Pro si attiverà da solo appena lo sarà."
+ "paywall.onay_bekliyor": "Il pagamento non è ancora confermato. Pro si attiverà da solo appena lo sarà.",
+ "kartvizit.baslik": "Il mio biglietto",
+ "kartvizit.alt": "Invia il tuo biglietto digitale con codice QR",
+ "kartvizit.gorunum": "Aspetto",
+ "kartvizit.lacivert": "Blu navy",
+ "kartvizit.beyaz": "Bianco",
+ "kartvizit.altin": "Oro",
+ "kartvizit.dil": "Lingua del biglietto",
+ "kartvizit.yetki": "Mostra numero di licenza",
+ "kartvizit.paylas": "Condividi biglietto",
+ "kartvizit.karekod": "Mostra il codice QR a schermo intero",
+ "kartvizit.eksik": "Il biglietto viene creato dal tuo profilo. Inserisci prima nome e telefono nel profilo e salva."
 }

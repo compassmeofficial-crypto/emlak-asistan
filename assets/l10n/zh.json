@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "有未保存的更改，离开后将丢失。",
  "form.cik": "不保存并离开",
  "customers.talep_silinsin_mi": "要删除此需求吗？",
- "paywall.onay_bekliyor": "您的付款尚未确认。确认后 Pro 会自动开启。"
+ "paywall.onay_bekliyor": "您的付款尚未确认。确认后 Pro 会自动开启。",
+ "kartvizit.baslik": "我的名片",
+ "kartvizit.alt": "将带二维码的电子名片发送给客户",
+ "kartvizit.gorunum": "外观",
+ "kartvizit.lacivert": "深蓝",
+ "kartvizit.beyaz": "白色",
+ "kartvizit.altin": "金色",
+ "kartvizit.dil": "名片语言",
+ "kartvizit.yetki": "显示执照号",
+ "kartvizit.paylas": "分享名片",
+ "kartvizit.karekod": "全屏显示二维码",
+ "kartvizit.eksik": "名片根据您的个人资料生成。请先在个人资料中填写姓名和电话并保存。"
 }

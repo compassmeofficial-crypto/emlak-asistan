@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "توجد تغييرات غير محفوظة. ستُفقد إذا خرجت.",
  "form.cik": "الخروج دون حفظ",
  "customers.talep_silinsin_mi": "هل تريد حذف هذا الطلب؟",
- "paywall.onay_bekliyor": "لم يتم تأكيد الدفع بعد. سيُفعَّل Pro تلقائيًا بعد التأكيد."
+ "paywall.onay_bekliyor": "لم يتم تأكيد الدفع بعد. سيُفعَّل Pro تلقائيًا بعد التأكيد.",
+ "kartvizit.baslik": "بطاقتي",
+ "kartvizit.alt": "أرسل بطاقتك الرقمية مع رمز QR إلى العملاء",
+ "kartvizit.gorunum": "المظهر",
+ "kartvizit.lacivert": "كحلي",
+ "kartvizit.beyaz": "أبيض",
+ "kartvizit.altin": "ذهبي",
+ "kartvizit.dil": "لغة البطاقة",
+ "kartvizit.yetki": "إظهار رقم الترخيص",
+ "kartvizit.paylas": "مشاركة البطاقة",
+ "kartvizit.karekod": "عرض رمز QR بملء الشاشة",
+ "kartvizit.eksik": "تُعدّ بطاقتك من ملفك الشخصي. أدخل اسمك ورقم هاتفك في الملف الشخصي أولاً ثم احفظ."
 }

@@ -1379,5 +1379,16 @@
  "form.cikilsin_mi": "Hay cambios sin guardar. Si sale, se perderán.",
  "form.cik": "Salir sin guardar",
  "customers.talep_silinsin_mi": "¿Eliminar esta demanda?",
- "paywall.onay_bekliyor": "Tu pago aún no está confirmado. Pro se activará solo cuando lo esté."
+ "paywall.onay_bekliyor": "Tu pago aún no está confirmado. Pro se activará solo cuando lo esté.",
+ "kartvizit.baslik": "Mi tarjeta",
+ "kartvizit.alt": "Envía tu tarjeta digital con código QR",
+ "kartvizit.gorunum": "Apariencia",
+ "kartvizit.lacivert": "Azul marino",
+ "kartvizit.beyaz": "Blanco",
+ "kartvizit.altin": "Dorado",
+ "kartvizit.dil": "Idioma de la tarjeta",
+ "kartvizit.yetki": "Mostrar número de licencia",
+ "kartvizit.paylas": "Compartir tarjeta",
+ "kartvizit.karekod": "Mostrar el código QR a pantalla completa",
+ "kartvizit.eksik": "Tu tarjeta se crea con los datos de tu perfil. Primero escribe tu nombre y teléfono en el perfil y guarda."
 }
