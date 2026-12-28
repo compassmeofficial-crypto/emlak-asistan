@@ -47,25 +47,26 @@ class YerBilgisi {
   static Future<YerBilgisi> getir(double e, double b, {@visibleForTesting String? adres}) async {
     final k = HaritaVeri.kare(e, b);
     final (arazi, cevre) = await (
-      _indir('${adres ?? kok}/arazi-veri/tr/k/$k.bin.gz'),
-      _indir('${adres ?? kok}/cevre-veri/tr/k/$k.json'),
+      indir('${adres ?? kok}/arazi-veri/tr/k/$k.bin.gz'),
+      indir('${adres ?? kok}/cevre-veri/tr/k/$k.json'),
     ).wait;
-    return coz(arazi, cevre, e, b);
+    return coz(arazi.$2, cevre.$2, e, b);
   }
 
-  static Future<Uint8List?> _indir(String adres) async {
+  /// (HTTP durumu, içerik); ulaşılamazsa durum 0.
+  static Future<(int, Uint8List?)> indir(String adres) async {
     final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     final sw = Stopwatch()..start();
     try {
       final yanit = await (await istemci.getUrl(Uri.parse(adres))).close().timeout(const Duration(seconds: 15));
       Gunluk.ag('GET', adres, sw, durum: yanit.statusCode);
-      if (yanit.statusCode != 200) return null;
+      if (yanit.statusCode != 200) return (yanit.statusCode, null);
       final b = BytesBuilder(copy: false);
       await yanit.forEach(b.add).timeout(const Duration(seconds: 20));
-      return b.takeBytes();
+      return (200, b.takeBytes());
     } catch (e) {
       Gunluk.ag('GET', adres, sw, hata: e);
-      return null;
+      return (0, null);
     } finally {
       istemci.close(force: true);
     }

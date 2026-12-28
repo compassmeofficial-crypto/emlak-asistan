@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'app_state.dart';
+import 'arazi_uc.dart';
 import 'cevre_analizi.dart';
 import 'ilan_metni.dart';
 import 'l10n.dart';
@@ -321,6 +322,9 @@ class _KarneKartiState extends State<KarneKarti> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(k.yerAdi(widget.yer), style: TextStyle(color: Renk.soluk, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
+            if (k.bilgi.rakim != null)
+              AraziOnizleme(
+                  enlem: widget.enlem, boylam: widget.boylam, yer: k.yerAdi(widget.yer), manzaraVar: k.manzara != null),
             _Kutular(k),
             const SizedBox(height: 8),
             _Arazi(k),
