@@ -291,7 +291,8 @@ class _OneriAlaniState extends State<OneriAlani> {
     final mq = MediaQuery.of(context); // klavye açılıp kapanınca yeniden hesaplanır
     final kutu = context.findRenderObject();
     if (kutu is! RenderBox || !kutu.hasSize) return (OptionsViewOpenDirection.down, 280);
-    final ust = kutu.localToGlobal(Offset.zero).dy;
+    // Yan ekranda arayüz küçültülür: konum ekranın değil sayfanın ölçüsündedir.
+    final ust = kutu.localToGlobal(Offset.zero, ancestor: Overlay.maybeOf(context)?.context.findRenderObject()).dy;
     final alt = mq.size.height - mq.viewInsets.bottom - (ust + kutu.size.height);
     final yukari = ust - mq.padding.top - 56; // 56: uygulama çubuğu
     if (alt < 180 && yukari > alt) {

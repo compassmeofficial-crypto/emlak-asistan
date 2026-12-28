@@ -31,6 +31,7 @@ import 'screens/tools_screen.dart';
 import 'services/billing.dart';
 import 'tema_modu.dart';
 import 'theme.dart';
+import 'yatay.dart';
 
 /// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
 const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
@@ -123,7 +124,7 @@ class _BaslatState extends State<_Baslat> {
         }
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          builder: (c, child) => TemaKoprusu(builder: (_) => altGuvenli(c, tabletCerceve(c, child))),
+          builder: (c, child) => TemaKoprusu(builder: (_) => ekranCercevesi(c, child)),
           theme: tasarimTemasi(),
           darkTheme: tasarimTemasi(koyu: true),
           themeMode: TemaModu.themeMode,
@@ -158,6 +159,10 @@ class _BaslatState extends State<_Baslat> {
   }
 }
 
+/// Bütün sayfaların çerçevesi: yan tutulan telefon, alttaki sistem çubuğu, tablet.
+Widget ekranCercevesi(BuildContext context, Widget? child) =>
+    yatayCerceve(context, Builder(builder: (c) => altGuvenli(c, tabletCerceve(c, child))))!;
+
 /// Sistem gezinme çubuğunun altında kalan içeriği önler: tüm ekranlar (açılan sayfalar, alt sayfalar
 /// dahil) çubuğun üstünde biter, altındaki şerit beyaz kalır.
 /// Tablette (7"-10") ekranlar telefon düzeninde kalır; geniş ekranda içerik ortada en fazla
@@ -167,7 +172,7 @@ const tabletGenislik = 840.0;
 Widget? tabletCerceve(BuildContext context, Widget? child) {
   if (child == null) return child;
   final mq = MediaQuery.of(context);
-  if (mq.size.width <= tabletGenislik) return child;
+  if (mq.size.width <= tabletGenislik || yatayTelefon(context)) return child;
   return ColoredBox(
     color: Theme.of(context).scaffoldBackgroundColor,
     child: Center(
@@ -223,7 +228,7 @@ class EmlakApp extends StatelessWidget {
         navigatorObservers: [_gozcu],
         // Dil değişince tüm ekranlar yeni metinlerle yeniden kurulsun diye anahtar dile bağlıdır.
         builder: (c, child) => TemaKoprusu(
-            builder: (_) => KeyedSubtree(key: ValueKey(L.kod), child: altGuvenli(c, tabletCerceve(c, child)))),
+            builder: (_) => KeyedSubtree(key: ValueKey(L.kod), child: ekranCercevesi(c, child))),
         theme: tasarimTemasi(),
         darkTheme: tasarimTemasi(koyu: true),
         themeMode: TemaModu.themeMode,
@@ -377,6 +382,10 @@ class _HomeShellState extends State<HomeShell> {
   Rect? _navHedefi(RenderBox katman, int sira) {
     final r = anahtardanRect(_navAnahtari, katman);
     if (r == null) return null;
+    if (r.height > r.width) {
+      final h = r.height / _sekmeler.length; // yan tutulan telefonda menü solda
+      return Rect.fromLTWH(r.left, r.top + h * sira, r.width, h).deflate(4);
+    }
     final w = r.width / _sekmeler.length;
     return Rect.fromLTWH(r.left + w * sira, r.top, w, r.height).deflate(4);
   }
@@ -542,8 +551,13 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final yatay = yatayTelefon(context);
     final iskelet = Scaffold(
-      body: KitapCevirici(
+      body: Row(children: [
+        if (yatay) _YanMenu(key: _navAnahtari, secili: _index, onSec: (i) => setState(() => _index = i)),
+        Expanded(
+            key: const ValueKey('sayfalar'),
+            child: KitapCevirici(
         index: _index,
         onChanged: (i) => setState(() => _index = i),
         // Turda sekme geçişleri anında olsun, hedef kutuları animasyonla kaymasın.
@@ -571,8 +585,9 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ),
         ],
-      ),
-      bottomNavigationBar: MediaQuery(
+      )),
+      ]),
+      bottomNavigationBar: yatay ? null : MediaQuery(
         // Sistem yazı boyutu büyük olsa da sekme adları tek satırda kalsın.
         data: MediaQuery.of(context).copyWith(
           textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.0),
@@ -582,10 +597,11 @@ class _HomeShellState extends State<HomeShell> {
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
-          for (final t in _sekmeler)
+          for (final (i, t) in _sekmeler.indexed)
             NavigationDestination(
-              icon: Icon(t.simge, color: t.renk.withValues(alpha: 0.85), size: 26),
-              selectedIcon: _SecilmisSimge(t),
+              icon: YerineKay(
+                  ad: 'menu-$i', sira: i, child: Icon(t.simge, color: t.renk.withValues(alpha: 0.85), size: 26)),
+              selectedIcon: YerineKay(ad: 'menu-$i', sira: i, child: _SecilmisSimge(t)),
               label: t.ad,
             ),
         ],
@@ -611,6 +627,62 @@ class _HomeShellState extends State<HomeShell> {
       ],
     );
   }
+}
+
+/// Yan tutulan telefonda alt menünün yerine solda duran menü.
+class _YanMenu extends StatelessWidget {
+  const _YanMenu({super.key, required this.secili, required this.onSec});
+  final int secili;
+  final ValueChanged<int> onSec;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).navigationBarTheme.backgroundColor ?? Renk.yuzey,
+        child: SafeArea(
+          right: Directionality.of(context) == TextDirection.rtl,
+          left: Directionality.of(context) == TextDirection.ltr,
+          child: SizedBox(
+            width: 84,
+            child: Column(children: [
+              for (final (i, t) in _sekmeler.indexed)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: i == secili,
+                    child: InkWell(
+                      onTap: () => onSec(i),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        YerineKay(
+                          ad: 'menu-$i',
+                          sira: i,
+                          child: SizedBox(
+                            height: 32,
+                            child: i == secili
+                                ? _SecilmisSimge(t)
+                                : Icon(t.simge, color: t.renk.withValues(alpha: 0.85), size: 26),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(t.ad,
+                                textScaler: TextScaler.noScaling,
+                                style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: i == secili ? Renk.lacivert : Renk.soluk)),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _Sekme {

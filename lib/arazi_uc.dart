@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'l10n.dart';
 import 'theme.dart';
 import 'turkiye_uc.dart';
+import 'yatay.dart';
 
 /// Noktanın çevresindeki yaklaşık 11 x 9 km'lik arazi: [n] x [n] köşe, satır 0 güney, sütun 0 batı.
 /// Verisi ve boyası 3D Türkiye ile ortaktır (turkiye_uc.dart).
@@ -136,7 +137,8 @@ class AraziCizer extends CustomPainter {
     const orta = (n - 1) / 2;
     final yari = orta * math.max(_dx, _dy);
     final uzak = yari * 3.4;
-    final odak = math.min(size.width, size.height * 1.5) * 1.42 * yakinlik;
+    // Eksenli tam ekranda alçak ekrana da sığar.
+    final odak = math.min(size.width, size.height * (eksen == null ? 1.5 : 1.08)) * 1.42 * yakinlik;
     final mx = size.width / 2, my = size.height * 0.52;
 
     // Doğu, kuzey, yukarı -> ekran
@@ -617,7 +619,7 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                  child: Text('${_eksen!.ozet}\n${_eksen!.rakim}',
+                  child: Text('${_eksen!.ozet}${yatayTelefon(context) ? '  ·  ' : '\n'}${_eksen!.rakim}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.45, fontWeight: FontWeight.w700)),
                 ),
@@ -654,7 +656,8 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                         ]),
                     ]),
                   ),
-                Padding(
+                if (!yatayTelefon(context))
+                  Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                   child: Text('${L.t('uc.ipucu')}\n${L.t('uc.abarti')} ${L.t('karne.arazi_notu')}',
                       textAlign: TextAlign.center,

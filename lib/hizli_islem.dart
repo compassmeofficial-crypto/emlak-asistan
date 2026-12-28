@@ -17,7 +17,7 @@ class HizliIslemDugmesi extends StatelessWidget {
       tooltip: L.t('arac.hizli_islem'),
       onPressed: () {
         final kutu = context.findRenderObject() as RenderBox?;
-        final yer = kutu == null ? null : kutu.localToGlobal(Offset.zero) & kutu.size;
+        final yer = kutu == null ? null : kutu.localToGlobal(Offset.zero, ancestor: Overlay.maybeOf(context)?.context.findRenderObject()) & kutu.size;
         Navigator.of(context).push(PageRouteBuilder<void>(
           opaque: false,
           barrierDismissible: true,

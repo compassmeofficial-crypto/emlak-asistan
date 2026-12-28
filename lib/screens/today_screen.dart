@@ -20,6 +20,7 @@ import 'plan_screen.dart';
 import 'profile_screen.dart';
 import 'paywall.dart';
 import 'portfolio_screen.dart';
+import '../yatay.dart';
 
 /// Ücretsiz kullanıcıya ana ekranın üstünde görünen "Pro'ya geç" şeridi; satın alma ekranını açar.
 class ProSeridi extends StatelessWidget {
@@ -98,17 +99,7 @@ class TodayScreen extends StatelessWidget {
     final aktif = s.mulkler.where((m) => m.durum == 'aktif').length;
     final ad = s.adSoyad.trim();
 
-    return Scaffold(
-      // Keşif kartı dururken aynı işler zaten kartta; düğme kartın "Dene"lerini örtmesin.
-      floatingActionButton: kesifGorunur(s) ? null : const HizliIslemDugmesi(),
-      body: SafeArea(
-        child: ListView(
-          // Alt boşluk: hızlı işlem düğmesi son kartı örtmesin.
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-          children: [
-            const UstDugmeler(),
-            if (!s.isPro) const ProSeridi(),
-            KeyedSubtree(
+    final ozetKart = YerineKay(ad: 'bugun-kart', child: KeyedSubtree(
               key: turKartAnahtari,
               child: AnaKart(
               profilAnahtari: turProfilAnahtari,
@@ -120,18 +111,45 @@ class TodayScreen extends StatelessWidget {
               onProfil: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
               ),
-            ),
-            const KesifKarti(),
-            const KisayolIzgarasi(),
-            const SizedBox(height: 8),
-            KeyedSubtree(
+            ));
+    final ozet = YerineKay(ad: 'bugun-ozet', sira: 4, child: KeyedSubtree(
               key: turOzetAnahtari,
               child: _Ozet(
                 aktif: aktif,
                 musteri: s.musteriler.length,
                 yetki: expiring.length,
               ),
-            ),
+            ));
+
+    return Scaffold(
+      // Keşif kartı dururken aynı işler zaten kartta; düğme kartın "Dene"lerini örtmesin.
+      floatingActionButton: kesifGorunur(s) ? null : const HizliIslemDugmesi(),
+      body: SafeArea(
+        child: ListView(
+          // Alt boşluk: hızlı işlem düğmesi son kartı örtmesin.
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+          children: [
+            const UstDugmeler(),
+            if (yatayTelefon(context))
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [ozetKart, ozet])),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    if (!s.isPro) const YerineKay(ad: 'bugun-pro', sira: 1, child: ProSeridi()),
+                    const YerineKay(ad: 'bugun-kesif', sira: 2, child: KesifKarti()),
+                    const YerineKay(ad: 'bugun-kisayol', sira: 3, child: KisayolIzgarasi()),
+                  ]),
+                ),
+              ])
+            else ...[
+              if (!s.isPro) const YerineKay(ad: 'bugun-pro', sira: 1, child: ProSeridi()),
+              ozetKart,
+              const YerineKay(ad: 'bugun-kesif', sira: 2, child: KesifKarti()),
+              const YerineKay(ad: 'bugun-kisayol', sira: 3, child: KisayolIzgarasi()),
+              const SizedBox(height: 8),
+              ozet,
+            ],
             Bolum(L.t('today.hatirlaticilar'), sayi: bekleyen == 0 ? null : bekleyen),
             if (bekleyen == 0)
               _Bos(L.t('today.bugun_icin_bekleyen_hatirlatici_ve')),

@@ -20,6 +20,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import '../turkiye_uc.dart';
 import '../tutar.dart';
+import '../yatay.dart';
 
 /// Haritadan nokta seç, çevresindeki kendi emsal ve portföy verini gör.
 class MapScreen extends StatefulWidget {
@@ -107,11 +108,13 @@ class _MapScreenState extends State<MapScreen> {
             ),
         ],
       ),
-      body: Column(
+      body: Flex(
+        // Yan tutulan telefonda harita solda, bilgiler sağda.
+        direction: yatayTelefon(context) ? Axis.horizontal : Axis.vertical,
         children: [
           Expanded(
             flex: 5,
-            child: Stack(children: [
+            child: YerineKay(ad: 'harita', child: Stack(children: [
             FlutterMap(
               mapController: _controller,
               options: MapOptions(
@@ -248,7 +251,7 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                 ),
               ),
-            ]),
+            ])),
           ),
           if (kIsWeb)
             Container(
@@ -261,7 +264,7 @@ class _MapScreenState extends State<MapScreen> {
             ),
           Expanded(
             flex: 6,
-            child: ListView(
+            child: YerineKay(ad: 'harita-bilgi', sira: 1, child: ListView(
               padding: const EdgeInsets.all(12),
               children: [
                 Row(children: [
@@ -352,7 +355,7 @@ class _MapScreenState extends State<MapScreen> {
                   ..._ozet(context, nokta, ozet!),
                 ],
               ],
-            ),
+            )),
           ),
         ],
       ),

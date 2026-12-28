@@ -21,6 +21,7 @@ import 'screens/portfolio_screen.dart' show MulkDetailScreen;
 import 'theme.dart';
 import 'widgets.dart';
 import 'yer_bilgisi.dart';
+import 'yatay.dart';
 
 /// Türkiye'nin kademeli 3D arazisi (tool/arazi_kademe.py). Kademe 0'da hücre 3 saniye (~90 m), her kademede iki katı.
 class UcKare {
@@ -1848,8 +1849,8 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with SingleTickerProv
             }),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Text('${L.t('uc.gez')}\n${L.t('uc.buyutme')} © OpenStreetMap, Copernicus',
+            padding: EdgeInsets.fromLTRB(16, yatayTelefon(context) ? 3 : 8, 16, yatayTelefon(context) ? 3 : 8),
+            child: Text(yatayTelefon(context) ? '© OpenStreetMap, Copernicus' : '${L.t('uc.gez')}\n${L.t('uc.buyutme')} © OpenStreetMap, Copernicus',
                 textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF9DB0CC), fontSize: 11, height: 1.4)),
           ),
         ]),
