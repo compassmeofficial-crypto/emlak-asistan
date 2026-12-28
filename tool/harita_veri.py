@@ -1,5 +1,6 @@
 # OpenStreetMap ülke dosyasından (Geofabrik, ODbL 1.0) kendi çevre verimizi üretir.
-#   python3 tool/harita_veri.py turkey-latest.osm.pbf cikti/tr
+#   python3 tool/harita_veri.py turkey-latest.osm.pbf cikti/tr [overture-tr.ndjson.gz]
+# Overture dosyası verilirse okul, sağlık, eczane ve marketler süzülerek eklenir (overture_birlestir.py).
 # Çıktı: k/<satır>/<sütun>.json   0,05 derecelik kareler. Her karede kendi noktaları, 1,1 km pay ve
 #                                 10 km içindeki kıyı çizgisi vardır; uygulama tek dosya indirir.
 #        tumu.ndjson.gz           seçilen bütün yerler tek dosyada (ileride kullanmak için)
@@ -18,6 +19,7 @@ DEGER = {
     "natural": {"beach"},
     "emergency": {"ambulance_station"},
 }
+YERLESIM = ["city", "town", "village", "suburb", "neighbourhood", "quarter", "hamlet", "borough"]
 # Emlakçıya yararı olmayan, sayısı çok sokak donanımı.
 ATLA = {"bench", "waste_basket", "waste_disposal", "parking_space", "bicycle_parking", "hunting_stand",
         "swimming_pool", "garden", "picnic_table", "grit_bin", "firepit", "yes", "no", "vacant"}
@@ -78,19 +80,21 @@ def kareler(la, lo, pay):
             yield y, x
 
 
-def main(girdi, cikti, en_az):
+def main(girdi, cikti, en_az, overture=None):
     os.makedirs(cikti, exist_ok=True)
     ara, satir = cikti + ".pbf", cikti + ".geojsonseq"
     calistir("osmium", "tags-filter", "--overwrite", "-o", ara, girdi,
              *["nwr/" + k for k in ANAHTAR], *[f"nwr/{k}={','.join(sorted(v))}" for k, v in DEGER.items()],
-             "w/natural=coastline")
+             "w/natural=coastline", "n/place=" + ",".join(YERLESIM))
     calistir("osmium", "export", "--overwrite", "-f", "geojsonseq", "-x", "print_record_separator=false",
              "--add-unique-id=type_id", "-o", satir, ara)
 
-    yerler, kiyi = {}, {}
+    yerler, kiyi, yerlesim = {}, {}, []
     for l in open(satir, encoding="utf-8"):
         f = json.loads(l)
         p, g, i = f["properties"], f["geometry"], kimlik(str(f["id"]))
+        if g["type"] == "Point" and p.get("place") in YERLESIM and p.get("name"):
+            yerlesim.append((p["name"], p["place"], g["coordinates"][1], g["coordinates"][0]))
         if p.get("natural") == "coastline":
             if g["type"] == "LineString":
                 kiyi[i] = g["coordinates"]
@@ -107,6 +111,15 @@ def main(girdi, cikti, en_az):
         yerler[i] = (e, (p.get("name") or "").strip()[:90], round((y0 + y1) / 2, 5), round((x0 + x1) / 2, 5))
     os.remove(ara)
     os.remove(satir)
+
+    ov = None
+    if overture:
+        import overture_birlestir
+        ov, ham = overture_birlestir.oku(overture)
+        ek, ozet = overture_birlestir.birlestir(list(yerler.values()), ham, yerlesim)
+        print("Overture", ov, len(ham), "yer;", dict(ozet), flush=True)
+        for n, y in enumerate(ek):
+            yerler[f"o{n}"] = tuple(y)
 
     sayi = collections.Counter(t for e, *_ in yerler.values() for t in e)
     print(len(yerler), "yer,", len(kiyi), "kıyı parçası", sayi.most_common(40), flush=True)
@@ -162,7 +175,8 @@ def main(girdi, cikti, en_az):
     tarih = subprocess.run(["osmium", "fileinfo", "-g", "header.option.osmosis_replication_timestamp", girdi],
                            capture_output=True, text=True).stdout.strip()
     kareS = len(kn.keys() | kk.keys())
-    json.dump({"kaynak": "© OpenStreetMap contributors (ODbL 1.0), Geofabrik", "tarih": tarih, "adim": 1 / ADIM,
+    json.dump({"kaynak": "© OpenStreetMap contributors (ODbL 1.0), Geofabrik; Overture Maps Foundation", "tarih": tarih,
+               "overture": ov, "adim": 1 / ADIM,
                "yer": len(yerler), "kare": kareS, "sayilar": dict(sayi.most_common())},
               open(f"{cikti}/bilgi.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print("kare", kareS, "toplam MB", round(boy / 1e6, 1), "en büyük", enb, "tarih", tarih)
@@ -171,4 +185,5 @@ def main(girdi, cikti, en_az):
 if __name__ == "__main__":
     TR = {"amenity=school": 10000, "amenity=pharmacy": 4000, "amenity=hospital": 700, "shop=supermarket": 5000,
           "highway=bus_stop": 10000}
-    main(sys.argv[1], sys.argv[2], TR if len(sys.argv) < 4 else {})
+    main(sys.argv[1], sys.argv[2], {} if sys.argv[-1] == "dene" else TR,
+         next((a for a in sys.argv[3:] if a != "dene"), None))

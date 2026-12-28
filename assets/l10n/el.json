@@ -992,7 +992,7 @@
  "cevre.metre": "{n} μ",
  "cevre.km": "{n} χλμ",
  "cevre.en_yakin": "Πλησιέστερο {m}",
- "cevre.kaynak": "Πηγή: συντελεστές OpenStreetMap",
+ "cevre.kaynak": "Πηγή: συντελεστές OpenStreetMap, Overture Maps",
  "karne.baslik": "Αναφορά περιοχής",
  "karne.cevre": "Ακτίνα 1 χλμ.",
  "karne.deniz": "Θάλασσα",

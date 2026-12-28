@@ -992,7 +992,7 @@
  "cevre.metre": "{n} m",
  "cevre.km": "{n} km",
  "cevre.en_yakin": "Terdekat {m}",
- "cevre.kaynak": "Sumber: kontributor OpenStreetMap",
+ "cevre.kaynak": "Sumber: kontributor OpenStreetMap, Overture Maps",
  "karne.baslik": "Laporan Area",
  "karne.cevre": "Radius 1 km",
  "karne.deniz": "Laut",

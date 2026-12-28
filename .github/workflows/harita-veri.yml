@@ -1,6 +1,6 @@
 name: Harita verisini yenile
 
-# Turkiye'nin OpenStreetMap dosyasini ayiklar, sonucu harita-veri dalina tek kayit olarak koyar.
+# Turkiye'nin OpenStreetMap dosyasini ayiklar, Overture yerleriyle tamamlar, sonucu harita-veri dalina tek kayit olarak koyar.
 # Dogrulama gecmezse dal degismez, eski veri yayinda kalir. Zamanlama ana daldayken calisir.
 on:
   workflow_dispatch:
@@ -21,17 +21,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Araclar
-        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool && pip install -q duckdb
       - name: Indir ve dogrula
         run: |
           curl -fsSL --retry 3 -o turkey-latest.osm.pbf https://download.geofabrik.de/europe/turkey-latest.osm.pbf
           curl -fsSL --retry 3 https://download.geofabrik.de/europe/turkey-latest.osm.pbf.md5 | md5sum -c -
-      - name: Ayikla
-        run: python3 tool/harita_veri.py turkey-latest.osm.pbf cikti/tr
+      - name: Overture yerlerini indir
+        run: python3 tool/overture_ham.py overture-tr.ndjson.gz
+      - name: Ayikla ve birlestir
+        run: python3 tool/harita_veri.py turkey-latest.osm.pbf cikti/tr overture-tr.ndjson.gz
       - name: Yayimla
         run: |
           cd cikti
-          printf 'Harita verisi: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Geofabrik dosyasindan tool/harita_veri.py ile uretilir.\n' > OKU.md
+          printf 'Harita verisi: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Geofabrik dosyasindan tool/harita_veri.py ile uretilir.\nOkul, saglik, eczane ve market eklemeleri: Overture Maps Foundation, overturemaps.org (CDLA-Permissive-2.0 https://cdla.dev/permissive-2-0/, Foursquare kayitlari Apache-2.0 https://www.apache.org/licenses/LICENSE-2.0, AllThePlaces CC0-1.0); suzulup birlestirilmistir.\n' > OKU.md
           git init -q -b harita-veri
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"

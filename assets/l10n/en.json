@@ -992,7 +992,7 @@
  "cevre.metre": "{n} m",
  "cevre.km": "{n} km",
  "cevre.en_yakin": "Nearest {m}",
- "cevre.kaynak": "Source: OpenStreetMap contributors",
+ "cevre.kaynak": "Source: OpenStreetMap contributors, Overture Maps",
  "karne.baslik": "Area Report",
  "karne.cevre": "Within 1 km",
  "karne.deniz": "Sea",
