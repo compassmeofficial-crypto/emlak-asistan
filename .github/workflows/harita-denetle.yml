@@ -36,7 +36,7 @@ jobs:
           cp -r arazi yeni && rm -rf yeni/.git
       - name: Guncel kaynaklar
         run: |
-          curl -fsSL --retry 3 -o g.zip https://download.geofabrik.de/europe/turkey-latest-free.gpkg.zip
+          curl -fsSL --retry 3 -o g.zip https://download.geofabrik.de/europe/turkey/turkey-latest-free.gpkg.zip
           unzip -q g.zip -d g && rm g.zip && mv g/*.gpkg turkey.gpkg
           python3 tool/bina.py bina_yeni
           rm -f bina.parquet
@@ -73,20 +73,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then printf '\n> Cloudflare anahtari tanimli degil: yeni harita GitHub yedeginde, uygulamanin okudugu adrese henuz konmadi.\n' >> rapor.md; exit 0; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then printf '\n> Cloudflare anahtarı tanımlı değil: yeni harita GitHub yedeğinde, uygulamanın okuduğu adrese henüz konmadı.\n' >> rapor.md; exit 0; fi
           python3 tool/harita_yayinla.py paket
       - name: Sonucu maille
         # GitHub, adi gecen depo sahibine kaydi e-postayla gonderir.
         if: always()
         run: |
-          O="${DENEME:+DENEME, yayina girmedi: }"
+          O="${DENEME:+DENEME (yayına girmedi): }"
           if [ ! -s rapor.md ]; then
-            B="is yarida kaldi"
-            printf '# Harita denetimi\n\nIs tamamlanamadi, ayrinti: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > rapor.md
-          elif [ "$DURUM" != success ]; then B="denetlendi ama yayina konamadi"
-          else case "$SONUC" in 0) B="saglam, degisen kareler yenilendi";; 3) B="supheli, eski harita kaldi";; 4) B="degisiklik yok";; esac; fi
+            B="iş yarıda kaldı"
+            printf '# Harita denetimi\n\nİş tamamlanamadı, ayrıntı: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > rapor.md
+          elif [ "$DURUM" != success ]; then B="denetlendi ama yayına konamadı"
+          else case "$SONUC" in 0) B="sağlam, değişen kareler yenilendi";; 3) B="şüpheli, eski harita kaldı";; 4) B="değişiklik yok";; esac; fi
           printf '\n@%s\n' "$GITHUB_REPOSITORY_OWNER" >> rapor.md
-          gh issue create -R "$GITHUB_REPOSITORY" -t "${O}Harita denetimi $(date +%d.%m.%Y): $B" -F rapor.md -a "$GITHUB_REPOSITORY_OWNER"
+          gh issue create -R "$GITHUB_REPOSITORY" -t "${O}Harita denetimi $(date +%d.%m.%Y): $B" -F rapor.md
         env:
           GH_TOKEN: ${{ github.token }}
           SONUC: ${{ steps.denetim.outputs.sonuc }}
