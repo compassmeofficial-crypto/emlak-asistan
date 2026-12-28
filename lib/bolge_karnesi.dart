@@ -23,6 +23,33 @@ const _denizRengi = Color(0xFF0E86B8);
 const _altin = Color(0xFFE9B94E);
 const _lacivert = Color(0xFF0B1F3A);
 
+/// Kendi harita verimizin adı; çevrilmez.
+const rainaCore = 'Raina Core AI';
+
+class _RainaCore extends StatelessWidget {
+  const _RainaCore();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(color: _lacivert, borderRadius: BorderRadius.circular(14)),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, textDirection: TextDirection.ltr, children: [
+          Image.asset('assets/logo/raina_core.png', height: 44),
+          const SizedBox(width: 12),
+          const Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Powered by', style: TextStyle(color: Color(0xFF9DB0CC), fontSize: 10.5, letterSpacing: 0.6)),
+                Text(rainaCore,
+                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 0.4)),
+              ]),
+            ),
+          ),
+        ]),
+      );
+}
+
 /// Haritadaki bir okul.
 class KarneOkulu {
   const KarneOkulu(this.ad, this.tur, this.uzak);
@@ -290,6 +317,8 @@ class _KarneKartiState extends State<KarneKarti> {
               const SizedBox(width: 8),
               Expanded(child: _GonderDugmesi(karne: k, yer: widget.yer)),
             ]),
+            const SizedBox(height: 10),
+            const _RainaCore(),
           ],
         ]),
       ),
@@ -469,6 +498,8 @@ class KarneEkrani extends StatelessWidget {
             child: Text(L.t('karne.pro_notu'), textAlign: TextAlign.center),
           ),
         const SizedBox(height: 6),
+        const _RainaCore(),
+        const SizedBox(height: 6),
         Text('${L.t('karne.kus_ucusu')} ${L.t('karne.eksik')}\n${L.t('cevre.kaynak')}',
             textAlign: TextAlign.center, style: TextStyle(color: Renk.soluk, fontSize: 11, height: 1.4)),
       ]),
@@ -569,7 +600,18 @@ class KarneGorseli {
           .where((e) => e.trim().isNotEmpty).join(' · '), r(kenar, 1162, genislik - 2 * kenar, 44), 30,
           renk: const Color(0xFFC9D4E4));
     } else {
-      yaz(IlanMetni.imzaMetni, r(kenar, 1112, genislik - 2 * kenar, 50), 34, kalin: true);
+      yaz(IlanMetni.imzaMetni, r(kenar, 1112, 450, 90), 34, kalin: true, satir: 2);
+      final rl = (await (await ui.instantiateImageCodec(
+                  (await rootBundle.load('assets/logo/raina_core.png')).buffer.asUint8List()))
+              .getNextFrame())
+          .image;
+      const rh = 112.0;
+      final rw = rh * rl.width / rl.height;
+      c.drawImageRect(rl, Offset.zero & Size(rl.width.toDouble(), rl.height.toDouble()),
+          r(genislik - kenar - 250 - rw, 1096, rw, rh), Paint()..filterQuality = FilterQuality.high);
+      rl.dispose();
+      yaz('Powered by', r(genislik - kenar - 232, 1116, 232, 30), 22, renk: const Color(0xFF9DB0CC));
+      yaz(rainaCore, r(genislik - kenar - 232, 1144, 232, 46), 32, kalin: true);
     }
     yaz('${L.t('karne.kus_ucusu')} ${L.t('cevre.kaynak')}', r(kenar, 1254, genislik - 2 * kenar, 60), 22,
         renk: const Color(0xFF9DB0CC), satir: 2);

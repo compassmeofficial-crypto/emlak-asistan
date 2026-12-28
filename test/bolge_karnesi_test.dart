@@ -169,6 +169,7 @@ void main() {
             ])));
         expect(w.takeException(), isNull, reason: '${d.kod} kart');
         expect(find.text(L.t('karne.gonder')), findsOneWidget);
+        expect(find.text(rainaCore), findsOneWidget);
         if (const ['tr', 'de', 'ar'].contains(d.kod)) await cek(w, 'kart-${d.kod}');
         await ac(w, KarneEkrani(karne: ornek(), yer: 'Bodrum, Muğla'));
         expect(w.takeException(), isNull, reason: '${d.kod} ekran');
