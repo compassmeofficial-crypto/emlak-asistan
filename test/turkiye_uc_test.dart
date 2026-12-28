@@ -134,9 +134,9 @@ void main() {
   });
 
   test('bina ayağa kalkar: ölçülmüş boy, kat sayısı, tahmin', () {
-    final p = UcPencere(0, 44400, 32880, 60); // 37,00 27,40
-    p.rakim.fillRange(0, 3600, 50);
-    p.yapi.fillRange(0, 3600, 40);
+    final p = UcPencere(0, 44398, 32878, 64); // 37,00 27,40, iki hücre payla
+    p.rakim.fillRange(0, 4096, 50);
+    p.yapi.fillRange(0, 4096, 40);
     final d = UcYapilar.coz([
       (dosya([100, 100, 50, 0, 0, 40, 125, 300, 300, 50, 0, 0, 40, -4, 600, 600, 50, 0, 0, 40, 0, 16000, 16000, 50, 0, 0, 40, 0]), 740, 548),
     ], p, 37.0, 27.4, 0.04);
