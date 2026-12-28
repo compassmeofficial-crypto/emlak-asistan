@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'gunluk.dart';
 import 'harita_veri.dart';
 import 'l10n.dart';
-import 'theme.dart';
+import 'turkiye_uc.dart';
 import 'yer_bilgisi.dart';
 
 /// Noktanın çevresindeki yaklaşık 11 x 9 km'lik arazi: [n] x [n] köşe, satır 0 güney, sütun 0 batı.
@@ -262,10 +262,9 @@ class AraziCizer extends CustomPainter {
 /// Karnenin tepesinde kendiliğinden açılan küçük maket: bir kez döner ve durur, dokununca tam ekran açılır.
 /// Veri gelmezse yer kaplamaz.
 class AraziOnizleme extends StatefulWidget {
-  const AraziOnizleme({super.key, required this.enlem, required this.boylam, required this.yer, required this.manzaraVar, this.hazir});
+  const AraziOnizleme({super.key, required this.enlem, required this.boylam, required this.yer, this.hazir});
   final double enlem, boylam;
   final String yer;
-  final bool manzaraVar;
 
   @visibleForTesting
   final AraziAlani? hazir;
@@ -321,8 +320,7 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
           onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (_) => AraziUcEkrani(
-                      enlem: widget.enlem, boylam: widget.boylam, yer: widget.yer, manzaraVar: widget.manzaraVar, hazir: a))),
+                  builder: (_) => TurkiyeUcEkrani(enlem: widget.enlem, boylam: widget.boylam, yer: widget.yer))),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: Container(
@@ -358,157 +356,6 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Haritada seçilen noktanın çevrilebilen 3D arazisi.
-class AraziUcEkrani extends StatefulWidget {
-  const AraziUcEkrani(
-      {super.key, required this.enlem, required this.boylam, required this.yer, this.manzaraVar = true, this.hazir});
-  final double enlem, boylam;
-  final String yer;
-
-  /// Denizi uzak yerde manzara düğmesi çıkmaz.
-  final bool manzaraVar;
-
-  @visibleForTesting
-  final AraziAlani? hazir;
-
-  @override
-  State<AraziUcEkrani> createState() => _AraziUcEkraniState();
-}
-
-class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProviderStateMixin {
-  AraziAlani? _alan;
-  bool _hata = false, _manzara = false;
-  Int32List? _renk;
-  double _yon = 0, _egim = 0.73, _yakin = 1, _ilkYakin = 1;
-
-  // Açılışta maket kendi etrafında biraz döner; dokununca durur.
-  late final AnimationController _giris =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))
-        ..addListener(() => setState(() {
-              final t = Curves.easeOutCubic.transform(_giris.value);
-              _yon = -1.1 + 0.75 * t;
-              _egim = 1.25 - 0.52 * t;
-              _yakin = 0.8 + 0.2 * t;
-            }));
-
-  @override
-  void initState() {
-    super.initState();
-    _yukle();
-  }
-
-  @override
-  void dispose() {
-    _giris.dispose();
-    super.dispose();
-  }
-
-  Future<void> _yukle() async {
-    if (_hata) setState(() => _hata = false);
-    final a = widget.hazir ?? await AraziAlani.getir(widget.enlem, widget.boylam);
-    if (!mounted) return;
-    setState(() {
-      _alan = a;
-      _hata = a == null;
-      if (a != null) _renk = araziRenkleri(a, manzara: _manzara);
-    });
-    if (a != null) _giris.forward();
-  }
-
-  void _katman(bool manzara) => setState(() {
-        _manzara = manzara;
-        _renk = araziRenkleri(_alan!, manzara: manzara);
-      });
-
-  @override
-  Widget build(BuildContext context) {
-    final a = _alan;
-    Widget secim(String t, bool deger) => ChoiceChip(
-          label: Text(t),
-          selected: _manzara == deger,
-          onSelected: (_) => _katman(deger),
-          showCheckmark: false,
-          selectedColor: const Color(0xFFE9B94E),
-          backgroundColor: const Color(0xFF14305A),
-          side: BorderSide.none,
-          labelStyle: TextStyle(
-              fontWeight: FontWeight.w700, color: _manzara == deger ? const Color(0xFF0B1F3A) : Colors.white),
-        );
-    return Scaffold(
-      backgroundColor: const Color(0xFF0B1F3A),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0B1F3A),
-        foregroundColor: Colors.white,
-        title: Text(widget.yer, style: Yazi.baslik.copyWith(color: Colors.white, fontSize: 18)),
-      ),
-      body: SafeArea(
-        child: a == null
-            ? Center(
-                child: _hata
-                    ? Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text(L.t('cevre.hata'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
-                          TextButton(
-                              onPressed: _yukle,
-                              child: Text(L.t('cevre.yenile'), style: const TextStyle(color: Color(0xFFE9B94E)))),
-                        ]),
-                      )
-                    : const CircularProgressIndicator(color: Color(0xFFE9B94E)))
-            : Column(children: [
-                if (widget.manzaraVar)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
-                      secim(L.t('karne.arazi'), false),
-                      secim(L.t('uc.manzara'), true),
-                    ]),
-                  ),
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onScaleStart: (_) {
-                      _giris.stop();
-                      _ilkYakin = _yakin;
-                    },
-                    onScaleUpdate: (d) => setState(() {
-                      _yon -= d.focalPointDelta.dx * 0.008;
-                      _egim = (_egim + d.focalPointDelta.dy * 0.006).clamp(0.18, 1.5);
-                      if (d.pointerCount > 1) _yakin = (_ilkYakin * d.scale).clamp(0.7, 4.0);
-                    }),
-                    child: ClipRect(
-                      child: CustomPaint(
-                        size: Size.infinite,
-                        painter: AraziCizer(a, _renk!, yon: _yon, egim: _egim, yakinlik: _yakin),
-                      ),
-                    ),
-                  ),
-                ),
-                if (_manzara)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                    child: Wrap(spacing: 14, runSpacing: 6, alignment: WrapAlignment.center, children: [
-                      for (final m in _manzaraRenkleri.entries)
-                        Row(mainAxisSize: MainAxisSize.min, children: [
-                          Container(
-                              width: 14, height: 14, decoration: BoxDecoration(color: m.value, borderRadius: BorderRadius.circular(4))),
-                          const SizedBox(width: 6),
-                          Text(L.t('karne.manzara_${m.key}'), style: const TextStyle(color: Colors.white, fontSize: 12)),
-                        ]),
-                    ]),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                  child: Text('${L.t('uc.ipucu')}\n${L.t('uc.abarti')} ${L.t('karne.arazi_notu')}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFF9DB0CC), fontSize: 11, height: 1.4)),
-                ),
-              ]),
       ),
     );
   }

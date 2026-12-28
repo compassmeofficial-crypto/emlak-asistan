@@ -18,6 +18,7 @@ import 'devlet_karti.dart';
 import '../emsal_bank.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../turkiye_uc.dart';
 import '../tutar.dart';
 
 /// Haritadan nokta seç, çevresindeki kendi emsal ve portföy verini gör.
@@ -219,6 +220,18 @@ class _MapScreenState extends State<MapScreen> {
               top: 12,
               right: 12,
               child: _AramaCubugu(onSec: _yereGit),
+            ),
+            PositionedDirectional(
+              end: 12,
+              top: 66,
+              child: IconButton.filled(
+                key: const ValueKey('harita-3d'),
+                tooltip: L.t('uc.turkiye'),
+                style: IconButton.styleFrom(backgroundColor: Renk.lacivert, foregroundColor: Renk.yuzey, elevation: 3),
+                onPressed: () =>
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const TurkiyeUcEkrani())),
+                icon: const Icon(Icons.view_in_ar_rounded),
+              ),
             ),
             if (_konum != null)
               Positioned(

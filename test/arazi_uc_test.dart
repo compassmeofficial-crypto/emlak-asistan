@@ -1,9 +1,10 @@
-// 3D arazi: komşu kareler doğru yere oturur, bütün bakış yönlerinde ve 20 dilde sorunsuz çizilir.
+// 3D arazi: komşu kareler doğru yere oturur, önizleme çizilir.
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:emlak_asistan/arazi_uc.dart';
 import 'package:emlak_asistan/l10n.dart';
+import 'package:emlak_asistan/turkiye_uc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,36 +44,14 @@ void main() {
     expect(renk[i(40, 0)], isNot(renk[i(0, 40)]));
   });
 
-  testWidgets('20 dilde açılır, çevrilir, manzaraya geçilir', (w) async {
-    w.view.physicalSize = const Size(360, 700);
-    w.view.devicePixelRatio = 1;
-    addTearDown(w.view.reset);
-    addTearDown(() => L.sec('tr'));
-    for (final d in kDiller) {
-      await w.runAsync(() => L.sec(d.kod));
-      await w.pumpWidget(MaterialApp(
-          key: UniqueKey(), home: AraziUcEkrani(enlem: 37.02, boylam: 27.42, yer: 'Örnek Mahallesi, Bodrum, Muğla', hazir: alan)));
-      await w.pumpAndSettle();
-      await w.tap(find.text(L.t('uc.manzara')));
-      await w.pump();
-      expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget, reason: d.kod);
-      expect(w.takeException(), isNull, reason: d.kod);
-    }
-    for (var i = 0; i < 9; i++) {
-      await w.dragFrom(const Offset(180, 350), Offset(90, i.isEven ? 60 : -80));
-      await w.pump();
-    }
-    expect(w.takeException(), isNull);
-  });
-
-  testWidgets('önizleme kendiliğinden döner, dokununca tam ekran açılır', (w) async {
+  testWidgets('önizleme kendiliğinden döner, dokununca 3D Türkiye o noktada açılır', (w) async {
     await w.pumpWidget(MaterialApp(
-        home: Scaffold(
-            body: ListView(children: [AraziOnizleme(enlem: 37.02, boylam: 27.42, yer: 'Bodrum', manzaraVar: false, hazir: alan)]))));
+        home: Scaffold(body: ListView(children: [AraziOnizleme(enlem: 37.02, boylam: 27.42, yer: 'Bodrum', hazir: alan)]))));
     await w.pumpAndSettle();
     await w.tap(find.text(L.t('uc.dugme')));
-    await w.pumpAndSettle();
-    expect(find.byType(AraziUcEkrani), findsOneWidget);
-    expect(find.text(L.t('uc.manzara')), findsNothing);
+    await w.pump();
+    await w.pump(const Duration(seconds: 1));
+    final e = w.widget<TurkiyeUcEkrani>(find.byType(TurkiyeUcEkrani));
+    expect((e.enlem, e.boylam, e.yer), (37.02, 27.42, 'Bodrum'));
   });
 }

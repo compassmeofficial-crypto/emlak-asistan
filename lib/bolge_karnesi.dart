@@ -323,8 +323,7 @@ class _KarneKartiState extends State<KarneKarti> {
                 child: Text(k.yerAdi(widget.yer), style: TextStyle(color: Renk.soluk, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
             if (k.bilgi.rakim != null)
-              AraziOnizleme(
-                  enlem: widget.enlem, boylam: widget.boylam, yer: k.yerAdi(widget.yer), manzaraVar: k.manzara != null),
+              AraziOnizleme(enlem: widget.enlem, boylam: widget.boylam, yer: k.yerAdi(widget.yer)),
             _Kutular(k),
             const SizedBox(height: 8),
             _Arazi(k),
