@@ -111,15 +111,17 @@ def main(kok, ara):
                   [round(100 * float((x >= 23).mean()), 1) for x in q] if q.size else "-", round(time.time() - t), "sn", flush=True)
         y, x = la * 1200 - BY, lo * 1200 - BX
         D[:, y:y + 1200, x:x + 1200] = o
+    A.dem.cache_clear()
     adet = boy = 0
     for k in range(7):
         n, h, w = 1 << k, H >> k, W >> k
         T = np.empty((2, h, w), np.uint8)
         for q in range(2):
-            a = D[q].reshape(h, n, w, n)
-            var = (a != 255).sum((1, 3))
-            top = np.where(a != 255, a, 0).sum((1, 3), dtype=np.int64)
-            T[q] = np.where(var > 0, np.round(top / np.maximum(var, 1)), 0)
+            for i in range(0, h, 151):  # bellek yetsin diye şerit şerit
+                a = D[q][i * n:(i + 151) * n].reshape(-1, n, w, n)
+                var = (a != 255).sum((1, 3), dtype=np.int32)
+                top = np.where(a != 255, a, 0).sum((1, 3), dtype=np.int32)
+                T[q][i:i + 151] = np.where(var > 0, np.round(top / np.maximum(var, 1)), 0)
         oy, ox = BY >> k, BX >> k
         for y in range(oy // 240, (oy + h - 1) // 240 + 1):
             for x in range(ox // 240, (ox + w - 1) // 240 + 1):
