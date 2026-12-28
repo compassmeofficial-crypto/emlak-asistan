@@ -1,7 +1,7 @@
 name: Harita denetimi
 
 # Ayda bir: guncel OpenStreetMap ve Overture verisinden haritayi yeniden uretir, yayindakiyle karsilastirir (tool/harita_denetle.py).
-# Saglamsa yalniz degisen kareler yayina girer; supheliyse yayindaki harita kalir. Sonuc her seferinde "issue" olarak yazilir.
+# Saglamsa yalniz degisen kareler yayina girer; supheliyse yayindaki harita kalir. Sonuc her seferinde depo sahibine e-posta olarak gider.
 # Zamanlama ana daldayken calisir. harita-denetle dalina gonderince DENEME calisir: hicbir sey yayinlamaz.
 on:
   workflow_dispatch:
@@ -75,10 +75,19 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then printf '\n> Cloudflare anahtari tanimli degil: yeni harita GitHub yedeginde, uygulamanin okudugu adrese henuz konmadi.\n' >> rapor.md; exit 0; fi
           python3 tool/harita_yayinla.py paket
-      - name: Haber ver
-        if: always() && env.DENEME == ''
+      - name: Sonucu maille
+        # GitHub, adi gecen depo sahibine kaydi e-postayla gonderir.
+        if: always()
         run: |
-          [ -s rapor.md ] || printf '# Harita denetimi\n\nIs yarida kaldi; yayindaki harita degismedi mi diye bakin: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > rapor.md
-          gh issue create -R "$GITHUB_REPOSITORY" -t "Harita denetimi $(date +%F): ${{ job.status }}" -F rapor.md
+          O="${DENEME:+DENEME, yayina girmedi: }"
+          if [ ! -s rapor.md ]; then
+            B="is yarida kaldi"
+            printf '# Harita denetimi\n\nIs tamamlanamadi, ayrinti: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > rapor.md
+          elif [ "$DURUM" != success ]; then B="denetlendi ama yayina konamadi"
+          else case "$SONUC" in 0) B="saglam, degisen kareler yenilendi";; 3) B="supheli, eski harita kaldi";; 4) B="degisiklik yok";; esac; fi
+          printf '\n@%s\n' "$GITHUB_REPOSITORY_OWNER" >> rapor.md
+          gh issue create -R "$GITHUB_REPOSITORY" -t "${O}Harita denetimi $(date +%d.%m.%Y): $B" -F rapor.md -a "$GITHUB_REPOSITORY_OWNER"
         env:
           GH_TOKEN: ${{ github.token }}
+          SONUC: ${{ steps.denetim.outputs.sonuc }}
+          DURUM: ${{ job.status }}
