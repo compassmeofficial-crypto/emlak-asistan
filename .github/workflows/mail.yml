@@ -1,0 +1,15 @@
+name: Mail denemesi
+on:
+  push:
+    branches: [mail-denemesi]
+permissions:
+  issues: write
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          printf '# Harita denetimi\n\nBu bir **deneme mailidir**. Aylik harita denetiminin sonucu bu sekilde gelecek.\n\n| Katman | Yayinda | Yeni | Degisen kare |\n| --- | ---: | ---: | ---: |\n| ornek | 100 | 102 | 1 |\n\n@%s\n' "$GITHUB_REPOSITORY_OWNER" > r.md
+          gh issue create -R "$GITHUB_REPOSITORY" -t "DENEME: Harita denetimi mail denemesi" -F r.md -a "$GITHUB_REPOSITORY_OWNER"
+        env:
+          GH_TOKEN: ${{ github.token }}
