@@ -49,7 +49,7 @@ void main() {
         ..set('x-tel-anahtar', qr['k2']!)
         ..set('x-tel-yetki', '3400001')
         ..set('x-tel-cihaz', 'ornek-telefon');
-      if (json != null) r.write(jsonEncode(json));
+      if (json != null) r.add(utf8.encode(jsonEncode(json)));
       if (ham != null) {
         r.contentLength = ham.length;
         r.add(ham);
