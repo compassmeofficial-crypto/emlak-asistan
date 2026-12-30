@@ -318,6 +318,10 @@ class _HomeShellState extends State<HomeShell> {
       await Future<void>.delayed(const Duration(seconds: 1));
     }
     await Future<void>.delayed(const Duration(seconds: 2));
+    // Kameradan eşleşme sürerken araya girmez.
+    while (mounted && (EslesmeBaglantisi.ornek.bekleyen.value != null || EslestirEkrani.acikMi)) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
     if (!mounted || _acilisSorusuSoruldu) return;
     _acilisSorusuSoruldu = true;
     final s = context.read<AppState>();

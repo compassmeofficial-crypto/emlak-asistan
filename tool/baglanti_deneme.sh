@@ -19,7 +19,7 @@ HATA=0
 echo "== ilk kurulum, uygulama kapali: once karsilama, gecince eslestirme sayfasi"
 ac "$YENI"; sleep 25; cek 0_karsilama
 adb shell input tap 997 190; sleep 6; cek 0_gecince; sayfa 1_ilk
-geri; cek 1_geri
+geri; cek 1_geri; adb shell input keyevent BACK; sleep 2 # saklama bilgisi simdi cikar, kapatilir
 echo "== arkadayken"; adb shell input keyevent HOME; sleep 2; ac "$YENI"; sleep 8; sayfa 2_arkada; echo "MainActivity sayisi: $(say)"
 geri
 echo "== eski karekod"; adb shell input keyevent HOME; sleep 2; ac "$ESKI"; sleep 8; sayfa 3_eski

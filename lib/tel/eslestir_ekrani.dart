@@ -23,6 +23,7 @@ class EslestirEkrani extends StatefulWidget {
   final String? kod;
 
   static _EslestirEkraniState? _acik;
+  static bool get acikMi => _acik?.mounted ?? false;
 
   /// Sayfa zaten açıksa kodu ona verir (üst üste ikinci sayfa açılmaz).
   static bool acikOlanaVer(String kod) {
