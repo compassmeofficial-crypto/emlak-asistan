@@ -220,8 +220,7 @@ void main() {
     await cek(t, 'saka_dus');
     // Şakanın ortasında çıkış.
     await t.tap(find.textContaining('✕'));
-    await bekle(t, 1.2);
-    expect(find.byType(AuraTuru), findsNothing);
+    await kadar(t, () => find.byType(AuraTuru).evaluate().isEmpty, 'tur kapanır');
     expect(s.ayar['aura_tur'], '1');
     await t.pumpWidget(const SizedBox());
   });

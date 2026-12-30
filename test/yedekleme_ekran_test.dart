@@ -151,8 +151,7 @@ void main() {
     final onay = find.descendant(of: find.byType(GeriYukleOnayi), matching: find.text(L.t('profile.geri_yukle')));
     await t.enterText(find.descendant(of: find.byType(GeriYukleOnayi), matching: find.byType(TextField)), 'YANLIS');
     await t.tap(onay);
-    await bekle(t, 3);
-    expect(find.text(L.t('yedekleme.parola_yanlis')), findsOneWidget);
+    await bekleKadar(t, () => find.text(L.t('yedekleme.parola_yanlis')).evaluate().isNotEmpty);
     await cek(t, 'yedek_onay');
     expect(s.mulkler, hasLength(5));
     await t.enterText(
@@ -160,7 +159,11 @@ void main() {
       'ORNEK-PAROLA',
     );
     await t.tap(onay);
-    await bekleKadar(t, () => find.textContaining(L.t('yedekleme.tur_geri')).evaluate().isNotEmpty);
+    // "Geri yükleme öncesi" yedeği, geri yükleme bitmeden listeye girer; ikisi de beklenir.
+    await bekleKadar(
+      t,
+      () => s.mulkler.length == 6 && find.textContaining(L.t('yedekleme.tur_geri')).evaluate().isNotEmpty,
+    );
     expect(s.mulkler, hasLength(6));
     expect(find.byType(GeriYukleOnayi), findsNothing);
     expect(find.textContaining(L.t('yedekleme.tur_geri')), findsOneWidget);
