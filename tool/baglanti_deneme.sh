@@ -4,7 +4,8 @@ P=com.rainakara.compasspro.deneme
 B='k2=0123456789abcdef0123456789abcdef&f=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&c=Deneme+PC&a=10.0.2.2&p=47830'
 YENI="https://compasspro.com.tr/eslestir#$B"; ESKI="compasspro://eslestir?$B"
 mkdir -p ekran
-adb install -r emulator.apk
+adb shell settings put global hide_error_dialogs 1 # agir sunucuda sistem ekraninin uyarisi araya girmesin
+adb install -r emulator.apk; sleep 30
 # Gercek uygulamada bunu siteye konan assetlinks.json saglar.
 adb shell pm set-app-links --package $P 1 all; adb shell pm set-app-links-user-selection --user cur --package $P true all
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
@@ -17,7 +18,7 @@ metin() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell ca
 sayfa() { metin $1; cek $1; if grep -qE '(text|content-desc)="[^"]*Pair' ekran/$1.xml; then echo "TAMAM $1"; else echo "::error::$1: eslestirme sayfasi yok"; HATA=1; fi; }
 HATA=0
 echo "== ilk kurulum, uygulama kapali: once karsilama, gecince eslestirme sayfasi"
-ac "$YENI"; sleep 25; cek 0_karsilama
+ac "$YENI"; sleep 40; cek 0_karsilama
 adb shell input tap 997 190; sleep 6; cek 0_gecince; sayfa 1_ilk
 geri; cek 1_geri; adb shell input keyevent BACK; sleep 2 # saklama bilgisi simdi cikar, kapatilir
 echo "== arkadayken"; adb shell input keyevent HOME; sleep 2; ac "$YENI"; sleep 8; sayfa 2_arkada; echo "MainActivity sayisi: $(say)"
