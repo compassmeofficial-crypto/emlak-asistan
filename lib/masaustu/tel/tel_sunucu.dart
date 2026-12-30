@@ -310,17 +310,26 @@ class TelSunucu extends ChangeNotifier {
         }
         if (r.method == 'PUT') {
           final gecici = File('${f.path}.geliyor');
-          final yaz = gecici.openWrite();
-          await yaz.addStream(r);
-          await yaz.close();
-          await gecici.rename(f.path);
+          try {
+            final yaz = gecici.openWrite();
+            await yaz.addStream(r);
+            await yaz.close();
+            await gecici.rename(f.path);
+          } catch (e) {
+            Gunluk.yaz('TELEFON medya yazılamadı ${f.path} HATA $e');
+            try {
+              if (await gecici.exists()) await gecici.delete();
+            } catch (_) {}
+            rethrow;
+          }
           Gunluk.yaz('TELEFON medya geldi $ad');
           FotoDeposu.geldi();
           return await _yaz(r, 200);
         }
       }
       await _yaz(r, 404);
-    } catch (_) {
+    } catch (e, st) {
+      Gunluk.yaz('TELEFON ${r.method} ${r.uri.path} HATA $e\n${'$st'.split('\n').take(4).join('\n')}');
       try {
         await _yaz(r, 500);
       } catch (_) {}
@@ -370,6 +379,7 @@ class TelSunucu extends ChangeNotifier {
           profil = {'foto': pcFoto, 'zaman': pcZaman};
       }
     }
+    if (eksik.isNotEmpty) Gunluk.yaz('TELEFON medya bekleniyor: ${eksik.length} dosya');
     if (uygulanan.isNotEmpty) await s.load();
     await s.setAyar('tel_son', DateTime.now().toIso8601String());
     if (uygulanan.isNotEmpty || gonder.isNotEmpty) bildirim.value = (uygulanan.length, gonder.length);

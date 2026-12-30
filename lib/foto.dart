@@ -1,7 +1,7 @@
 import 'l10n.dart';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
+import 'gunluk.dart';
 import 'models.dart' show MedyaKaydi, medyaTurleri;
 import 'theme.dart';
 import 'yedek.dart' show yedekBoyutMetni;
@@ -29,12 +30,74 @@ class FotoDeposu {
   static String? _kokYol;
   static Future<Directory>? _klasor;
 
-  static Future<Directory> klasor() => _klasor ??= () async {
-        final d = Directory(p.join((await getApplicationDocumentsDirectory()).path, 'mulk_foto'));
-        if (!await d.exists()) await d.create(recursive: true);
-        _kokYol = d.path;
-        return d;
-      }();
+  /// Windows'ta dosyalar Belgeler'de değil AppData'dadır (veritabanının yanında). Windows'un
+  /// "Denetimli klasör erişimi" gibi korumaları Belgeler'e yazmayı engelleyebiliyor: o zaman
+  /// kayıtlar geçiyor, fotoğraflar geçmiyordu.
+  @visibleForTesting
+  static bool? appDataSinama;
+  static bool get _appData => appDataSinama ?? (!kIsWeb && Platform.isWindows);
+
+  static Future<Directory> klasor() => _klasor ??= _klasorHazirla();
+
+  static Future<Directory> _klasorHazirla() async {
+    try {
+      final belgeler = _appData ? null : await getApplicationDocumentsDirectory();
+      final d = Directory(p.join((belgeler ?? await getApplicationSupportDirectory()).path, 'mulk_foto'));
+      if (!await d.exists()) await d.create(recursive: true);
+      if (_appData) {
+        try {
+          await eskiKlasordenAl(Directory(p.join((await getApplicationDocumentsDirectory()).path, 'mulk_foto')), d);
+        } catch (e) {
+          Gunluk.yaz('MEDYA eski klasör okunamadı HATA $e');
+        }
+      }
+      _kokYol = d.path;
+      return d;
+    } catch (e) {
+      // Hata saklanmaz: sonraki istekte yeniden denenir.
+      _klasor = null;
+      Gunluk.yaz('MEDYA klasörü açılamadı HATA $e');
+      rethrow;
+    }
+  }
+
+  /// Eski sürümlerin Belgeler'deki dosyalarını bir kez kopyalar; asılları yerinde kalır.
+  /// Kopyalanamayan dosya olursa sonraki açılışta kalanlar yeniden denenir.
+  @visibleForTesting
+  static Future<void> eskiKlasordenAl(Directory eski, Directory yeni) async {
+    final bitti = File(p.join(yeni.path, '.tasindi'));
+    if (await bitti.exists()) return;
+    var alinan = 0, hata = 0;
+    if (await eski.exists()) {
+      await for (final f in eski.list()) {
+        if (f is! File) continue;
+        final ad = p.basename(f.path);
+        // Yarım kalmış aktarımlar alınmaz.
+        if (ad.endsWith('.geliyor') || ad.endsWith('.indiriliyor')) continue;
+        final hedef = File(p.join(yeni.path, ad));
+        if (await hedef.exists()) continue;
+        try {
+          final gecici = await f.copy('${hedef.path}.geliyor');
+          // Profil resminde hangi tarafın yeni olduğuna dosya tarihinden bakılabiliyor: tarih korunur.
+          await gecici.setLastModified(await f.lastModified());
+          await gecici.rename(hedef.path);
+          alinan++;
+        } catch (e) {
+          hata++;
+          Gunluk.yaz('MEDYA taşınamadı $ad HATA $e');
+        }
+      }
+    }
+    if (hata == 0) await bitti.writeAsString('');
+    Gunluk.yaz('MEDYA eski klasörden $alinan dosya alındı, $hata hata');
+  }
+
+  /// Testler: klasör yeniden belirlensin.
+  @visibleForTesting
+  static void klasoruUnut() {
+    _klasor = null;
+    _kokYol = null;
+  }
 
   /// Klasör yolu daha önce çözüldüyse senkron verir (liste kaydırılırken titremesin diye).
   static String? get kokYol => _kokYol;
