@@ -34,6 +34,10 @@ jobs:
           # Ofis ağı: pencere kapatılınca sistem tepsisi, bekleme modu ve kapanış bildirimi.
           cp tool/windows_runner/flutter_window.h tool/windows_runner/flutter_window.cpp windows/runner/
           sed -i 's/Win32Window::Size size(1280, 720);/Win32Window::Size size(1600, 900);/' windows/runner/main.cpp
+          # Bir bilgisayarda kalin yazida harfler eksik ciziliyor; suphe yeni cizim motorunda (Impeller).
+          # Eski motor (Skia) kullanilir. Derleme makinesinde hata tekrarlanmadi (tool/yazi_deneme).
+          sed -i 's|flutter::DartProject project(L"data");|&\n  project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);|' windows/runner/main.cpp
+          grep -q 'set_impeller_switch(flutter::ImpellerSwitch::Disabled)' windows/runner/main.cpp
           python tool/win_tek_kopya.py
           grep -n "SW_SHOWMAXIMIZED" windows/runner/win32_window.cpp
           # Yeni Visual Studio, bildirim eklentisinin eski C++ coroutine basligini reddediyor.
@@ -55,6 +59,28 @@ jobs:
           # Sürüm numarası (ör. 27.11.122026): ekranda ve exe'nin dosya sürümünde (27.11.0).
           NO=$(tr -d '\r\n ' < tool/win_surum.txt)
           flutter build windows --release --build-name=${NO%.*}.0 --dart-define=SURUM_NO=$NO --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }} --dart-define="YEDEK_ANAHTARI=$YEDEK_ANAHTARI"
+      - name: Programi ac ve ekran goruntusu al
+        shell: pwsh
+        run: |
+          $p = Start-Process build/windows/x64/runner/Release/CompassPro.exe -PassThru
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          mkdir ekran | Out-Null
+          foreach ($i in 1..3) {
+            Start-Sleep 12
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $r = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($r).CopyFromScreen(0, 0, 0, 0, $r.Size)
+            $r.Save("$PWD/ekran/$i.png")
+          }
+          if ($p.HasExited) { Write-Error "Program kapandi: $($p.ExitCode)"; exit 1 }
+          Stop-Process -Id $p.Id -Force
+          Start-Sleep 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran
+          path: ekran
+          retention-days: 7
       - name: Zip
         shell: pwsh
         run: |

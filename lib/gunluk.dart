@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -168,6 +169,8 @@ class Gunluk {
   static void baslat() {
     _acilis = DateTime.now();
     yaz('Uygulama açıldı · sürüm $kSurum · ${defaultTargetPlatform.name}');
+    // Gölgelendiricili süzgeç yalnızca Impeller'da vardır; motor buradan anlaşılır.
+    if (!kIsWeb) yaz('ÇİZİM motoru: ${ImageFilter.isShaderFilterSupported ? 'Impeller' : 'Skia'}');
     _surecYasi();
     WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) => acilis('ilk kare ekrana çizildi'));
     final eskiPrint = debugPrint;
