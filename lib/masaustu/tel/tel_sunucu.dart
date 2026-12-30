@@ -314,6 +314,8 @@ class TelSunucu extends ChangeNotifier {
           await yaz.addStream(r);
           await yaz.close();
           await gecici.rename(f.path);
+          Gunluk.yaz('TELEFON medya geldi $ad');
+          FotoDeposu.geldi();
           return await _yaz(r, 200);
         }
       }

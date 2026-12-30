@@ -954,6 +954,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       await sink.close();
       await gecici.rename(hedef.path);
       Gunluk.yaz('AĞ ofis dosya indirildi $yol');
+      FotoDeposu.geldi();
       return true;
     } catch (e) {
       Gunluk.yaz('AĞ ofis dosya indirilemedi $yol HATA $e');

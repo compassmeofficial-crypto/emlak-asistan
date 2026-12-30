@@ -41,6 +41,27 @@ class FotoDeposu {
 
   static Future<File> dosya(String ad) async => File(p.join((await klasor()).path, ad));
 
+  /// Eşitlemeyle (telefon ya da ofis ağı) bir medya dosyası sonradan gelince artar.
+  /// Resimler buna bakar: dosya gelmeden çizilip "bulunamadı" kalan resim yeniden çizilir.
+  static final ValueNotifier<int> surum = ValueNotifier(0);
+  static bool _yenilemeBekliyor = false;
+
+  /// Arka planda bir medya dosyası yazıldı. Ardı ardına gelen dosyalar tek yenilemede toplanır.
+  static void geldi() {
+    if (_yenilemeBekliyor) return;
+    _yenilemeBekliyor = true;
+    Future<void>.delayed(const Duration(milliseconds: 300), () {
+      _yenilemeBekliyor = false;
+      // Dosya yokken denenip başarısız olan resimler önbellekte kalmasın.
+      try {
+        PaintingBinding.instance.imageCache
+          ..clear()
+          ..clearLiveImages();
+      } catch (_) {}
+      surum.value++;
+    });
+  }
+
   /// Galeriden (birden çok) ya da kameradan seçer, uygulama klasörüne kopyalar, dosya adlarını döner.
   /// İptal edilirse boş liste döner.
   static Future<List<String>> sec({required bool kamera, required int kalan}) async {
@@ -144,8 +165,17 @@ class MulkFoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!FotoDeposu.destekli) return _yerTutucu();
+    // Dosya eşitlemeyle sonradan gelirse resim kendiliğinden yenilenir.
+    return ValueListenableBuilder<int>(
+      valueListenable: FotoDeposu.surum,
+      builder: (context, surum, _) => _ciz(surum),
+    );
+  }
+
+  Widget _ciz(int surum) {
     Widget resim(String kok) => Image.file(
           File(p.join(kok, ad)),
+          key: ValueKey('$ad#$surum'),
           width: genislik,
           height: yukseklik,
           fit: fit,

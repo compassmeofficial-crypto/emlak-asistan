@@ -61,17 +61,21 @@ class _ProfilResmiState extends State<ProfilResmi> with SingleTickerProviderStat
         alignment: Alignment.center,
         child: ad.isEmpty || !FotoDeposu.destekli
             ? simge()
-            : FutureBuilder<File>(
-                future: FotoDeposu.dosya(ad),
-                builder: (context, snap) => snap.data == null
-                    ? simge()
-                    : Image.file(snap.data!,
-                        key: ValueKey(ad),
+            : ValueListenableBuilder<int>(
+                // Resim dosyası eşitlemeyle sonradan gelirse yeniden çizilir.
+                valueListenable: FotoDeposu.surum,
+                builder: (context, surum, _) => FutureBuilder<File>(
+                  future: FotoDeposu.dosya(ad),
+                  builder: (context, snap) => snap.data == null
+                      ? simge()
+                      : Image.file(snap.data!,
+                          key: ValueKey('$ad#$surum'),
                         width: ic,
                         height: ic,
                         fit: BoxFit.cover,
                         cacheWidth: (ic * 3).round(),
-                        errorBuilder: (_, __, ___) => simge()),
+                          errorBuilder: (_, __, ___) => simge()),
+                ),
               ),
       ),
     );
