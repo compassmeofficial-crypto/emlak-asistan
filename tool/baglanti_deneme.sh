@@ -11,9 +11,24 @@ adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 ac() { adb shell "am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '$1'"; }
 cek() { adb exec-out screencap -p > ekran/$1.png; adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | head -2; }
 say() { adb shell dumpsys activity activities | grep -cE "Hist +#[0-9]+: .*MainActivity"; }
-echo "== kapaliyken"; ac "$YENI"; sleep 25; cek 1_kapali
-echo "== arkadayken"; adb shell input keyevent HOME; sleep 2; ac "$YENI"; sleep 12; cek 2_arkada; echo "MainActivity sayisi: $(say)"
-echo "== eski karekod"; adb shell input keyevent HOME; sleep 2; ac "$ESKI"; sleep 12; cek 3_eski; echo "MainActivity sayisi: $(say)"
+geri() { adb shell input keyevent BACK; sleep 3; }
+metin() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > ekran/$1.xml; }
+# Eslestirme sayfasi acildi mi: baslik "Pair" (emulator Ingilizce).
+sayfa() { metin $1; cek $1; if grep -qE '(text|content-desc)="[^"]*Pair' ekran/$1.xml; then echo "TAMAM $1"; else echo "::error::$1: eslestirme sayfasi yok"; HATA=1; fi; }
+HATA=0
+echo "== ilk kurulum, uygulama kapali: once karsilama, gecince eslestirme sayfasi"
+ac "$YENI"; sleep 25; cek 0_karsilama
+adb shell input tap 997 190; sleep 6; cek 0_gecince; sayfa 1_ilk
+geri; cek 1_geri
+echo "== arkadayken"; adb shell input keyevent HOME; sleep 2; ac "$YENI"; sleep 8; sayfa 2_arkada; echo "MainActivity sayisi: $(say)"
+geri
+echo "== eski karekod"; adb shell input keyevent HOME; sleep 2; ac "$ESKI"; sleep 8; sayfa 3_eski
+geri
+echo "== tamamen kapaliyken"; adb shell am force-stop $P; sleep 2; ac "$YENI"; sleep 20; sayfa 4_kapali; echo "MainActivity sayisi: $(say)"
+echo "== simgeden acilinca eski baglanti yeniden islenmez"; adb shell am force-stop $P; sleep 2
+adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 20; metin 5_simge; cek 5_simge
+grep -qE '(text|content-desc)="[^"]*Pair with' ekran/5_simge.xml && { echo "::error::simgeden acilinca eslestirme acildi"; HATA=1; }
 adb shell run-as $P true 2>/dev/null; adb logcat -d | grep -iE "flutter|AndroidRuntime" | tail -60 > ekran/gunluk.txt
 adb shell pidof $P || { echo "::error::uygulama kapandi"; exit 1; }
 [ "$(say)" = 1 ] || { echo "::error::uygulama iki kez acildi"; exit 1; }
+exit $HATA
