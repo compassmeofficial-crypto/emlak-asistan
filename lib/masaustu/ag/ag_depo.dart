@@ -215,7 +215,7 @@ class AgDepo {
   bool _gorunur(String tablo, Map<String, Object?>? veri, int id, Set<int>? gizli) {
     if (gizli == null) return true;
     if (tablo == 'musteri') return !gizli.contains(id);
-    if (tablo == 'talep' || tablo == 'aktivite' || tablo == 'hatirlatici') {
+    if (tablo == 'talep' || tablo == 'aktivite' || tablo == 'hatirlatici' || tablo == 'ag_musteri_konum') {
       final m = veri?['musteri_id'];
       return m is! int || !gizli.contains(m);
     }

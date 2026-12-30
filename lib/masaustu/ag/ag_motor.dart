@@ -25,6 +25,23 @@ import 'prim.dart';
 import 'ag_sunucu.dart';
 
 /// Yetkisi olmayan bir işlem denendi.
+/// Müşterinin haritadaki yeri: [tur] arama (ev aradığı bölge) ya da adres.
+class MusteriKonumu {
+  const MusteriKonumu(this.id, this.musteri, this.tur, this.enlem, this.boylam, this.yer);
+  final int id, musteri;
+  final String tur, yer;
+  final double enlem, boylam;
+
+  factory MusteriKonumu.satirdan(Map<String, Object?> r) => MusteriKonumu(
+    r['id'] as int,
+    (r['musteri_id'] as int?) ?? 0,
+    r['tur'] == 'adres' ? 'adres' : 'arama',
+    (r['enlem'] as num?)?.toDouble() ?? 0,
+    (r['boylam'] as num?)?.toDouble() ?? 0,
+    (r['yer'] as String?) ?? '',
+  );
+}
+
 class YetkiYok implements Exception {
   const YetkiYok(this.yetki);
   final String yetki;
@@ -122,6 +139,13 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   /// Kullanıcı › yöneticinin belirlediği sabit prim oranı.
   Map<String, ({int id, PrimOrani oran})> primOranlari = {};
 
+  /// Haritaya atanmış müşteriler (tek bilgisayarda da çalışır).
+  List<MusteriKonumu> musteriKonumlari = [];
+
+  Future<void> _konumYenile() async {
+    musteriKonumlari = [for (final r in await _db.query('ag_musteri_konum')) MusteriKonumu.satirdan(r)];
+  }
+
   /// 'kullanıcı|YYYY-MM' › aylık hedef.
   Map<String, ({int id, int portfoy, int satis})> hedefler = {};
   Map<String, String> _olusturanlar = {};
@@ -189,6 +213,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     await durdur();
     if (!ofis) {
       _s?.db.kanca = null;
+      await _konumYenile();
       notifyListeners();
       return;
     }
@@ -333,6 +358,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
           satanPay: (r['satan_pay'] as num?)?.toDouble() ?? 0,
         ),
     };
+    await _konumYenile();
     primler = {for (final r in await _db.query('ag_prim')) r['id'] as int: Prim.satirdan(r)};
     primOranlari = {
       for (final r in await _db.query('ag_prim_oran'))
@@ -1534,6 +1560,29 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       'getiren_pay': getirenPay,
       'satan_pay': satanPay,
     });
+  }
+
+  /// Müşterinin her türden (arama, adres) bir yeri olur; yeniden atanınca taşınır.
+  Future<void> konumKaydet(int musteri, String tur, double enlem, double boylam, String yer) async {
+    if (!yetkili(Yetki.musteriDuzenle)) throw const YetkiYok(Yetki.musteriDuzenle);
+    int? id;
+    for (final k in musteriKonumlari) {
+      if (k.musteri == musteri && k.tur == tur) id = k.id;
+    }
+    final v = {'musteri_id': musteri, 'tur': tur, 'enlem': enlem, 'boylam': boylam, 'yer': yer};
+    if (ofis) return _ozelYaz('ag_musteri_konum', {'id': id ?? yeniIdOzel(), ...v});
+    // Tek bilgisayarda ofis numaraları ve gönderilecekler sırası kullanılmaz.
+    await _db.insert('ag_musteri_konum', {if (id != null) 'id': id, ...v}, conflictAlgorithm: ConflictAlgorithm.replace);
+    await _konumYenile();
+    notifyListeners();
+  }
+
+  Future<void> konumSil(int id) async {
+    if (!yetkili(Yetki.musteriDuzenle)) throw const YetkiYok(Yetki.musteriDuzenle);
+    await _db.delete('ag_musteri_konum', where: 'id = ?', whereArgs: [id]);
+    if (ofis) return _yerelYazildi('ag_musteri_konum', id, 'sil');
+    await _konumYenile();
+    notifyListeners();
   }
 
   Future<void> primKaydet(int mulk, Prim p) async {

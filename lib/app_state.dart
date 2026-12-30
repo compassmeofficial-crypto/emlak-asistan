@@ -48,6 +48,21 @@ class AppState extends ChangeNotifier {
   /// Bu kadar gündür temas olmayan açık müşteriler "Arama zamanı" listesine düşer.
   static const takipGun = 14;
 
+  /// Mülk kimliği -> onunla ilgilenen müşteriler. Değer: bağ yalnızca haritadan eklenen "ilgi" kaydı mı
+  /// (öyleyse kaldırılabilir; arama, gösterim, teklif notları silinmez).
+  Map<int, Map<int, bool>> mulkIlgi = {};
+
+  static Map<int, Map<int, bool>> _ilgiHesapla(List<Map<String, Object?>> aktiviteler) {
+    final l = <int, Map<int, bool>>{};
+    for (final a in aktiviteler) {
+      final m = a['mulk_id'], k = a['musteri_id'];
+      if (m is! int || k is! int) continue;
+      final s = l[m] ??= {};
+      s[k] = (s[k] ?? true) && a['tur'] == 'ilgi';
+    }
+    return l;
+  }
+
   Map<int, DateTime> _sonTemasHesapla(List<Map<String, Object?>> aktiviteler) {
     final now = DateTime.now();
     final m = <int, DateTime>{for (final k in musteriler) if (k.id != null) k.id!: k.olusturma};
@@ -117,7 +132,9 @@ class AppState extends ChangeNotifier {
         (await db.all('randevu', orderBy: 'baslangic')).map(Randevu.fromMap).toList();
     kiralar = (await db.all('kira', orderBy: 'id DESC')).map(Kira.fromMap).toList();
     ayar = await db.readSettings();
-    sonTemas = _sonTemasHesapla(await db.all('aktivite'));
+    final aktiviteler = await db.all('aktivite');
+    sonTemas = _sonTemasHesapla(aktiviteler);
+    mulkIlgi = _ilgiHesapla(aktiviteler);
     notifyListeners();
     unawaited(Bildirimler.yenidenKur(randevular, hatirlaticilar, hatirlatmaDk, mulkler: mulkler, kiralar: kiralar));
   }
@@ -241,7 +258,24 @@ class AppState extends ChangeNotifier {
     await db.insert('aktivite', a.toMap());
     final id = a.musteriId;
     if (id != null && (sonTemas[id] == null || a.tarih.isAfter(sonTemas[id]!))) sonTemas[id] = a.tarih;
+    if (id != null && a.mulkId != null) {
+      final s = mulkIlgi[a.mulkId!] ??= {};
+      s[id] = (s[id] ?? true) && a.tur == 'ilgi';
+    }
     notifyListeners();
+  }
+
+  /// Müşteriyi portföye ilgilenen olarak bağlar (müşteri geçmişinde de görünür, telefona da geçer).
+  Future<void> ilgiEkle(int musteriId, Mulk m) =>
+      addAktivite(Aktivite(musteriId: musteriId, mulkId: m.id, tur: 'ilgi', not: m.baslik));
+
+  Future<void> ilgiKaldir(int musteriId, int mulkId) async {
+    final l = await db.all('aktivite',
+        where: 'musteri_id = ? AND mulk_id = ? AND tur = ?', args: [musteriId, mulkId, 'ilgi']);
+    for (final a in l) {
+      await db.delete('aktivite', a['id'] as int);
+    }
+    await load();
   }
 
   // ---- Hatırlatıcı ----

@@ -18,6 +18,8 @@ import '../models.dart';
 import '../screens/devlet_karti.dart';
 import '../screens/portfolio_screen.dart' show MulkFormScreen;
 import '../widgets.dart';
+import 'ag/ag_motor.dart';
+import 'harita_kart.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
 
@@ -28,9 +30,6 @@ const _gece = ColorFilter.matrix(<double>[
   -0.20, -0.25, -0.30, 0, 225, //
   0, 0, 0, 1, 0,
 ]);
-
-Color _pinRengi(Mulk m) =>
-    m.kapandi ? const Color(0xFF64748B) : (m.islem == 'kiralik' ? const Color(0xFFE0457B) : renkTek(m.id ?? m.baslik));
 
 /// Masaüstü harita: portföy fiyat etiketleriyle, seçili mülkün 1 km çevresi ve emsaller.
 class MHarita extends StatefulWidget {
@@ -50,6 +49,20 @@ class _MHaritaState extends State<MHarita> {
   static const _arcgisAnahtar = String.fromEnvironment('ARCGIS_API_KEY');
   bool _cevre = true;
   String _filtre = 'tumu';
+
+  /// Haritaya atanmış müşteriler de görünsün mü.
+  bool _musteriler = true;
+
+  /// Kartı açık olan portföy, fare altındaki portföy ve kartı açık olan müşteri konumu.
+  int? _acik, _uzerinde, _acikKonum;
+
+  void _kartKapat() => setState(() => _acik = _acikKonum = _nokta = null);
+
+  /// Kart açıkken haritaya tıklamak onu kapatır; kart yoksa nokta seçilir.
+  void _haritaTiklandi(LatLng p) {
+    if (_acik != null || _acikKonum != null) return _kartKapat();
+    _noktaSec(p);
+  }
 
   /// Haritada boş bir yere tıklanınca seçilen nokta (telefondaki bölge analizi gibi).
   LatLng? _nokta;
@@ -98,16 +111,78 @@ class _MHaritaState extends State<MHarita> {
   static final _turkiye = LatLngBounds(const LatLng(35.7, 25.6), const LatLng(42.3, 44.9));
 
   void _git(Mulk m) {
-    if (_nokta != null) setState(() => _nokta = null);
+    setState(() {
+      _nokta = _acikKonum = _uzerinde = null;
+      _acik = m.id;
+    });
+    // Dinleyici (_disSecim) haritayı portföye götürür; zaten seçiliyse harita yerinde kalır.
     MasaustuSecim.mulk.value = m.id;
-    if (m.enlem != null && m.boylam != null) {
-      _harita.move(LatLng(m.enlem!, m.boylam!), _harita.camera.zoom < 13 ? 14 : _harita.camera.zoom);
+  }
+
+  /// Haritanın üstündeki tek kart: açık portföy, müşteri, boş nokta ya da fare altındaki portföyün özeti.
+  Widget? _kart(AppState s, List<Mulk> konumlu, List<(Musteri, MusteriKonumu)> kisiler) {
+    final n = _nokta;
+    if (n != null) {
+      final yer = _yer;
+      return NoktaKarti(
+        harita: _harita,
+        nokta: n,
+        bosluk: 36,
+        child: BosNoktaKarti(
+          baslik: yer?.metin ?? '${n.latitude.toStringAsFixed(5)}, ${n.longitude.toStringAsFixed(5)}',
+          onKapat: _kartKapat,
+          onYeniMulk:
+              () => masaustuAc(
+                context,
+                MulkFormScreen(
+                  mulk: Mulk(
+                    il: yer?.il ?? enYakinIl(n.latitude, n.longitude),
+                    ilce: yer?.ilce ?? '',
+                    enlem: n.latitude,
+                    boylam: n.longitude,
+                  ),
+                ),
+              ),
+          onYerlestir: () async {
+            final m = await mulkYerlestir(context, n, il: yer?.il ?? '', ilce: yer?.ilce ?? '');
+            if (m != null && mounted) _git(m);
+          },
+          onMusteri: () async {
+            await musteriAta(context, n, yer: yer?.metin ?? '', ilce: yer?.ilce ?? '');
+            if (mounted) _kartKapat();
+          },
+        ),
+      );
     }
+    for (final (k, x) in kisiler) {
+      if (x.id != _acikKonum || !_musteriler) continue;
+      return NoktaKarti(
+        harita: _harita,
+        nokta: LatLng(x.enlem, x.boylam),
+        bosluk: 20,
+        child: MusteriKonumKarti(k: k, konum: x, onKapat: _kartKapat),
+      );
+    }
+    for (final m in konumlu) {
+      if (m.id != (_acik ?? _uzerinde)) continue;
+      final p = LatLng(m.enlem!, m.boylam!);
+      if (_acik != null) {
+        return NoktaKarti(harita: _harita, nokta: p, bosluk: 16, child: MulkBilgiKarti(m, onKapat: _kartKapat));
+      }
+      // Özet fareyi kendine çekmesin: işaretten çıkılmış sayılıp yanıp sönerdi.
+      return NoktaKarti(harita: _harita, nokta: p, bosluk: 28, child: IgnorePointer(child: MulkOzetKarti(m)));
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
+    final ag = context.watch<AgMotor>();
+    final kisiler = [
+      for (final x in ag.musteriKonumlari)
+        if (s.musteriById(x.musteri) case final k?) (k, x),
+    ];
     final konumlu = [
       for (final m in s.mulkler)
         if (m.enlem != null && m.boylam != null)
@@ -121,6 +196,7 @@ class _MHaritaState extends State<MHarita> {
             secili?.enlem != null
                 ? LatLng(secili!.enlem!, secili.boylam!)
                 : (konumlu.isNotEmpty ? LatLng(konumlu.first.enlem!, konumlu.first.boylam!) : const LatLng(39.0, 35.0));
+        final kart = _kart(s, konumlu, kisiler);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -143,6 +219,7 @@ class _MHaritaState extends State<MHarita> {
                         snack(context, L.t('masaustu.bulunamadi'));
                       } else {
                         _git(l.first);
+                        _disSecim(); // zaten seçiliyse de haritayı oraya götür
                       }
                     },
                   ),
@@ -178,7 +255,7 @@ class _MHaritaState extends State<MHarita> {
                               initialZoom: konumlu.isEmpty ? 6 : 13,
                               minZoom: 5,
                               backgroundColor: const Color(0xFF0A1A30),
-                              onTap: (_, p) => _noktaSec(p),
+                              onTap: (_, p) => _haritaTiklandi(p),
                             ),
                             children: [
                               _uydu
@@ -215,21 +292,31 @@ class _MHaritaState extends State<MHarita> {
                                     ),
                                   ],
                                 ),
+                              MulkIsaretleri(
+                                mulkler: konumlu,
+                                musteriler: {for (final m in konumlu) m.id!: mulkMusterileri(s, m).length},
+                                secili: _nokta == null ? secili?.id : null,
+                                acik: _acik,
+                                onTap: _git,
+                                onUzerinde: (m, u) => setState(() => _uzerinde = u ? m.id : null),
+                              ),
                               MarkerLayer(
                                 markers: [
-                                  for (final m in konumlu)
-                                    Marker(
-                                      point: LatLng(m.enlem!, m.boylam!),
-                                      width: 96,
-                                      height: 32,
-                                      child: Center(
-                                        child: _Pin(
-                                          m: m,
-                                          secili: _nokta == null && m.id == secili?.id,
-                                          onTap: () => _git(m),
+                                  if (_musteriler)
+                                    for (final (k, x) in kisiler)
+                                      Marker(
+                                        point: LatLng(x.enlem, x.boylam),
+                                        width: 44,
+                                        height: 44,
+                                        child: MusteriIsareti(
+                                          k: k,
+                                          tur: x.tur,
+                                          onTap: () => setState(() {
+                                            _acik = _nokta = null;
+                                            _acikKonum = x.id;
+                                          }),
                                         ),
                                       ),
-                                    ),
                                   if (_nokta != null)
                                     Marker(
                                       point: _nokta!,
@@ -303,6 +390,11 @@ class _MHaritaState extends State<MHarita> {
                                         onTap: () => setState(() => _filtre = 'kiralik'),
                                       ),
                                       Cip(
+                                        L.t('main.musteriler'),
+                                        secili: _musteriler,
+                                        onTap: () => setState(() => _musteriler = !_musteriler),
+                                      ),
+                                      Cip(
                                         L.t('masaustu.cevre_halkasi'),
                                         secili: _cevre,
                                         onTap: () => setState(() => _cevre = !_cevre),
@@ -332,7 +424,8 @@ class _MHaritaState extends State<MHarita> {
                               ),
                             ),
                           ),
-                          if (konumlu.isEmpty)
+                          if (kart != null) kart,
+                          if (konumlu.isEmpty && kart == null)
                             Center(
                               child: Container(
                                 padding: const EdgeInsets.all(16),
@@ -373,36 +466,6 @@ class _MHaritaState extends State<MHarita> {
       },
     );
   }
-}
-
-class _Pin extends StatelessWidget {
-  const _Pin({required this.m, required this.secili, required this.onTap});
-  final Mulk m;
-  final bool secili;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: secili ? MR.altin : _pinRengi(m),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: secili ? Colors.white : Colors.white24, width: secili ? 2 : 1),
-          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
-        ),
-        child: Text(
-          m.islem == 'kiralik'
-              ? '${kisaTl(m.fiyat).replaceAll(' ₺', '')}/${L.t('masaustu.ay_kisa')}'
-              : kisaTl(m.fiyat).replaceAll(' ₺', ''),
-          maxLines: 1,
-          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: secili ? MR.lacivert : Colors.white),
-        ),
-      ),
-    ),
-  );
 }
 
 class _Yuvarlak extends StatelessWidget {

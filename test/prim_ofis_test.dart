@@ -86,6 +86,16 @@ void main() {
     await expectLater(bagli.primKaydet(m.id!, kayit), throwsA(isA<YetkiYok>()));
     await expectLater(bagli.primOraniKaydet('ayse', const PrimOrani(90)), throwsA(isA<YetkiYok>()));
 
+    // Haritadaki müşteri yeri iki yöne geçer; silinince ötekinde de silinir.
+    await anaS.saveMusteri(Musteri(ad: 'Örnek Müşteri'));
+    await ana.konumKaydet(anaS.musteriler.single.id!, 'arama', 37.1, 27.2, 'Bodrum');
+    await bekle(() => bagli.musteriKonumlari.length == 1);
+    await bagli.konumKaydet(bagliS.musteriler.single.id!, 'adres', 37.3, 27.4, '');
+    await bekle(() => ana.musteriKonumlari.length == 2);
+    await ana.konumSil(ana.musteriKonumlari.firstWhere((k) => k.tur == 'arama').id);
+    await bekle(() => bagli.musteriKonumlari.length == 1);
+    expect(bagli.musteriKonumlari.single.tur, 'adres');
+
     // İş başka danışmana geçince eski kopya silinir.
     await ana.primKaydet(m.id!, const Prim(alici: 'veli', satici: 'veli', aliciBedel: 2, saticiBedel: 2));
     await bekle(() => bagli.primler.isEmpty);
