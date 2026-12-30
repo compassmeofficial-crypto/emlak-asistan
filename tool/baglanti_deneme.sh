@@ -17,8 +17,9 @@ metin() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell ca
 # Eslestirme sayfasi acildi mi: baslik "Pair" (emulator Ingilizce).
 sayfa() { metin $1; cek $1; if grep -qE '(text|content-desc)="[^"]*Pair' ekran/$1.xml; then echo "TAMAM $1"; else echo "::error::$1: eslestirme sayfasi yok"; HATA=1; fi; }
 HATA=0
+ayakta() { adb get-state >/dev/null 2>&1 || { echo '::error::emulator kapandi (uygulamayla ilgisiz olabilir)'; exit 3; }; }
 echo "== ilk kurulum, uygulama kapali: once karsilama, gecince eslestirme sayfasi"
-ac "$YENI"; sleep 40; cek 0_karsilama
+ac "$YENI"; sleep 40; ayakta; cek 0_karsilama
 adb shell input tap 997 190; sleep 6; cek 0_gecince; sayfa 1_ilk
 geri; cek 1_geri; adb shell input keyevent BACK; sleep 2 # saklama bilgisi simdi cikar, kapatilir
 echo "== arkadayken"; adb shell input keyevent HOME; sleep 2; ac "$YENI"; sleep 8; sayfa 2_arkada; echo "MainActivity sayisi: $(say)"
