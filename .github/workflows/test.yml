@@ -51,7 +51,7 @@ jobs:
 
       # Üretilen PDF'i gözle incelemek için ayrı bir dala yazar (ana dalda çalışmaz).
       - name: PDF önizlemesini gönder
-        if: github.ref_name != 'main' && always()
+        if: github.ref_name != 'main' && github.ref_name != 'alfa-windows' && always()
         run: |
           if ls build/onizleme/*.pdf >/dev/null 2>&1; then
             mkdir -p /tmp/onizleme && cp build/onizleme/*.pdf /tmp/onizleme/

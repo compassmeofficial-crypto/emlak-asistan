@@ -3,7 +3,7 @@ name: Windows
 # Yalnizca windows dalinda ya da elle calisir; telefon APK'sina ve diger dallara dokunmaz.
 on:
   push:
-    branches: [windows]
+    branches: [windows, alfa-windows]
   workflow_dispatch:
 
 permissions:
@@ -44,6 +44,8 @@ jobs:
           # SQLite'in Windows kutuphanesi (sqlite3.dll) yalnizca bu derlemeye eklenir.
           flutter pub add sqlite3_flutter_libs
       - run: flutter pub get
+      - name: Fotograf klasoru testi (gercek Windows)
+        run: flutter test test/foto_klasoru_test.dart
       - name: Windows surumunu derle
         shell: bash
         env:
