@@ -314,7 +314,8 @@ class TelIstemci extends ChangeNotifier {
         _tekrar = false;
         await _birTur();
       } while (_tekrar);
-    } catch (_) {
+    } catch (e, st) {
+      Gunluk.yaz('EŞİTLEME HATA $e\n${'$st'.split('\n').take(4).join('\n')}');
     } finally {
       _calisiyor = false;
       esitleniyor = false;
@@ -450,8 +451,10 @@ class TelIstemci extends ChangeNotifier {
       r.headers.contentType = ContentType.binary;
       r.contentLength = await f.length();
       await r.addStream(f.openRead());
-      await (await r.close()).drain<void>();
-      Gunluk.yaz('AĞ PUT medya $ad gönderildi');
+      final y = await r.close();
+      await y.drain<void>();
+      // Bilgisayar dosyayı yazamadıysa 200 dönmez; sonraki eşitlemede yeniden denenir.
+      Gunluk.yaz(y.statusCode == 200 ? 'AĞ PUT medya $ad gönderildi' : 'AĞ PUT medya $ad HATA ${y.statusCode}: bilgisayar yazamadı');
     } catch (e) {
       Gunluk.yaz('AĞ PUT medya $ad HATA $e');
     } finally {
@@ -468,6 +471,7 @@ class TelIstemci extends ChangeNotifier {
       final y = await r.close();
       if (y.statusCode != 200) {
         await y.drain<void>();
+        Gunluk.yaz('AĞ GET medya $ad HATA ${y.statusCode}');
         return;
       }
       await y.pipe(gecici.openWrite());
