@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../giris.dart' show Giris;
 import 'ag_ortak.dart';
+import 'prim.dart';
 
 /// Ana bilgisayardaki oturum (giriş yapmış kişi).
 class AgOturum {
@@ -134,7 +135,7 @@ class AgDepo {
         continue;
       }
       final gerek =
-          (d.tablo == 'ag_sorumlu' || d.tablo == 'ag_hedef')
+          (d.tablo == 'ag_sorumlu' || d.tablo == 'ag_hedef' || d.tablo == 'ag_prim_oran')
               ? (o.yonetici ? null : '_yonetici')
               : Yetki.gerekli(d.tablo, d.islem);
       final s = await surum(d.tablo, d.id);
@@ -146,7 +147,7 @@ class AgDepo {
             tablo: d.tablo,
             id: d.id,
             islem: eski == null ? 'sil' : 'guncelle',
-            veri: eski,
+            veri: eski == null ? null : _primSuz(d.tablo, eski, o),
             zaman: s?.zaman ?? 0,
             kim: s?.kim ?? '',
             olusturan: s?.olusturan ?? '',
@@ -225,7 +226,25 @@ class AgDepo {
     final gizli = await gizliMusteriler(o);
     final l = <AgDegisim>[];
     for (final r in await db.query('ag_degisim', where: 'seq > ?', whereArgs: [sonra], orderBy: 'seq', limit: 5000)) {
-      final veri = r['veri'] == null ? null : Map<String, Object?>.from(jsonDecode(r['veri'] as String) as Map);
+      var veri = r['veri'] == null ? null : Map<String, Object?>.from(jsonDecode(r['veri'] as String) as Map);
+      if (veri != null) {
+        veri = _primSuz(r['tablo'] as String, veri, o);
+        if (veri == null) {
+          // Başkasının primi: gitmez; danışman değiştiyse eski kopyası da silinsin.
+          l.add(
+            AgDegisim(
+              seq: r['seq'] as int,
+              tablo: r['tablo'] as String,
+              id: r['id'] as int,
+              islem: 'sil',
+              veri: null,
+              zaman: (r['zaman'] as int?) ?? 0,
+              kim: (r['kim'] as String?) ?? '',
+            ),
+          );
+          continue;
+        }
+      }
       final d = AgDegisim(
         seq: r['seq'] as int,
         tablo: r['tablo'] as String,
@@ -246,6 +265,14 @@ class AgDepo {
     return l;
   }
 
+  /// Prim oranları gizlidir: komisyon yetkisi olmayan yalnızca kendi oranını ve kendi işlerini alır.
+  static Map<String, Object?>? _primSuz(String tablo, Map<String, Object?> veri, AgOturum o) {
+    if (o.yetkili(Yetki.komisyon)) return veri;
+    if (tablo == 'ag_prim_oran') return veri['kullanici'] == o.kullanici ? veri : null;
+    if (tablo == 'ag_prim') return Prim.suz(veri, o.kullanici);
+    return veri;
+  }
+
   Future<int> sonSeq() async {
     final r = await db.rawQuery('SELECT MAX(seq) AS s FROM ag_degisim');
     return (r.first['s'] as int?) ?? 0;
@@ -258,7 +285,8 @@ class AgDepo {
     for (final t in AgSabit.esitlenen) {
       tablolar[t] = [
         for (final r in await db.query(t))
-          if (_gorunur(t, r, r['id'] as int, gizli)) satirKopya(r),
+          if (_gorunur(t, r, r['id'] as int, gizli))
+            if (_primSuz(t, r, o) case final v?) satirKopya(v),
       ];
     }
     return {

@@ -9,6 +9,7 @@ import '../screens/kira_screen.dart';
 import '../widgets.dart';
 import 'ortak.dart';
 import 'ag/ag_motor.dart';
+import 'ag/ag_ortak.dart' show Yetki;
 import 'ag/ag_ui.dart';
 import 'ag/ofis_ui.dart';
 
@@ -588,15 +589,17 @@ class _SonIsler extends StatelessWidget {
                                               ),
                                     ),
                                   ),
-                                  if (AgMotor.ornek.ofis)
+                                  if (AgMotor.ornek.ofis && AgMotor.ornek.yetkili(Yetki.komisyon))
                                     IconButton(
-                                      tooltip: L.t('ofis.paylasim'),
+                                      tooltip: L.t('prim.baslik'),
                                       visualDensity: VisualDensity.compact,
-                                      onPressed: () => komisyonPaylasimi(context, kom, m),
+                                      onPressed: () => primPenceresi(context, kom, m),
                                       icon: Icon(
                                         Icons.pie_chart_outline_rounded,
                                         size: 18,
-                                        color: AgMotor.ornek.komisyonlar.containsKey(m.id) ? MR.altin : MR.soluk,
+                                        color: AgMotor.ornek.primler.containsKey(m.id) || AgMotor.ornek.komisyonlar.containsKey(m.id)
+                                            ? MR.altin
+                                            : MR.soluk,
                                       ),
                                     ),
                                 ],
@@ -733,18 +736,15 @@ class _Ekip extends StatelessWidget {
           portfoy: s.mulkler.where((m) => !m.kapandi && kimin('mulk', m.id) == e.key).length,
           satis:
               kom.isler.where((m) {
-                final p = ag.komisyonlar[m.id];
-                return kom.tarih(m).year == yil &&
-                    (p != null && p.satan.isNotEmpty ? p.satan : kimin('mulk', m.id)) == e.key;
+                return kom.tarih(m).year == yil && ag.satisYapan(m).contains(e.key);
               }).length,
           tahsil: kom.isler
               .where((m) => kom.tarih(m).year == yil && kimin('mulk', m.id) == e.key)
               .fold(0.0, (a, m) => a + kom.tahsil(m)),
           hakedis: kom.isler.where((m) => kom.tarih(m).year == yil).fold(0.0, (a, m) {
-            final p = ag.komisyonlar[m.id];
-            if (p == null) return a;
-            final yuzde = (p.getiren == e.key ? p.getirenPay : 0) + (p.satan == e.key ? p.satanPay : 0);
-            return a + kom.tahsil(m) * yuzde / 100;
+            // Hakediş, ofis bedeli tahsil ettikçe doğar.
+            final tutar = kom.tutar(m);
+            return tutar <= 0 ? a : a + ag.primi(e.key, m, tutar) * kom.tahsil(m) / tutar;
           }),
           gosterim:
               s.randevular

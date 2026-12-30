@@ -22,6 +22,8 @@ class AgSabit {
     'ag_sorumlu',
     'ag_belge',
     'ag_komisyon',
+    'ag_prim',
+    'ag_prim_oran',
     'ag_anahtar',
     'ag_hedef',
     'kira',
@@ -116,7 +118,7 @@ class Yetki {
     'musteri' => islem == 'sil' ? musteriSil : musteriDuzenle,
     'talep' || 'aktivite' => musteriDuzenle,
     'randevu' || 'hatirlatici' => ajanda,
-    'ag_komisyon' => komisyon,
+    'ag_komisyon' || 'ag_prim' => komisyon,
     'kira' => kira,
     _ => null,
   };
@@ -385,6 +387,10 @@ Future<void> agTablolariKur(Database db) async {
     'CREATE TABLE IF NOT EXISTS ag_belge(id INTEGER PRIMARY KEY, tablo TEXT, kayit INTEGER, ad TEXT, anahtar TEXT, boyut INTEGER, gonderen TEXT, zaman INTEGER)',
     // Komisyon paylaşımı: numarası mülkün numarasıdır; ofisin payı kalan yüzdedir.
     'CREATE TABLE IF NOT EXISTS ag_komisyon(id INTEGER PRIMARY KEY, getiren TEXT, satan TEXT, getiren_pay REAL, satan_pay REAL)',
+    // Prim: numarası mülkün numarasıdır. Eski sürümler bu tabloları tanımaz, atlar (sütun eklemek onları bozardı).
+    'CREATE TABLE IF NOT EXISTS ag_prim(id INTEGER PRIMARY KEY, alici TEXT, satici TEXT, alici_bedel REAL, satici_bedel REAL, alici_oran REAL, satici_oran REAL, alici_binde INTEGER, satici_binde INTEGER)',
+    // Yöneticinin danışmanla anlaştığı sabit oran.
+    'CREATE TABLE IF NOT EXISTS ag_prim_oran(id INTEGER PRIMARY KEY, kullanici TEXT, oran REAL, binde INTEGER)',
     'CREATE TABLE IF NOT EXISTS ag_anahtar(id INTEGER PRIMARY KEY, mulk_id INTEGER, kim TEXT, islem TEXT, zaman INTEGER)',
     'CREATE TABLE IF NOT EXISTS ag_hedef(id INTEGER PRIMARY KEY, kullanici TEXT, ay TEXT, portfoy INTEGER, satis INTEGER)',
   ];

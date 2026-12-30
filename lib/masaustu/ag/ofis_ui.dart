@@ -8,102 +8,284 @@ import '../../widgets.dart';
 import '../gelir.dart' show Komisyon;
 import '../ortak.dart';
 import 'ag_motor.dart';
+import 'prim.dart';
 
-/// Kapanan işte komisyonun kime ne kadar düştüğü: portföyü getiren, satışı yapan, kalanı ofis.
-Future<void> komisyonPaylasimi(BuildContext context, Komisyon kom, Mulk m) async {
+/// Ondalık her dilde virgülle yazılır: parseNum noktayı binlik ayırıcı sayabiliyor (33.333).
+String _oranYaz(double v) => v == 0 ? '' : v.toStringAsFixed(4).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+
+/// Yazı kutularının denetleyicilerini pencere tamamen kapanınca bırakır. showDialog'dan hemen sonra
+/// bırakılırsa kapanma animasyonu sürerken kutular bırakılmış denetleyiciyi kullanıp hata verir.
+class _KapanincaBirak extends StatefulWidget {
+  const _KapanincaBirak({required this.birak, required this.child});
+  final VoidCallback birak;
+  final Widget child;
+  @override
+  State<_KapanincaBirak> createState() => _KapanincaBirakState();
+}
+
+class _KapanincaBirakState extends State<_KapanincaBirak> {
+  @override
+  void dispose() {
+    widget.birak();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Yüzde (hizmet bedelinden) ya da bindelik (satış fiyatından) seçimi.
+class _OranTuru extends StatelessWidget {
+  const _OranTuru({super.key, required this.binde, required this.onSec});
+  final bool binde;
+  final ValueChanged<bool> onSec;
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<bool>(
+    initialValue: binde,
+    isExpanded: true,
+    items: [
+      DropdownMenuItem(value: false, child: Text(L.t('prim.bedelden'), overflow: TextOverflow.ellipsis)),
+      DropdownMenuItem(value: true, child: Text(L.t('prim.fiyattan'), overflow: TextOverflow.ellipsis)),
+    ],
+    onChanged: (v) => onSec(v ?? false),
+  );
+}
+
+/// Prim penceresinde bir tarafın girişleri (alıcı ya da satıcı).
+class _Taraf {
+  _Taraf(this.kim, double bedel, PrimOrani o)
+    : bedel = TextEditingController(text: _oranYaz(bedel)),
+      oran = TextEditingController(text: _oranYaz(o.oran)),
+      binde = o.binde;
+  String kim;
+  bool binde;
+  final TextEditingController bedel, oran;
+
+  static double? _oku(TextEditingController c) => c.text.trim().isEmpty ? 0 : parseNum(c.text);
+  double? get bedelDeger => _oku(bedel);
+  double? get oranDeger => _oku(oran);
+
+  void sec(String k, PrimOrani? sabit) {
+    kim = k;
+    oran.text = _oranYaz(sabit?.oran ?? 0);
+    binde = sabit?.binde ?? false;
+  }
+
+  void kapat() {
+    bedel.dispose();
+    oran.dispose();
+  }
+}
+
+/// Kapanan işte prim hesabı: alıcının ve satıcının danışmanı ayrı seçilir, her biri kendi tarafının
+/// hizmet bedelinden anlaştığı oranda alır; kalan ofisin.
+Future<void> primPenceresi(BuildContext context, Komisyon kom, Mulk m) async {
   final ag = AgMotor.ornek;
-  final kisiler = {ag.ben: ag.benAd, ...ag.adlar};
-  final eski = ag.komisyonlar[m.id];
-  var getiren = eski?.getiren ?? ag.kimin('mulk', m.id);
-  var satan = eski?.satan ?? ag.kimin('mulk', m.id);
-  final gp = TextEditingController(text: (eski?.getirenPay ?? 25).toStringAsFixed(0));
-  final sp = TextEditingController(text: (eski?.satanPay ?? 25).toStringAsFixed(0));
-  final tutar = kom.tutar(m);
+  final kisiler = {'': L.t('ofis.ofis_payi'), ag.ben: ag.benAd, ...ag.adlar};
+  final kira = AgMotor.kiralama(m);
+  final fiyat = m.kapanisFiyat ?? 0;
+  final eski = ag.primler[m.id], eskiPay = ag.komisyonlar[m.id];
+  PrimOrani sabit(String k) => ag.primOranlari[k]?.oran ?? const PrimOrani(0);
+
+  late final _Taraf alici, satici;
+  if (eski != null) {
+    alici = _Taraf(eski.alici, eski.aliciBedel, eski.aliciOran);
+    satici = _Taraf(eski.satici, eski.saticiBedel, eski.saticiOran);
+  } else {
+    final sahip = ag.kimin('mulk', m.id);
+    final bedel = kira ? kom.kiraAy : kom.oran;
+    // Kiralamada bedel, gelir ayarı "iki taraf" değilse yalnızca kiracıdan alınır.
+    final saticiBedel = kira && kom.taraf != 2 ? 0.0 : bedel;
+    // Eski paylaşım toplam komisyonun yüzdesiydi; aynı tutarı verecek orana çevrilir.
+    PrimOrani cevir(String kim, double? pay, double b) {
+      if (pay == null) return sabit(kim);
+      final taraf = kira ? fiyat * b : fiyat * b / 100;
+      return PrimOrani(taraf <= 0 ? 0 : (kom.tutar(m) * pay / taraf).clamp(0, 100).toDouble());
+    }
+
+    final a = eskiPay?.satan ?? sahip, s = eskiPay?.getiren ?? sahip;
+    alici = _Taraf(a, bedel, cevir(a, eskiPay?.satanPay, bedel));
+    satici = _Taraf(s, saticiBedel, cevir(s, eskiPay?.getirenPay, saticiBedel));
+  }
+
+  Prim? oku() {
+    final ab = alici.bedelDeger, sb = satici.bedelDeger, ao = alici.oranDeger, so = satici.oranDeger;
+    if (ab == null || sb == null || ao == null || so == null) return null;
+    if ([ab, sb, ao, so].any((v) => v < 0)) return null;
+    return Prim(
+      alici: alici.kim,
+      satici: satici.kim,
+      aliciBedel: ab,
+      saticiBedel: sb,
+      aliciOran: PrimOrani(ao, binde: alici.binde),
+      saticiOran: PrimOrani(so, binde: satici.binde),
+    );
+  }
+
   await showDialog<void>(
     context: context,
     builder:
-        (ctx) => StatefulBuilder(
-          builder: (ctx, yenile) {
-            final g = double.tryParse(gp.text) ?? 0, s = double.tryParse(sp.text) ?? 0;
-            final ofis = 100 - g - s;
-            Widget satir(String etiket, String secili, ValueChanged<String> onSec, TextEditingController c) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                children: [
-                  SizedBox(width: 130, child: Text(etiket)),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      initialValue: kisiler.containsKey(secili) ? secili : null,
-                      isExpanded: true,
-                      items: [
-                        for (final e in kisiler.entries)
-                          DropdownMenuItem(value: e.key, child: Text(e.value.isEmpty ? e.key : e.value)),
-                      ],
-                      onChanged: (v) => yenile(() => onSec(v ?? '')),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 70,
-                    child: TextField(
-                      controller: c,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(suffixText: '%'),
-                      onChanged: (_) => yenile(() {}),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 100,
-                    child: Text(kisaTl(tutar * (double.tryParse(c.text) ?? 0) / 100), textAlign: TextAlign.right),
-                  ),
-                ],
-              ),
-            );
-            return AlertDialog(
-              title: Text('${L.t('ofis.paylasim')} · ${m.baslik}'),
-              content: SizedBox(
-                width: 520,
+        (ctx) => _KapanincaBirak(
+          birak: () {
+            alici.kapat();
+            satici.kapat();
+          },
+          child: StatefulBuilder(
+            builder: (ctx, yenile) {
+              final p = oku();
+              final h = p?.hesapla(fiyat, kira: kira);
+              final anlasma = m.komisyonAnlasma;
+              Widget blok(String ad, _Taraf t, double bedelTl, double primTl, String anahtar) => Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Theme.of(ctx).dividerColor),
+                ),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(L.t('ofis.paylasim_alt', {'tutar': tl(tutar)})),
-                    const SizedBox(height: 12),
-                    satir(L.t('ofis.getiren'), getiren, (v) => getiren = v, gp),
-                    satir(L.t('ofis.satan'), satan, (v) => satan = v, sp),
                     Row(
                       children: [
-                        SizedBox(width: 130, child: Text(L.t('ofis.ofis_payi'))),
-                        const Spacer(),
-                        Text(
-                          '%${ofis.toStringAsFixed(0)}',
-                          style: TextStyle(fontWeight: FontWeight.w800, color: ofis < 0 ? Colors.red : null),
+                        Expanded(child: Text(ad, style: const TextStyle(fontWeight: FontWeight.w800))),
+                        SizedBox(
+                          width: 230,
+                          child: DropdownButtonFormField<String>(
+                            key: ValueKey('prim-$anahtar-kim'),
+                            initialValue: kisiler.containsKey(t.kim) ? t.kim : '',
+                            isExpanded: true,
+                            decoration: InputDecoration(labelText: L.t('ag.danisman')),
+                            items: [
+                              for (final e in kisiler.entries)
+                                DropdownMenuItem(value: e.key, child: Text(e.value.isEmpty ? e.key : e.value)),
+                            ],
+                            onChanged: (v) => yenile(() => t.sec(v ?? '', ag.primOranlari[v]?.oran)),
+                          ),
                         ),
-                        SizedBox(width: 100, child: Text(kisaTl(tutar * ofis / 100), textAlign: TextAlign.right)),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 130,
+                          child: TextField(
+                            key: ValueKey('prim-$anahtar-bedel'),
+                            controller: t.bedel,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: InputDecoration(
+                              labelText: L.t('prim.bedel'),
+                              suffixText: kira ? L.t('prim.ay') : '%',
+                            ),
+                            onChanged: (_) => yenile(() {}),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(tl(bedelTl)),
+                      ],
+                    ),
+                    if (t.kim.isNotEmpty) const SizedBox(height: 10),
+                    if (t.kim.isNotEmpty)
+                      Row(
+                        children: [
+                          SizedBox(
+                            width: 130,
+                            child: TextField(
+                              key: ValueKey('prim-$anahtar-oran'),
+                              controller: t.oran,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: InputDecoration(labelText: L.t('prim.prim'), suffixText: t.binde ? '‰' : '%'),
+                              onChanged: (_) => yenile(() {}),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _OranTuru(
+                              key: ValueKey('prim-$anahtar-tur-${t.kim}-${t.binde}'),
+                              binde: t.binde,
+                              onSec: (v) => yenile(() => t.binde = v),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(tl(primTl), style: const TextStyle(fontWeight: FontWeight.w800)),
+                        ],
+                      ),
                   ],
                 ),
-              ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L.t('ofis.vazgec'))),
-                FilledButton(
-                  onPressed:
-                      ofis < 0 || g < 0 || s < 0
-                          ? null
-                          : () async {
-                            await ag.komisyonKaydet(m.id!, getiren, satan, g, s);
-                            if (ctx.mounted) Navigator.pop(ctx);
-                          },
-                  child: Text(L.t('ag.kaydet')),
+              );
+              Widget ozet(String ad, double v, {bool hata = false}) => Row(
+                children: [
+                  Expanded(child: Text(ad)),
+                  Text(tl(v), style: TextStyle(fontWeight: FontWeight.w800, color: hata ? Colors.red : null)),
+                ],
+              );
+              // Kuruş farkı yuvarlamadan gelebilir.
+              final eksi = h != null && h.ofis < -0.5;
+              return AlertDialog(
+                title: Text('${L.t('prim.baslik')} · ${m.baslik}'),
+                content: SizedBox(
+                  width: 560,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        blok(
+                          L.t(kira ? 'prim.kiraci_taraf' : 'prim.alici_taraf'),
+                          alici,
+                          h?.aliciBedel ?? 0,
+                          h?.aliciPrim ?? 0,
+                          'alici',
+                        ),
+                        blok(
+                          L.t(kira ? 'prim.sahip_taraf' : 'prim.satici_taraf'),
+                          satici,
+                          h?.saticiBedel ?? 0,
+                          h?.saticiPrim ?? 0,
+                          'satici',
+                        ),
+                        if (p?.tekBindelik ?? false)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(L.t('prim.ayni_kisi'), style: const TextStyle(fontSize: 12)),
+                          ),
+                        ozet(L.t('prim.toplam_bedel'), h?.toplam ?? 0),
+                        ozet(L.t('ofis.ofis_payi'), h?.ofis ?? 0, hata: eksi),
+                        if (h != null && anlasma != null && (anlasma - h.toplam).abs() > 0.5)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              L.t('prim.anlasma_degisir', {'eski': tl(anlasma), 'yeni': tl(h.toplam)}),
+                              style: const TextStyle(fontSize: 12, color: Colors.orange),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            );
-          },
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L.t('ofis.vazgec'))),
+                  FilledButton(
+                    key: const ValueKey('prim-kaydet'),
+                    onPressed:
+                        p == null || h == null || eksi
+                            ? null
+                            : () async {
+                              await ag.primKaydet(m.id!, p);
+                              // Gelir sayfasındaki anlaşılan bedel de iki tarafın toplamı olur.
+                              if ((kom.tutar(m) - h.toplam).abs() > 0.5) {
+                                await kom.s.saveMulk(Mulk.fromMap(m.toMap())..komisyonAnlasma = h.toplam);
+                              }
+                              if (ctx.mounted) Navigator.pop(ctx);
+                            },
+                    child: Text(L.t('ag.kaydet')),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
   );
-  gp.dispose();
-  sp.dispose();
 }
 
 /// Kişinin bu ayki hedefi ve ilerlemesi (hedef yoksa boş).
@@ -154,52 +336,88 @@ class HedefSatiri extends StatelessWidget {
   }
 }
 
-/// Yönetici: kişinin bu ayki hedefini belirler.
+/// Yönetici: kişinin bu ayki hedefini ve sabit prim oranını belirler.
 Future<void> hedefPenceresi(BuildContext context, String kullanici) async {
   final ag = AgMotor.ornek;
   final ay = DateTime.now();
   final h = ag.hedef(kullanici, ay);
   final p = TextEditingController(text: '${h?.portfoy ?? 0}');
   final s = TextEditingController(text: '${h?.satis ?? 0}');
+  final sabit = ag.primOranlari[kullanici]?.oran;
+  final o = TextEditingController(text: _oranYaz(sabit?.oran ?? 0));
+  var binde = sabit?.binde ?? false;
   await showDialog<void>(
     context: context,
     builder:
-        (ctx) => AlertDialog(
-          title: Text(
-            L.t('ofis.hedef_baslik', {'ad': ag.ad(kullanici), 'ay': DateFormat('MMMM y', L.intlYerel).format(ay)}),
-          ),
-          content: SizedBox(
-            width: 360,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: p,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: L.t('ofis.hedef_portfoy')),
-                ),
-                TextField(
-                  controller: s,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: L.t('ofis.hedef_satis')),
-                ),
-              ],
+        (ctx) => _KapanincaBirak(
+          birak: () {
+            p.dispose();
+            s.dispose();
+            o.dispose();
+          },
+          child: AlertDialog(
+            title: Text(
+              L.t('ofis.hedef_baslik', {'ad': ag.ad(kullanici), 'ay': DateFormat('MMMM y', L.intlYerel).format(ay)}),
             ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L.t('ofis.vazgec'))),
-            FilledButton(
-              onPressed: () async {
-                await ag.hedefKaydet(kullanici, ay, int.tryParse(p.text) ?? 0, int.tryParse(s.text) ?? 0);
-                if (ctx.mounted) Navigator.pop(ctx);
-              },
-              child: Text(L.t('ag.kaydet')),
+            content: SizedBox(
+              width: 360,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: p,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: L.t('ofis.hedef_portfoy')),
+                  ),
+                  TextField(
+                    controller: s,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: L.t('ofis.hedef_satis')),
+                  ),
+                  StatefulBuilder(
+                    builder:
+                        (ctx, yenile) => Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                key: const ValueKey('prim-sabit'),
+                                controller: o,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                decoration: InputDecoration(
+                                  labelText: L.t('prim.sabit_oran'),
+                                  suffixText: binde ? '‰' : '%',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(child: _OranTuru(binde: binde, onSec: (v) => yenile(() => binde = v))),
+                          ],
+                        ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(L.t('prim.sabit_alt'), style: const TextStyle(fontSize: 12)),
+                ],
+              ),
             ),
-          ],
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L.t('ofis.vazgec'))),
+              FilledButton(
+                onPressed: () async {
+                  final oran = o.text.trim().isEmpty ? 0.0 : parseNum(o.text);
+                  if (oran == null || oran < 0 || (!binde && oran > 100)) return;
+                  await ag.hedefKaydet(kullanici, ay, int.tryParse(p.text) ?? 0, int.tryParse(s.text) ?? 0);
+                  if (oran != (sabit?.oran ?? 0) || binde != (sabit?.binde ?? false)) {
+                    await ag.primOraniKaydet(kullanici, PrimOrani(oran, binde: binde));
+                  }
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: Text(L.t('ag.kaydet')),
+              ),
+            ],
+          ),
         ),
   );
-  p.dispose();
-  s.dispose();
 }
 
 /// Mülk ayrıntısında: anahtar kimde, kaç gündür; al / ofise teslim et ve son hareketler.

@@ -298,6 +298,9 @@ class AgSunucu {
         case ('GET', '/ortak'):
           return await _json(r, {'liste': await depo.ortakDosyalar()});
         case ('GET', '/gecmis'):
+          if ((r.uri.queryParameters['tablo'] ?? '').startsWith('ag_prim') && !o.yetkili(Yetki.komisyon)) {
+            return await _hata(r, HttpStatus.forbidden);
+          }
           final l = await depo.gecmis(
             r.uri.queryParameters['tablo'] ?? '',
             int.tryParse(r.uri.queryParameters['id'] ?? '') ?? 0,

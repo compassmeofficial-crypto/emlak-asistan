@@ -21,6 +21,7 @@ import '../giris.dart' show Giris;
 import '../kimlik.dart';
 import 'ag_depo.dart';
 import 'ag_ortak.dart';
+import 'prim.dart';
 import 'ag_sunucu.dart';
 
 /// Yetkisi olmayan bir işlem denendi.
@@ -114,6 +115,12 @@ class AgMotor extends ChangeNotifier implements DbKanca {
 
   /// Mülk numarası › anahtar hareketleri (yeniden eskiye).
   Map<int, List<({String kim, String islem, DateTime zaman})>> anahtarlar = {};
+
+  /// Mülk numarası › alıcı ve satıcı tarafıyla prim kaydı. Varsa eski [komisyonlar] kaydının yerine geçer.
+  Map<int, Prim> primler = {};
+
+  /// Kullanıcı › yöneticinin belirlediği sabit prim oranı.
+  Map<String, ({int id, PrimOrani oran})> primOranlari = {};
 
   /// 'kullanıcı|YYYY-MM' › aylık hedef.
   Map<String, ({int id, int portfoy, int satis})> hedefler = {};
@@ -220,7 +227,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     final k = ana ? 0 : (int.tryParse(_ayar['ag_aralik'] ?? '') ?? 1);
     _ofset = k * AgSabit.aralik;
     var enBuyuk = 0;
-    for (final t in [...AgSabit.esitlenen.where((t) => t != 'ag_sorumlu' && t != 'ag_komisyon')]) {
+    for (final t in [...AgSabit.esitlenen.where((t) => t != 'ag_sorumlu' && t != 'ag_komisyon' && t != 'ag_prim')]) {
       final r = await _db.rawQuery('SELECT MAX(id) AS m FROM $t WHERE id > ? AND id < ?', [
         _ofset,
         _ofset + AgSabit.aralik,
@@ -228,9 +235,10 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       final m = (r.first['m'] as int?) ?? 0;
       if (m > enBuyuk) enBuyuk = m;
     }
-    final r = await _db.rawQuery('SELECT MAX(id) AS m FROM ag_surum WHERE tablo NOT IN (?, ?) AND id > ? AND id < ?', [
+    final r = await _db.rawQuery('SELECT MAX(id) AS m FROM ag_surum WHERE tablo NOT IN (?, ?, ?) AND id > ? AND id < ?', [
       'ag_sorumlu',
       'ag_komisyon',
+      'ag_prim',
       _ofset,
       _ofset + AgSabit.aralik,
     ]);
@@ -323,6 +331,14 @@ class AgMotor extends ChangeNotifier implements DbKanca {
           satan: (r['satan'] as String?) ?? '',
           getirenPay: (r['getiren_pay'] as num?)?.toDouble() ?? 0,
           satanPay: (r['satan_pay'] as num?)?.toDouble() ?? 0,
+        ),
+    };
+    primler = {for (final r in await _db.query('ag_prim')) r['id'] as int: Prim.satirdan(r)};
+    primOranlari = {
+      for (final r in await _db.query('ag_prim_oran'))
+        (r['kullanici'] as String?) ?? '': (
+          id: r['id'] as int,
+          oran: PrimOrani((r['oran'] as num?)?.toDouble() ?? 0, binde: r['binde'] == 1),
         ),
     };
     final an = <int, List<({String kim, String islem, DateTime zaman})>>{};
@@ -520,7 +536,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
 
   @override
   int? yeniId(String tablo) {
-    if (!_esitlenir(tablo) || tablo == 'ag_sorumlu' || tablo == 'ag_komisyon') return null;
+    if (!_esitlenir(tablo) || tablo == 'ag_sorumlu' || tablo == 'ag_komisyon' || tablo == 'ag_prim') return null;
     _sayac++;
     return _ofset + _sayac;
   }
@@ -1520,6 +1536,46 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     });
   }
 
+  Future<void> primKaydet(int mulk, Prim p) async {
+    if (!yetkili(Yetki.komisyon)) throw const YetkiYok(Yetki.komisyon);
+    await _ozelYaz('ag_prim', p.satir(mulk));
+  }
+
+  Future<void> primOraniKaydet(String kullanici, PrimOrani o) async {
+    if (!yonetici) throw const YetkiYok('prim');
+    await _ozelYaz('ag_prim_oran', {
+      'id': primOranlari[kullanici]?.id ?? yeniIdOzel(),
+      'kullanici': kullanici,
+      'oran': o.oran,
+      'binde': o.binde ? 1 : 0,
+    });
+  }
+
+  /// Kapanışı yapmış sayılan danışmanlar: prim kaydındaki iki taraf, eski kayıtta "satan", yoksa işin sahibi.
+  Set<String> satisYapan(Mulk m) {
+    final p = primler[m.id];
+    if (p != null) {
+      final k = {p.alici, p.satici}..remove('');
+      if (k.isNotEmpty) return k;
+    }
+    final e = komisyonlar[m.id];
+    return {e != null && e.satan.isNotEmpty ? e.satan : kimin('mulk', m.id)};
+  }
+
+  /// Kişinin bu işteki toplam primi. [tutar]: anlaşılan toplam hizmet bedeli.
+  double primi(String kullanici, Mulk m, double tutar) {
+    final p = primler[m.id];
+    if (p != null) {
+      final s = p.hesapla(m.kapanisFiyat ?? 0, kira: kiralama(m), tutar: tutar);
+      return (p.alici == kullanici ? s.aliciPrim : 0) + (p.satici == kullanici ? s.saticiPrim : 0);
+    }
+    final e = komisyonlar[m.id];
+    if (e == null) return 0;
+    return tutar * ((e.getiren == kullanici ? e.getirenPay : 0) + (e.satan == kullanici ? e.satanPay : 0)) / 100;
+  }
+
+  static bool kiralama(Mulk m) => m.durum == 'kiralandi' || m.islem == 'kiralik';
+
   /// Anahtar kimde: son hareket "aldı" ise o kişide, değilse ofiste.
   ({String kim, DateTime zaman})? anahtarKimde(int? mulk) {
     final l = anahtarlar[mulk];
@@ -1560,7 +1616,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
   /// Kaydın kimin işi olduğu: sorumlu, yoksa ekleyen.
   String kimin(String tablo, int? id) => sorumlu(tablo, id) ?? olusturan(tablo, id) ?? ben;
 
-  /// Bu ay kişinin aldığı portföy ve yaptığı satış (paylaşımda "satan" yazıyorsa o sayılır).
+  /// Bu ay kişinin aldığı portföy ve yaptığı satış (prim kaydındaki iki danışman da sayılır).
   ({int portfoy, int satis}) ayIlerleme(String kullanici, DateTime ay) {
     final s = _s;
     if (s == null) return (portfoy: 0, satis: 0);
@@ -1569,8 +1625,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     final satis =
         s.mulkler.where((m) {
           if (!m.kapandi || !buAy(m.kapanisTarih)) return false;
-          final k = komisyonlar[m.id];
-          return (k != null && k.satan.isNotEmpty ? k.satan : kimin('mulk', m.id)) == kullanici;
+          return satisYapan(m).contains(kullanici);
         }).length;
     return (portfoy: portfoy, satis: satis);
   }
