@@ -49,16 +49,23 @@ jobs:
           flutter pub add sqlite3_flutter_libs
       - run: flutter pub get
       - name: Fotograf klasoru testi (gercek Windows)
-        run: flutter test test/foto_klasoru_test.dart
+        run: flutter test test/foto_klasoru_test.dart test/drive_test.dart
       - name: Windows surumunu derle
         shell: bash
         env:
           YEDEK_ANAHTARI: ${{ secrets.YEDEK_ANAHTARI }}
+          DRIVE_ID: ${{ secrets.GOOGLE_DRIVE_ID }}
+          DRIVE_GIZLI: ${{ secrets.GOOGLE_DRIVE_GIZLI }}
         run: |
           test -n "$YEDEK_ANAHTARI" || { echo "::error::YEDEK_ANAHTARI secret eksik"; exit 1; }
+          # Google Drive kaydı: değer yazılmadan yalnızca biçimi denetlenir (yanlış kutuya yapıştırma yakalansın).
+          DRIVE_ID=$(printf %s "$DRIVE_ID" | tr -d '\r\n ')
+          DRIVE_GIZLI=$(printf %s "$DRIVE_GIZLI" | tr -d '\r\n ')
+          [[ "$DRIVE_ID" == *.apps.googleusercontent.com ]] || { echo "::error::GOOGLE_DRIVE_ID eksik ya da Client ID degil"; exit 1; }
+          [[ "$DRIVE_GIZLI" == GOCSPX-* ]] || { echo "::error::GOOGLE_DRIVE_GIZLI eksik ya da Client secret degil"; exit 1; }
           # Sürüm numarası (ör. 27.11.122026): ekranda ve exe'nin dosya sürümünde (27.11.0).
           NO=$(tr -d '\r\n ' < tool/win_surum.txt)
-          flutter build windows --release --build-name=${NO%.*}.0 --dart-define=SURUM_NO=$NO --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }} --dart-define="YEDEK_ANAHTARI=$YEDEK_ANAHTARI"
+          flutter build windows --release --build-name=${NO%.*}.0 --dart-define=SURUM_NO=$NO --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=${{ secrets.ARCGIS_API_KEY }} --dart-define="YEDEK_ANAHTARI=$YEDEK_ANAHTARI" --dart-define="GOOGLE_DRIVE_ID=$DRIVE_ID" --dart-define="GOOGLE_DRIVE_GIZLI=$DRIVE_GIZLI"
       - name: Programi ac ve ekran goruntusu al
         shell: pwsh
         run: |

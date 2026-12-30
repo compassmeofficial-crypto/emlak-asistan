@@ -17,6 +17,7 @@ import '../../models.dart';
 import '../../tel/tel_esitleyici.dart';
 import '../../tel/tel_sertifika.dart';
 import '../../yedek.dart';
+import '../drive/drive.dart';
 import '../giris.dart' show Giris;
 import '../kimlik.dart';
 import '../tam_yedek.dart';
@@ -1714,7 +1715,11 @@ class AgMotor extends ChangeNotifier implements DbKanca {
 
   void _otoYedekKur() {
     _yedekSaati?.cancel();
-    _yedekSaati = Timer.periodic(const Duration(minutes: 1), (_) => otoYedekKontrol());
+    _yedekSaati = Timer.periodic(const Duration(minutes: 1), (_) async {
+      await otoYedekKontrol();
+      final s = _s;
+      if (s != null) await Drive.ornek.otoKontrol(s, this);
+    });
   }
 
   String? _uzakYedekHata;
@@ -1848,7 +1853,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     } catch (_) {
       return false;
     }
-    for (final y in TamYedek.fazlalar(await yedekler(), t)) {
+    for (final y in TamYedek.fazlalar(await yedekler())) {
       try {
         await y.dosya.delete();
       } catch (e) {

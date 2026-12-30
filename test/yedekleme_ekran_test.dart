@@ -5,9 +5,11 @@ import 'dart:ui' as ui;
 import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/arac_kaydi.dart';
 import 'package:emlak_asistan/db.dart';
+import 'package:emlak_asistan/foto.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/masaustu/ag/ag_motor.dart';
 import 'package:emlak_asistan/masaustu/bugun.dart';
+import 'package:emlak_asistan/masaustu/drive/drive.dart';
 import 'package:emlak_asistan/masaustu/gelir.dart';
 import 'package:emlak_asistan/masaustu/giris.dart';
 import 'package:emlak_asistan/masaustu/kabuk.dart';
@@ -59,6 +61,7 @@ void main() {
         const MethodChannel('plugins.flutter.io/path_provider'),
         (_) async => kok.path,
       );
+      FotoDeposu.klasoruUnut();
       s = AppState(await Db.open(path: p.join(kok.path, 'h.db')));
       await s.load();
       await s.setPro(true);
@@ -168,6 +171,39 @@ void main() {
     TelSunucu.ornek.durdur().ignore();
     AgMotor.ornek.sifirla().ignore();
     await bekle(t);
+  });
+
+  testWidgets('Drive kartı: bağlı değil, bağlı, sorunlu', (t) async {
+    await hazirla(t, const Size(1366, 900));
+    final d = Drive.ornek..kimlik = 'ornek';
+    addTearDown(() => d.kimlik = '');
+    var alindi = false;
+    AgMotor.ornek.yedekle(tur: 'oto').then((_) => alindi = true).ignore();
+    await bekleKadar(t, () => alindi);
+    kabuk(t).sec(MS.yedekleme);
+    await bekle(t);
+    expect(find.text(L.t('drive.bagla')), findsOneWidget);
+    await cek(t, 'drive_yok');
+    d.sinamaDurumu({
+      'anahtar': 'x',
+      'eposta': 'ornek.ofis@gmail.com',
+      'son': DateTime(2026, 12, 29, 23, 4).toIso8601String(),
+    });
+    await bekle(t);
+    expect(find.text(L.t('drive.gonder')), findsOneWidget);
+    expect(find.textContaining('ornek.ofis@gmail.com'), findsOneWidget);
+    await cek(t, 'drive_bagli');
+    d.sinamaDurumu({'anahtar': 'x', 'eposta': 'ornek.ofis@gmail.com', 'hata': 'izin'});
+    await bekle(t);
+    expect(find.text(L.t('drive.hata_izin')), findsOneWidget);
+    expect(find.text(L.t('drive.bagla')), findsOneWidget);
+    await cek(t, 'drive_izin');
+    d.sinamaDurumu({'anahtar': 'x', 'eposta': 'ornek.ofis@gmail.com'}, ilerleme: 0.42);
+    await bekle(t);
+    expect(find.textContaining('%42'), findsOneWidget);
+    await cek(t, 'drive_gidiyor');
+    d.sinamaDurumu({});
+    await t.pumpWidget(const SizedBox());
   });
 
   for (final w in [1280.0, 1366.0, 1536.0, 1920.0]) {

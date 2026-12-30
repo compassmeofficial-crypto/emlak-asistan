@@ -43,6 +43,8 @@ dependencies:
   # Gizli günlük ekranı için veritabanı komutlarını yazan sarmalayıcı; zaten dolaylı olarak geliyor.
   sqflite_common: any
   pointycastle: ^4.0.0
+  # Google Drive iznini Windows korumasıyla saklamak için (sqflite_common_ffi zaten getiriyor).
+  ffi: any
   # Windows yardım asistanı: bilgisayarda çalışan yapay zekâ (llama.cpp) ve program içi tarayıcı.
   llamadart: 0.14.0
   webview_flutter_windows: ^1.3.3

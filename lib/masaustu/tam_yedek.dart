@@ -511,9 +511,10 @@ class TamYedek {
 
   // ---------------- Eski yedekler ----------------
 
-  /// Silinecek otomatik yedekler: son 30 günün her gününden ve son 12 ayın her ayından en yenisi kalır.
+  /// Silinecek otomatik yedekler: yedek alınan son [gun] günün ve son 12 ayın en yenisi kalır. Bilgisayarın saatine
+  /// bakılmaz; saat bir gün yanlış olsa bile eski yedekler toptan silinmez.
   /// Elle alınanlara dokunulmaz; geri yükleme ve güncelleme öncesi yedeklerin son 5'i kalır.
-  static List<OfisYedegi> fazlalar(List<OfisYedegi> l, DateTime simdi) {
+  static List<OfisYedegi> fazlalar(List<OfisYedegi> l, {int gun = 30}) {
     final sirali = [...l]..sort((a, b) => b.tarih.compareTo(a.tarih));
     final gunler = <String>{}, aylar = <String>{};
     final sayac = <String, int>{};
@@ -525,9 +526,8 @@ class TamYedek {
         if ((sayac[y.tur] = (sayac[y.tur] ?? 0) + 1) > 5) sil.add(y);
         continue;
       }
-      final gun = '${t.year}-${t.month}-${t.day}', ay = '${t.year}-${t.month}';
-      final gunluk = simdi.difference(t).inDays < 30 && gunler.add(gun);
-      final aylik = (simdi.year - t.year) * 12 + simdi.month - t.month < 12 && aylar.add(ay);
+      final gunluk = gunler.length < gun && gunler.add('${t.year}-${t.month}-${t.day}');
+      final aylik = aylar.length < 12 && aylar.add('${t.year}-${t.month}');
       if (!gunluk && !aylik) sil.add(y);
     }
     return sil;

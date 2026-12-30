@@ -283,7 +283,7 @@ void main() {
       y(DateTime(2020), 'elle'),
       for (var i = 0; i < 7; i++) y(DateTime(2026, 5, i + 1), 'geri'),
     ];
-    final sil = TamYedek.fazlalar(l, simdi).toSet();
+    final sil = TamYedek.fazlalar(l).toSet();
     final kalan = l.where((x) => !sil.contains(x)).toList();
     // 30 gün + (Ocak-Kasım: 11 ay; Kasım 30'u... Aralık günlüklerin içinde)
     expect(kalan.where((x) => x.tur == 'oto'), hasLength(41));
@@ -293,6 +293,14 @@ void main() {
       kalan.where((x) => x.tur == 'oto').map((x) => x.tarih).reduce((a, b) => a.isBefore(b) ? a : b),
       DateTime(2026, 1, 31, 23),
     );
+  });
+
+  test('bilgisayarın saati bir gün yanlış olunca eski yedekler silinmez', () {
+    final l = [
+      for (var i = 0; i < 20; i++) OfisYedegi(File('$i'), 1, {'tarih': '${DateTime(2026, 12, 20 - i)}', 'tur': 'oto'}),
+      OfisYedegi(File('yanlis'), 1, {'tarih': '${DateTime(2032)}', 'tur': 'oto'}),
+    ];
+    expect(TamYedek.fazlalar(l), isEmpty);
   });
 
   test('sürüm değişince önce yedek alınır, sürüm dosyaya yazılır', () async {

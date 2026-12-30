@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
@@ -14,6 +15,7 @@ import '../widgets.dart';
 import '../yedek.dart';
 import 'ag/ag_motor.dart';
 import 'ag/ag_ui.dart' show boyutMetni;
+import 'drive/drive.dart';
 import 'kabuk.dart';
 import 'ortak.dart';
 import 'tam_yedek.dart';
@@ -21,6 +23,22 @@ import 'tel/tel_sunucu.dart';
 
 String _zaman(DateTime t) =>
     DateFormat(t.year == DateTime.now().year ? 'd MMMM HH:mm' : 'd MMMM y HH:mm', L.intlYerel).format(t);
+
+/// Listedeki yedek: bilgisayarda, Drive'da ya da ikisinde birden.
+class _Kayit {
+  _Kayit(this.bilgi, {this.yerel, this.drive});
+  final OfisYedegi bilgi;
+  final File? yerel;
+  DriveYedegi? drive;
+}
+
+String driveHataMetni(String kod) => switch (kod) {
+  'ag' => L.t('drive.hata_ag'),
+  'izin' => L.t('drive.hata_izin'),
+  'dolu' => L.t('drive.hata_dolu'),
+  'kapsam' => L.t('drive.hata_kapsam'),
+  _ => L.t('drive.hata_diger'),
+};
 
 /// Ofisin yedekleri: durum, şimdi yedekle, bilgisayara indir, günlük yedek ve geri yükleme.
 class MYedekleme extends StatefulWidget {
@@ -31,7 +49,127 @@ class MYedekleme extends StatefulWidget {
 
 class _MYedeklemeState extends State<MYedekleme> {
   List<OfisYedegi>? _liste;
-  String? _okunan;
+  List<DriveYedegi> _drivedaki = [];
+  String? _okunan, _driveOkunan;
+  final _drive = Drive.ornek;
+
+  @override
+  void initState() {
+    super.initState();
+    _drive.addListener(_driveDegisti);
+    if (_drive.hazir) _drive.yukle().then((_) => _driveDegisti());
+  }
+
+  @override
+  void dispose() {
+    _drive.removeListener(_driveDegisti);
+    super.dispose();
+  }
+
+  /// Hesap değişince ya da yeni yedek gidince Drive listesi yenilenir.
+  void _driveDegisti() {
+    if (!mounted) return;
+    setState(() {});
+    final durum = _drive.bagli ? '${_drive.eposta}|${_drive.sonGonderim}' : null;
+    if (_drive.mesgul || _drive.baglaniyor || durum == _driveOkunan) return;
+    _driveOkunan = durum;
+    if (durum == null) {
+      setState(() => _drivedaki = []);
+    } else {
+      _driveOku();
+    }
+  }
+
+  Future<void> _driveOku() async {
+    try {
+      final l = await _drive.liste();
+      if (mounted) setState(() => _drivedaki = l);
+    } on DriveHata catch (_) {} // nedeni günlükte; bilgisayardaki yedekler yine listelenir
+  }
+
+  List<_Kayit>? get _kayitlar {
+    final l = _liste;
+    if (l == null) return null;
+    final k = {for (final y in l) p.basename(y.dosya.path): _Kayit(y, yerel: y.dosya)};
+    for (final d in _drivedaki) {
+      final v = k[d.ad];
+      if (v != null && v.bilgi.boyut == d.bilgi.boyut) {
+        v.drive = d;
+      } else {
+        k['${d.ofisId}/${d.ad}'] = _Kayit(d.bilgi, drive: d);
+      }
+    }
+    return k.values.toList()..sort((a, b) => b.bilgi.tarih.compareTo(a.bilgi.tarih));
+  }
+
+  /// Yeni hesap bağlanana kadar eskisi geçerli kalır.
+  Future<void> _driveBagla() async {
+    try {
+      await _drive.bagla();
+    } on DriveHata catch (e) {
+      if (mounted && e.kod != 'iptal') snack(context, driveHataMetni(e.kod));
+    }
+  }
+
+  Future<void> _driveGonder() async {
+    final s = context.read<AppState>();
+    final kapat = _bekletme(L.t('yedekleme.suruyor'));
+    OfisYedegi? y;
+    String mesaj = '';
+    try {
+      y = await AgMotor.ornek.yedekle();
+    } catch (e) {
+      mesaj = _hata(e);
+    }
+    kapat();
+    if (y != null) {
+      try {
+        await _drive.gonder(s, y);
+        mesaj = L.t('drive.gonderildi');
+      } on DriveHata catch (e) {
+        mesaj = driveHataMetni(e.kod);
+      }
+    }
+    if (mounted) snack(context, mesaj);
+  }
+
+  Future<void> _driveKes() async {
+    final tamam = await showDialog<bool>(
+      context: context,
+      builder:
+          (c) => AlertDialog(
+            title: Text(L.t('drive.kes')),
+            content: SizedBox(width: 420, child: Text(L.t('drive.kes_onay'))),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c), child: Text(L.t('profile.vazgec'))),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(L.t('drive.kes'))),
+            ],
+          ),
+    );
+    if (tamam == true) await _drive.kes();
+  }
+
+  /// Listedeki yedeği yükler; yalnızca Drive'daysa önce indirir.
+  Future<void> _kayittanYukle(_Kayit k) async {
+    if (k.yerel != null) return _geriYukle(k.yerel!);
+    final gecici = await (await getTemporaryDirectory()).createTemp('drive_');
+    if (!mounted) return;
+    final kapat = _bekletme(L.t('drive.indiriliyor'), ilerleme: true);
+    File? f;
+    try {
+      f = await _drive.indir(k.drive!, gecici);
+    } on DriveHata catch (e) {
+      if (mounted) snack(context, driveHataMetni(e.kod));
+    }
+    kapat();
+    try {
+      if (f != null && mounted) await _geriYukle(f);
+    } finally {
+      try {
+        await gecici.delete(recursive: true);
+      } catch (_) {}
+    }
+  }
 
   Future<void> _oku() async {
     final l = await AgMotor.ornek.yedekler();
@@ -49,7 +187,7 @@ class _MYedeklemeState extends State<MYedekleme> {
           : '${L.t('ag.yedek_alinamadi')}: ${AgMotor.diskDoluMu(e) ? L.t('ag.yedek_disk') : L.t('ag.yedek_diger')}';
 
   /// Uzun iş boyunca kapatılamayan pencere; dönen işlev kapatır.
-  VoidCallback _bekletme(String metin) {
+  VoidCallback _bekletme(String metin, {bool ilerleme = false}) {
     final gezgin = Navigator.of(context, rootNavigator: true);
     showDialog<void>(
       context: context,
@@ -63,7 +201,15 @@ class _MYedeklemeState extends State<MYedekleme> {
                 children: [
                   const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3)),
                   const SizedBox(width: 18),
-                  Flexible(child: Text(metin)),
+                  Flexible(
+                    child:
+                        ilerleme
+                            ? ListenableBuilder(
+                              listenable: _drive,
+                              builder: (_, _) => Text('$metin %${((_drive.ilerleme ?? 0) * 100).round()}'),
+                            )
+                            : Text(metin),
+                  ),
                 ],
               ),
             ),
@@ -213,8 +359,8 @@ class _MYedeklemeState extends State<MYedekleme> {
     }
   }
 
-  void _tumu() {
-    pencereAc<File>(
+  void _tumu(List<_Kayit> l) {
+    pencereAc<_Kayit>(
       context,
       Padding(
         padding: const EdgeInsets.fromLTRB(22, 20, 22, 10),
@@ -229,7 +375,7 @@ class _MYedeklemeState extends State<MYedekleme> {
                 builder:
                     (c) => ListView(
                       shrinkWrap: true,
-                      children: [for (final y in _liste!) _YedekSatiri(y, onTap: () => Navigator.pop(c, y.dosya))],
+                      children: [for (final k in l) _YedekSatiri(k, onTap: () => Navigator.pop(c, k))],
                     ),
               ),
             ),
@@ -237,8 +383,8 @@ class _MYedeklemeState extends State<MYedekleme> {
         ),
       ),
       genislik: 640,
-    ).then((f) {
-      if (f != null && mounted) _geriYukle(f);
+    ).then((k) {
+      if (k != null && mounted) _kayittanYukle(k);
     });
   }
 
@@ -279,16 +425,27 @@ class _MYedeklemeState extends State<MYedekleme> {
       _okunan = surum;
       _oku();
     }
-    final l = _liste;
+    final l = _kayitlar;
+    final kapali = m.yedekte || _drive.mesgul;
     final sol = Column(
       children: [
         _Kart(
           ikon: Icons.install_desktop_rounded,
           baslik: L.t('yedekleme.indir'),
           alt: L.t('yedekleme.indir_alt'),
-          altta: CizgiDugme(L.t('yedekleme.yer_sec'), onTap: m.yedekte ? null : _indir),
+          altta: CizgiDugme(L.t('yedekleme.yer_sec'), onTap: kapali ? null : _indir),
         ),
         const SizedBox(height: 14),
+        if (_drive.hazir) ...[
+          _DriveKarti(
+            d: _drive,
+            onBagla: _driveBagla,
+            onDegistir: _driveBagla,
+            onGonder: m.yedekte ? null : _driveGonder,
+            onKes: _driveKes,
+          ),
+          const SizedBox(height: 14),
+        ],
         _GunlukYedek(s: s, m: m),
       ],
     );
@@ -300,7 +457,7 @@ class _MYedeklemeState extends State<MYedekleme> {
           Row(
             children: [
               Expanded(child: Text(L.t('profile.yedekten_geri_yukle'), style: _baslikYazi)),
-              _Baglanti(L.t('yedekleme.baska'), m.yedekte ? null : _baskaDosya),
+              _Baglanti(L.t('yedekleme.baska'), kapali ? null : _baskaDosya),
             ],
           ),
           const SizedBox(height: 6),
@@ -309,11 +466,11 @@ class _MYedeklemeState extends State<MYedekleme> {
           else if (l.isEmpty)
             Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Bosluk(L.t('masaustu.yedek_yok')))
           else ...[
-            for (final y in l.take(5)) _YedekSatiri(y, onTap: m.yedekte ? null : () => _geriYukle(y.dosya)),
+            for (final k in l.take(5)) _YedekSatiri(k, onTap: kapali ? null : () => _kayittanYukle(k)),
             if (l.length > 5)
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: _Baglanti('${L.t('yedekleme.tumu')} (${l.length})', _tumu),
+                child: _Baglanti('${L.t('yedekleme.tumu')} (${l.length})', () => _tumu(l)),
               ),
           ],
         ],
@@ -327,7 +484,7 @@ class _MYedeklemeState extends State<MYedekleme> {
           children: [
             baslik,
             const SizedBox(height: 14),
-            _Durum(son: l?.firstOrNull, yuklendi: l != null, m: m, onYedekle: m.yedekte ? null : _simdi),
+            _Durum(son: _liste?.firstOrNull, yuklendi: l != null, m: m, onYedekle: kapali ? null : _simdi),
             const SizedBox(height: 14),
             if (genis)
               Row(
@@ -465,6 +622,85 @@ class _Durum extends StatelessWidget {
   }
 }
 
+/// Google Drive: bağlı değilse tanıtım, bağlıysa hesap, son gönderim ve varsa sorun.
+class _DriveKarti extends StatelessWidget {
+  const _DriveKarti({
+    required this.d,
+    required this.onBagla,
+    required this.onDegistir,
+    required this.onGonder,
+    required this.onKes,
+  });
+  final Drive d;
+  final VoidCallback onBagla, onDegistir, onKes;
+  final VoidCallback? onGonder;
+
+  @override
+  Widget build(BuildContext context) {
+    final i = d.ilerleme;
+    final izinYok = d.hata == 'izin' || d.hata == 'kapsam';
+    final alt =
+        d.baglaniyor
+            ? L.t('drive.bekleniyor')
+            : !d.bagli
+            ? L.t('drive.tanitim')
+            : [
+              L.t('drive.bagli', {'e': d.eposta}),
+              d.sonGonderim == null ? L.t('drive.hic') : L.t('drive.son', {'t': _zaman(d.sonGonderim!)}),
+              L.t('drive.saklama'),
+            ].join('\n');
+    return _Kart(
+      ikon: Icons.cloud_upload_outlined,
+      baslik: L.t('drive.baslik'),
+      alt: alt,
+      altta: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (d.hata != null && !d.mesgul && !d.baglaniyor) ...[
+            Text(
+              driveHataMetni(d.hata!),
+              style: const TextStyle(color: Color(0xFFFDBA74), fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (d.baglaniyor)
+            CizgiDugme(L.t('profile.vazgec'), onTap: d.vazgec)
+          else if (i != null) ...[
+            Text(
+              '${L.t('drive.gonderiliyor')} %${(i * 100).round()}',
+              style: const TextStyle(color: MR.altinAcik, fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: i,
+                minHeight: 6,
+                color: MR.altin,
+                backgroundColor: const Color(0x22FFFFFF),
+              ),
+            ),
+          ] else if (!d.bagli)
+            CizgiDugme(L.t('drive.bagla'), ikon: Icons.link_rounded, onTap: onBagla)
+          else
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                izinYok
+                    ? CizgiDugme(L.t('drive.bagla'), ikon: Icons.link_rounded, onTap: onBagla)
+                    : CizgiDugme(L.t('drive.gonder'), onTap: onGonder),
+                _Baglanti(L.t('drive.degistir'), onDegistir),
+                _Baglanti(L.t('drive.kes'), onKes),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _GunlukYedek extends StatelessWidget {
   const _GunlukYedek({required this.s, required this.m});
   final AppState s;
@@ -541,12 +777,14 @@ class _GunlukYedek extends StatelessWidget {
 }
 
 class _YedekSatiri extends StatelessWidget {
-  const _YedekSatiri(this.y, {required this.onTap});
-  final OfisYedegi y;
+  const _YedekSatiri(this.k, {required this.onTap});
+  final _Kayit k;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final y = k.bilgi;
+    final baskaOfis = k.yerel == null && y.ofis.isNotEmpty && y.ofis != context.read<AppState>().ofis;
     final tur = switch (y.tur) {
       'geri' => L.t('yedekleme.tur_geri'),
       'guncelleme' => L.t('yedekleme.tur_guncelleme'),
@@ -569,6 +807,7 @@ class _YedekSatiri extends StatelessWidget {
                   [
                     L.t('yedekleme.satir', {'m': y.mulk, 'c': y.musteri, 'b': boyutMetni(y.boyut)}),
                     if (tur.isNotEmpty) tur,
+                    if (baskaOfis) y.ofis,
                   ].join(' · '),
                   style: const TextStyle(color: MR.ikincil, fontSize: 12),
                 ),
@@ -576,7 +815,9 @@ class _YedekSatiri extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Rozet(L.t('yedekleme.bilgisayar'), const Color(0x2634D399), const Color(0xFF6EE7B7)),
+          if (k.yerel != null) Rozet(L.t('yedekleme.bilgisayar'), const Color(0x2634D399), const Color(0xFF6EE7B7)),
+          if (k.yerel != null && k.drive != null) const SizedBox(width: 6),
+          if (k.drive != null) const Rozet('Drive', Color(0x3360A5FA), Color(0xFFBFDBFE)),
           const SizedBox(width: 8),
           CizgiDugme(L.t('profile.geri_yukle'), yukseklik: 34, onTap: onTap),
         ],
