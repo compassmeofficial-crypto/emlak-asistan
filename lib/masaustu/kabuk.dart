@@ -300,7 +300,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     });
   }
 
-  /// Yetkisiz telefon eşleşmek isterse program kilitlenir; açık pencereler ve yarım işler kaybolmaz.
+  /// Eşleşmiş telefonun bilgileri artık tutmuyorsa program kilitlenir; açık pencereler ve yarım işler kaybolmaz.
   void _kilitle() {
     final z = TelSunucu.ornek.kilit.value;
     if (z == null) return;
@@ -508,6 +508,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
                                   },
                                 ),
                                 const Positioned(left: 0, bottom: 0, child: TelBildirimi()),
+                                const Positioned(left: 0, bottom: 0, child: TelYanlisUyarisi()),
                                 if (_sayfa == MS.bugun &&
                                     !_akisGenis &&
                                     _akisAcik(context) &&

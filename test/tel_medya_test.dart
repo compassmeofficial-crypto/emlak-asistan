@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/foto.dart';
+import 'package:emlak_asistan/masaustu/tel/eslesme_anahtari.dart';
 import 'package:emlak_asistan/masaustu/tel/tel_sunucu.dart';
 import 'package:emlak_asistan/tel/tel_esitleyici.dart';
 import 'package:emlak_asistan/tel/tel_sertifika.dart';
@@ -33,7 +34,10 @@ void main() {
     await s.setAyar('telefon', '0555 000 00 00');
     await s.setAyar('yetki_no', '3400001');
     await TelSunucu.ornek.baslat(s);
-    qr = TelSabit.coz(TelSunucu.ornek.karekod)!;
+    qr = {...TelSabit.coz(TelSunucu.ornek.karekod)!};
+    // Kayıtlara yalnızca onaylanmış telefon ulaşır.
+    qr['k2'] = TelEsitleyici.yeniUuid();
+    await TelCihazlar(s).ekle('ornek-telefon', qr['k2']!, '127.0.0.1');
   });
 
   tearDown(() async {

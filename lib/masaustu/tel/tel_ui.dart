@@ -11,6 +11,7 @@ import '../ag/ag_motor.dart';
 import '../giris.dart';
 import '../ortak.dart';
 import 'eslesme_gosterisi.dart';
+import 'eslesme_anahtari.dart';
 import 'tel_sunucu.dart';
 
 /// Karekodu çizer.
@@ -129,6 +130,8 @@ class TelKarekodKarti extends StatelessWidget {
   }
 
   /// Menüdeki küçük kod telefonla zor okunur; tıklayınca büyük hâli açılır.
+  /// "Uygulama içinden" seçeneği kaldırılmaz: site erişilemezken eşleşmenin yolu odur. Yalnızca gösterdiği
+  /// karekod, eski telefon sürümleri bitince [TelSunucu.karekod] olabilir.
   static void _buyukGoster(BuildContext context, TelSunucu t) {
     var uygulamadan = false;
     showDialog<void>(
@@ -162,9 +165,22 @@ class TelKarekodKarti extends StatelessWidget {
                             onSelectionChanged: (v) => yenile(() => uygulamadan = v.first),
                           ),
                           const SizedBox(height: 16),
-                          Karekod(uygulamadan ? t.eskiKarekod : t.karekod, boyut: 340),
+                          // Anahtar yenilenince açık pencere de yeni karekodu gösterir.
+                          ListenableBuilder(
+                            listenable: t,
+                            builder: (_, _) => Karekod(uygulamadan ? t.eskiKarekod : t.karekod, boyut: 340),
+                          ),
                           const SizedBox(height: 14),
                           Text(L.t(uygulamadan ? 'tel.qr_alt' : 'tel.qr_kamera'), textAlign: TextAlign.center),
+                          if (!uygulamadan) ...[
+                            const SizedBox(height: 8),
+                            // Site kapalıysa kamera uygulamayı açamaz; uygulama içinden okutma siteye bağlı değil.
+                            Text(
+                              L.t('tel.qr_kamera_not'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: MR.ikincil, fontSize: 12.5, height: 1.4),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -172,6 +188,71 @@ class TelKarekodKarti extends StatelessWidget {
                   actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(L.t('veri.kapat')))],
                 ),
           ),
+    );
+  }
+}
+
+/// Yanlış bilgiyle eşleşme denenince sol altta kalan uyarı; kapatılana kadar durur.
+class TelYanlisUyarisi extends StatelessWidget {
+  const TelYanlisUyarisi({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<YanlisDeneme?>(
+      valueListenable: TelSunucu.ornek.yanlisDeneme,
+      builder: (context, y, _) {
+        if (y == null) return const SizedBox.shrink();
+        return Container(
+          constraints: const BoxConstraints(maxWidth: 460),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 6, 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFF3A1620),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0x99F87171)),
+            boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 30, offset: Offset(0, 12))],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Icon(Icons.gpp_maybe_outlined, color: Color(0xFFFCA5A5), size: 24),
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 6),
+                    Text(
+                      L.t('tel.yanlis_baslik'),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      L.t('tel.yanlis_metin', {'telefon': y.telefon.isEmpty ? y.ip : y.telefon}),
+                      style: const TextStyle(color: Color(0xFFF3D3D7), fontSize: 12.5, height: 1.4),
+                    ),
+                    if (y.durdu) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        L.t('tel.yanlis_durdu', {'dk': DenemeSiniri.bekleme.inMinutes}),
+                        style: const TextStyle(color: Color(0xFFFFD28A), fontSize: 12.5, fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: L.t('veri.kapat'),
+                onPressed: () => TelSunucu.ornek.yanlisDeneme.value = null,
+                icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFFF3D3D7)),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

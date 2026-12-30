@@ -11,9 +11,11 @@ import '../../foto.dart';
 import '../../tel/tel_esitleyici.dart';
 import '../ag/ag_motor.dart';
 import '../kimlik.dart';
+import 'eslesme_anahtari.dart';
 
 /// Bilgisayar tarafı: telefondaki Compass Pro bu bilgisayarın karekodunu taratınca bağlanır.
-/// Yetki numarası tutmayan telefona hiçbir veri verilmez, ondan veri alınmaz ve program kilitlenir.
+/// Bilgileri tutmayan telefona hiçbir veri verilmez ve ondan veri alınmaz. Kayıtlara yalnızca iki tarafta da
+/// onaylanmış telefon, kendi anahtarıyla ulaşır.
 class TelSunucu extends ChangeNotifier {
   TelSunucu._();
   static final ornek = TelSunucu._();
@@ -33,8 +35,12 @@ class TelSunucu extends ChangeNotifier {
   /// karekod ve ağ cevabı gerçek portu taşır, telefon tarafı değişmez.
   int port = TelSabit.port;
 
-  /// Yetkisiz eşleşme denemesi olunca dolar; masaüstü kabuğu kilit ekranını açar.
+  /// Eşleşmiş telefonun bilgileri artık tutmuyorsa dolar; masaüstü kabuğu kilit ekranını açar.
+  /// Eşleşme denemesi programı kilitlemez.
   final kilit = ValueNotifier<DateTime?>(null);
+
+  /// Yanlış bilgiyle eşleşme denendi: bilgisayarda uyarı gösterilir.
+  final yanlisDeneme = ValueNotifier<YanlisDeneme?>(null);
 
   /// Süren eşleşme isteği: telefon bilgileri iki tarafta da gösterilir, iki taraf da onaylar.
   final talep = ValueNotifier<EslesmeTalebi?>(null);
@@ -43,7 +49,17 @@ class TelSunucu extends ChangeNotifier {
   final bildirim = ValueNotifier<(int, int)?>(null);
 
   Map<String, String> get _ayar => _s?.ayar ?? const {};
-  String get anahtar => _ayar['tel_anahtar'] ?? '';
+
+  /// Testler saati ilerletebilsin diye.
+  @visibleForTesting
+  static DateTime Function() saat = DateTime.now;
+  EslesmeKodu _kod = EslesmeKodu();
+  DenemeSiniri _sinir = DenemeSiniri();
+  TelCihazlar? _cihazlar;
+  Timer? _kodSaati;
+
+  /// Karekodun şu anki anahtarı.
+  String get anahtar => _kod.kod;
   String _iz = '';
   String get ad => Platform.localHostname;
   DateTime? get sonEsitleme => DateTime.tryParse(_ayar['tel_son'] ?? '');
@@ -66,7 +82,14 @@ class TelSunucu extends ChangeNotifier {
     // Yeni kimlikle anahtar da değişir: eskisi şifresiz bağlantı döneminde ağda açık gitmiş olabilir,
     // telefon karekodu yeniden taratır.
     final (kimlik, yeni) = await kimlikGetir(s, 'tel');
-    if (yeni || anahtar.isEmpty) await s.setAyar('tel_anahtar', TelEsitleyici.yeniUuid());
+    if (yeni || (_ayar['tel_anahtar'] ?? '').isEmpty) await s.setAyar('tel_anahtar', TelEsitleyici.yeniUuid());
+    _cihazlar = TelCihazlar(s);
+    await _cihazlar!.gecis([
+      for (final x in await s.db.db.query('tel_durum', columns: ['cihaz'], distinct: true)) '${x['cihaz']}',
+    ]);
+    _kod = EslesmeKodu(() => saat());
+    _sinir = DenemeSiniri(() => saat());
+    _koduYenile();
     _iz = kimlik.iz;
     adresler = await _adresler();
     _http = await portAc([TelSabit.port, for (var i = 2; i < 10; i++) TelSabit.port + i, 0], kimlik.sunucu());
@@ -84,18 +107,36 @@ class TelSunucu extends ChangeNotifier {
         final d = _udp?.receive();
         if (d == null || !hazir) return;
         final parca = utf8.decode(d.data, allowMalformed: true).split('|');
-        if (parca.length >= 2 && parca[0] == TelSabit.araMesaji && parca[1] == TelSabit.anahtarOzeti(anahtar)) {
+        if (parca.length >= 2 && parca[0] == TelSabit.araMesaji && _ozetTanir(parca[1])) {
           _udp?.send(utf8.encode('${TelSabit.cevapMesaji}|${parca[1]}|$port'), d.address, d.port);
         }
       });
     } catch (_) {}
     // Değişiklik zamanları doğru kalsın diye kayıtlar arada bir taranır.
-    _tarayici = Timer.periodic(const Duration(seconds: 30), (_) => _sirayla(() async => _e?.tara()));
+    _tarayici = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (_kod.eskidi) _koduYenile(); // bilgisayar uykudayken zamanlayıcı işlemez
+      _sirayla(() async => _e?.tara());
+    });
     notifyListeners();
   }
 
+  /// Karekod ekranda da kendiliğinden yenilenir.
+  void _koduYenile() {
+    _kod.yenile();
+    _kodSaati?.cancel();
+    _kodSaati = Timer(EslesmeKodu.omur, _koduYenile);
+    notifyListeners();
+  }
+
+  bool _ozetTanir(String ozet) =>
+      (!_kod.eskidi && ozet == TelSabit.anahtarOzeti(_kod.kod)) || (_cihazlar?.ozetVar(ozet) ?? false);
+
   Future<void> durdur() async {
     _tarayici?.cancel();
+    _kodSaati?.cancel();
+    talep.value?.bitir('iptal');
+    talep.value = null;
+    yanlisDeneme.value = null;
     await _http?.close(force: true);
     _udp?.close();
     _http = null;
@@ -186,15 +227,17 @@ class TelSunucu extends ChangeNotifier {
     await r.response.close();
   }
 
-  /// Anahtar (karekoddan) ve yetki numarası kontrolü. Yetki tutmazsa program kilitlenir.
+  /// Kayıtlara ulaşan isteklerde: telefon iki tarafta da onaylanmış mı ve yetki numarası hâlâ tutuyor mu?
+  /// Karekodun anahtarı burada geçmez.
   Future<bool> _yetkili(HttpRequest r) async {
     final s = _s;
-    if (s == null || !hazir || r.headers.value('x-tel-anahtar') != anahtar) {
+    if (s == null ||
+        !hazir ||
+        !await _cihazlar!.tanir(_baslik(r, 'x-tel-cihaz'), _baslik(r, 'x-tel-anahtar'), _ip(r))) {
       await _yaz(r, 401, {'hata': 'anahtar'});
       return false;
     }
-    final yetki = (r.headers.value('x-tel-yetki') ?? '').trim();
-    if (yetki.isEmpty || yetki != s.yetkiNo.trim()) {
+    if (!_yetkiTutar(r)) {
       kilit.value = DateTime.now();
       await _yaz(r, 403, {'hata': 'yetkisiz'});
       return false;
@@ -202,13 +245,114 @@ class TelSunucu extends ChangeNotifier {
     return true;
   }
 
+  static String _baslik(HttpRequest r, String ad) => (r.headers.value(ad) ?? '').trim();
+  static String _ip(HttpRequest r) => r.connectionInfo?.remoteAddress.address ?? '';
+
+  bool _yetkiTutar(HttpRequest r) {
+    final yetki = _baslik(r, 'x-tel-yetki');
+    return yetki.isNotEmpty && yetki == _s!.yetkiNo.trim();
+  }
+
+  /// Bilgileri tutmayan telefon: yalnızca bu deneme reddedilir, program kilitlenmez.
+  Future<void> _reddet(HttpRequest r, Map<String, dynamic> j, List<String> farkli) async {
+    final durdu = _sinir.yanlis();
+    Gunluk.yaz('EŞLEŞME reddedildi: farklı ${farkli.isEmpty ? 'yetki' : farkli.join(',')}${durdu ? ', eşleştirme durdu' : ''}');
+    if (durdu) _koduYenile(); // elindeki karekod da işe yaramasın
+    final telefon = '${j['telefon'] ?? ''}'.replaceAll(RegExp(r'\s+'), ' ').trim();
+    yanlisDeneme.value = YanlisDeneme(
+      telefon: telefon.length > 60 ? telefon.substring(0, 60) : telefon,
+      ip: _ip(r),
+      durdu: durdu,
+    );
+    await _yaz(r, 403, farkli.isEmpty ? {'hata': 'yetkisiz'} : {'hata': 'farkli', 'alanlar': farkli});
+  }
+
+  /// 1. adım: karekodu okutan telefon kendini tanıtır; bilgiler tutuyorsa bilgisayarda onay penceresi açılır.
+  Future<void> _tanis(HttpRequest r) async {
+    final cihaz = _baslik(r, 'x-tel-cihaz');
+    if (_s == null || !hazir || !_kod.gecerli(_baslik(r, 'x-tel-anahtar'))) {
+      return _yaz(r, 401, {'hata': 'anahtar'});
+    }
+    if (cihaz.isEmpty || cihaz.length > 80) return _yaz(r, 400);
+    if (_sinir.kalan case final k?) return _yaz(r, 429, {'hata': 'bekle', 'saniye': k.inSeconds + 1});
+    final kod = _kod.kod;
+    final j = await _govde(r, sinir: 8192);
+    if (!_yetkiTutar(r)) return _reddet(r, j, const []);
+    // Yetki numarasıyla birlikte ad soyad, şirket ve telefon da aynı olmalı (resim hariç).
+    final farkli = _farkli(j);
+    if (farkli.isNotEmpty) return _reddet(r, j, farkli);
+    talep.value?.bitir('iptal');
+    final t = EslesmeTalebi(
+      id: TelEsitleyici.yeniUuid(),
+      cihaz: cihaz,
+      kod: kod,
+      kisi: '${j['kisi'] ?? ''}',
+      ofis: '${j['ofis'] ?? ''}',
+      telefon: '${j['telefon'] ?? ''}',
+      ip: _ip(r),
+      yetki: _s!.yetkiNo.trim(),
+    );
+    talep.value = t;
+    await _yaz(r, 200, {
+      'talep': t.id,
+      'ad': ad,
+      'kisi': _s!.adSoyad,
+      'ofis': _s!.ofis,
+      'yetki': EslesmeTalebi.son4(_s!.yetkiNo),
+    });
+  }
+
+  /// Süren istek bu telefonun mu? Karekod arada yenilense de istek başladığı anahtarla tamamlanır.
+  EslesmeTalebi? _talebi(HttpRequest r, Map<String, dynamic> j) {
+    final t = talep.value;
+    final benim =
+        t != null &&
+        !t.bitti &&
+        t.id == j['talep'] &&
+        t.cihaz == _baslik(r, 'x-tel-cihaz') &&
+        t.kod == _baslik(r, 'x-tel-anahtar') &&
+        _yetkiTutar(r);
+    return benim ? t : null;
+  }
+
+  /// 2. adım: telefonda "Eşleştir"e basıldı; bilgisayardaki onay beklenir (en fazla 90 sn).
+  Future<void> _esle(HttpRequest r) async {
+    final j = await _govde(r, sinir: 8192);
+    final t = _s == null ? null : _talebi(r, j);
+    if (t == null) return _yaz(r, 409, {'hata': 'talep'});
+    t.telefonOnayladi();
+    final karar = await t.karar.future.timeout(const Duration(seconds: 90), onTimeout: () => false);
+    if (!karar || t.bitti || _s == null) {
+      t.bitir(t.durum.value == 'reddedildi' ? 'reddedildi' : 'iptal');
+      return _yaz(r, 409, {'hata': t.durum.value});
+    }
+    // Telefon kendi anahtarını alır. Bunu bilmeyen eski sürüm okuttuğu anahtarı saklar; o anahtar bu andan
+    // sonra yalnızca o telefonda geçer, karekod olarak bir daha kullanılmaz.
+    final kendi = j['kendi'] == true;
+    final yeni = kendi ? TelEsitleyici.yeniUuid() : t.kod;
+    final taban = _cihazlar!.taban;
+    // Telefon bu bilgisayarla olan anlaşmayı unuttuysa burası da unutur; tek taraf hatırlarsa kayıt eksik kalır.
+    if (!kendi || j['taban'] != taban) await _sirayla(() => _e!.unut(t.cihaz));
+    await _cihazlar!.ekle(t.cihaz, yeni, _ip(r));
+    _sinir.sifirla();
+    _koduYenile();
+    t.telefonPro = r.headers.value('x-tel-pro') == '1';
+    t.bitir('eslesti');
+    // Telefon, bilgisayar Pro ise "telefonda da Pro ister misiniz?" diye sorar.
+    await _yaz(r, 200, {'ad': ad, 'pro': _s!.isPro, if (kendi) 'anahtar': yeni, if (kendi) 'taban': taban});
+  }
+
   List<String> _farkli(Map<String, dynamic> j) => profilFarki(
     telefonda: {'ad': '${j['kisi'] ?? ''}', 'ofis': '${j['ofis'] ?? ''}', 'telefon': '${j['tel'] ?? ''}'},
     bilgisayarda: {'ad': _s!.adSoyad, 'ofis': _s!.ofis, 'telefon': _s!.telefon},
   );
 
-  Future<Map<String, dynamic>> _govde(HttpRequest r) async {
-    final metin = await utf8.decoder.bind(r).join();
+  Future<Map<String, dynamic>> _govde(HttpRequest r, {int? sinir}) async {
+    var n = 0;
+    final metin = await utf8.decoder.bind(sinir == null ? r : r.map((b) {
+      if ((n += b.length) > sinir) throw const FormatException('istek çok uzun');
+      return b;
+    })).join();
     if (metin.isEmpty) return {};
     final j = jsonDecode(metin);
     return j is Map ? Map<String, dynamic>.from(j) : {};
@@ -219,63 +363,21 @@ class TelSunucu extends ChangeNotifier {
     try {
       final yol = r.uri.path;
       if (yol == '/tel/durum') {
-        return await _yaz(r, hazir ? 200 : 503, {'ozet': TelSabit.anahtarOzeti(anahtar), 'ad': ad});
+        final o = r.uri.queryParameters['o'];
+        final ozet =
+            o != null && _ozetTanir(o)
+                ? o
+                : (o == null ? _cihazlar?.eskiTelefonOzeti(_ip(r)) : null) ?? TelSabit.anahtarOzeti(_kod.kod);
+        return await _yaz(r, hazir ? 200 : 503, {'ozet': ozet, 'ad': ad, 'surum': 2});
       }
-      if (!await _yetkili(r)) return;
-      final cihaz = (r.headers.value('x-tel-cihaz') ?? '').trim();
-      if (cihaz.isEmpty) return await _yaz(r, 400);
-      if (yol == '/tel/tanis' && r.method == 'POST') {
-        // 1. adım: telefon kendini tanıtır; bilgisayar penceresi açılır, telefona bilgisayarın
-        // bilgileri döner.
-        final j = await _govde(r);
-        // Yetki numarasıyla birlikte ad soyad, şirket ve telefon da aynı olmalı (resim hariç).
-        final farkli = _farkli(j);
-        if (farkli.isNotEmpty) {
-          Gunluk.yaz('EŞLEŞME reddedildi: farklı ${farkli.join(',')}');
-          kilit.value = DateTime.now();
-          return await _yaz(r, 403, {'hata': 'farkli', 'alanlar': farkli});
-        }
-        talep.value?.bitir('iptal');
-        final t = EslesmeTalebi(
-          id: TelEsitleyici.yeniUuid(),
-          cihaz: cihaz,
-          kisi: '${j['kisi'] ?? ''}',
-          ofis: '${j['ofis'] ?? ''}',
-          telefon: '${j['telefon'] ?? ''}',
-          ip: r.connectionInfo?.remoteAddress.address ?? '',
-          yetki: _s!.yetkiNo.trim(),
-        );
-        talep.value = t;
-        return await _yaz(r, 200, {
-          'talep': t.id,
-          'ad': ad,
-          'kisi': _s!.adSoyad,
-          'ofis': _s!.ofis,
-          'yetki': EslesmeTalebi.son4(_s!.yetkiNo),
-        });
-      }
-      if (yol == '/tel/esle' && r.method == 'POST') {
-        // 2. adım: telefonda "Eşleştir"e basıldı; bilgisayardaki onay beklenir (en fazla 90 sn).
-        final j = await _govde(r);
-        final t = talep.value;
-        if (t == null || t.id != j['talep'] || t.cihaz != cihaz) return await _yaz(r, 409, {'hata': 'talep'});
-        t.telefonOnayladi();
-        final karar = await t.karar.future.timeout(const Duration(seconds: 90), onTimeout: () => false);
-        if (!karar) {
-          t.bitir(t.durum.value == 'reddedildi' ? 'reddedildi' : 'iptal');
-          return await _yaz(r, 409, {'hata': t.durum.value});
-        }
-        t.telefonPro = r.headers.value('x-tel-pro') == '1';
-        t.bitir('eslesti');
-        // Telefon, bilgisayar Pro ise "telefonda da Pro ister misiniz?" diye sorar.
-        return await _yaz(r, 200, {'ad': ad, 'pro': _s!.isPro});
-      }
-      if (yol == '/tel/iptal' && r.method == 'POST') {
-        final j = await _govde(r);
-        final t = talep.value;
-        if (t != null && t.id == j['talep']) t.bitir('iptal');
+      if (r.method == 'POST' && yol == '/tel/tanis') return await _tanis(r);
+      if (r.method == 'POST' && yol == '/tel/esle') return await _esle(r);
+      if (r.method == 'POST' && yol == '/tel/iptal') {
+        _talebi(r, await _govde(r, sinir: 8192))?.bitir('iptal');
         return await _yaz(r, 200);
       }
+      if (!await _yetkili(r)) return;
+      final cihaz = _baslik(r, 'x-tel-cihaz');
       if (yol == '/tel/esitle' && r.method == 'POST') {
         final j = await _govde(r);
         // Eşleştikten sonra bilgiler değiştiyse eşitleme durur ve program kilitlenir; düzelince
@@ -407,7 +509,19 @@ class EslesmeTalebi {
     required this.telefon,
     required this.ip,
     required String yetki,
-  }) : yetki4 = son4(yetki);
+    this.kod = '',
+  }) : yetki4 = son4(yetki) {
+    // Telefon onaylamadan bırakırsa istek açıkta kalmaz.
+    _saat = Timer(omur, () {
+      if (durum.value != 'tel_onay') bitir('iptal');
+    });
+  }
+
+  static const omur = Duration(minutes: 3);
+  late final Timer _saat;
+
+  /// İsteğin başladığı karekod anahtarı.
+  final String kod;
 
   final String id, cihaz, kisi, ofis, telefon, ip, yetki4;
   final durum = ValueNotifier<String>('bekliyor');
@@ -431,13 +545,17 @@ class EslesmeTalebi {
   /// Bilgisayardaki düğmeler.
   void bilgisayarKarari(bool evet) {
     if (bitti || karar.isCompleted) return;
-    if (!evet) durum.value = 'reddedildi';
+    if (!evet) {
+      _saat.cancel();
+      durum.value = 'reddedildi';
+    }
     if (evet && durum.value == 'bekliyor') durum.value = 'pc_onay';
     karar.complete(evet);
   }
 
   void bitir(String son) {
     if (bitti) return;
+    _saat.cancel();
     if (!karar.isCompleted) karar.complete(false);
     durum.value = son;
   }
