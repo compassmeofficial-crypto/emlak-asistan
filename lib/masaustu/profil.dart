@@ -14,8 +14,9 @@ import '../main.dart' show kSurum;
 import '../profil_resmi.dart';
 import '../screens/dil_menusu.dart' show dilSec, DovizSecici;
 import '../screens/paywall.dart';
-import '../screens/profile_screen.dart';
 import '../widgets.dart';
+import '../screens/profile_screen.dart';
+import 'kabuk.dart';
 import 'ortak.dart';
 
 /// Masaüstü profil: kişisel bilgiler, ayarlar ve modüller, abonelik, veri ve yedek.
@@ -320,22 +321,12 @@ class _MProfilState extends State<MProfil> {
                             ),
                             if (AgMotor.ornek.yetkili('yedek'))
                               _VeriSatiri(
-                                baslik: L.t('profile.yedek_al'),
-                                alt: L.t('masaustu.yedek_al_alt'),
+                                baslik: L.t('yedekleme.baslik'),
+                                alt: L.t('yedekleme.alt'),
                                 dugme: AltinDugme(
-                                  L.t('profile.yedek_al'),
+                                  L.t('yedekleme.ac'),
                                   yukseklik: 36,
-                                  onTap: () => masaustuAc(context, const ProfileScreen(yedegeGit: true)),
-                                ),
-                              ),
-                            if (AgMotor.ornek.yetkili('yedek'))
-                              _VeriSatiri(
-                                baslik: L.t('profile.yedekten_geri_yukle'),
-                                alt: L.t('masaustu.geri_yukle_alt'),
-                                dugme: CizgiDugme(
-                                  L.t('masaustu.dosya_sec'),
-                                  yukseklik: 36,
-                                  onTap: () => masaustuAc(context, const ProfileScreen(yedegeGit: true)),
+                                  onTap: () => MasaustuKabuk.git(context, MS.yedekleme),
                                 ),
                               ),
                             if (AgMotor.ornek.yetkili('disa_aktar'))

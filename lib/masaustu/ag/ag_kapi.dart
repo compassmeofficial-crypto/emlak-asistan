@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../app_state.dart';
 import '../../gunluk.dart';
 import '../../l10n.dart';
+import '../../main.dart' show kSurumNo;
 import '../giris.dart';
 import 'ag_motor.dart';
 import 'ag_pencere.dart';
@@ -70,6 +71,7 @@ class _MotorBaslaticiState extends State<_MotorBaslatici> {
       Gunluk.yaz('OFİS AĞI başlatılamadı: $e');
     }
     await TelSunucu.ornek.baslat(s);
+    await m.surumKontrol(kSurumNo);
   }
 
   @override

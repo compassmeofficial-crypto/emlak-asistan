@@ -48,7 +48,18 @@ final _emlakDeseni = RegExp(
   'ev sahib|mülk|kadastro|iskan|iskân|yapı denetim|eids|güvenli ödeme|villa)',
 );
 
-bool emlakIlgili(String baslik) => _emlakDeseni.hasMatch(_kucuk(baslik));
+/// Emlak olmayan kiralama ve satış: araç, tekne, iş makinesi, film, personel…
+final _emlakDisi = RegExp(
+  '(taşıt|araç|araba|otomobil|oto kirala|rent a car|motosiklet|scooter|tekne|yat kirala|gemi|uçak|filo|makine|'
+  'personel|bisiklet|taksi|plaka)[^ ]* kira|kiralık (araç|araba|oto|tekne|uçak|gemi|bisiklet|scooter|katil)|'
+  'kira sertifika',
+);
+
+bool emlakIlgili(String baslik) {
+  final k = _kucuk(baslik);
+  // Alakasız "kira" sözü çıkarıldıktan sonra da emlakla ilgisi kalıyorsa gösterilir.
+  return _emlakDeseni.hasMatch(k.replaceAll(_emlakDisi, ' '));
+}
 
 /// Haber mi piyasa mı: rakam ve fiyat ağırlıklı başlıklar piyasa sayılır.
 String haberTuru(String baslik) {

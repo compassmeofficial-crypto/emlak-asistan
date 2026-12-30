@@ -123,41 +123,57 @@ class _KarsilamaState extends State<_Karsilama> {
         border: Border.all(color: const Color(0x4DE9B94E)),
         boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 30, offset: Offset(0, 10))],
       ),
-      child: Row(
-        children: [
-          SizedBox(width: 148, height: 148, child: CustomPaint(painter: AnalogSaat(_simdi))),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (s.modul('kur_paneli')) ...[
-                  const _CanliBaslik(),
-                  const SizedBox(height: 8),
-                  const KurPaneli(),
-                  const SizedBox(height: 12),
-                ],
-                _GununOzeti(s: s),
+      child: LayoutBuilder(
+        builder: (context, k) {
+          // Dar ekranda (1366 gibi) saat ve logo küçülür, ortadaki yazılara yer kalır.
+          final dar = k.maxWidth < 590;
+          return Row(
+            children: [
+              SizedBox(
+                width: dar ? 104 : 148,
+                height: dar ? 104 : 148,
+                child: CustomPaint(painter: AnalogSaat(_simdi)),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (s.modul('kur_paneli')) ...[
+                      const _CanliBaslik(),
+                      const SizedBox(height: 8),
+                      const KurPaneli(),
+                      const SizedBox(height: 12),
+                    ],
+                    _GununOzeti(s: s),
+                  ],
+                ),
+              ),
+              // Logoya 7 kez art arda tıklanınca gizli günlük penceresi açılır.
+              if (k.maxWidth >= 540) ...[
+                const SizedBox(width: 14),
+                GestureDetector(
+                  key: const ValueKey('logo-gunluk'),
+                  onTap: () {
+                    final simdi = DateTime.now();
+                    _logoTik = simdi.difference(_sonTik).inSeconds < 2 ? _logoTik + 1 : 1;
+                    _sonTik = simdi;
+                    if (_logoTik >= 7) {
+                      _logoTik = 0;
+                      gunlukPenceresiAc(context);
+                    }
+                  },
+                  child: Image.asset(
+                    'assets/logo/amblem_ikon.png',
+                    height: dar ? 84 : 140,
+                    filterQuality: FilterQuality.medium,
+                  ),
+                ),
               ],
-            ),
-          ),
-          const SizedBox(width: 14),
-          // Logoya 7 kez art arda tıklanınca gizli günlük penceresi açılır.
-          GestureDetector(
-            key: const ValueKey('logo-gunluk'),
-            onTap: () {
-              final simdi = DateTime.now();
-              _logoTik = simdi.difference(_sonTik).inSeconds < 2 ? _logoTik + 1 : 1;
-              _sonTik = simdi;
-              if (_logoTik >= 7) {
-                _logoTik = 0;
-                gunlukPenceresiAc(context);
-              }
-            },
-            child: Image.asset('assets/logo/amblem_ikon.png', height: 140, filterQuality: FilterQuality.medium),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -338,42 +354,49 @@ class _PortfoyOzetiState extends State<_PortfoyOzeti> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // Dar yerde başlık bölünmez, süzgeçler alt satıra iner.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
-              Expanded(
-                child: Text(
-                  L.t('main.portfoy'),
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
-                ),
+              Text(
+                L.t('main.portfoy'),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
               ),
-              Cip(
-                '${L.t('masaustu.tumu')} ${aktif.length}',
-                secili: _filtre == 'tumu',
-                onTap: () => setState(() => _filtre = 'tumu'),
-              ),
-              const SizedBox(width: 6),
-              Cip(
-                '${L.t('portfolio.satilik')} ${aktif.where((m) => m.islem == 'satilik').length}',
-                secili: _filtre == 'satilik',
-                onTap: () => setState(() => _filtre = 'satilik'),
-              ),
-              const SizedBox(width: 6),
-              Cip(
-                '${L.t('portfolio.kiralik')} ${aktif.where((m) => m.islem == 'kiralik').length}',
-                secili: _filtre == 'kiralik',
-                onTap: () => setState(() => _filtre = 'kiralik'),
-              ),
-              const SizedBox(width: 6),
-              Cip(
-                L.t('masaustu.excel_aktar'),
-                renk: MR.yesil,
-                onTap: () async {
-                  try {
-                    await DisaAktar.paylas(s);
-                  } catch (e) {
-                    if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
-                  }
-                },
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  Cip(
+                    '${L.t('masaustu.tumu')} ${aktif.length}',
+                    secili: _filtre == 'tumu',
+                    onTap: () => setState(() => _filtre = 'tumu'),
+                  ),
+                  Cip(
+                    '${L.t('portfolio.satilik')} ${aktif.where((m) => m.islem == 'satilik').length}',
+                    secili: _filtre == 'satilik',
+                    onTap: () => setState(() => _filtre = 'satilik'),
+                  ),
+                  Cip(
+                    '${L.t('portfolio.kiralik')} ${aktif.where((m) => m.islem == 'kiralik').length}',
+                    secili: _filtre == 'kiralik',
+                    onTap: () => setState(() => _filtre = 'kiralik'),
+                  ),
+                  if (AgMotor.ornek.yetkili('disa_aktar'))
+                    Cip(
+                      L.t('masaustu.excel_aktar'),
+                      renk: MR.yesil,
+                      onTap: () async {
+                        try {
+                          await DisaAktar.paylas(s);
+                        } catch (e) {
+                          if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
+                        }
+                      },
+                    ),
+                ],
               ),
             ],
           ),
@@ -1072,38 +1095,45 @@ class _CanliBaslikState extends State<_CanliBaslik> with SingleTickerProviderSta
       valueListenable: Doviz.surum,
       builder: (context, _, _) {
         final z = Doviz.anlikZaman;
-        return Row(children: [
-          FadeTransition(
-            opacity: Tween(begin: 0.35, end: 1.0).animate(_a),
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: MR.yesil,
-                boxShadow: [BoxShadow(color: MR.yesil, blurRadius: 6)],
+        return Row(
+          children: [
+            FadeTransition(
+              opacity: Tween(begin: 0.35, end: 1.0).animate(_a),
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: MR.yesil,
+                  boxShadow: [BoxShadow(color: MR.yesil, blurRadius: 6)],
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            [
-              L.t('masaustu.canli_piyasa').toUpperCase(),
-              if (z != null) L.t('masaustu.guncellendi', {'saat': DateFormat.Hm(L.intlYerel).format(z)}),
-            ].join(' · '),
-            style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              L.t('masaustu.kur_kaynagi'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              style: const TextStyle(color: MR.soluk, fontSize: 11),
+            const SizedBox(width: 8),
+            Text(
+              [
+                L.t('masaustu.canli_piyasa').toUpperCase(),
+                if (z != null) L.t('masaustu.guncellendi', {'saat': DateFormat.Hm(L.intlYerel).format(z)}),
+              ].join(' · '),
+              style: const TextStyle(
+                color: Color(0xFF6EE7B7),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1,
+              ),
             ),
-          ),
-        ]);
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                L.t('masaustu.kur_kaynagi'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: const TextStyle(color: MR.soluk, fontSize: 11),
+              ),
+            ),
+          ],
+        );
       },
     );
   }
@@ -1118,12 +1148,14 @@ class _GununOzeti extends StatelessWidget {
     final simdi = DateTime.now();
     final randevu = s.randevular.where((r) => Randevu.ayniGun(r.baslangic, simdi) && !r.yapildi).length;
     final ara = s.takipEdilecekler(simdi).length;
-    final tahsil = Komisyon(s).alacaklar
-        .where((m) => m.komisyonVade != null && m.komisyonVade!.difference(simdi).inDays <= 7)
-        .length;
-    final yetki = s.mulkler
-        .where((m) => !m.kapandi && m.yetkiBitis != null && m.yetkiBitis!.difference(simdi).inDays <= 30)
-        .length;
+    final tahsil =
+        Komisyon(
+          s,
+        ).alacaklar.where((m) => m.komisyonVade != null && m.komisyonVade!.difference(simdi).inDays <= 7).length;
+    final yetki =
+        s.mulkler
+            .where((m) => !m.kapandi && m.yetkiBitis != null && m.yetkiBitis!.difference(simdi).inDays <= 30)
+            .length;
     Widget cip(IconData ikon, Color renk, String metin, int sayfa) => Material(
       color: Colors.white.withValues(alpha: 0.05),
       shape: RoundedRectangleBorder(
@@ -1135,20 +1167,27 @@ class _GununOzeti extends StatelessWidget {
         onTap: () => MasaustuKabuk.git(context, sayfa),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(ikon, size: 15, color: renk),
-            const SizedBox(width: 6),
-            Text(metin, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(ikon, size: 15, color: renk),
+              const SizedBox(width: 6),
+              Text(metin, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+            ],
+          ),
         ),
       ),
     );
-    return Wrap(spacing: 6, runSpacing: 6, children: [
-      cip(Icons.event_rounded, MR.mavi, L.t('masaustu.ozet_randevu', {'n': randevu}), MS.ajanda),
-      cip(Icons.phone_in_talk_rounded, MR.mor, L.t('masaustu.ozet_ara', {'n': ara}), MS.musteriler),
-      if (AgMotor.ornek.yetkili('gelir'))
-        cip(Icons.payments_rounded, MR.altin, L.t('masaustu.ozet_tahsil', {'n': tahsil}), MS.gelir),
-      cip(Icons.hourglass_bottom_rounded, MR.kirmizi, L.t('masaustu.ozet_yetki', {'n': yetki}), MS.portfoy),
-    ]);
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        cip(Icons.event_rounded, MR.mavi, L.t('masaustu.ozet_randevu', {'n': randevu}), MS.ajanda),
+        cip(Icons.phone_in_talk_rounded, MR.mor, L.t('masaustu.ozet_ara', {'n': ara}), MS.musteriler),
+        if (AgMotor.ornek.yetkili('gelir'))
+          cip(Icons.payments_rounded, MR.altin, L.t('masaustu.ozet_tahsil', {'n': tahsil}), MS.gelir),
+        cip(Icons.hourglass_bottom_rounded, MR.kirmizi, L.t('masaustu.ozet_yetki', {'n': yetki}), MS.portfoy),
+      ],
+    );
   }
 }

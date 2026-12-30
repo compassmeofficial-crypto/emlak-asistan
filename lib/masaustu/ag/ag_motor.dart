@@ -19,6 +19,7 @@ import '../../tel/tel_sertifika.dart';
 import '../../yedek.dart';
 import '../giris.dart' show Giris;
 import '../kimlik.dart';
+import '../tam_yedek.dart';
 import 'ag_depo.dart';
 import 'ag_ortak.dart';
 import 'prim.dart';
@@ -193,6 +194,9 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     if (!await d.exists()) await d.create(recursive: true);
     return d;
   }
+
+  /// Ofisin paylaştığı dosyaların klasörü.
+  Future<Directory> dosyaKlasoru() => _klasor('dosyalar');
 
   // ---------------- Başlatma ----------------
 
@@ -896,6 +900,8 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       }
     }
     if (j['tam'] != null) {
+      // İstemediğimiz hâlde ofis baştan geldiyse ana bilgisayarda eski bir yedek yüklenmiştir.
+      if (!tamGerek) await _ofisDegisimKopyasi();
       medya.addAll(await _tamUygula(Map<String, dynamic>.from(j['tam'] as Map)));
     } else {
       var son = sonSeq;
@@ -920,6 +926,21 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     await _yerelYenile();
     notifyListeners();
     if (gidenler.length >= 300) _tekrar = true;
+  }
+
+  /// Buradaki kayıtlar ana bilgisayardakinden yeni olabilir: üzerine yazılmadan önce kopyaları saklanır.
+  Future<void> _ofisDegisimKopyasi() async {
+    try {
+      final d = await _klasor(p.join('yedekten_once', '${DateTime.now().millisecondsSinceEpoch}'));
+      final yol = p.join(d.path, 'kayitlar.db');
+      await _db.execute('VACUUM INTO ?', [yol]);
+      final k = await openDatabase(yol, singleInstance: false);
+      await k.delete('ayar'); // oturum ve şifre özetleri kopyada durmasın
+      await k.close();
+      Gunluk.yaz('OFİS baştan alınıyor, önceki kayıtlar saklandı');
+    } catch (e) {
+      Gunluk.yaz('OFİS baştan alınıyor, önceki kayıtlar saklanamadı HATA $e');
+    }
   }
 
   /// Gelen değişikliği bu bilgisayara yazar; indirilmesi gereken medya adlarını döner.
@@ -1707,65 +1728,134 @@ class AgMotor extends ChangeNotifier implements DbKanca {
 
   bool get otoYedekAcik => _ayar['oto_yedek'] != '0';
 
-  /// Haftanın günü (1 Pazartesi … 7 Pazar); varsayılan Cuma.
-  int get otoYedekGun => int.tryParse(_ayar['oto_yedek_gun'] ?? '') ?? DateTime.friday;
   String get otoYedekSaat => _ayar['oto_yedek_saat'] ?? '23:00';
 
-  /// Bu haftaki yedek zamanı.
-  DateTime _haftalikZaman(DateTime t) {
+  /// En son geçen yedek saati (bugünkü, saat gelmediyse dünkü).
+  DateTime _gunlukZaman(DateTime t) {
     final p = otoYedekSaat.split(':');
-    final gun = DateTime(t.year, t.month, t.day).subtract(Duration(days: t.weekday - otoYedekGun));
-    return DateTime(
-      gun.year,
-      gun.month,
-      gun.day,
+    final z = DateTime(
+      t.year,
+      t.month,
+      t.day,
       int.tryParse(p[0]) ?? 23,
       int.tryParse(p.length > 1 ? p[1] : '0') ?? 0,
     );
+    return t.isBefore(z) ? DateTime(z.year, z.month, z.day - 1, z.hour, z.minute) : z;
   }
 
   DateTime? _sonDeneme;
 
-  /// Ana bilgisayar (ya da tek başına çalışan bilgisayar) her hafta belirlenen gün ve saatte yedek alır ve
-  /// eski yedekleri silmez. Bilgisayar o saatte kapalıysa açılınca alır. Alınamazsa (ör. disk dolu) herkese
-  /// uyarı gider ve saatte bir yeniden denenir.
+  bool _yedekte = false;
+
+  /// Yedek alınıyor ya da geri yükleniyor.
+  bool get yedekte => _yedekte;
+
+  /// Kullanıcı klasör seçmediyse yedeklerin durduğu yerler: önce Belgeler, oraya yazılamazsa programın kendi klasörü.
+  Future<List<Directory>> yedekKlasorleri() async {
+    final secilen = _ayar['oto_yedek_klasor'] ?? '';
+    return [
+      if (secilen.isNotEmpty) Directory(secilen),
+      Directory(p.join((await getApplicationDocumentsDirectory()).path, 'Compass Pro', 'Yedekler')),
+      Directory(p.join((await getApplicationSupportDirectory()).path, 'yedekler')),
+    ];
+  }
+
+  Future<OfisYedegi> _yedekAl(String tur, {DateTime? simdi}) async {
+    final s = _s!;
+    final l = await yedekKlasorleri();
+    if ((_ayar['oto_yedek_klasor'] ?? '').isNotEmpty) return TamYedek.olustur(s, this, l.first, tur: tur, simdi: simdi);
+    try {
+      return await TamYedek.olustur(s, this, l.first, tur: tur, simdi: simdi);
+    } on FileSystemException catch (e) {
+      // Belgeler'e yazma engellenmiş olabilir (Windows klasör koruması); yer yoksa öteki klasör de çözmez.
+      if (diskDoluMu(e)) rethrow;
+      return TamYedek.olustur(s, this, l.last, tur: tur, simdi: simdi);
+    }
+  }
+
+  /// Şimdi bir tam yedek alır. Alınamazsa hata yukarı gider, uyarı da kaydedilir.
+  Future<OfisYedegi> yedekle({String tur = 'elle', DateTime? simdi}) async {
+    if (_yedekte) throw StateError('yedek sürüyor');
+    _yedekte = true;
+    notifyListeners();
+    try {
+      final y = await _yedekAl(tur, simdi: simdi);
+      await _s!.setAyar('oto_yedek_son', '${y.tarih.toIso8601String()}|${y.boyut}');
+      await _s!.setAyar('son_yedek', y.tarih.toIso8601String());
+      await _yedekHatasi(null);
+      return y;
+    } catch (e) {
+      await _yedekHatasi('${DateTime.now().toIso8601String()}|${diskDoluMu(e) ? 'disk' : 'diger'}');
+      rethrow;
+    } finally {
+      _yedekte = false;
+      notifyListeners();
+    }
+  }
+
+  /// Bu bilgisayardaki ofis yedekleri, en yenisi başta.
+  Future<List<OfisYedegi>> yedekler() async => TamYedek.liste(await yedekKlasorleri());
+
+  /// Ofisi yedeğe döndürür; önce o anki hâlin yedeği alınır (ofis boşsa gerekmez).
+  Future<void> geriYukle(AcikYedek y, {bool simdikiParola = false}) async {
+    final s = _s!;
+    if (s.mulkler.isNotEmpty || s.musteriler.isNotEmpty) await yedekle(tur: 'geri');
+    _yedekte = true;
+    notifyListeners();
+    try {
+      await durdur();
+      await TamYedek.geriYukle(s, this, y, simdikiParola: simdikiParola);
+    } finally {
+      _yedekte = false;
+      await baslat(s);
+    }
+  }
+
+  /// Program yeni sürümle ilk kez açıldıysa önce yedek alır, sonra sürümü yazar (kurulum buradan okur).
+  Future<void> surumKontrol(String surum) async {
+    final s = _s;
+    if (s == null || surum.isEmpty || s.ayar['son_surum'] == surum) return;
+    if (!bagliMod && (s.mulkler.isNotEmpty || s.musteriler.isNotEmpty)) {
+      try {
+        await yedekle(tur: 'guncelleme');
+      } catch (_) {} // uyarısı kaydedildi; program açılmaya devam eder
+    }
+    await s.setAyar('son_surum', surum);
+    try {
+      await File(p.join((await getApplicationSupportDirectory()).path, 'surum.txt')).writeAsString(surum);
+    } catch (e) {
+      Gunluk.yaz('SÜRÜM yazılamadı HATA $e');
+    }
+  }
+
+  /// Ana bilgisayar (ya da tek başına çalışan bilgisayar) her gün belirlenen saatte tam yedek alır. Bilgisayar o
+  /// saatte kapalıysa açılınca alır. Alınamazsa (ör. disk dolu) herkese uyarı gider ve saatte bir yeniden denenir.
+  /// Son 30 günün ve son 12 ayın yedekleri kalır.
   Future<bool> otoYedekKontrol({DateTime? simdi, bool zorla = false}) async {
     final s = _s;
-    if (s == null || bagliMod || !otoYedekAcik) return false;
+    if (s == null || bagliMod || !otoYedekAcik || _yedekte) return false;
+    if (!zorla && s.mulkler.isEmpty && s.musteriler.isEmpty) return false;
     final t = simdi ?? DateTime.now();
-    var hedef = _haftalikZaman(t);
-    if (t.isBefore(hedef)) hedef = hedef.subtract(const Duration(days: 7));
     final son = DateTime.tryParse((_ayar['oto_yedek_son'] ?? '').split('|').first);
     final hataVar = yedekHata != null;
     if (!zorla) {
-      if (son != null && !son.isBefore(hedef) && !hataVar) return false;
+      if (son != null && !son.isBefore(_gunlukZaman(t)) && !hataVar) return false;
       if (hataVar && _sonDeneme != null && t.difference(_sonDeneme!) < const Duration(hours: 1)) return false;
     }
     _sonDeneme = t;
-    File? gecici;
     try {
-      final y = await Yedek.olustur(s);
-      gecici = y.dosya;
-      if (gecici == null) throw const FileSystemException('yedek');
-      final klasor = Directory(
-        _ayar['oto_yedek_klasor']?.isNotEmpty == true
-            ? _ayar['oto_yedek_klasor']!
-            : p.join((await getApplicationDocumentsDirectory()).path, 'Compass Pro', 'Yedekler'),
-      );
-      await klasor.create(recursive: true);
-      final hedefDosya = File(p.join(klasor.path, p.basename(gecici.path)));
-      await gecici.copy(hedefDosya.path);
-      await s.setAyar('oto_yedek_son', '${DateTime.now().toIso8601String()}|${await hedefDosya.length()}');
-      await _yedekHatasi(null);
-      return true;
-    } catch (e) {
-      await _yedekHatasi('${t.toIso8601String()}|${diskDoluMu(e) ? 'disk' : 'diger'}');
+      await yedekle(tur: 'oto', simdi: simdi);
+    } catch (_) {
       return false;
-    } finally {
-      try {
-        if (gecici != null && await gecici.exists()) await gecici.delete();
-      } catch (_) {}
     }
+    for (final y in TamYedek.fazlalar(await yedekler(), t)) {
+      try {
+        await y.dosya.delete();
+      } catch (e) {
+        Gunluk.yaz('YEDEK eskisi silinemedi HATA $e');
+      }
+    }
+    return true;
   }
 
   /// Windows: 112 ERROR_DISK_FULL, 39 ERROR_HANDLE_DISK_FULL; Linux/macOS: 28 ENOSPC.

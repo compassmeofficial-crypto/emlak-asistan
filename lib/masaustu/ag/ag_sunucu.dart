@@ -395,7 +395,8 @@ class AgSunucu {
       yayin({'tip': 'degisim'}, kime: (x) => x.cihaz != o.cihaz);
     }
     final sonSeq = (j['sonSeq'] as num?)?.toInt() ?? 0;
-    final tamIste = j['tam'] == true;
+    // Ana bilgisayarda yedek geri yüklendiyse öncesinde kalan bilgisayar ofisi baştan alır.
+    final tamIste = j['tam'] == true || sonSeq < await depo.tamSinir();
     final cevap = <String, Object?>{
       'kabul': sonuc.kabul,
       'red': [for (final d in sonuc.red) d.toJson()],

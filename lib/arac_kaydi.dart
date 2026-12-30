@@ -27,12 +27,21 @@ import 'widgets.dart';
 /// Uygulamadaki bütün araçların tek listesi: hızlı işlem menüsü, genel arama ve
 /// Bugün ekranındaki kısayollar buradan beslenir.
 class Arac {
-  const Arac(this.id, this.anahtar, this.ikon, this.renk, this.ac);
+  const Arac(this.id, this.anahtar, this.ikon, this.renk, this._ac);
   final String id;
   final String anahtar; // çeviri anahtarı
   final IconData ikon;
   final Color renk;
-  final Future<void> Function(BuildContext context, AppState s) ac;
+  final Future<void> Function(BuildContext context, AppState s) _ac;
+
+  /// Bilgisayarda araç açılmadan önce sorulur (ofis yetkisi, ayrı sayfa); true dönerse araç açılmaz.
+  /// Telefonda boştur.
+  static bool Function(String id)? kapi;
+
+  Future<void> ac(BuildContext context, AppState s) async {
+    if (kapi?.call(id) ?? false) return;
+    await _ac(context, s);
+  }
 
   String get ad => L.t(anahtar);
 }

@@ -56,6 +56,9 @@ CREATE TABLE kira(
     }
   }
 
+  /// Veritabanı düzeninin sürümü.
+  static const surum = 11;
+
   final Database db;
   final String path;
 
@@ -64,7 +67,7 @@ CREATE TABLE kira(
     final d = await Gunluk.vtFabrikasi(databaseFactory).openDatabase(
       dbPath,
       options: OpenDatabaseOptions(
-      version: 11,
+      version: surum,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE mulk ADD COLUMN kapanis_fiyat REAL');

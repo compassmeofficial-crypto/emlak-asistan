@@ -7,6 +7,24 @@ void main() {
     expect(emlakIlgili('Bu yıl kentsel dönüşüm kaynağı 8 katına çıktı'), isTrue);
     expect(emlakIlgili('Kira artışında yeni dönem'), isTrue);
     expect(emlakIlgili("Planlı Alanlar İmar Yönetmeliği'nde düzenlemeler yapıldı"), isTrue);
+    for (final x in [
+      'Motorlu kara taşıtlarının kiralanması hakkında yönetmelik değişti',
+      'Araç kiralama sektörü büyüyor',
+      'Kiralık araç fiyatları arttı',
+      'Kira sertifikası ihracı tamamlandı',
+      'Filo kiralama şirketleri büyüdü',
+    ]) {
+      expect(emlakIlgili(x), isFalse, reason: x);
+    }
+    for (final x in [
+      'Kiralık konut fiyatları arttı',
+      'Araç sahiplerine ve kiracılara müjde',
+      'Konut kiraları ve araç kiralama ücretleri arttı',
+      'Kiralanan ev için yeni dönem',
+      'Taşınmazların kiralanması yönetmeliği',
+    ]) {
+      expect(emlakIlgili(x), isTrue, reason: x);
+    }
     expect(emlakIlgili('Otomotiv ihracatı rekor kırdı'), isFalse);
     expect(emlakIlgili('Trump imzayı atarsa Pekin kozunu oynayacak'), isFalse);
     expect(emlakIlgili('Mimarlar odası açıklama yaptı'), isFalse);

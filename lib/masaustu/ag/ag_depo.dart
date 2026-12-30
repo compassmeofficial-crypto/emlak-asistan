@@ -278,6 +278,12 @@ class AgDepo {
     return (r.first['s'] as int?) ?? 0;
   }
 
+  /// Son geri yüklemenin sırası; bunun gerisinde kalan bilgisayarın değişiklik listesi artık geçersizdir.
+  Future<int> tamSinir() async {
+    final r = await db.query('ayar', where: 'anahtar = ?', whereArgs: ['ag_tam_sinir'], limit: 1);
+    return r.isEmpty ? 0 : int.tryParse('${r.first['deger']}') ?? 0;
+  }
+
   /// İlk bağlanan bilgisayar için ofisin bütün verisi.
   Future<Map<String, Object?>> tumu(AgOturum o) async {
     final gizli = await gizliMusteriler(o);

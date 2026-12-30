@@ -1,6 +1,4 @@
-import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -46,7 +44,7 @@ class _Govde extends StatelessWidget {
           Expanded(
             flex: 2,
             child: ListView(
-              children: const [_OtoYedek(), SizedBox(height: 14), _OtoKilit(), SizedBox(height: 14), _Gunluk()],
+              children: const [_OtoKilit(), SizedBox(height: 14), _Gunluk()],
             ),
           ),
         ],
@@ -59,7 +57,6 @@ class _Govde extends StatelessWidget {
         child: ListView(
           children: [
             if (m.bagliMod) const _BagliDurum() else const _TekDurum(),
-            if (!m.bagliMod) ...[const SizedBox(height: 14), const _OtoYedek()],
             const SizedBox(height: 14),
             const _OtoKilit(),
           ],
@@ -542,127 +539,6 @@ class _YetkiPaneliState extends State<_YetkiPaneli> {
       ],
     );
   }
-}
-
-// ---------------- Otomatik yedek ----------------
-
-class _OtoYedek extends StatelessWidget {
-  const _OtoYedek();
-  @override
-  Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final m = context.watch<AgMotor>();
-    final acik = m.otoYedekAcik;
-    final saat = m.otoYedekSaat;
-    final klasor = s.ayar['oto_yedek_klasor'] ?? '';
-    final son = (s.ayar['oto_yedek_son'] ?? '').split('|');
-    final sonZaman = DateTime.tryParse(son.first);
-    final gunler = [for (var i = 1; i <= 7; i++) DateFormat('EEE', L.intlYerel).format(DateTime(2026, 1, 4 + i))];
-    return Panel(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PanelBaslik(
-            L.t('ag.oto_yedek'),
-            sag: Switch(
-              value: acik,
-              activeThumbColor: MR.lacivert,
-              activeTrackColor: MR.altin,
-              onChanged: (v) => s.setAyar('oto_yedek', v ? '1' : '0'),
-            ),
-          ),
-          Text(L.t('ag.oto_yedek_hafta_alt'), style: const TextStyle(color: MR.ikincil, fontSize: 13)),
-          const SizedBox(height: 12),
-          Opacity(
-            opacity: acik ? 1 : 0.5,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (var i = 1; i <= 7; i++)
-                      Cip(gunler[i - 1], secili: m.otoYedekGun == i, onTap: () => s.setAyar('oto_yedek_gun', '$i')),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                _Satir(L.t('ag.yedek_saati'), saat, () async {
-                  final p = saat.split(':');
-                  final t = await showTimePicker(
-                    context: context,
-                    initialTime: TimeOfDay(hour: int.tryParse(p[0]) ?? 23, minute: int.tryParse(p.last) ?? 0),
-                  );
-                  if (t != null) {
-                    await s.setAyar(
-                      'oto_yedek_saat',
-                      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
-                    );
-                  }
-                }),
-                _Satir(L.t('ag.klasor'), klasor.isEmpty ? L.t('ag.varsayilan_klasor') : klasor, () async {
-                  final d = await FilePicker.platform.getDirectoryPath();
-                  if (d != null) await s.setAyar('oto_yedek_klasor', d);
-                }),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          SolukYazi(
-            sonZaman == null
-                ? L.t('masaustu.yedek_yok')
-                : L.t('ag.son_oto_yedek', {
-                  't': DateFormat('dd.MM.yyyy HH:mm', L.intlYerel).format(sonZaman),
-                  'b': boyutMetni(int.tryParse(son.length > 1 ? son[1] : '') ?? 0),
-                }),
-            boyut: 12,
-          ),
-          if (m.yedekHata != null) ...[const SizedBox(height: 8), YedekUyarisi(motor: m, kisa: true)],
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: CizgiDugme(
-              L.t('ag.simdi_yedek_al'),
-              yukseklik: 34,
-              onTap: () async {
-                final ok = await m.otoYedekKontrol(zorla: true);
-                if (context.mounted) snack(context, ok ? L.t('ag.yedek_alindi') : L.t('ag.yedek_alinamadi'));
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Satir extends StatelessWidget {
-  const _Satir(this.etiket, this.deger, this.onTap);
-  final String etiket, deger;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(10),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(etiket, style: const TextStyle(color: MR.soluk, fontSize: 13))),
-          Flexible(
-            child: Text(
-              deger,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
-            ),
-          ),
-          const SizedBox(width: 6),
-          const Icon(Icons.edit_outlined, size: 16, color: MR.altin),
-        ],
-      ),
-    ),
-  );
 }
 
 // ---------------- Ofis günlüğü ----------------

@@ -45,6 +45,7 @@ import 'ortak.dart';
 import 'piyasa.dart';
 import 'portfoy.dart';
 import 'profil.dart';
+import 'yedekleme.dart';
 
 /// Windows (ve diğer masaüstü) sürümü mü? Telefon ve tablette false.
 bool get masaustuMu =>
@@ -60,7 +61,10 @@ class MS {
 
   /// Menüde yok; asistan ya da web araması açınca görünen program içi tarayıcı.
   static const tarayici = 11;
-  static const sayi = 12;
+
+  /// Menüde yok; Profil'deki "Yedeklemeyi aç" ile açılır.
+  static const yedekleme = 12;
+  static const sayi = 13;
 }
 
 /// Sayfalar arasında paylaşılan seçim: Bugün'de tıklanan mülk Portföy'de açık gelir.
@@ -88,7 +92,39 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   int _tarayicidanOnce = MS.bugun;
   final _acilan = <int>{MS.bugun};
 
-  void sec(int i) => setState(() {
+  /// Sayfanın istediği ofis yetkisi; menüde görünmeyen sayfa başka yoldan da (asistan, arama) açılmaz.
+  static const _sayfaYetkisi = {MS.gelir: 'gelir', MS.belgeler: 'belgeler', MS.yedekleme: 'yedek'};
+
+  /// Aracın istediği ofis yetkisi.
+  static const _aracYetkisi = {
+    'gelir': 'gelir',
+    'excel': 'disa_aktar',
+    'yedek': 'yedek',
+    'kira': 'kira',
+    'toplu_mesaj': 'toplu_mesaj',
+    'sozlesme': 'sozlesme',
+    'degerleme': 'degerleme',
+  };
+
+  bool _izinli(String? y) {
+    if (y == null || _motor.yetkili(y)) return true;
+    snack(context, L.t('ag.yetki_yok'));
+    return false;
+  }
+
+  bool _aracKapisi(String id) {
+    if (!_izinli(_aracYetkisi[id])) return true;
+    if (id != 'yedek') return false;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    sec(MS.yedekleme);
+    return true;
+  }
+
+  void sec(int i) {
+    if (_izinli(_sayfaYetkisi[i])) _sec(i);
+  }
+
+  void _sec(int i) => setState(() {
     if (i == MS.tarayici && _sayfa != MS.tarayici) _tarayicidanOnce = _sayfa;
     _sayfa = i;
     _acilan.add(i);
@@ -178,7 +214,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
       sec(MS.musteriler);
     },
     aracAc: (id) {
-      if (id == 'yedek' && !_motor.yetkili('yedek')) return false;
+      if (_aracYetkisi[id] case final y? when !_motor.yetkili(y)) return false;
       final a = aracBul(id);
       if (a == null) return false;
       a.ac(context, context.read<AppState>());
@@ -202,6 +238,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   void initState() {
     super.initState();
     _motor.baglam = () => mounted ? context : null;
+    Arac.kapi = _aracKapisi;
     AsistanMotor.ornek.baglam = _asistanBaglami();
     MulkFormScreen.webdenAl = webdenEkle;
     // Ofis ağında yetkisiz ya da iptal edilen kayıt işlemleri kullanıcıya kısa uyarıyla gösterilir.
@@ -294,6 +331,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     HardwareKeyboard.instance.removeHandler(_tus);
     _bosta?.cancel();
     _motor.mesajAc = null;
+    Arac.kapi = null;
     AsistanMotor.ornek.baglam = null;
     _kilit?.remove();
     PlatformDispatcher.instance.onError = _eskiHata;
@@ -319,6 +357,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     MS.belgeler => const MBelgeler(),
     MS.araclar => const MAraclar(),
     MS.mesajlar => const MMesajlar(),
+    MS.yedekleme => const MYedekleme(),
     MS.tarayici => TarayiciSayfasi(onKapat: _tarayiciyiKapat, ilaniEkle: _ilaniEkle),
     _ => const MProfil(),
   };

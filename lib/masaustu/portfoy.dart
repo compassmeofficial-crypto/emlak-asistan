@@ -98,7 +98,9 @@ class _MPortfoyState extends State<MPortfoy> {
               orta: [
                 if (asistan != null)
                   Cip(
-                    '${L.t('asistan.filtre_cip', {'metin': [asistan.konum, if (asistan.islem.isNotEmpty) L.t('ortak.${asistan.islem}'), if (asistan.tur.isNotEmpty) mulkTurleri[asistan.tur] ?? asistan.tur].where((e) => e.isNotEmpty).join(' · ')})}  ✕',
+                    '${L.t('asistan.filtre_cip', {
+                      'metin': [asistan.konum, if (asistan.islem.isNotEmpty) L.t('ortak.${asistan.islem}'), if (asistan.tur.isNotEmpty) mulkTurleri[asistan.tur] ?? asistan.tur].where((e) => e.isNotEmpty).join(' · '),
+                    })}  ✕',
                     secili: true,
                     onTap: () => MasaustuSecim.asistanFiltre.value = null,
                   ),
@@ -274,139 +276,166 @@ class MulkTablosu extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: MR.cizgi))),
-          child: Row(
-            children: [
-              hucre(L.t('masaustu.mulk').toUpperCase(), flex: kisa ? 9 : 8, stil: baslikStil),
-              if (!kisa) hucre(L.t('masaustu.tur').toUpperCase(), flex: 3, stil: baslikStil),
-              hucre(L.t('masaustu.konum').toUpperCase(), flex: kisa ? 5 : 5, stil: baslikStil),
-              if (!kisa) hucre('M²', flex: 2, hiza: TextAlign.right, stil: baslikStil),
-              if (!kisa) hucre(L.t('masaustu.oda').toUpperCase(), flex: 2, stil: baslikStil),
-              hucre(L.t('masaustu.fiyat').toUpperCase(), flex: 4, hiza: TextAlign.right, stil: baslikStil),
-              if (!kisa) hucre('₺/M²', flex: 3, hiza: TextAlign.right, stil: baslikStil),
-              hucre(L.t('masaustu.durum').toUpperCase(), flex: 3, stil: baslikStil),
-              hucre(
-                kisa ? L.t('masaustu.eslesen').toUpperCase() : L.t('masaustu.yetki_bitisi').toUpperCase(),
-                flex: 3,
-                hiza: kisa ? TextAlign.right : TextAlign.left,
-                stil: baslikStil,
+    // Dar yerde konum sütunu kalkar ki fiyat okunur kalsın.
+    return LayoutBuilder(
+      builder: (context, k) {
+        final konum = !kisa || k.maxWidth >= 480;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: MR.cizgi))),
+              child: Row(
+                children: [
+                  hucre(L.t('masaustu.mulk').toUpperCase(), flex: kisa ? 9 : 8, stil: baslikStil),
+                  if (!kisa) hucre(L.t('masaustu.tur').toUpperCase(), flex: 3, stil: baslikStil),
+                  if (konum) hucre(L.t('masaustu.konum').toUpperCase(), flex: kisa ? 5 : 5, stil: baslikStil),
+                  if (!kisa) hucre('M²', flex: 2, hiza: TextAlign.right, stil: baslikStil),
+                  if (!kisa) hucre(L.t('masaustu.oda').toUpperCase(), flex: 2, stil: baslikStil),
+                  hucre(
+                    L.t('masaustu.fiyat').toUpperCase(),
+                    flex: kisa ? 5 : 4,
+                    hiza: TextAlign.right,
+                    stil: baslikStil,
+                  ),
+                  if (!kisa) hucre('₺/M²', flex: 3, hiza: TextAlign.right, stil: baslikStil),
+                  hucre(L.t('masaustu.durum').toUpperCase(), flex: 3, stil: baslikStil),
+                  hucre(
+                    kisa ? L.t('masaustu.eslesen').toUpperCase() : L.t('masaustu.yetki_bitisi').toUpperCase(),
+                    flex: 3,
+                    hiza: kisa ? TextAlign.right : TextAlign.left,
+                    stil: baslikStil,
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ListView.builder(
-            itemCount: liste.length,
-            itemExtent: kisa ? 42 : 50,
-            itemBuilder: (context, i) {
-              final m = liste[i];
-              final sec = m.id == seciliId;
-              final yetki = m.yetkiBitis;
-              final yakin = yetki != null && !m.kapandi && yetki.difference(simdi).inDays <= 30;
-              final n = esles[m.id] ?? 0;
-              return Material(
-                color: sec ? Colors.white.withValues(alpha: 0.07) : Colors.transparent,
-                child: InkWell(
-                  onTap: () => onSec != null ? onSec!(m) : MasaustuSecim.mulk.value = m.id,
-                  onDoubleTap: () => kilitliAc(context, 'mulk', m.id, MulkFormScreen(mulk: m)),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        left: BorderSide(color: sec ? MR.altin : Colors.transparent, width: 3),
-                        bottom: const BorderSide(color: MR.cizgi),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          flex: kisa ? 9 : 8,
-                          child: Row(
-                            children: [
-                              _Kucuk(m, boyut: kisa ? 26 : 30),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      m.baslik,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
-                                      ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: liste.length,
+                itemExtent: kisa ? 42 : 50,
+                itemBuilder: (context, i) {
+                  final m = liste[i];
+                  final sec = m.id == seciliId;
+                  final yetki = m.yetkiBitis;
+                  final yakin = yetki != null && !m.kapandi && yetki.difference(simdi).inDays <= 30;
+                  final n = esles[m.id] ?? 0;
+                  return Material(
+                    color: sec ? Colors.white.withValues(alpha: 0.07) : Colors.transparent,
+                    child: InkWell(
+                      onTap: () => onSec != null ? onSec!(m) : MasaustuSecim.mulk.value = m.id,
+                      onDoubleTap: () => kilitliAc(context, 'mulk', m.id, MulkFormScreen(mulk: m)),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            left: BorderSide(color: sec ? MR.altin : Colors.transparent, width: 3),
+                            bottom: const BorderSide(color: MR.cizgi),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: kisa ? 9 : 8,
+                              child: Row(
+                                children: [
+                                  _Kucuk(m, boyut: kisa ? 26 : 30),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          m.baslik,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        if (!kisa)
+                                          Text(
+                                            L.t('masaustu.n_eslesen', {'n': n}),
+                                            style: const TextStyle(fontSize: 11, color: MR.soluk),
+                                          ),
+                                      ],
                                     ),
-                                    if (!kisa)
-                                      Text(
-                                        L.t('masaustu.n_eslesen', {'n': n}),
-                                        style: const TextStyle(fontSize: 11, color: MR.soluk),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (!kisa) hucre(mulkTurleri[m.tur] ?? m.tur, flex: 3),
-                        hucre([m.ilce, m.il].where((e) => e.isNotEmpty).join(', '), flex: 5),
-                        if (!kisa) hucre(m.m2 > 0 ? m.m2.toStringAsFixed(0) : '—', flex: 2, hiza: TextAlign.right),
-                        if (!kisa) hucre(m.yapili && m.oda > 0 ? '${m.oda}' : '—', flex: 2),
-                        hucre(
-                          fiyatMetni(m),
-                          flex: 4,
-                          hiza: TextAlign.right,
-                          stil: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: sec ? MR.altin : Colors.white,
-                          ),
-                        ),
-                        if (!kisa)
-                          hucre(
-                            m.m2 > 0 && m.fiyat > 0 ? L.sayi(m.fiyat / m.m2, 0) : '—',
-                            flex: 3,
-                            hiza: TextAlign.right,
-                            stil: const TextStyle(fontSize: 12.5, color: MR.soluk),
-                          ),
-                        Expanded(flex: 3, child: Align(alignment: Alignment.centerLeft, child: Rozet.durum(m.durum))),
-                        kisa
-                            ? hucre(
-                              '$n',
-                              flex: 3,
-                              hiza: TextAlign.right,
-                              stil: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
-                                color: n > 0 ? MR.mavi : MR.soluk,
-                              ),
-                            )
-                            : hucre(
-                              yetki == null || m.kapandi ? '—' : tarihKisa(yetki),
-                              flex: 3,
-                              stil: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: yakin ? FontWeight.w800 : FontWeight.w400,
-                                color: yakin ? MR.kirmizi : MR.ikincil,
+                                  ),
+                                ],
                               ),
                             ),
-                      ],
+                            if (!kisa) hucre(mulkTurleri[m.tur] ?? m.tur, flex: 3),
+                            if (konum) hucre([m.ilce, m.il].where((e) => e.isNotEmpty).join(', '), flex: 5),
+                            if (!kisa) hucre(m.m2 > 0 ? m.m2.toStringAsFixed(0) : '—', flex: 2, hiza: TextAlign.right),
+                            if (!kisa) hucre(m.yapili && m.oda > 0 ? '${m.oda}' : '—', flex: 2),
+                            // Fiyat kesilmez, sığmazsa küçülür.
+                            Expanded(
+                              flex: kisa ? 5 : 4,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: Text(
+                                    fiyatMetni(m),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                      color: sec ? MR.altin : Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (!kisa)
+                              hucre(
+                                m.m2 > 0 && m.fiyat > 0 ? L.sayi(m.fiyat / m.m2, 0) : '—',
+                                flex: 3,
+                                hiza: TextAlign.right,
+                                stil: const TextStyle(fontSize: 12.5, color: MR.soluk),
+                              ),
+                            Expanded(
+                              flex: 3,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Rozet.durum(m.durum),
+                              ),
+                            ),
+                            kisa
+                                ? hucre(
+                                  '$n',
+                                  flex: 3,
+                                  hiza: TextAlign.right,
+                                  stil: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: n > 0 ? MR.mavi : MR.soluk,
+                                  ),
+                                )
+                                : hucre(
+                                  yetki == null || m.kapandi ? '—' : tarihKisa(yetki),
+                                  flex: 3,
+                                  stil: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: yakin ? FontWeight.w800 : FontWeight.w400,
+                                    color: yakin ? MR.kirmizi : MR.ikincil,
+                                  ),
+                                ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

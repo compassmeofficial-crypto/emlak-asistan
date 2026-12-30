@@ -270,7 +270,8 @@ class CizgiDugme extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (ikon != null) ...[Icon(ikon, size: 17, color: Colors.white), const SizedBox(width: 6)],
+              if (ikon != null) Icon(ikon, size: 17, color: Colors.white),
+              if (ikon != null && metin.isNotEmpty) const SizedBox(width: 6),
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
