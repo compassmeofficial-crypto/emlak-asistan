@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../app_state.dart';
 import '../../arac_kaydi.dart';
 import '../../l10n.dart';
+import '../aura/tur_hedef.dart';
 import '../ortak.dart';
 import 'asistan_motor.dart';
 
@@ -36,6 +37,7 @@ class _AsistanKatmaniState extends State<AsistanKatmani> {
   void initState() {
     super.initState();
     AsistanKatmani.panelAcik.addListener(_paneliIzle);
+    TurDurumu.acik.addListener(_turIzle);
     final s = context.read<AppState>();
     if (s.ayar['asistan_tanitim'] != '1') _adim = 0;
   }
@@ -43,7 +45,19 @@ class _AsistanKatmaniState extends State<AsistanKatmani> {
   @override
   void dispose() {
     AsistanKatmani.panelAcik.removeListener(_paneliIzle);
+    TurDurumu.acik.removeListener(_turIzle);
     super.dispose();
+  }
+
+  /// Turda Aura kendini zaten tanıttı; tur bitince tanıtım indirme adımından sürer.
+  void _turIzle() {
+    if (!mounted) return;
+    if (TurDurumu.acik.value) {
+      AsistanKatmani.panelAcik.value = false;
+    } else if (_adim == 0) {
+      _adim = 1;
+    }
+    setState(() {});
   }
 
   void _paneliIzle() {
@@ -80,6 +94,7 @@ class _AsistanKatmaniState extends State<AsistanKatmani> {
       _adim = 0;
       WidgetsBinding.instance.addPostFrameCallback((_) => AsistanKatmani.panelAcik.value = false);
     }
+    if (TurDurumu.acik.value) return const SizedBox.shrink();
     final acik = AsistanKatmani.panelAcik.value;
     // Katman kabuğun Scaffold'u dışında durur; düğmeler ve dokunma efektleri için saydam Material.
     return Material(
@@ -473,7 +488,10 @@ class _AsistanPaneliState extends State<AsistanPaneli> {
             icon: const Icon(Icons.more_vert_rounded, size: 20, color: MR.soluk),
             onSelected: (v) async {
               if (v == 'internet') await s.setAyar('asistan_internet', internet ? '0' : '1');
-              if (v == 'tanitim') await s.setAyar('asistan_tanitim', '0');
+              if (v == 'tanitim') {
+                await s.setAyar('asistan_tanitim', '0');
+                TurDurumu.acik.value = true;
+              }
             },
             itemBuilder:
                 (_) => [

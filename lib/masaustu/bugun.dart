@@ -28,6 +28,7 @@ import 'kabuk.dart';
 import 'ortak.dart';
 import 'portfoy.dart';
 import 'ag/ag_motor.dart';
+import 'aura/tur_hedef.dart';
 
 /// Masaüstü Bugün: karşılama, özet kutuları, portföy, öne çıkan mülk, günün planı, komisyon,
 /// harita ve tahsilat tek ekranda.
@@ -46,7 +47,7 @@ class MBugun extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: 12, child: _Karsilama(s: s)),
+              Expanded(flex: 12, child: TurHedef('kurlar', child: _Karsilama(s: s))),
               const SizedBox(width: 14),
               Expanded(flex: 10, child: _Kutular(s: s)),
             ],
@@ -58,11 +59,11 @@ class MBugun extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: 7, child: _PortfoyOzeti(s: s)),
+              Expanded(flex: 7, child: TurHedef('portfoy', child: _PortfoyOzeti(s: s))),
               const SizedBox(width: 14),
-              Expanded(flex: 5, child: _OneCikan(s: s)),
+              Expanded(flex: 5, child: TurHedef('one_cikan', child: _OneCikan(s: s))),
               const SizedBox(width: 14),
-              SizedBox(width: 340, child: _GununPlani(s: s)),
+              SizedBox(width: 340, child: TurHedef('ajanda', child: _GununPlani(s: s))),
             ],
           ),
         ),
@@ -73,7 +74,7 @@ class MBugun extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (gelirGorur) ...[Expanded(flex: 5, child: _KomisyonGrafigi(s: s)), const SizedBox(width: 14)],
-              Expanded(flex: 7, child: _MiniHarita(s: s)),
+              Expanded(flex: 7, child: TurHedef('harita', child: _MiniHarita(s: s))),
               if (gelirGorur) ...[const SizedBox(width: 14), SizedBox(width: 340, child: _Tahsilat(s: s))],
             ],
           ),
@@ -349,137 +350,146 @@ class _PortfoyOzetiState extends State<_PortfoyOzeti> {
       }
     }
     firsatlar.sort((a, b) => b.$3.compareTo(a.$3));
-    return Panel(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Dar yerde başlık bölünmez, süzgeçler alt satıra iner.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              Text(
-                L.t('main.portfoy'),
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
-              ),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  Cip(
-                    '${L.t('masaustu.tumu')} ${aktif.length}',
-                    secili: _filtre == 'tumu',
-                    onTap: () => setState(() => _filtre = 'tumu'),
-                  ),
-                  Cip(
-                    '${L.t('portfolio.satilik')} ${aktif.where((m) => m.islem == 'satilik').length}',
-                    secili: _filtre == 'satilik',
-                    onTap: () => setState(() => _filtre = 'satilik'),
-                  ),
-                  Cip(
-                    '${L.t('portfolio.kiralik')} ${aktif.where((m) => m.islem == 'kiralik').length}',
-                    secili: _filtre == 'kiralik',
-                    onTap: () => setState(() => _filtre = 'kiralik'),
-                  ),
-                  if (AgMotor.ornek.yetkili('disa_aktar'))
-                    Cip(
-                      L.t('masaustu.excel_aktar'),
-                      renk: MR.yesil,
-                      onTap: () async {
-                        try {
-                          await DisaAktar.paylas(s);
-                        } catch (e) {
-                          if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
-                        }
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child:
-                liste.isEmpty
-                    ? Center(
-                      child: AltinDugme(
-                        '+ ${L.t('arac.yeni_mulk')}',
-                        onTap: () => masaustuAc(context, const MulkFormScreen()),
-                      ),
-                    )
-                    : ValueListenableBuilder<int?>(
-                      valueListenable: MasaustuSecim.mulk,
-                      builder:
-                          (context, id, _) => MulkTablosu(
-                            liste: liste,
-                            esles: esles,
-                            seciliId: id ?? liste.first.id,
-                            simdi: DateTime.now(),
-                            kisa: true,
-                          ),
-                    ),
-          ),
-          if (firsatlar.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              L.t('masaustu.eslesme_firsatlari').toUpperCase(),
-              style: const TextStyle(fontSize: 11.5, letterSpacing: 1.4, color: MR.altin, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Row(
+    return LayoutBuilder(
+      builder:
+          (context, kisit) => Panel(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < 2 && i < firsatlar.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 10),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0x14FFFFFF)),
-                      ),
-                      child: Row(
-                        children: [
-                          Avatar(firsatlar[i].$2.ad, boyut: 30, anahtar: firsatlar[i].$2.id),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                // Dar yerde başlık bölünmez, süzgeçler alt satıra iner.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    Text(
+                      L.t('main.portfoy'),
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        Cip(
+                          '${L.t('masaustu.tumu')} ${aktif.length}',
+                          secili: _filtre == 'tumu',
+                          onTap: () => setState(() => _filtre = 'tumu'),
+                        ),
+                        Cip(
+                          '${L.t('portfolio.satilik')} ${aktif.where((m) => m.islem == 'satilik').length}',
+                          secili: _filtre == 'satilik',
+                          onTap: () => setState(() => _filtre = 'satilik'),
+                        ),
+                        Cip(
+                          '${L.t('portfolio.kiralik')} ${aktif.where((m) => m.islem == 'kiralik').length}',
+                          secili: _filtre == 'kiralik',
+                          onTap: () => setState(() => _filtre = 'kiralik'),
+                        ),
+                        if (AgMotor.ornek.yetkili('disa_aktar'))
+                          Cip(
+                            L.t('masaustu.excel_aktar'),
+                            renk: MR.yesil,
+                            onTap: () async {
+                              try {
+                                await DisaAktar.paylas(s);
+                              } catch (e) {
+                                if (context.mounted) snack(context, L.t('portfolio.paylasilamadi', {'hata': e}));
+                              }
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child:
+                      liste.isEmpty
+                          ? Center(
+                            child: AltinDugme(
+                              '+ ${L.t('arac.yeni_mulk')}',
+                              onTap: () => masaustuAc(context, const MulkFormScreen()),
+                            ),
+                          )
+                          : ValueListenableBuilder<int?>(
+                            valueListenable: MasaustuSecim.mulk,
+                            builder:
+                                (context, id, _) => MulkTablosu(
+                                  liste: liste,
+                                  esles: esles,
+                                  seciliId: id ?? liste.first.id,
+                                  simdi: DateTime.now(),
+                                  kisa: true,
+                                ),
+                          ),
+                ),
+                // Kısa ekranda liste görünsün diye eşleşmeler gizlenir.
+                if (firsatlar.isNotEmpty && kisit.maxHeight >= 340) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    L.t('masaustu.eslesme_firsatlari').toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      letterSpacing: 1.4,
+                      color: MR.altin,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      for (var i = 0; i < 2 && i < firsatlar.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: const Color(0x14FFFFFF)),
+                            ),
+                            child: Row(
                               children: [
-                                Text(
-                                  '${firsatlar[i].$2.ad} → ${firsatlar[i].$1.baslik}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12.5,
+                                Avatar(firsatlar[i].$2.ad, boyut: 30, anahtar: firsatlar[i].$2.id),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${firsatlar[i].$2.ad} → ${firsatlar[i].$1.baslik}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 12.5,
+                                        ),
+                                      ),
+                                      SolukYazi(L.t('masaustu.uyum_yuzde', {'p': firsatlar[i].$3}), boyut: 11.5),
+                                    ],
                                   ),
                                 ),
-                                SolukYazi(L.t('masaustu.uyum_yuzde', {'p': firsatlar[i].$3}), boyut: 11.5),
+                                TextButton(
+                                  onPressed: () => musteriyeSunum(context, s, firsatlar[i].$1, firsatlar[i].$2),
+                                  child: Text(
+                                    L.t('masaustu.gonder'),
+                                    style: const TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.w800),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          TextButton(
-                            onPressed: () => musteriyeSunum(context, s, firsatlar[i].$1, firsatlar[i].$2),
-                            child: Text(
-                              L.t('masaustu.gonder'),
-                              style: const TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ],
             ),
-          ],
-        ],
-      ),
+          ),
     );
   }
 }

@@ -68,6 +68,7 @@ void main() {
       await s.setAyar('ad', 'Örnek Yönetici');
       await s.setAyar('ofis', 'Örnek Emlak');
       await s.setAyar('asistan_tanitim', '1');
+      await s.setAyar('aura_tur', '1');
       await s.setAyar('giris_kullanici', 'patron');
       await Giris.sifreKaydet(s, 'ORNEK-PAROLA');
       for (var i = 0; i < 6; i++) {

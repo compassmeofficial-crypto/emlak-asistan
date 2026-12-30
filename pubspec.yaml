@@ -89,6 +89,9 @@ flutter:
     - assets/data/adres.json
     - assets/data/sokak/
     - assets/l10n/
+    # Aura'nın tur hareketleri yalnızca bilgisayarda; telefon paketini büyütmesin.
+    - path: assets/aura/
+      platforms: [windows, linux]
     - assets/logo/amblem.png
     - assets/logo/amblem_ikon.png
     - assets/logo/amblem_kucuk.png

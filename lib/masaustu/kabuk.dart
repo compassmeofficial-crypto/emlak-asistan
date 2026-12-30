@@ -46,6 +46,8 @@ import 'piyasa.dart';
 import 'portfoy.dart';
 import 'profil.dart';
 import 'yedekleme.dart';
+import 'aura/aura_tur.dart';
+import 'aura/tur_hedef.dart';
 
 /// Windows (ve diğer masaüstü) sürümü mü? Telefon ve tablette false.
 bool get masaustuMu =>
@@ -239,6 +241,14 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     super.initState();
     _motor.baglam = () => mounted ? context : null;
     Arac.kapi = _aracKapisi;
+    TurDurumu.acik.addListener(_turDegisti);
+    TurDurumu.ornek.addListener(_turDegisti);
+    TurDurumu.durak.addListener(_turDegisti);
+    if (_gercek.ayar['aura_tur'] != '1') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) TurDurumu.acik.value = true;
+      });
+    }
     AsistanMotor.ornek.baglam = _asistanBaglami();
     MulkFormScreen.webdenAl = webdenEkle;
     // Ofis ağında yetkisiz ya da iptal edilen kayıt işlemleri kullanıcıya kısa uyarıyla gösterilir.
@@ -258,6 +268,16 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
       }
       return _eskiHata?.call(e, st) ?? false;
     };
+  }
+
+  /// Kabuğun üstündeki asıl ofis (turda ekranda örnek ofis olabilir).
+  AppState get _gercek => Provider.of<AppState>(context, listen: false);
+
+  /// Tur Bugün sayfasında geçer; açılınca oraya dönülür.
+  void _turDegisti() {
+    if (!mounted) return;
+    if (TurDurumu.acik.value && _sayfa != MS.bugun) _sec(MS.bugun);
+    setState(() {});
   }
 
   OverlayEntry? _kilit;
@@ -332,6 +352,10 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     _bosta?.cancel();
     _motor.mesajAc = null;
     Arac.kapi = null;
+    TurDurumu.acik.removeListener(_turDegisti);
+    TurDurumu.ornek.removeListener(_turDegisti);
+    TurDurumu.durak.removeListener(_turDegisti);
+    TurDurumu.kapat();
     AsistanMotor.ornek.baglam = null;
     _kilit?.remove();
     PlatformDispatcher.instance.onError = _eskiHata;
@@ -376,7 +400,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   Widget _yayinAkisi(BuildContext context, {required bool panel}) {
     final s = context.read<AppState>();
     final acik = _akisAcik(context);
-    return YayinAkisiPaneli(
+    final Widget p = YayinAkisiPaneli(
       acik: panel && acik,
       onAcKapa: () => s.setAyar('akis_acik', acik ? '0' : '1'),
       onHaber: (u) {
@@ -384,12 +408,15 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
         sec(MS.tarayici);
       },
     );
+    return panel ? TurHedef('akis', child: p) : p;
   }
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        // Tur sırasında, gerçek kayıt yoksa ekranda örnek ofis görünür.
+        ChangeNotifierProvider<AppState>.value(value: TurDurumu.ornek.value ?? context.watch<AppState>()),
         ChangeNotifierProvider<AgMotor>.value(value: _motor),
         ChangeNotifierProvider<TelSunucu>.value(value: TelSunucu.ornek),
       ],
@@ -481,7 +508,10 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
                                   },
                                 ),
                                 const Positioned(left: 0, bottom: 0, child: TelBildirimi()),
-                                if (_sayfa == MS.bugun && !_akisGenis && _akisAcik(context))
+                                if (_sayfa == MS.bugun &&
+                                    !_akisGenis &&
+                                    _akisAcik(context) &&
+                                    (!TurDurumu.acik.value || TurDurumu.durak.value == 'piyasa'))
                                   Positioned(
                                     top: 0,
                                     right: 0,
@@ -517,6 +547,13 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
             ),
             // Yardım asistanı: tanıtım, köşedeki asistan ve sohbet paneli.
             const Positioned.fill(child: AsistanKatmani()),
+            if (TurDurumu.acik.value)
+              Positioned.fill(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: AuraTuru(s: _gercek, onBitti: () => TurDurumu.acik.value = false),
+                ),
+              ),
           ],
         ),
       ),
@@ -694,7 +731,7 @@ class _Menu extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Padding(padding: EdgeInsets.fromLTRB(10, 0, 10, 14), child: _Logo()),
-        _ProfilKarti(onTap: () => onSec(MS.profil)),
+          TurHedef('profil', child: _ProfilKarti(onTap: () => onSec(MS.profil))),
           // Kısa pencerede menü kayar; alttaki keşfet ve karekod kartı sabit kalır.
           Expanded(
             child: SingleChildScrollView(
@@ -710,7 +747,16 @@ class _Menu extends StatelessWidget {
                     const Color(0xFF0FA38A),
                     sayi: s.mulkler.where((m) => !m.kapandi).length,
                   ),
-                  oge(MS.musteriler, L.t('main.musteriler'), Icons.groups_outlined, MR.mor, sayi: s.musteriler.length),
+                  TurHedef(
+                    'musteriler',
+                    child: oge(
+                      MS.musteriler,
+                      L.t('main.musteriler'),
+                      Icons.groups_outlined,
+                      MR.mor,
+                      sayi: s.musteriler.length,
+                    ),
+                  ),
                   oge(
                     MS.ajanda,
                     L.t('main.ajanda'),
