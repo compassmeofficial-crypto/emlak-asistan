@@ -5,7 +5,10 @@ B='k2=0123456789abcdef0123456789abcdef&f=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&c=Dene
 YENI="https://compasspro.com.tr/eslestir#$B"; ESKI="compasspro://eslestir?$B"
 mkdir -p ekran
 adb shell settings put global hide_error_dialogs 1 # agir sunucuda sistem ekraninin uyarisi araya girmesin
-adb install -r emulator.apk; sleep 30
+adb install -r emulator.apk
+# Uygulama gokyuzunu saate gore cizer; sanal ekran karti aksam cizimlerinde cokuyor mu diye saat sabitlenir (SAAT=1400).
+if [ -n "$SAAT" ]; then adb root; sleep 3; adb wait-for-device; adb shell settings put global auto_time 0; adb shell date "1230${SAAT}2026.00"; fi
+sleep 30
 # Gercek uygulamada bunu siteye konan assetlinks.json saglar.
 adb shell pm set-app-links --package $P 1 all; adb shell pm set-app-links-user-selection --user cur --package $P true all
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
