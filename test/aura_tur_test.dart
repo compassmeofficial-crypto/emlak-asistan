@@ -177,6 +177,17 @@ void main() {
       await t.pump();
     }
 
+    // Yanından geçip "İleri"ye gitmek ve balonun üstünde durmak şaka saymaz.
+    TurDurumu.sinamaBeklemesiz = true;
+    await kadar(t, () => o.klip == 'dinlen', 'dinlensin');
+    final ileri = t.getCenter(find.text(L.t('aura.ileri')));
+    for (var i = 0; i <= 10; i++) {
+      await g.moveTo(Offset.lerp(bas() + const Offset(-60, 90), ileri, i / 10)!);
+      await t.pump(const Duration(milliseconds: 25));
+    }
+    await bekle(t, 1);
+    expect(o.klip, 'dinlen');
+    expect(var_('aura.kis'), isFalse);
     await yaklas();
     await kadar(t, () => var_('aura.kis'), 'kış kış');
     await bekle(t, .4);

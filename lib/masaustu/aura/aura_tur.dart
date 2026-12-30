@@ -72,6 +72,8 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
   List<_Soz> _sozler = const [];
   DateTime? _tepki;
   Timer? _tepkiBit;
+  Timer? _oyalan;
+  Offset _fare = Offset.zero;
   bool _dugme = false;
 
   double get _s => _boy.height <= 0 ? .6 : min(_boy.height * .47, 460) / 541;
@@ -104,6 +106,7 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_tus);
     _tepkiBit?.cancel();
+    _oyalan?.cancel();
     _o.dispose();
     _perde.dispose();
     super.dispose();
@@ -223,8 +226,25 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
   Rect get _govde => Rect.fromLTRB(_bas.dx - 62 * _s, _taban - 545 * _s, _bas.dx + 62 * _s, _taban);
   bool get _rahat => _tepki == null && _yazi != null && !_bitiyor && (_o.klip == 'dinlen' || _o.klip == 'tut');
 
+  /// Fare Aura'nın yanında oyalanırsa tepki verir. Balondaki düğmelere giderken yanından geçmek
+  /// sayılmaz; yoksa "İleri" tam basılacakken kaybolur.
   void _hareket(Offset p) {
-    if (_kovala >= 4 || !_rahat || (p - _bas).distance > 105 * _s) return;
+    _fare = p;
+    if (!_yakin) {
+      _oyalan?.cancel();
+      _oyalan = null;
+      return;
+    }
+    _oyalan ??= Timer(const Duration(milliseconds: 350), () {
+      _oyalan = null;
+      if (mounted && _yakin) _kovalama(_fare);
+    });
+  }
+
+  bool get _yakin => _fare.dy > _taban - 560 * _s && (_fare - _bas).distance <= 105 * _s;
+
+  void _kovalama(Offset p) {
+    if (_kovala >= 4 || !_rahat) return;
     // ignore: invalid_use_of_visible_for_testing_member
     if (!TurDurumu.sinamaBeklemesiz && DateTime.now().difference(_sonTepki) < const Duration(seconds: 6)) return;
     // Fare hangi taraftaysa oraya döner; klipte sağını kovalar.
@@ -323,6 +343,7 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
         onPointerSignal: (_) {},
         child: MouseRegion(
           onHover: (e) => _hareket(e.localPosition),
+          onExit: (_) => _hareket(const Offset(-999, -999)),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapUp: (d) {
