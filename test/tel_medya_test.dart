@@ -6,6 +6,7 @@ import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/foto.dart';
 import 'package:emlak_asistan/masaustu/tel/tel_sunucu.dart';
+import 'package:emlak_asistan/tel/tel_esitleyici.dart';
 import 'package:emlak_asistan/tel/tel_sertifika.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +33,7 @@ void main() {
     await s.setAyar('telefon', '0555 000 00 00');
     await s.setAyar('yetki_no', '3400001');
     await TelSunucu.ornek.baslat(s);
-    qr = Uri.parse(TelSunucu.ornek.karekod).queryParameters;
+    qr = TelSabit.coz(TelSunucu.ornek.karekod)!;
   });
 
   tearDown(() async {

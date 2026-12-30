@@ -15,14 +15,41 @@ class TelSabit {
   static const cevapMesaji = 'COMPASS_TEL';
   static const sema = 'compasspro';
 
-  /// Karekod içeriği: compasspro://eslestir?k2=<anahtar>&f=<sertifika izi>&c=<bilgisayar adı>&a=<ip,ip>&p=<port>
+  /// Karekod: https://compasspro.com.tr/eslestir#k2=<anahtar>&f=<sertifika izi>&c=<bilgisayar adı>&a=<ip,ip>&p=<port>
+  /// Web adresi olduğu için telefonun kendi kamerası da açar. Bilgiler # işaretinden sonra durur:
+  /// tarayıcı o kısmı siteye göndermez, anahtar internete çıkmaz.
   /// Anahtar bilerek "k2" adıyla gider: şifresiz konuşan eski telefon sürümü onu okuyup ağa açık yazamaz.
+  static const baglanti = 'https://compasspro.com.tr/eslestir';
+
   static String karekod({required String anahtar, required String iz, required String ad, required List<String> adresler, int? port}) =>
-      Uri(
-        scheme: sema,
-        host: 'eslestir',
-        queryParameters: {'k2': anahtar, 'f': iz, 'c': ad, 'a': adresler.join(','), 'p': '${port ?? TelSabit.port}'},
-      ).toString();
+      '$baglanti#${_bilgi(anahtar, iz, ad, adresler, port)}';
+
+  /// Kameradan açılmayı bilmeyen telefon sürümlerinin (1.0.15 öncesi) uygulama içinden okuduğu karekod.
+  static String eskiKarekod({required String anahtar, required String iz, required String ad, required List<String> adresler, int? port}) =>
+      '$sema://eslestir?${_bilgi(anahtar, iz, ad, adresler, port)}';
+
+  static String _bilgi(String anahtar, String iz, String ad, List<String> adresler, int? port) =>
+      Uri(queryParameters: {'k2': anahtar, 'f': iz, 'c': ad, 'a': adresler.join(','), 'p': '${port ?? TelSabit.port}'}).query;
+
+  /// Karekodun ya da kameradan gelen bağlantının içindeki bilgiler; bizim değilse null.
+  static Map<String, String>? coz(String metin) {
+    final u = Uri.tryParse(metin.trim());
+    if (u == null) return null;
+    final Map<String, String> b;
+    try {
+      if (u.scheme == sema && u.host == 'eslestir') {
+        b = u.queryParameters;
+      } else if (u.scheme == 'https' && u.host == 'compasspro.com.tr' && u.path == '/eslestir') {
+        b = Uri.splitQueryString(u.fragment);
+      } else {
+        return null;
+      }
+    } catch (_) {
+      return null; // bozuk kodlanmış adres
+    }
+    // "k": bağlantısı şifresiz olan eski programın karekodu (tanınır ama bağlanılmaz).
+    return b.containsKey('k2') || b.containsKey('k') ? b : null;
+  }
 
   /// Anahtarın kısa özeti (ağda yayınlanır; anahtarın kendisi yayınlanmaz).
   static String anahtarOzeti(String anahtar) => sha1.convert(utf8.encode('tel:$anahtar')).toString().substring(0, 12);

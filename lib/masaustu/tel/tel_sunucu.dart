@@ -51,7 +51,12 @@ class TelSunucu extends ChangeNotifier {
   /// Karekod yalnızca profilde ad ve yetki numarası dolunca oluşur.
   bool get hazir => (_s?.adSoyad.trim().isNotEmpty ?? false) && (_s?.yetkiNo.trim().isNotEmpty ?? false);
 
+  /// Telefonun kendi kamerasının açtığı karekod.
   String get karekod => TelSabit.karekod(anahtar: anahtar, iz: _iz, ad: ad, adresler: adresler, port: port);
+
+  /// Kameradan açılmayı bilmeyen telefon sürümleri için, uygulama içinden okunan karekod.
+  String get eskiKarekod =>
+      TelSabit.eskiKarekod(anahtar: anahtar, iz: _iz, ad: ad, adresler: adresler, port: port);
 
   Future<void> baslat(AppState s) async {
     if (_s != null) return;

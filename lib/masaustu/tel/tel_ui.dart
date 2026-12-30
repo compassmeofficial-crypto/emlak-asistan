@@ -92,7 +92,7 @@ class TelKarekodKarti extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          L.t('tel.qr_alt'),
+                          L.t('tel.qr_s_kamera'),
                           style: const TextStyle(color: MR.ikincil, fontSize: 11.5, height: 1.35),
                         ),
                         const SizedBox(height: 4),
@@ -130,20 +130,47 @@ class TelKarekodKarti extends StatelessWidget {
 
   /// Menüdeki küçük kod telefonla zor okunur; tıklayınca büyük hâli açılır.
   static void _buyukGoster(BuildContext context, TelSunucu t) {
+    var uygulamadan = false;
     showDialog<void>(
       context: context,
       builder:
-          (c) => AlertDialog(
-            title: Text(L.t('tel.qr_baslik'), textAlign: TextAlign.center),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Karekod(t.karekod, boyut: 340),
-                const SizedBox(height: 14),
-                SizedBox(width: 340, child: Text(L.t('tel.qr_alt'), textAlign: TextAlign.center)),
-              ],
-            ),
-            actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(L.t('veri.kapat')))],
+          (c) => StatefulBuilder(
+            builder:
+                (c, yenile) => AlertDialog(
+                  title: Text(L.t('tel.qr_baslik'), textAlign: TextAlign.center),
+                  content: SizedBox(
+                    width: 380,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SegmentedButton<bool>(
+                            showSelectedIcon: false,
+                            segments: [
+                              ButtonSegment(
+                                value: false,
+                                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                                label: Text(L.t('tel.qr_s_kamera'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                icon: const Icon(Icons.phone_android_rounded, size: 18),
+                                label: Text(L.t('tel.qr_s_uygulama'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              ),
+                            ],
+                            selected: {uygulamadan},
+                            onSelectionChanged: (v) => yenile(() => uygulamadan = v.first),
+                          ),
+                          const SizedBox(height: 16),
+                          Karekod(uygulamadan ? t.eskiKarekod : t.karekod, boyut: 340),
+                          const SizedBox(height: 14),
+                          Text(L.t(uygulamadan ? 'tel.qr_alt' : 'tel.qr_kamera'), textAlign: TextAlign.center),
+                        ],
+                      ),
+                    ),
+                  ),
+                  actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(L.t('veri.kapat')))],
+                ),
           ),
     );
   }
