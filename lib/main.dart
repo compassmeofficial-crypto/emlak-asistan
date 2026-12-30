@@ -25,6 +25,8 @@ import 'screens/portfolio_screen.dart';
 import 'screens/plan_screen.dart';
 import 'screens/today_screen.dart';
 import 'tur.dart';
+import 'tel/eslesme_baglantisi.dart';
+import 'tel/eslestir_ekrani.dart';
 import 'tel/silme_onayi.dart';
 import 'tel/tel_istemci.dart';
 import 'screens/tools_screen.dart';
@@ -41,6 +43,7 @@ final _gozcu = GunlukGozcu();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Gunluk.baslat();
+  EslesmeBaglantisi.ornek.baslat();
   await L.baslat();
   await TemaModu.baslat();
   await Bildirimler.baslat();
@@ -294,6 +297,8 @@ class _HomeShellState extends State<HomeShell> {
     Gunluk.acilis('ana ekran kuruldu');
     turIstegi.addListener(_turuBaslat);
     TelIstemci.ornek.addListener(_silmeSor);
+    EslesmeBaglantisi.ornek.bekleyen.addListener(_kameradanEsles);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _kameradanEsles());
     // Soru, ana ekran kurulmadan önceki ilk eşitlemede de çıkmış olabilir.
     WidgetsBinding.instance.addPostFrameCallback((_) => _silmeSor());
     if (widget.turBaslat && !_turBuOturumdaBitti) {
@@ -334,7 +339,26 @@ class _HomeShellState extends State<HomeShell> {
   void dispose() {
     turIstegi.removeListener(_turuBaslat);
     TelIstemci.ornek.removeListener(_silmeSor);
+    EslesmeBaglantisi.ornek.bekleyen.removeListener(_kameradanEsles);
     super.dispose();
+  }
+
+  bool _eslesmeBekliyor = false;
+
+  /// Karekod telefonun kamerasından okutuldu: karşılama ve tur bitince eşleştirme sayfası açılır.
+  Future<void> _kameradanEsles() async {
+    final b = EslesmeBaglantisi.ornek.bekleyen;
+    if (_eslesmeBekliyor || !mounted || b.value == null) return;
+    _eslesmeBekliyor = true;
+    while (mounted && (_turAcik || _acilisKapak)) {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
+    _eslesmeBekliyor = false;
+    final kod = b.value;
+    if (!mounted || kod == null) return;
+    b.value = null;
+    if (EslestirEkrani.acikOlanaVer(kod)) return;
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EslestirEkrani(kod: kod))));
   }
 
   static bool _silmeSoruluyor = false;

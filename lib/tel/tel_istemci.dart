@@ -175,16 +175,16 @@ class TelIstemci extends ChangeNotifier {
   Future<(String?, Map<String, String>?)> tanis(String karekod) async {
     final s = _s;
     if (s == null) return ('ulasilamadi', null);
-    final u = Uri.tryParse(karekod.trim());
-    if (u == null || u.scheme != TelSabit.sema || u.host != 'eslestir') return ('gecersiz', null);
+    final u = TelSabit.coz(karekod);
+    if (u == null) return ('gecersiz', null);
     // Bilgisayardaki program eski: bağlantısı şifresiz, bağlanılmaz.
-    if (u.queryParameters.containsKey('k')) return ('sifresiz', null);
-    final anahtar = u.queryParameters['k2'] ?? '', iz = u.queryParameters['f'] ?? '';
+    if (u.containsKey('k')) return ('sifresiz', null);
+    final anahtar = u['k2'] ?? '', iz = u['f'] ?? '';
     if (anahtar.length < 16 || iz.length < 22) return ('gecersiz', null);
     if (s.yetkiNo.trim().isEmpty) return ('yetki_yok', null);
-    final port = u.queryParameters['p'] ?? '${TelSabit.port}';
+    final port = u['p'] ?? '${TelSabit.port}';
     final adresler = [
-      for (final a in (u.queryParameters['a'] ?? '').split(','))
+      for (final a in (u['a'] ?? '').split(','))
         if (a.isNotEmpty) '$a:$port',
     ];
     final adres = await _bul(anahtar, iz, adresler);
@@ -211,12 +211,12 @@ class TelIstemci extends ChangeNotifier {
       iz: iz,
       adresler: adresler,
       talep: r.$2['talep'] as String,
-      karekodAd: u.queryParameters['c'] ?? '',
+      karekodAd: u['c'] ?? '',
     );
     return (
       null,
       {
-        'ad': '${r.$2['ad'] ?? u.queryParameters['c'] ?? ''}',
+        'ad': '${r.$2['ad'] ?? u['c'] ?? ''}',
         'kisi': '${r.$2['kisi'] ?? ''}',
         'ofis': '${r.$2['ofis'] ?? ''}',
         'yetki': '${r.$2['yetki'] ?? ''}',

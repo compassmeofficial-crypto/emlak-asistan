@@ -12,11 +12,27 @@ import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
 import 'eslesme_gosterisi.dart';
+import 'tel_esitleyici.dart';
 import 'tel_istemci.dart';
 
 /// Ayarlar › Eşleştir: bilgisayardaki karekodu taratır, eşleşme ve eşitleme durumunu gösterir.
 class EslestirEkrani extends StatefulWidget {
-  const EslestirEkrani({super.key});
+  const EslestirEkrani({super.key, this.kod});
+
+  /// Telefonun kamerasından okutulan karekod; doluysa tarayıcı açılmadan bilgisayara bağlanılır.
+  final String? kod;
+
+  static _EslestirEkraniState? _acik;
+
+  /// Sayfa zaten açıksa kodu ona verir (üst üste ikinci sayfa açılmaz).
+  static bool acikOlanaVer(String kod) {
+    final a = _acik;
+    if (a == null || !a.mounted) return false;
+    Navigator.of(a.context).popUntil((r) => r == ModalRoute.of(a.context) || r.isFirst);
+    unawaited(a._baglan(kod));
+    return true;
+  }
+
   @override
   State<EslestirEkrani> createState() => _EslestirEkraniState();
 }
@@ -24,6 +40,7 @@ class EslestirEkrani extends StatefulWidget {
 class _EslestirEkraniState extends State<EslestirEkrani> {
   String? _sonuc; // null | sifresiz | yetkisiz | ulasilamadi | gecersiz | yetki_yok | reddedildi
   bool _bekliyor = false;
+  int _deneme = 0;
 
   /// Karekod okununca bilgisayardan gelen bilgiler; kullanıcı onaylayana kadar gösterilir.
   Map<String, String>? _pc;
@@ -34,12 +51,31 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
       context,
     ).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const _Tarayici()));
     if (kod == null || !mounted) return;
+    await _baglan(kod);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    EslestirEkrani._acik = this;
+    if (widget.kod case final k?) {
+      _bekliyor = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _baglan(k));
+    }
+  }
+
+  /// Karekoddaki bilgisayara bağlanır; bilgileri onay için gösterir.
+  Future<void> _baglan(String kod) async {
+    // Eşleşme tamamlanırken gelen ikinci kod yarıda kesmesin.
+    if (!mounted || _pcBekleniyor) return;
+    final no = ++_deneme;
     setState(() {
       _bekliyor = true;
       _sonuc = null;
+      _pc = null;
     });
     final (hata, pc) = await TelIstemci.ornek.tanis(kod);
-    if (!mounted) return;
+    if (!mounted || no != _deneme) return;
     setState(() {
       _bekliyor = false;
       _sonuc = hata;
@@ -76,6 +112,7 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
 
   @override
   void dispose() {
+    if (EslestirEkrani._acik == this) EslestirEkrani._acik = null;
     if (_pc != null && !_pcBekleniyor) unawaited(TelIstemci.ornek.vazgec());
     super.dispose();
   }
@@ -300,7 +337,7 @@ class _TarayiciState extends State<_Tarayici> {
             controller: _kamera,
             onDetect: (c) {
               final kod = c.barcodes.map((b) => b.rawValue).whereType<String>().firstOrNull;
-              if (_bitti || kod == null || !kod.startsWith('compasspro://')) return;
+              if (_bitti || kod == null || TelSabit.coz(kod) == null) return;
               _bitti = true;
               Navigator.of(context).pop(kod);
             },
