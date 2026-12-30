@@ -47,6 +47,13 @@ void main() {
     }
   });
 
+  test('uygulama içi okuyucu yeni ve eski karekodu okur, yanındaki başka karekodları atlar', () {
+    const yeni = 'https://compasspro.com.tr/eslestir#k2=$anahtar', eski = 'compasspro://eslestir?k2=$anahtar';
+    expect(eslesmeKodu(['https://baska.com', null, yeni]), yeni);
+    expect(eslesmeKodu([eski]), eski);
+    expect(eslesmeKodu(['WIFI:T:WPA;S:x;;', 'https://compasspro.com.tr/']), isNull);
+  });
+
   testWidgets('kameradan gelen bağlantı bir kez alınır, bizim olmayan bırakılır', (w) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     String? sirada = 'https://baska.com/x';

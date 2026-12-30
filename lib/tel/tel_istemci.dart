@@ -117,13 +117,24 @@ class TelIstemci extends ChangeNotifier {
     }
   }
 
+  /// Bilgisayara hangi anahtarla arandığı söylenir (özeti; anahtarın kendisi gitmez). Eski program bunu yok sayar.
+  static String _durumYolu(String anahtar) => '/tel/durum?o=${TelSabit.anahtarOzeti(anahtar)}';
+  bool _suresiDoldu = false;
+
+  /// Eşleştirme bilgisayarda durduysa kaç dakika sonra açılacağı.
+  int bekleDk = 0;
+
   /// Ağda karekoddaki bilgisayarı arar (adres değişmiş olabilir).
   Future<String?> _bul(String anahtar, String iz, List<String> adayAdresler) async {
+    _suresiDoldu = false;
     for (final a in adayAdresler) {
       if (a.isEmpty) continue;
-      final r = await _istek(a, 'GET', '/tel/durum', basliklar: const {}, iz: iz, sure: const Duration(seconds: 2));
+      final r = await _istek(a, 'GET', _durumYolu(anahtar), basliklar: const {}, iz: iz, sure: const Duration(seconds: 2));
       if (r.$1 == 200 && r.$2['ozet'] == TelSabit.anahtarOzeti(anahtar)) return a;
+      // Sertifikası tutan bilgisayar cevap verdi ama bu anahtarı artık tanımıyor.
+      if (r.$1 == 200 && r.$2['surum'] == 2) _suresiDoldu = true;
     }
+    if (_suresiDoldu) return null;
     RawDatagramSocket? s;
     String? bulunan;
     try {
@@ -171,7 +182,7 @@ class TelIstemci extends ChangeNotifier {
   }
 
   /// 1. adım: karekoddaki bilgisayara bağlanır ve kendini tanıtır. Bilgisayarda onay penceresi
-  /// açılır. Dönen: (hata, bilgisayar bilgileri). Hata: 'gecersiz' | 'sifresiz' | 'ulasilamadi' | 'yetkisiz' | 'yetki_yok'.
+  /// açılır. Dönen: (hata, bilgisayar bilgileri). Hata: 'gecersiz' | 'sifresiz' | 'ulasilamadi' | 'eskidi' | 'bekle' | 'yetkisiz' | 'yetki_yok'.
   Future<(String?, Map<String, String>?)> tanis(String karekod) async {
     final s = _s;
     if (s == null) return ('ulasilamadi', null);
@@ -188,7 +199,7 @@ class TelIstemci extends ChangeNotifier {
         if (a.isNotEmpty) '$a:$port',
     ];
     final adres = await _bul(anahtar, iz, adresler);
-    if (adres == null) return ('ulasilamadi', null);
+    if (adres == null) return (_suresiDoldu ? 'eskidi' : 'ulasilamadi', null);
     if ((s.ayar['tel_cihaz'] ?? '').isEmpty) await s.setAyar('tel_cihaz', TelEsitleyici.yeniUuid());
     final r = await _istek(
       adres,
@@ -204,6 +215,11 @@ class TelIstemci extends ChangeNotifier {
       notifyListeners();
       return ('yetkisiz', null);
     }
+    if (r.$1 == 429) {
+      bekleDk = (((r.$2['saniye'] as num?) ?? 60) / 60).ceil();
+      return ('bekle', null);
+    }
+    if (r.$1 == 401) return ('eskidi', null);
     if (r.$1 != 200 || r.$2['talep'] is! String) return ('ulasilamadi', null);
     _bekleyen = (
       adres: adres,
@@ -230,11 +246,14 @@ class TelIstemci extends ChangeNotifier {
   Future<String?> onayla() async {
     final s = _s, b = _bekleyen;
     if (s == null || b == null) return 'ulasilamadi';
+    final eskiAnahtar = s.ayar['tel_pc_anahtar'] ?? '', kayitli = s.ayar['tel_pc_taban'] ?? '';
+    final onceki = kayitli.isNotEmpty || eskiAnahtar.isEmpty ? kayitli : TelSabit.taban(eskiAnahtar);
     final r = await _istek(
       b.adres,
       'POST',
       '/tel/esle',
-      json: {'talep': b.talep},
+      // Telefon kendi anahtarını ister; [onceki] bu telefonun hatırladığı eşleşme dönemidir.
+      json: {'talep': b.talep, 'kendi': true, 'taban': onceki},
       basliklar: {..._basliklar, 'x-tel-anahtar': b.anahtar},
       iz: b.iz,
     );
@@ -242,9 +261,14 @@ class TelIstemci extends ChangeNotifier {
     if (r.$1 == 409) return 'reddedildi';
     if (r.$1 != 200) return 'ulasilamadi';
     // Başka bir bilgisayardan bu bilgisayara geçiliyorsa eski anlaşma özetleri unutulur.
-    if ((s.ayar['tel_pc_anahtar'] ?? '') != b.anahtar) await _e!.unut(_cihaz);
+    // Eski program kendi anahtarını vermez; orada karekodun anahtarı sabittir ve telefonda o saklanır.
+    final verilen = '${r.$2['anahtar'] ?? ''}';
+    final anahtar = verilen.length >= 32 ? verilen : b.anahtar;
+    final taban = verilen.length >= 32 ? '${r.$2['taban'] ?? ''}' : TelSabit.taban(b.anahtar);
+    if (taban != onceki) await _e!.unut(_cihaz);
+    await s.setAyar('tel_pc_taban', taban);
     await s.setAyar('tel_pc_iz', b.iz);
-    await s.setAyar('tel_pc_anahtar', b.anahtar);
+    await s.setAyar('tel_pc_anahtar', anahtar);
     await s.setAyar('tel_pc_ad', (r.$2['ad'] as String?) ?? b.karekodAd);
     await s.setAyar('tel_pc_adres', b.adres);
     await s.setAyar('tel_pc_adresler', b.adresler.join(','));
@@ -291,7 +315,7 @@ class TelIstemci extends ChangeNotifier {
     silmeOnayi = null;
     _onaylananSilme = 0;
     await _e?.unut(_cihaz);
-    for (final k in ['tel_pc_anahtar', 'tel_pc_iz', 'tel_pc_ad', 'tel_pc_adres', 'tel_pc_adresler', 'tel_son', 'tel_silinen']) {
+    for (final k in ['tel_pc_anahtar', 'tel_pc_taban', 'tel_pc_iz', 'tel_pc_ad', 'tel_pc_adres', 'tel_pc_adresler', 'tel_son', 'tel_silinen']) {
       await s.setAyar(k, '');
     }
     durum = 'yok';
@@ -332,7 +356,7 @@ class TelIstemci extends ChangeNotifier {
     var r =
         adres.isEmpty
             ? (0, <String, dynamic>{})
-            : await _istek(adres, 'GET', '/tel/durum', basliklar: const {}, sure: const Duration(seconds: 2));
+            : await _istek(adres, 'GET', _durumYolu(_ayar['tel_pc_anahtar'] ?? ''), basliklar: const {}, sure: const Duration(seconds: 2));
     if (r.$1 != 200 || r.$2['ozet'] != TelSabit.anahtarOzeti(_ayar['tel_pc_anahtar'] ?? '')) {
       final yeni = await _bul(_ayar['tel_pc_anahtar'] ?? '', _iz, (_ayar['tel_pc_adresler'] ?? '').split(','));
       if (yeni == null) {

@@ -39,7 +39,7 @@ class EslestirEkrani extends StatefulWidget {
 }
 
 class _EslestirEkraniState extends State<EslestirEkrani> {
-  String? _sonuc; // null | sifresiz | yetkisiz | ulasilamadi | gecersiz | yetki_yok | reddedildi
+  String? _sonuc; // null | sifresiz | yetkisiz | ulasilamadi | eskidi | bekle | gecersiz | yetki_yok | reddedildi
   bool _bekliyor = false;
   int _deneme = 0;
 
@@ -206,6 +206,8 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
             FilledButton(onPressed: () => setState(() => _sonuc = 'tamam'), child: Text(L.t('tel.tamam'))),
           ] else if (_sonuc == 'ulasilamadi' ||
               _sonuc == 'gecersiz' ||
+              _sonuc == 'eskidi' ||
+              _sonuc == 'bekle' ||
               _sonuc == 'sifresiz' ||
               (t.yenilenmeli && _sonuc == null) ||
               _sonuc == 'yetki_yok' ||
@@ -216,10 +218,12 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
               L.t(switch (_sonuc) {
                 null || 'sifresiz' => 'tel.sifreli_yenile',
                 'gecersiz' => 'tel.gecersiz',
+                'eskidi' => 'tel.eskidi',
+                'bekle' => 'tel.bekle',
                 'yetki_yok' => 'tel.yetki_gir',
                 'reddedildi' => 'tel.pc_reddetti',
                 _ => 'tel.ulasilamadi',
-              }),
+              }, {'dk': t.bekleDk}),
             ),
             FilledButton(onPressed: _tarat, child: Text(L.t('tel.tekrar_tarat'))),
           ] else if (t.eslesti) ...[
@@ -299,12 +303,25 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
               icon: const Icon(Icons.qr_code_scanner_rounded),
               label: Text(L.t('tel.tarat')),
             ),
+            const SizedBox(height: 16),
+            Text(
+              L.t('tel.kamera_acmazsa'),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Renk.soluk, fontSize: 13, height: 1.4),
+            ),
           ],
         ],
       ),
     );
   }
 }
+
+/// Uygulama içi okuyucunun gördüğü karekodlardan eşleştirme karekodu; yoksa null. Hem web adresi biçimini hem
+/// eskisini okur ve siteye hiç bağlanmaz. Kalıcı yoldur: site erişilemezken kameradan açılmayan karekod
+/// buradan okutulur, kaldırılmamalı.
+@visibleForTesting
+String? eslesmeKodu(Iterable<String?> okunan) =>
+    okunan.whereType<String>().where((k) => TelSabit.coz(k) != null).firstOrNull;
 
 class _Tarayici extends StatefulWidget {
   const _Tarayici();
@@ -337,8 +354,8 @@ class _TarayiciState extends State<_Tarayici> {
           MobileScanner(
             controller: _kamera,
             onDetect: (c) {
-              final kod = c.barcodes.map((b) => b.rawValue).whereType<String>().firstOrNull;
-              if (_bitti || kod == null || TelSabit.coz(kod) == null) return;
+              final kod = eslesmeKodu(c.barcodes.map((b) => b.rawValue));
+              if (_bitti || kod == null) return;
               _bitti = true;
               Navigator.of(context).pop(kod);
             },

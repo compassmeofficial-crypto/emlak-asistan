@@ -15,6 +15,7 @@ class TelSabit {
   static const cevapMesaji = 'COMPASS_TEL';
   static const sema = 'compasspro';
 
+  /// Karekodun anahtarı tek kullanımlıktır ve en çok 10 dakika geçer; telefon onaylanınca kendi anahtarını alır.
   /// Karekod: https://compasspro.com.tr/eslestir#k2=<anahtar>&f=<sertifika izi>&c=<bilgisayar adı>&a=<ip,ip>&p=<port>
   /// Web adresi olduğu için telefonun kendi kamerası da açar. Bilgiler # işaretinden sonra durur:
   /// tarayıcı o kısmı siteye göndermez, anahtar internete çıkmaz.
@@ -50,6 +51,10 @@ class TelSabit {
     // "k": bağlantısı şifresiz olan eski programın karekodu (tanınır ama bağlanılmaz).
     return b.containsKey('k2') || b.containsKey('k') ? b : null;
   }
+
+  /// Bilgisayarın eşleşme dönemi. Değişince (ofise katılma, yedekten geri yükleme) iki taraf da eski
+  /// anlaşmayı unutur; aynı kalınca telefon yeniden eşleşse de silinen kayıtlar geri gelmez.
+  static String taban(String anahtar) => sha256.convert(utf8.encode('taban:$anahtar')).toString().substring(0, 24);
 
   /// Anahtarın kısa özeti (ağda yayınlanır; anahtarın kendisi yayınlanmaz).
   static String anahtarOzeti(String anahtar) => sha1.convert(utf8.encode('tel:$anahtar')).toString().substring(0, 12);
