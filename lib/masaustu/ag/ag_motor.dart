@@ -2219,8 +2219,11 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     bekleyen = 0;
     hata = '';
     zarf.value = null;
-    _s = null; // bir testin kayıtları ötekinde eksik hazırlığı gizlemesin
   }
+
+  /// Testlerde program yeni açılmış gibi: önceki testin kayıtları eksik hazırlığı gizlemesin.
+  @visibleForTesting
+  void kayitlariBirak() => _s = null;
 }
 
 /// Bu bilgisayar ana makineyken ofisin başka bir bilgisayara taşınması (yönetici koduyla istenir).

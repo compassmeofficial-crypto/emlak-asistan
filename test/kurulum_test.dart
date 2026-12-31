@@ -101,6 +101,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.runAsync(() async {
       await m.sifirla();
+      m.kayitlariBirak();
       await s.db.db.close();
       for (final f in kok.listSync().whereType<File>()) {
         f.deleteSync();
