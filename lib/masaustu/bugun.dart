@@ -147,7 +147,17 @@ class _KarsilamaState extends State<_Karsilama> {
                       const KurPaneli(),
                       const SizedBox(height: 12),
                     ],
-                    _GununOzeti(s: s),
+                    // Uzun yazılı dillerde (Rusça, Almanca) satır sayısı artınca kesilmez, sığacak kadar küçülür.
+                    Flexible(
+                      child: LayoutBuilder(
+                        builder:
+                            (_, k) => FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: SizedBox(width: k.maxWidth, child: _GununOzeti(s: s)),
+                            ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -178,6 +188,15 @@ class _KarsilamaState extends State<_Karsilama> {
       ),
     );
   }
+}
+
+/// Tek satırda kalan yazı; sığmazsa kesilmeden küçülür.
+class _TekSatir extends StatelessWidget {
+  const _TekSatir(this.child);
+  final Widget child;
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child);
 }
 
 class _Kutular extends StatelessWidget {
@@ -226,7 +245,7 @@ class _Kutular extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: SolukYazi(baslik, boyut: 12.5, renk: MR.ikincil)),
+                      Expanded(child: _TekSatir(SolukYazi(baslik, boyut: 12.5, renk: MR.ikincil))),
                       Container(
                         padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
@@ -256,7 +275,7 @@ class _Kutular extends StatelessWidget {
                       Expanded(child: Kivrim(cizgi, renk: renk, yukseklik: 26)),
                     ],
                   ),
-                  SolukYazi(alt, boyut: 11.5, renk: renk, kalin: true),
+                  _TekSatir(SolukYazi(alt, boyut: 11.5, renk: renk, kalin: true)),
                 ],
               ),
             ),
