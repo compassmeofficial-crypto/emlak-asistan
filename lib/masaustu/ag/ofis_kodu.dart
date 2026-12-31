@@ -30,7 +30,7 @@ class OfisKodu {
   static bool yoneticiVar(AppState s) => (s.ayar['yonetici_kod_ozet'] ?? '').isNotEmpty;
 
   static Future<String> ofisYenile(AppState s) async {
-    final k = uret(2);
+    final k = uret(3); // 8 karakterlik kod, yakalanan bir kanıttan çevrim dışı denenebiliyordu
     await s.setAyar('ofis_kod_tuz', Giris.tuzUret());
     await s.setAyar('ofis_kodu', k);
     return k;

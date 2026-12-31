@@ -517,12 +517,24 @@ class AgDepo {
     return null;
   });
 
+  final _teslimler = <int, DateTime>{};
+
   /// İsteği gönderen bilgisayar sorar: bekliyor | red | yok; onaylandıysa oturumu da döner.
   Future<(String, (String, AgOturum, int)?)> istekDurumu(String gizli) async {
     final l = await db.query('ag_istek', where: 'gizli = ?', whereArgs: [_gizliOzet(gizli)], limit: 1);
     if (l.isEmpty) return ('yok', null);
     final r = l.first, d = r['durum'] as String? ?? '';
-    if (d != 'onay') return (d, null);
+    // Onay bir kez teslim edilir. Cevap yolda kaybolduysa 10 dakika içinde yeniden sorulabilir, sonra geçersizdir.
+    final no = r['no'] as int;
+    if (d == 'teslim') {
+      final ilk = _teslimler[no];
+      if (ilk == null || DateTime.now().difference(ilk).abs() > const Duration(minutes: 10)) return ('yok', null);
+    } else if (d != 'onay') {
+      return (d, null);
+    } else {
+      _teslimler[no] = DateTime.now();
+      await db.update('ag_istek', {'durum': 'teslim'}, where: 'no = ?', whereArgs: [no]);
+    }
     final o = await oturumAc(r['kullanici'] as String, r['cihaz'] as String? ?? '', r['cihaz_ad'] as String? ?? '');
     return o == null ? ('yok', null) : ('onay', o);
   }

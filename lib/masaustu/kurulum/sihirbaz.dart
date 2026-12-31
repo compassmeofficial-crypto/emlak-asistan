@@ -228,7 +228,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
   Future<void> _hesapOlustur() async {
     if (!_form.currentState!.validate()) return;
     if (_ofisKodu.isEmpty) {
-      _ofisKodu = OfisKodu.uret(2);
+      _ofisKodu = OfisKodu.uret(3);
       _yonKodu = OfisKodu.uret(3);
     }
     final ofisAd = _ofisAd.text.trim(), ad = _ad.text.trim(), kul = _kul.text.trim().toLowerCase(), sifre = _s1.text;

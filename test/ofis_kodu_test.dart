@@ -69,7 +69,7 @@ void main() {
   });
 
   test('kodların biçimi; yönetici kodu açık saklanmaz, yenilenince eskisi geçmez', () async {
-    expect(OfisKodu.ofis(anaS), matches(RegExp(r'^[A-Z0-9]{4}-[A-Z0-9]{4}$')));
+    expect(OfisKodu.ofis(anaS), matches(RegExp(r'^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$')));
     expect(yonKod, matches(RegExp(r'^([A-Z0-9]{4}-){2}[A-Z0-9]{4}$')));
     expect(anaS.ayar.values.any((v) => v.contains(yonKod) || v.contains(OfisKodu.duz(yonKod))), isFalse);
     expect(OfisKodu.yoneticiDogru(anaS, ' ${yonKod.toLowerCase().replaceAll('-', ' ')} '), isTrue);

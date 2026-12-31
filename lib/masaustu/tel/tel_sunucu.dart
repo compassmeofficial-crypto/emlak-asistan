@@ -74,11 +74,20 @@ class TelSunucu extends ChangeNotifier {
   String get eskiKarekod =>
       TelSabit.eskiKarekod(anahtar: anahtar, iz: _iz, ad: ad, adresler: adresler, port: port);
 
+  /// Bilgisayarda bir şey değişince artar. Telefon birkaç saniyede bir bakar, değiştiyse hemen eşitler.
+  /// Telefonun kendi eşitlemesi saymaz; yoksa iki telefon birbirini durmadan uyandırırdı.
+  int _degisim = 0;
+  bool _telefonEsitliyor = false;
+  void _kayitDegisti() {
+    if (!_telefonEsitliyor) _degisim++;
+  }
+
   Future<void> baslat(AppState s) async {
     if (_s != null) return;
     _s = s;
     _e = TelEsitleyici(s.db);
     await _e!.kur();
+    s.addListener(_kayitDegisti);
     // Yeni kimlikle anahtar da değişir: eskisi şifresiz bağlantı döneminde ağda açık gitmiş olabilir,
     // telefon karekodu yeniden taratır.
     final (kimlik, yeni) = await kimlikGetir(s, 'tel');
@@ -132,6 +141,7 @@ class TelSunucu extends ChangeNotifier {
       (!_kod.eskidi && ozet == TelSabit.anahtarOzeti(_kod.kod)) || (_cihazlar?.ozetVar(ozet) ?? false);
 
   Future<void> durdur() async {
+    _s?.removeListener(_kayitDegisti);
     _tarayici?.cancel();
     _kodSaati?.cancel();
     talep.value?.bitir('iptal');
@@ -368,7 +378,7 @@ class TelSunucu extends ChangeNotifier {
             o != null && _ozetTanir(o)
                 ? o
                 : (o == null ? _cihazlar?.eskiTelefonOzeti(_ip(r)) : null) ?? TelSabit.anahtarOzeti(_kod.kod);
-        return await _yaz(r, hazir ? 200 : 503, {'ozet': ozet, 'ad': ad, 'surum': 2});
+        return await _yaz(r, hazir ? 200 : 503, {'ozet': ozet, 'ad': ad, 'surum': 2, 'sira': _degisim});
       }
       if (r.method == 'POST' && yol == '/tel/tanis') return await _tanis(r);
       if (r.method == 'POST' && yol == '/tel/esle') return await _esle(r);
@@ -392,7 +402,14 @@ class TelSunucu extends ChangeNotifier {
           return await _yaz(r, 403, {'hata': 'farkli', 'alanlar': farkli});
         }
         _sonFark = null;
-        return await _yaz(r, 200, await _sirayla(() => _esitle(cihaz, j)));
+        return await _yaz(r, 200, await _sirayla(() async {
+          _telefonEsitliyor = true;
+          try {
+            return await _esitle(cihaz, j);
+          } finally {
+            _telefonEsitliyor = false;
+          }
+        }));
       }
       if (yol == '/tel/onay' && r.method == 'POST') {
         final j = await _govde(r);
@@ -488,12 +505,15 @@ class TelSunucu extends ChangeNotifier {
     }
     if (eksik.isNotEmpty) Gunluk.yaz('TELEFON medya bekleniyor: ${eksik.length} dosya');
     if (uygulanan.isNotEmpty) await s.load();
+    // Bu telefondan gelen değişikliği öteki telefon da hemen alsın.
+    if (uygulanan.isNotEmpty) _degisim++;
     await s.setAyar('tel_son', DateTime.now().toIso8601String());
     if (uygulanan.isNotEmpty || gonder.isNotEmpty) bildirim.value = (uygulanan.length, gonder.length);
     notifyListeners();
     return {
       'degisimler': [for (final d in gonder) d.toJson()],
       'eksik': eksik,
+      'sira': _degisim,
       if (profil != null) 'profil': profil,
     };
   }
