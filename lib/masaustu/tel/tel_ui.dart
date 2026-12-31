@@ -80,7 +80,9 @@ class TelKarekodKarti extends StatelessWidget {
                 onTap: () => _buyukGoster(context, t),
                 child: Row(
                 children: [
-                  Karekod(t.karekod),
+                  // Yayındaki telefon sürümünün okuduğu karekod. Kamera karekodunu telefon güncellemesi yayılmadan öne
+                  // almayın: eski sürüm onu tanımaz ve hiçbir uyarı vermez.
+                  Karekod(t.eskiKarekod),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -93,7 +95,7 @@ class TelKarekodKarti extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          L.t('tel.qr_s_kamera'),
+                          L.t('tel.qr_alt'),
                           style: const TextStyle(color: MR.ikincil, fontSize: 11.5, height: 1.35),
                         ),
                         const SizedBox(height: 4),
@@ -133,7 +135,7 @@ class TelKarekodKarti extends StatelessWidget {
   /// "Uygulama içinden" seçeneği kaldırılmaz: site erişilemezken eşleşmenin yolu odur. Yalnızca gösterdiği
   /// karekod, eski telefon sürümleri bitince [TelSunucu.karekod] olabilir.
   static void _buyukGoster(BuildContext context, TelSunucu t) {
-    var uygulamadan = false;
+    var uygulamadan = true;
     showDialog<void>(
       context: context,
       builder:
@@ -151,14 +153,14 @@ class TelKarekodKarti extends StatelessWidget {
                             showSelectedIcon: false,
                             segments: [
                               ButtonSegment(
-                                value: false,
-                                icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                                label: Text(L.t('tel.qr_s_kamera'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                              ),
-                              ButtonSegment(
                                 value: true,
                                 icon: const Icon(Icons.phone_android_rounded, size: 18),
                                 label: Text(L.t('tel.qr_s_uygulama'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              ),
+                              ButtonSegment(
+                                value: false,
+                                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                                label: Text(L.t('tel.qr_s_kamera'), maxLines: 1, overflow: TextOverflow.ellipsis),
                               ),
                             ],
                             selected: {uygulamadan},
