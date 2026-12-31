@@ -56,7 +56,9 @@ class HaritaOnbellek {
     }
     if (yol != null && DateTime.now().isAfter(_paketBekle)) {
       final (durum, b) = await _dosya('$paketKok/$yol');
-      if (durum == 404) return (404, null);
+      // Paket yoksa içindeki dosya da yoktur. Tek başına duran dosyalarda (deniz manzarası gibi) bu yetmez: sunucuya henüz
+      // konmamış olabilir, asıl yerine de bakılır. Yoksa Bodrum'da bile "deniz görünmüyor" yazar.
+      if (durum == 404 && ad != null) return (404, null);
       if (b != null) {
         if (ad == null) return (200, b);
         try {
@@ -66,7 +68,7 @@ class HaritaOnbellek {
         } on Object catch (e) {
           Gunluk.yaz('HARITA paketi bozuk: $yol $e');
         }
-      } else {
+      } else if (durum != 404) {
         _paketBekle = DateTime.now().add(const Duration(minutes: 1));
       }
     }

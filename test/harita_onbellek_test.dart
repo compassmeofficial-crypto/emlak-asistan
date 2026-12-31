@@ -77,6 +77,20 @@ void main() {
     expect(File('${kok.path}/tr_p_0.gz').existsSync(), isFalse);
   });
 
+  test('sunucuya konmamış tek dosya asıl yerinden iner', () async {
+    // 1.0.16: deniz manzarası sunucuda yoktu, "deniz görünmüyor" sanılıyordu.
+    final sunucu = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    sunucu.listen((r) async {
+      r.response.statusCode = 404;
+      await r.response.close();
+    });
+    final o = HaritaOnbellek(paketKok: 'http://127.0.0.1:${sunucu.port}', klasor: kok);
+    expect((await o.indir(adres('g/0/185/136.gz'))).$1, 200);
+    expect((await o.indir(adres('b/1/2.gz'))).$1, 404); // paketi olan dosyada sunucunun sözü geçer
+    await yazilsin();
+    await sunucu.close(force: true);
+  });
+
   test('paket yolu: paketleyen betikle aynı bölünür', () {
     expect(HaritaOnbellek.paketYolu('p/b/821/577.gz'), ('b/410/288.p', '821/577'));
     expect(HaritaOnbellek.paketYolu('p/t/799/650.gz'), ('t/199/162.p', '799/650'));
