@@ -225,6 +225,25 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Aura el sallarken gövdesine gelip duran fareyi de fark eder; duran fareye bir kez tepki verir', (t) async {
+    await hazirla(t);
+    await kadar(t, () => var_('aura.selam_b'), 'selam');
+    TurDurumu.sinamaBeklemesiz = true;
+    final o = AuraOynatici.sinamaSon!;
+    const olcek = 768 * .47 / 541;
+    await kadar(t, () => o.klip == 'selam', 'el sallar');
+    final g = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await g.addPointer(location: const Offset(5, 5));
+    addTearDown(g.removePointer);
+    // Bel hizası; fare bundan sonra hiç oynamaz.
+    await g.moveTo(Offset(o.x * olcek + 20, 768 - 6 - 300 * olcek));
+    await kadar(t, () => var_('aura.kis'), 'duran fareyi fark eder');
+    await kadar(t, () => o.klip == 'dinlen', 'şaka biter');
+    await bekle(t, 3);
+    expect(o.klip, 'dinlen');
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('hızlı ileri basınca ve pencere küçülünce takılmaz; Esc çıkar', (t) async {
     await hazirla(t, boy: const Size(1920, 1080));
     await kadar(t, () => var_('aura.selam_b'), 'selam');
