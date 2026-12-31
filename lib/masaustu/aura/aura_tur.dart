@@ -261,7 +261,7 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
     _kovala++;
     _yeniGeldi = false;
     final l = <String>[if (solda != _o.ters && _kovala != 4) 'cevir'];
-    final gecikme = l.isEmpty ? 0.0 : .42;
+    final gecikme = l.isEmpty ? 0.0 : AuraOynatici.donusSn;
     switch (_kovala) {
       case 1:
         _tepkiVer(
@@ -653,7 +653,11 @@ class _AuraSozBalonuState extends State<AuraSozBalonu> {
               tween: Tween(begin: .8, end: 1),
               duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutBack,
-              builder: (_, v, c) => Transform.scale(scale: v, alignment: Alignment.bottomCenter, child: c),
+              builder:
+                  (_, v, c) => Opacity(
+                    opacity: ((v - .8) * 6).clamp(0.0, 1.0),
+                    child: Transform.scale(scale: v, alignment: Alignment.bottomCenter, child: c),
+                  ),
               child: CustomPaint(
                 painter: _BalonRessam(null, (widget.x - sol) / enBuyuk),
                 child: Padding(
@@ -771,23 +775,27 @@ class AuraRessam extends CustomPainter {
   final AuraOynatici o;
   final double s, taban;
 
-  void _ciz(Canvas c, ui.Image r, Rect kutu, double gorunur) {
-    final kaynak = Offset.zero & Size(r.width.toDouble(), r.height.toDouble());
-    final yer = Rect.fromLTWH(kutu.left - 240, kutu.top - 605, kutu.width, kutu.height);
-    // Koyu ekranda kaybolmasın diye çevresinde hafif ışık.
+  Rect _kaynak(ui.Image r) => Offset.zero & Size(r.width.toDouble(), r.height.toDouble());
+  Rect _yer(Rect kutu) => Rect.fromLTWH(kutu.left - 240, kutu.top - 605, kutu.width, kutu.height);
+
+  /// Koyu ekranda kaybolmasın diye çevresinde hafif ışık.
+  void _isik(Canvas c, ui.Image r, Rect kutu, double gorunur) {
     c.drawImageRect(
       r,
-      kaynak,
-      yer,
+      _kaynak(r),
+      _yer(kutu),
       Paint()
         ..color = Colors.white.withValues(alpha: .62 * gorunur)
         ..colorFilter = const ColorFilter.mode(Color(0xFFA8CCFF), BlendMode.srcIn)
         ..imageFilter = ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20, tileMode: TileMode.decal),
     );
+  }
+
+  void _ciz(Canvas c, ui.Image r, Rect kutu, double gorunur) {
     c.drawImageRect(
       r,
-      kaynak,
-      yer,
+      _kaynak(r),
+      _yer(kutu),
       Paint()
         ..color = Colors.white.withValues(alpha: gorunur)
         ..filterQuality = FilterQuality.medium,
@@ -800,6 +808,12 @@ class AuraRessam extends CustomPainter {
     c.save();
     c.translate(o.x * s, taban);
     c.scale(o.ters ? -s : s, s);
+    // Işık hep arkada kalır: geçişte eski karenin ışığı yeni karenin üstüne binerse Aura bir an parlar.
+    if (k != null) {
+      _isik(c, k, o.kareKutusu, 1);
+    } else if (o.eski case final e?) {
+      _isik(c, e, o.eskiKutusu, o.eskiGorunur);
+    }
     if (k != null) _ciz(c, k, o.kareKutusu, 1);
     if (o.eski case final e?) _ciz(c, e, o.eskiKutusu, o.eskiGorunur);
     c.restore();

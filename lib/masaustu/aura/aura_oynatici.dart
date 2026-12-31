@@ -98,6 +98,9 @@ class AuraOynatici extends ChangeNotifier {
   /// Yürürken bir saniyede gidilen yol (sahne birimi).
   static const adimHizi = 175.0;
 
+  /// "cevir" klibinin süresi (saniye): elini indirir, döner, öbür elini beline koyar.
+  static const donusSn = 1.0;
+
   static Map<String, KlipBilgisi>? _bilgi;
   static Future<Map<String, KlipBilgisi>> bilgiler() async {
     if (_bilgi != null) return _bilgi!;

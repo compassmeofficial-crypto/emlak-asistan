@@ -127,7 +127,7 @@ class _KurulumSahnesiState extends State<KurulumSahnesi> with TickerProviderStat
     _kovala++;
     // Fare solundaysa oraya döner, bitince yine balona bakar.
     final don = _fare.dx < _basX != _aura.ters;
-    final g = don ? .42 : 0.0;
+    final g = don ? AuraOynatici.donusSn : 0.0;
     final (klip, sn, sozler) = switch (_kovala) {
       1 => ('sinek1', 7.3, [AuraSoz(g + 1.0, 1.9, L.t('aura.kis')), AuraSoz(g + 3.4, 2.6, L.t('aura.sinek_sandim'))]),
       2 => ('sinek2', 6.2, [AuraSoz(g + 1.15, 2.8, L.t('aura.uzak_tut')), AuraSoz(g + 4.1, 1.7, L.t('aura.neyse'))]),
