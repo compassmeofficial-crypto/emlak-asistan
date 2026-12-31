@@ -2219,6 +2219,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     bekleyen = 0;
     hata = '';
     zarf.value = null;
+    _s = null; // bir testin kayıtları ötekinde eksik hazırlığı gizlemesin
   }
 }
 

@@ -86,6 +86,9 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
   void initState() {
     super.initState();
     if (_setup) {
+      // Kurulum penceresinde AgKapisi yoktur: motora kayıtları sihirbaz verir. Verilmezse yedek alma, silme, geri
+      // yükleme, ofise katılma ve taşıma çalışmaz.
+      unawaited(_m.hazirla(_s).catchError((Object e) => Gunluk.yaz('KURULUM motor hazırlanamadı HATA $e')));
       unawaited(
         KurulumIsi.onceki().then((o) {
           if (o == null || !mounted) return;
@@ -477,7 +480,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
         if (!mounted) return;
         setState(() {
           _bekle = false;
-          _hata = L.t('kur.yedek_alinamadi');
+          _hata = _yedekHatasi(e);
         });
         return;
       }
@@ -511,10 +514,16 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
       if (mounted) {
         setState(() {
           _bekle = false;
-          _hata = L.t('kur.yedek_alinamadi');
+          _hata = _yedekHatasi(e);
         });
       }
     }
+  }
+
+  /// Kurulumda günlük ekranı yoktur; neden, hatanın altında kısaca yazar.
+  String _yedekHatasi(Object e) {
+    final n = '$e'.replaceAll(RegExp(r'\s+'), ' ');
+    return '${L.t('kur.yedek_alinamadi')}\n(${n.length > 160 ? n.substring(0, 160) : n})';
   }
 
   bool _parolaDogru(String v) {

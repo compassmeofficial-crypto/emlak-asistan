@@ -52,7 +52,7 @@ jobs:
           flutter pub add sqlite3_flutter_libs
       - run: flutter pub get
       - name: Fotograf klasoru testi (gercek Windows)
-        run: flutter test test/foto_klasoru_test.dart test/drive_test.dart
+        run: flutter test test/foto_klasoru_test.dart test/drive_test.dart test/tam_yedek_test.dart
       - name: Windows surumunu derle
         shell: bash
         env:
@@ -154,6 +154,40 @@ jobs:
           Start-Sleep 3
           Write-Host "Kaldirma $($u.ExitCode), program kaldi mi: $(Test-Path "$env:ProgramFiles\Compass Pro\CompassPro.exe")"
           Get-ChildItem $env:APPDATA -Recurse -Filter emlak.db -ErrorAction SilentlyContinue | Select-Object FullName, Length
+      - name: Kayitli bilgisayarda guncellemeyi dene (yedek)
+        shell: pwsh
+        run: |
+          # 37'de kurulum penceresi yedek alamiyordu: gercek pencerede "Guncelle" secilip yedegin olustugu denetlenir.
+          $env:KAYIT_YERI = "$env:APPDATA\com.compasspro\Compass Pro"
+          flutter test tool/win_ornek_kayit_test.dart
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type 'using System; using System.Runtime.InteropServices; public class W { [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Rr, B; } [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e); }'
+          function Cek($ad) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $r = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($r).CopyFromScreen(0, 0, 0, 0, $r.Size)
+            $r.Save("$PWD/ekran/guncelleme_$ad.png")
+          }
+          function Devam($w) {
+            $r = New-Object W+R
+            [W]::SetForegroundWindow($w.MainWindowHandle) | Out-Null
+            [W]::GetWindowRect($w.MainWindowHandle, [ref]$r) | Out-Null
+            [W]::SetCursorPos($r.Rr - 95, $r.B - 48) | Out-Null; Start-Sleep -Milliseconds 400
+            [W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 120; [W]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
+          }
+          $yer = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Compass Pro\Yedekler'
+          Remove-Item "$yer\*.compassofis" -ErrorAction SilentlyContinue
+          $s = Start-Process './Compass Pro by Raina Kara.exe' -PassThru
+          Start-Sleep 28
+          $w = Get-Process CompassPro -ErrorAction SilentlyContinue
+          if (-not $w) { Write-Error 'Sihirbaz acilmadi'; exit 1 }
+          Devam $w; Start-Sleep 3; Cek 1
+          Devam $w; Start-Sleep 12; Cek 2
+          $y = @(Get-ChildItem $yer -Filter *.compassofis -ErrorAction SilentlyContinue)
+          $y | Select-Object Name, Length
+          Stop-Process -Id $w.Id -Force -ErrorAction SilentlyContinue; $s.WaitForExit(20000) | Out-Null
+          if ($y.Count -ne 1 -or $y[0].Length -lt 1000) { Write-Error 'Guncellemeden once yedek alinamadi'; exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

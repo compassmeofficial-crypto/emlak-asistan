@@ -52,7 +52,7 @@ void main() {
       s = AppState(await Db.open(path: p.join(kok.path, 'a.db')));
       await s.load();
       m.kokKlasor = kok;
-      await m.hazirla(s);
+      // Motoru sihirbaz kendisi hazırlamalı: 37'de unutulmuştu, test hazırladığı için görülmemişti.
       await s.setAyar('ag_port', '0');
     });
   }
