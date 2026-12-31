@@ -35,7 +35,7 @@ class _AgKapisiState extends State<AgKapisi> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final mod = s.ayar['ag_mod'] ?? '';
-    if (mod.isEmpty) return KurulumSihirbazi(onBitti: () => setState(() => _acik = true));
+    if (mod.isEmpty || KurulumSihirbazi.suruyor) return KurulumSihirbazi(onBitti: () => setState(() => _acik = true));
     if (mod == 'bekliyor') return KatilmaBekleme(onBaglandi: () => setState(() => _acik = true));
     if (mod == 'bagli') {
       if (!_acik) return AgGirisEkrani(onAcildi: () => setState(() => _acik = true));

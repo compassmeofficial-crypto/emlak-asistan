@@ -33,6 +33,9 @@ class KurulumSihirbazi extends StatefulWidget {
   /// Programın içinde: kurulum tamam, ana ekran açılabilir.
   final VoidCallback onBitti;
 
+  /// Seçimler uygulanıyor (hesap yazılıyor, ofis taşınıyor): ofis kipi değişse de sihirbaz ekranda kalır.
+  static bool suruyor = false;
+
   @override
   State<KurulumSihirbazi> createState() => _KurulumSihirbaziState();
 }
@@ -102,6 +105,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
     for (final c in [_yer, _ofisAd, _ad, _kul, _s1, _s2, _kod, _ip]) {
       c.dispose();
     }
+    KurulumSihirbazi.suruyor = false;
     _ilerleme.dispose();
     unawaited(_acik?.temizle());
     super.dispose();
@@ -190,15 +194,21 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
     }
   }
 
+  Future<void> _kapan() async {
+    KurulumSihirbazi.suruyor = false;
+    _setup ? await KurulumIsi.programiAc(_yer.text) : widget.onBitti();
+  }
+
   Future<void> _uygula() async {
     setState(() => _bekle = true);
+    KurulumSihirbazi.suruyor = !_setup;
     try {
       await _sonra?.call();
       if (!mounted) return;
-      if (_adim != 'tasi' && _adim != 'geriyukle') {
-        _setup ? await KurulumIsi.programiAc(_yer.text) : widget.onBitti();
-      }
+      // Taşıma ve geri yükleme sonucunu kendi sayfasında gösterir.
+      if (!const {'tasi', 'geriyukle', 'hazir'}.contains(_adim)) await _kapan();
     } catch (e) {
+      KurulumSihirbazi.suruyor = false;
       Gunluk.yaz('KURULUM uygulanamadı HATA $e');
       if (mounted) {
         setState(() {
@@ -309,6 +319,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
     });
     final iz = await guvenlikKoduOnayi(context, _adres);
     if (!mounted) return;
+    KurulumSihirbazi.suruyor = !_setup;
     final r = iz == null
         ? 'ulasilamadi'
         : iz.isEmpty
@@ -316,6 +327,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
         : await _m.baglan(_adres, _kul.text.trim(), _s1.text, iz: iz);
     if (!mounted) return;
     if (r != null) {
+      KurulumSihirbazi.suruyor = false;
       setState(() {
         _bekle = false;
         _hata = r == 'vazgec'
@@ -333,7 +345,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
       _sonra = () async {};
       _bitirmeyeGit();
     } else {
-      widget.onBitti();
+      await _kapan();
     }
   }
 
@@ -1268,7 +1280,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
             if (_guncelYedek) _tamam(L.t('kur.yedegi_alindi')),
             if (!_guncelleme) _tamam(L.t('kur.her_gun')),
           ],
-          [_devam(() => _setup ? KurulumIsi.programiAc(_yer.text) : widget.onBitti(), L.t('kur.ac'))],
+          [_devam(_kapan, L.t('kur.ac'))],
           gece: false,
         );
 

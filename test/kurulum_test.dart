@@ -5,12 +5,14 @@ import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/foto.dart';
 import 'package:emlak_asistan/l10n.dart';
+import 'package:emlak_asistan/masaustu/ag/ag_kapi.dart';
 import 'package:emlak_asistan/masaustu/ag/ag_motor.dart';
 import 'package:emlak_asistan/masaustu/ag/ofis_kodu.dart';
 import 'package:emlak_asistan/masaustu/giris.dart';
 import 'package:emlak_asistan/masaustu/kurulum/kurulum_isi.dart';
 import 'package:emlak_asistan/masaustu/kurulum/kurulum_sahne.dart';
 import 'package:emlak_asistan/masaustu/kurulum/sihirbaz.dart';
+import 'package:emlak_asistan/masaustu/tel/tel_sunucu.dart';
 import 'package:emlak_asistan/models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -226,6 +228,44 @@ void main() {
     expect(find.text(L.t('kur.guncellendi')), findsOneWidget);
     expect(s.musteriler, hasLength(1));
     expect(Giris.kurulu(s), isTrue);
+    await kapat(t);
+  });
+
+  testWidgets('programın içinden yönetici kurulumu: az önce belirlenen şifre yeniden sorulmaz', (t) async {
+    await hazirla(t);
+    await t.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: s,
+        child: const MaterialApp(home: AgKapisi(child: Scaffold(body: Text('ANA EKRAN')))),
+      ),
+    );
+    await don(t);
+    await bas(t, 'ag.devam');
+    await ara(t);
+    await bas(t, 'ag.devam');
+    await hesapYaz(t);
+    await bas(t, 'giris.olustur');
+    await bas(t, 'kur.kaydettim');
+    await bas(t, 'ag.devam');
+    await olana(t, () => find.text('ANA EKRAN').evaluate().isNotEmpty && m.ana);
+    expect(find.text('ANA EKRAN'), findsOneWidget);
+    expect(KurulumSihirbazi.suruyor, isFalse);
+    // Danışman isteği yöneticinin ekranında açılır, onaylanınca kalkar.
+    await olana(t, () => m.depo != null);
+    await t.runAsync(
+      () => m.depo!.istekEkle({
+        'kullanici': 'ayse', 'ad': 'Ayşe', 'tuz': 't', 'ozet': 'o', 'cihaz': 'c', 'gizli': 'g' * 40, //
+      }),
+    );
+    await t.runAsync(m.istekleriYenile);
+    await don(t);
+    expect(find.text('Ayşe (ayse)'), findsOneWidget);
+    await bas(t, 'kur.onayla');
+    await olana(t, () => m.istekler.isEmpty);
+    await don(t);
+    expect(find.text('Ayşe (ayse)'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(TelSunucu.ornek.durdur);
     await kapat(t);
   });
 
