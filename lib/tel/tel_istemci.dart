@@ -491,10 +491,15 @@ class TelIstemci extends ChangeNotifier {
       final f = File(p.join(klasor.path, ad));
       if (await f.exists()) await _yukle(adres, ad, f);
     }
+    var alinan = 0;
     for (final ad in await e.medyaAdlari()) {
       final f = File(p.join(klasor.path, ad));
-      if (!await f.exists()) await _indir(adres, ad, f);
+      if (await f.exists()) continue;
+      await _indir(adres, ad, f);
+      if (await f.exists()) alinan++;
     }
+    // Fotoğraf kaydından sonra gelmiş olabilir: ekrandaki boş kutular yeniden çizilir.
+    if (alinan > 0) FotoDeposu.geldi();
     final profil = r.$2['profil'];
     if (profil is Map) {
       final yeni = '${profil['foto'] ?? ''}';

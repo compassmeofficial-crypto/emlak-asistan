@@ -97,6 +97,18 @@ class FotoDeposu {
     } catch (_) {}
   }
 
+  /// Bilgisayardan kayıttan sonra gelen her dosyada artar. Dosya yokken "bulunamadı" kalan resim buna bakıp
+  /// yeniden çizilir.
+  static final ValueNotifier<int> surum = ValueNotifier(0);
+
+  /// Yeni dosyalar indi: dosya yokken denenip başarısız olan resimler önbellekte kalmasın.
+  static void geldi() {
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    surum.value++;
+  }
+
   /// Dosya boyutu (bayt); dosya yoksa 0.
   static Future<int> boyut(String ad) async {
     try {
@@ -144,8 +156,13 @@ class MulkFoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!FotoDeposu.destekli) return _yerTutucu();
+    return ValueListenableBuilder<int>(valueListenable: FotoDeposu.surum, builder: (_, surum, __) => _ciz(surum));
+  }
+
+  Widget _ciz(int surum) {
     Widget resim(String kok) => Image.file(
           File(p.join(kok, ad)),
+          key: ValueKey(surum),
           width: genislik,
           height: yukseklik,
           fit: fit,
