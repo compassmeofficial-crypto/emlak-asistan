@@ -6,6 +6,7 @@ import 'dart:io';
 import '../../tel/tel_sertifika.dart';
 import 'ag_depo.dart';
 import 'ag_ortak.dart';
+import 'ofis_kodu.dart';
 
 class _Baglanti {
   _Baglanti(this.ws, this.oturum);
@@ -20,6 +21,19 @@ class _Kilit {
   DateTime zaman;
 }
 
+/// Ana makineyi devreden bilgisayarın işleri (motor yapar).
+abstract class AgTasima {
+  /// Ofisin tam yedeğini hazırlar: anahtar, boyut, sira, cihaz, cihazAd.
+  Future<Map<String, Object?>> hazirla();
+  Future<File?> dosya(String anahtar);
+
+  /// Yeni ana makine ofisi kurdu. tamam | degisti (bu arada kayıt girildi, yeniden alınmalı); anahtar yanlışsa null.
+  Future<String?> bitir(Map<String, dynamic> j, String adres);
+
+  /// Cevap gittikten sonra bu bilgisayar yeni ana makineye bağlanır.
+  Future<void> devret();
+}
+
 /// Ana bilgisayardaki ofis sunucusu: HTTP (veri, dosya, mesaj), canlı bağlantı (durum, kilit,
 /// bildirim) ve ağda bulunma (UDP).
 class AgSunucu {
@@ -31,6 +45,9 @@ class AgSunucu {
     required this.onDegisim,
     required this.onMesaj,
     required this.onCanli,
+    required this.kodlar,
+    this.onIstek,
+    this.tasima,
     this.port = AgSabit.httpPort,
     this.udpPort = AgSabit.udpPort,
   });
@@ -54,6 +71,15 @@ class AgSunucu {
 
   /// Kişiler ya da kilitler değişti.
   final void Function() onCanli;
+
+  /// Ofis kodu ve yönetici kodu denetimi.
+  final KodDenetimi kodlar;
+
+  /// Yeni katılma isteği geldi ya da biri sonuçlandı.
+  final void Function()? onIstek;
+
+  /// Ana makinenin yönetici koduyla başka bilgisayara taşınması.
+  final AgTasima? tasima;
 
   HttpServer? _http;
   RawDatagramSocket? _udp;
@@ -244,6 +270,7 @@ class AgSunucu {
       }
       if (yol == '/durum') return await _json(r, {'ofisId': ofisId, 'ad': ofisAd, 'kisi': bagliSayisi});
       if (yol == '/giris' && r.method == 'POST') return await _giris(r);
+      if (r.method == 'POST' && await _kodlu(r, yol)) return;
       final o = await depo.oturum(r.headers.value('x-compass-token') ?? r.uri.queryParameters['token']);
       if (o == null) return await _hata(r, HttpStatus.unauthorized);
       switch ((r.method, yol)) {
@@ -275,6 +302,17 @@ class AgSunucu {
           mesajYayini(m);
           onMesaj(m, true);
           return await _json(r, m.toJson());
+        case ('GET', '/istekler'):
+          if (!o.yonetici) return await _hata(r, HttpStatus.forbidden);
+          return await _json(r, {
+            'liste': [for (final i in await depo.istekler()) i.toJson()],
+          });
+        case ('POST', '/istek-karar'):
+          if (!o.yonetici) return await _hata(r, HttpStatus.forbidden);
+          final j = await _govde(r);
+          final sonuc = await depo.istekKarar((j['no'] as num).toInt(), j['onay'] == true);
+          istekYayini();
+          return await _json(r, {'sonuc': sonuc});
         case ('GET', '/mesajlar'):
           final sonra = int.tryParse(r.uri.queryParameters['sonra'] ?? '') ?? 0;
           return await _json(r, {
@@ -339,6 +377,78 @@ class AgSunucu {
     }
   }
 
+  void istekYayini() {
+    yayin({'tip': 'istek'}, kime: (o) => o.yonetici);
+    onIstek?.call();
+  }
+
+  static Map<String, Object?> _oturumCevabi((String, AgOturum, int) g) => {
+    'token': g.$1,
+    'kullanici': g.$2.kullanici,
+    'ad': g.$2.ad,
+    'rol': g.$2.rol,
+    'yetkiler': g.$2.yetkiler,
+    'aralik': g.$3,
+  };
+
+  /// Oturumsuz ama kodla korunan işlemler: katılma isteği ve ana makinenin taşınması. İşlem yapıldıysa true.
+  Future<bool> _kodlu(HttpRequest r, String yol) async {
+    if (!const {'/kod-sor', '/kod-dogrula', '/katil', '/katil-durum', '/tasi', '/tasi-dosya', '/tasindi'}.contains(yol)) {
+      return false;
+    }
+    if (r.contentLength > 16384) {
+      await _hata(r, HttpStatus.requestEntityTooLarge);
+      return true;
+    }
+    final j = await _govde(r);
+    switch (yol) {
+      case '/kod-sor':
+        final tur = j['tur'] as String? ?? '';
+        final kalan = kodlar.kalan(tur);
+        if (kalan != null) {
+          await _json(r, {'bekle': kalan.inSeconds + 1});
+        } else {
+          final c = kodlar.sor(tur, j['istemci'] as String? ?? '');
+          c == null ? await _hata(r, HttpStatus.notFound) : await _json(r, {...c, 'ofisId': ofisId, 'ofisAd': ofisAd});
+        }
+      case '/kod-dogrula':
+        final c = kodlar.dogrula(j['soru'] as String? ?? '', j['kanit'] as String? ?? '', kimlik.iz);
+        c == null ? await _hata(r, HttpStatus.unauthorized) : await _json(r, c);
+      case '/katil':
+        if (!kodlar.izinKullan(j['izin'], 'ofis')) {
+          await _hata(r, HttpStatus.unauthorized);
+        } else {
+          final h = await depo.istekEkle(j);
+          if (h == null) istekYayini();
+          await _json(r, {'hata': h});
+        }
+      case '/katil-durum':
+        final (d, o) = await depo.istekDurumu(j['gizli'] as String? ?? '');
+        await _json(r, {
+          'durum': d,
+          if (o != null) ...{..._oturumCevabi(o), 'ofisId': ofisId, 'ofisAd': ofisAd},
+        });
+      case '/tasi':
+        final t = tasima;
+        if (t == null || !kodlar.izinKullan(j['izin'], 'yonetici')) {
+          await _hata(r, HttpStatus.unauthorized);
+        } else {
+          await _json(r, await t.hazirla());
+        }
+      case '/tasi-dosya':
+        await _dosyaGonder(r, await tasima?.dosya(j['anahtar'] as String? ?? ''));
+      case '/tasindi':
+        final c = await tasima?.bitir(j, r.connectionInfo?.remoteAddress.address ?? '');
+        if (c == null) {
+          await _hata(r, HttpStatus.unauthorized);
+        } else {
+          await _json(r, {'sonuc': c});
+          if (c == 'tamam') unawaited(tasima!.devret());
+        }
+    }
+    return true;
+  }
+
   Future<Map<String, dynamic>> _govde(HttpRequest r) async =>
       Map<String, dynamic>.from(jsonDecode(await utf8.decoder.bind(r).join()) as Map);
 
@@ -370,17 +480,7 @@ class AgSunucu {
       j['cihazAd'] as String? ?? '',
     );
     if (sonuc == null) return _hata(r, HttpStatus.unauthorized);
-    final (token, o, aralik) = sonuc;
-    return _json(r, {
-      'token': token,
-      'kullanici': o.kullanici,
-      'ad': o.ad,
-      'rol': o.rol,
-      'yetkiler': o.yetkiler,
-      'aralik': aralik,
-      'ofisId': ofisId,
-      'ofisAd': ofisAd,
-    });
+    return _json(r, {..._oturumCevabi(sonuc), 'ofisId': ofisId, 'ofisAd': ofisAd});
   }
 
   Future<void> _esitle(HttpRequest r, AgOturum o) async {

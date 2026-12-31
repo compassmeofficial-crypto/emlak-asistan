@@ -378,6 +378,8 @@ Future<void> agTablolariKur(Database db) async {
     'CREATE TABLE IF NOT EXISTS ag_degisim(seq INTEGER PRIMARY KEY AUTOINCREMENT, tablo TEXT, id INTEGER, islem TEXT, veri TEXT, zaman INTEGER, kim TEXT, olusturan TEXT)',
     'CREATE TABLE IF NOT EXISTS ag_gecmis(no INTEGER PRIMARY KEY AUTOINCREMENT, tablo TEXT, kayit INTEGER, islem TEXT, kim TEXT, zaman INTEGER, fark TEXT)',
     'CREATE TABLE IF NOT EXISTS ag_kullanici(kullanici TEXT PRIMARY KEY, ad TEXT, tuz TEXT, ozet TEXT, rol TEXT, yetkiler TEXT, olusturma INTEGER, son_giris INTEGER)',
+    // Ofis koduyla katılmak isteyen danışmanlar. durum: bekliyor | onay | red. gizli: isteği gönderenin anahtarının özeti.
+    'CREATE TABLE IF NOT EXISTS ag_istek(no INTEGER PRIMARY KEY AUTOINCREMENT, kullanici TEXT, ad TEXT, tuz TEXT, ozet TEXT, cihaz TEXT, cihaz_ad TEXT, zaman INTEGER, durum TEXT, gizli TEXT)',
     'CREATE TABLE IF NOT EXISTS ag_cihaz(cihaz TEXT PRIMARY KEY, aralik INTEGER, ad TEXT)',
     'CREATE TABLE IF NOT EXISTS ag_oturum(token TEXT PRIMARY KEY, kullanici TEXT, cihaz TEXT, olusturma INTEGER)',
     'CREATE TABLE IF NOT EXISTS ag_mesaj(seq INTEGER PRIMARY KEY, uuid TEXT UNIQUE, kimden TEXT, kime TEXT, tur TEXT, metin TEXT, zaman INTEGER, ekler TEXT, okuyanlar TEXT, bekliyor INTEGER DEFAULT 0)',

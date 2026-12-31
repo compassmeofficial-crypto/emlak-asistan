@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../giris.dart' show Giris;
 import 'ag_ortak.dart';
+import 'ofis_kodu.dart' show KatilmaIstegi;
 import 'prim.dart';
 
 /// Ana bilgisayardaki oturum (giriş yapmış kişi).
@@ -426,7 +428,12 @@ class AgDepo {
       dogru = r.isNotEmpty && Giris.ozet(sifre, (r.first['tuz'] as String?) ?? '') == r.first['ozet'];
     }
     if (!dogru) return null;
-    final o = await kullanici(k == y.kullanici.toLowerCase() ? y.kullanici : k);
+    return oturumAc(k == y.kullanici.toLowerCase() ? y.kullanici : k, cihaz, cihazAd);
+  }
+
+  /// Kimliği başka yolla doğrulanmış kişiye (onaylanan istek, ana makinenin taşınması) oturum açar.
+  Future<(String, AgOturum, int)?> oturumAc(String k, String cihaz, String cihazAd) async {
+    final o = await kullanici(k);
     if (o == null) return null;
     final token = yeniUuid() + yeniUuid();
     await db.insert('ag_oturum', {
@@ -442,6 +449,82 @@ class AgDepo {
       whereArgs: [o.kullanici],
     );
     return (token, o, await aralikVer(cihaz, cihazAd));
+  }
+
+  // ---------- Katılma istekleri ----------
+
+  static String _gizliOzet(String g) => sha256.convert(utf8.encode(g)).toString();
+
+  /// Bekleyen istek kaydeder. Dönen: null (tamam) | var (kullanıcı adı alınmış) | dolu | eksik.
+  Future<String?> istekEkle(Map<String, dynamic> j) async {
+    String al(String k, [int uzun = 80]) {
+      final v = (j[k] as String? ?? '').trim();
+      return v.length > uzun ? v.substring(0, uzun) : v;
+    }
+
+    final k = al('kullanici', 40).toLowerCase(), ad = al('ad'), gizli = al('gizli', 200);
+    if (k.isEmpty || ad.isEmpty || al('tuz').isEmpty || al('ozet').isEmpty || al('cihaz').isEmpty || gizli.length < 30) {
+      return 'eksik';
+    }
+    if (k == yonetici().kullanici.toLowerCase()) return 'var';
+    if ((await db.query('ag_kullanici', where: 'kullanici = ?', whereArgs: [k], limit: 1)).isNotEmpty) return 'var';
+    final simdi = DateTime.now().millisecondsSinceEpoch;
+    await db.delete('ag_istek', where: 'zaman < ?', whereArgs: [simdi - const Duration(days: 30).inMilliseconds]);
+    // Aynı bilgisayar yeniden istek gönderirse eskisinin yerine geçer.
+    await db.delete('ag_istek', where: 'cihaz = ?', whereArgs: [al('cihaz')]);
+    final bekleyen = await istekler();
+    if (bekleyen.any((i) => i.kullanici == k)) return 'var';
+    if (bekleyen.length >= 20) return 'dolu';
+    await db.insert('ag_istek', {
+      'kullanici': k,
+      'ad': ad,
+      'tuz': al('tuz'),
+      'ozet': al('ozet', 200),
+      'cihaz': al('cihaz'),
+      'cihaz_ad': al('cihazAd'),
+      'zaman': simdi,
+      'durum': 'bekliyor',
+      'gizli': _gizliOzet(gizli),
+    });
+    return null;
+  }
+
+  Future<List<KatilmaIstegi>> istekler() async => [
+    for (final r in await db.query('ag_istek', where: 'durum = ?', whereArgs: ['bekliyor'], orderBy: 'zaman'))
+      KatilmaIstegi.satirdan(r),
+  ];
+
+  /// Yöneticinin kararı. Onaylanınca danışman hesabı isteği gönderenin belirlediği parolayla açılır.
+  /// Dönen: null (tamam) | yok (istek artık beklemiyor) | var (kullanıcı adı bu arada alınmış).
+  Future<String?> istekKarar(int no, bool onay) => db.transaction((t) async {
+    final l = await t.query('ag_istek', where: 'no = ? AND durum = ?', whereArgs: [no, 'bekliyor']);
+    if (l.isEmpty) return 'yok';
+    final r = l.first;
+    if (onay) {
+      if (r['kullanici'] == yonetici().kullanici.toLowerCase()) return 'var';
+      if ((await t.query('ag_kullanici', where: 'kullanici = ?', whereArgs: [r['kullanici']])).isNotEmpty) return 'var';
+      await t.insert('ag_kullanici', {
+        'kullanici': r['kullanici'],
+        'ad': r['ad'],
+        'tuz': r['tuz'],
+        'ozet': r['ozet'],
+        'rol': 'danisman',
+        'yetkiler': jsonEncode(Yetki.rol('danisman')),
+        'olusturma': DateTime.now().millisecondsSinceEpoch,
+      });
+    }
+    await t.update('ag_istek', {'durum': onay ? 'onay' : 'red'}, where: 'no = ?', whereArgs: [no]);
+    return null;
+  });
+
+  /// İsteği gönderen bilgisayar sorar: bekliyor | red | yok; onaylandıysa oturumu da döner.
+  Future<(String, (String, AgOturum, int)?)> istekDurumu(String gizli) async {
+    final l = await db.query('ag_istek', where: 'gizli = ?', whereArgs: [_gizliOzet(gizli)], limit: 1);
+    if (l.isEmpty) return ('yok', null);
+    final r = l.first, d = r['durum'] as String? ?? '';
+    if (d != 'onay') return (d, null);
+    final o = await oturumAc(r['kullanici'] as String, r['cihaz'] as String? ?? '', r['cihaz_ad'] as String? ?? '');
+    return o == null ? ('yok', null) : ('onay', o);
   }
 
   Future<AgOturum?> oturum(String? token) async {

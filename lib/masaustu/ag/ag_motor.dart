@@ -25,6 +25,7 @@ import 'ag_depo.dart';
 import 'ag_ortak.dart';
 import 'prim.dart';
 import 'ag_sunucu.dart';
+import 'ofis_kodu.dart';
 
 /// Yetkisi olmayan bir işlem denendi.
 /// Müşterinin haritadaki yeri: [tur] arama (ev aradığı bölge) ya da adres.
@@ -294,7 +295,11 @@ class AgMotor extends ChangeNotifier implements DbKanca {
             ozet: s.ayar['giris_ozet'] ?? '',
           ),
     );
+    if (OfisKodu.ofis(s).isEmpty) await OfisKodu.ofisYenile(s);
     sunucu = AgSunucu(
+      kodlar: KodDenetimi((tur) => OfisKodu.gizli(s, tur)),
+      onIstek: () => unawaited(istekleriYenile()),
+      tasima: _Tasima(this),
       depo: depo!,
       kimlik: kimlik,
       ofisId: _ayar['ag_ofis_id'] ?? '',
@@ -332,6 +337,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     mesajlar = await depo!.mesajlar(0, ben);
     await _adlariYenile();
     ortak = await depo!.ortakDosyalar();
+    await istekleriYenile();
   }
 
   Future<void> _adlariYenile() async {
@@ -427,7 +433,13 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     );
     if (c.$1 == 401) return 'hatali';
     if (c.$1 != 200) return 'ulasilamadi';
-    final j = c.$2;
+    final tuz = Giris.tuzUret();
+    return _oturumKur(c.$2, adres, iz, tuz, Giris.ozet(sifre, tuz));
+  }
+
+  /// Ana bilgisayarın verdiği oturumla bu bilgisayarı ofise bağlar. Hata anahtarı ya da null döner.
+  Future<String?> _oturumKur(Map<String, dynamic> j, String adres, String iz, String tuz, String ozet) async {
+    final s = _s!;
     final yeniOfis = s.ayar['ag_ofis_id'] != j['ofisId'] || s.ayar['ag_mod'] != 'bagli';
     telefonAyrildi = false;
     int? yedekAni;
@@ -437,7 +449,6 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       await baslat(s);
       return 'yedek';
     }
-    final tuz = Giris.tuzUret();
     await s.setAyar('ag_ana_adres', adres);
     await s.setAyar('ag_ana_iz', iz);
     await s.setAyar('ag_token', j['token'] as String);
@@ -449,7 +460,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     await s.setAyar('ag_ofis_id', j['ofisId'] as String);
     await s.setAyar('ag_ofis_ad', j['ofisAd'] as String? ?? '');
     await s.setAyar('ag_sifre_tuz', tuz);
-    await s.setAyar('ag_sifre_ozet', Giris.ozet(sifre, tuz));
+    await s.setAyar('ag_sifre_ozet', ozet);
     if (yeniOfis) {
       await s.setAyar('ag_son_seq', '0');
       await s.setAyar('ag_tam', '0');
@@ -457,6 +468,296 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     await s.setAyar('ag_mod', 'bagli');
     await baslat(s);
     return null;
+  }
+
+  // ---------------- Ofis koduyla katılma ----------------
+
+  /// Yöneticinin onayını bekleyen danışmanlar (yalnızca yöneticide dolar).
+  List<KatilmaIstegi> istekler = [];
+
+  Future<void> istekleriYenile() async {
+    if (ana) {
+      istekler = await depo?.istekler() ?? [];
+    } else if (bagliMod && yonetici) {
+      final c = await _istek('GET', '/istekler');
+      if (c.$1 != 200) return;
+      istekler = [
+        for (final i in c.$2['liste'] as List) KatilmaIstegi.satirdan(Map<String, Object?>.from(i as Map)),
+      ];
+    } else {
+      istekler = [];
+    }
+    notifyListeners();
+  }
+
+  /// null (tamam) | yok | var | ulasilamadi
+  Future<String?> istekKarar(int no, bool onay) async {
+    String? r;
+    if (ana) {
+      r = await depo!.istekKarar(no, onay);
+      sunucu?.istekYayini();
+    } else {
+      final c = await _istek('POST', '/istek-karar', json: {'no': no, 'onay': onay});
+      r = c.$1 == 200 ? c.$2['sonuc'] as String? : 'ulasilamadi';
+    }
+    await istekleriYenile();
+    if (onay && r == null) {
+      await _adlariYenile();
+      sunucu?.yetkiDegisti();
+      notifyListeners();
+    }
+    return r;
+  }
+
+  /// Kodu ana makineye kanıtlar, ana makinenin de aynı kodu bildiğini doğrular. Kod ağdan geçmez.
+  /// hata: kod | bekle:<saniye> | ulasilamadi | yok (ana makine kodu tanımıyor, eski sürüm).
+  Future<({String? hata, String izin, String iz, String ofisAd, String ofisId})> _kodKanitla(
+    String adres,
+    String tur,
+    String kod,
+  ) async {
+    ({String? hata, String izin, String iz, String ofisAd, String ofisId}) son(String h) =>
+        (hata: h, izin: '', iz: '', ofisAd: '', ofisId: '');
+    final iz = await TelSertifika.izAl(adres);
+    if (iz == null) return son('ulasilamadi');
+    final ben = Giris.tuzUret();
+    final a = await _ham('POST', adres, '/kod-sor', json: {'tur': tur, 'istemci': ben}, iz: iz);
+    if (a.$1 == 401 || a.$1 == 404) return son('yok');
+    if (a.$1 != 200) return son('ulasilamadi');
+    if (a.$2['bekle'] != null) return son('bekle:${a.$2['bekle']}');
+    final soru = a.$2['soru'] as String, ozet = Giris.ozet(OfisKodu.duz(kod), a.$2['tuz'] as String);
+    final b = await _ham(
+      'POST',
+      adres,
+      '/kod-dogrula',
+      json: {'soru': soru, 'kanit': OfisKodu.kanit(ozet, 'baglanan', tur, ben, soru, iz)},
+      iz: iz,
+    );
+    if (b.$1 == 401) return son('kod');
+    if (b.$1 != 200) return son('ulasilamadi');
+    if (!OfisKodu.esit(b.$2['kanit'] as String? ?? '', OfisKodu.kanit(ozet, 'ana', tur, ben, soru, iz))) {
+      return son('kod');
+    }
+    return (
+      hata: null,
+      izin: b.$2['izin'] as String,
+      iz: iz,
+      ofisAd: a.$2['ofisAd'] as String? ?? '',
+      ofisId: a.$2['ofisId'] as String? ?? '',
+    );
+  }
+
+  Future<String> _cihazNo() async {
+    final s = _s!;
+    if ((s.ayar['ag_cihaz'] ?? '').isEmpty) await s.setAyar('ag_cihaz', yeniUuid());
+    return s.ayar['ag_cihaz']!;
+  }
+
+  /// Danışman olarak katılma isteği gönderir; parolanın kendisi değil özeti gider.
+  /// null (gönderildi) ya da kod | bekle:<sn> | yok | var | dolu | eksik | ulasilamadi.
+  Future<String?> katil(String adres, String kod, String ad, String kullanici, String sifre) async {
+    final s = _s!;
+    final k = await _kodKanitla(adres, 'ofis', kod);
+    if (k.hata != null) return k.hata;
+    final tuz = Giris.tuzUret(), ozet = Giris.ozet(sifre, tuz), gizli = Giris.tuzUret() + Giris.tuzUret();
+    final c = await _ham(
+      'POST',
+      adres,
+      '/katil',
+      json: {
+        'izin': k.izin,
+        'ad': ad,
+        'kullanici': kullanici,
+        'tuz': tuz,
+        'ozet': ozet,
+        'gizli': gizli,
+        'cihaz': await _cihazNo(),
+        'cihazAd': Platform.localHostname,
+      },
+      iz: k.iz,
+    );
+    if (c.$1 != 200) return 'ulasilamadi';
+    if (c.$2['hata'] != null) return c.$2['hata'] as String;
+    await s.setAyar(
+      'ag_katil',
+      jsonEncode({
+        'adres': adres,
+        'iz': k.iz,
+        'ofisId': k.ofisId,
+        'ofisAd': k.ofisAd,
+        'ad': ad.trim(),
+        'gizli': gizli,
+        'tuz': tuz,
+        'ozet': ozet,
+      }),
+    );
+    await s.setAyar('ag_mod', 'bekliyor');
+    return null;
+  }
+
+  /// Gönderilmiş katılma isteği (ofisAd, ad); yoksa null.
+  Map<String, dynamic>? get katilma {
+    try {
+      final j = jsonDecode(_ayar['ag_katil'] ?? '');
+      return j is Map ? Map<String, dynamic>.from(j) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// bekliyor | ulasilamadi | red | yok | yedek | onay (bağlandı)
+  Future<String> katilDurum() async {
+    final s = _s!, k = katilma;
+    if (k == null) return 'yok';
+    var adres = k['adres'] as String;
+    Future<(int, Map<String, dynamic>)> sor() => _ham(
+      'POST',
+      adres,
+      '/katil-durum',
+      json: {'gizli': k['gizli']},
+      iz: k['iz'] as String,
+      sure: const Duration(seconds: 4),
+    );
+    var c = await sor();
+    if (c.$1 != 200) {
+      final b = (await agAra()).where((x) => x.ofisId == k['ofisId'] && x.adres != adres).firstOrNull;
+      if (b == null) return 'ulasilamadi';
+      adres = b.adres;
+      c = await sor();
+      if (c.$1 != 200) return 'ulasilamadi';
+      await s.setAyar('ag_katil', jsonEncode({...k, 'adres': adres}));
+    }
+    final d = c.$2['durum'] as String? ?? 'yok';
+    if (d != 'onay') return d;
+    final h = await _oturumKur(c.$2, adres, k['iz'] as String, k['tuz'] as String, k['ozet'] as String);
+    if (h != null) return h;
+    await s.setAyar('ag_katil', '');
+    return 'onay';
+  }
+
+  Future<void> katilmaktanVazgec() async {
+    await _s!.setAyar('ag_katil', '');
+    await _s!.setAyar('ag_mod', '');
+  }
+
+  // ---------------- Ana makineyi yönetici koduyla kurma ----------------
+
+  /// Ofisi [adres]teki bilgisayardan bu bilgisayara taşır; o bilgisayar buna bağlanır.
+  /// null (tamam) ya da kod | bekle:<sn> | yok | ulasilamadi | yedek (açılamadı) | degisti (kayıt girilip duruyor).
+  Future<String?> ofisiTasi(String adres, String kod, {void Function(String adim, double oran)? ilerleme}) async {
+    final s = _s!;
+    final tmp = await (await getTemporaryDirectory()).createTemp('tasima_');
+    try {
+      for (var deneme = 0; deneme < 3; deneme++) {
+        final k = await _kodKanitla(adres, 'yonetici', kod);
+        if (k.hata != null) return k.hata;
+        ilerleme?.call('hazir', 0);
+        final h = await _ham(
+          'POST',
+          adres,
+          '/tasi',
+          json: {'izin': k.izin},
+          iz: k.iz,
+          sure: const Duration(minutes: 30),
+        );
+        if (h.$1 != 200) return 'ulasilamadi';
+        final boyut = (h.$2['boyut'] as num).toInt(), anahtar = h.$2['anahtar'] as String;
+        final f = File(p.join(tmp.path, 'ofis$deneme.${TamYedek.uzanti}'));
+        if (!await _tasimaIndir(adres, k.iz, anahtar, f, boyut, (o) => ilerleme?.call('indir', o))) return 'ulasilamadi';
+        ilerleme?.call('yaz', 1);
+        final AcikYedek y;
+        try {
+          y = await TamYedek.ac(f);
+        } on TamYedekHata {
+          return 'yedek';
+        }
+        try {
+          await geriYukle(y);
+        } catch (e) {
+          Gunluk.yaz('TAŞIMA yazılamadı HATA $e');
+          await _tasimadanDon();
+          return 'yedek';
+        } finally {
+          await y.temizle();
+        }
+        final o = await depo?.oturumAc(
+          s.ayar['giris_kullanici'] ?? '',
+          h.$2['cihaz'] as String? ?? yeniUuid(),
+          h.$2['cihazAd'] as String? ?? '',
+        );
+        if (sunucu == null || !sunucu!.calisiyor || o == null) {
+          await _tasimadanDon();
+          return 'yedek';
+        }
+        final b = await _ham(
+          'POST',
+          adres,
+          '/tasindi',
+          json: {'anahtar': anahtar, 'sira': h.$2['sira'], 'port': sunucu!.port, 'token': o.$1, 'aralik': o.$3},
+          iz: k.iz,
+          sure: const Duration(seconds: 20),
+        );
+        final sonuc = b.$2['sonuc'];
+        if (b.$1 == 200 && sonuc == 'degisti') {
+          await _tasimadanDon();
+          continue;
+        }
+        // Cevap yolda kaybolduysa: eski ana makine devrettiyse artık cevap vermez.
+        if (b.$1 != 200 && (await _ham('GET', adres, '/durum', iz: k.iz)).$1 == 200) {
+          await _tasimadanDon();
+          return 'ulasilamadi';
+        }
+        await s.setAyar('ag_gecici', '');
+        return null;
+      }
+      return 'degisti';
+    } finally {
+      try {
+        await tmp.delete(recursive: true);
+      } catch (_) {}
+    }
+  }
+
+  /// Taşıma yarıda kaldı: ofis hâlâ eski ana makinede, burası ana makine olarak çalışmasın.
+  Future<void> _tasimadanDon() async {
+    await durdur();
+    await _s!.setAyar('ag_mod', '');
+  }
+
+  Future<bool> _tasimaIndir(
+    String adres,
+    String iz,
+    String anahtar,
+    File hedef,
+    int boyut,
+    void Function(double) ilerleme,
+  ) async {
+    IOSink? sink;
+    try {
+      final r = await _istemci(iz).postUrl(Uri.parse('https://$adres/tasi-dosya'));
+      r.headers.contentType = ContentType.json;
+      r.write(jsonEncode({'anahtar': anahtar}));
+      final c = await r.close().timeout(const Duration(seconds: 30));
+      if (c.statusCode != 200) return false;
+      sink = hedef.openWrite();
+      var n = 0;
+      await sink.addStream(
+        c.timeout(const Duration(seconds: 30)).map((b) {
+          n += b.length;
+          if (boyut > 0) ilerleme((n / boyut).clamp(0, 1).toDouble());
+          return b;
+        }),
+      );
+      await sink.close();
+      sink = null;
+      return await hedef.length() == boyut;
+    } catch (e) {
+      Gunluk.yaz('TAŞIMA indirilemedi HATA $e');
+      try {
+        await sink?.close();
+      } catch (_) {}
+      return false;
+    }
   }
 
   /// Bağlı bilgisayarda çevrimdışı da çalışan şifre kontrolü.
@@ -741,6 +1042,7 @@ class AgMotor extends ChangeNotifier implements DbKanca {
       await _mesajlariCek();
       await _bekleyenMesajlar();
       await ortakYenile();
+      await istekleriYenile();
     } finally {
       _baglaniyor = false;
     }
@@ -819,6 +1121,8 @@ class AgMotor extends ChangeNotifier implements DbKanca {
           unawaited(_benYenile().then((_) => _adlariYenile()));
         case 'ortak':
           unawaited(ortakYenile());
+        case 'istek':
+          unawaited(istekleriYenile());
         case 'yedek':
           _uzakYedekHata = j['hata'] as String?;
           notifyListeners();
@@ -1887,5 +2191,82 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     bekleyen = 0;
     hata = '';
     zarf.value = null;
+  }
+}
+
+/// Bu bilgisayar ana makineyken ofisin başka bir bilgisayara taşınması (yönetici koduyla istenir).
+class _Tasima implements AgTasima {
+  _Tasima(this.m);
+  final AgMotor m;
+  String _anahtar = '';
+  File? _dosya;
+  Map<String, Object?>? _yeni;
+
+  Future<String> _sira() async {
+    final d = m._db;
+    Future<int> n(String sql) async => Sqflite.firstIntValue(await d.rawQuery(sql)) ?? 0;
+    return '${await n('SELECT MAX(seq) FROM ag_degisim')}:${await n('SELECT MAX(seq) FROM ag_mesaj')}:'
+        '${await n('SELECT COUNT(*) FROM ag_kullanici')}';
+  }
+
+  @override
+  Future<Map<String, Object?>> hazirla() async {
+    final sira = await _sira();
+    final y = await m.yedekle(tur: 'geri');
+    _dosya = y.dosya;
+    _anahtar = Giris.tuzUret() + Giris.tuzUret();
+    return {
+      'anahtar': _anahtar,
+      'boyut': await y.dosya.length(),
+      'sira': sira,
+      'cihaz': await m._cihazNo(),
+      'cihazAd': Platform.localHostname,
+    };
+  }
+
+  bool _tamam(Object? a) => _anahtar.isNotEmpty && a is String && OfisKodu.esit(a, _anahtar);
+
+  @override
+  Future<File?> dosya(String anahtar) async => _tamam(anahtar) ? _dosya : null;
+
+  @override
+  Future<String?> bitir(Map<String, dynamic> j, String adres) async {
+    if (!_tamam(j['anahtar'])) return null;
+    if (j['sira'] != await _sira()) return 'degisti';
+    _anahtar = '';
+    _yeni = {'adres': '$adres:${j['port']}', 'token': j['token'], 'aralik': j['aralik']};
+    return 'tamam';
+  }
+
+  @override
+  Future<void> devret() async {
+    final y = _yeni, s = m._s;
+    if (y == null || s == null) return;
+    _yeni = null;
+    final iz = m.sunucu!.kimlik.iz, ben = m.ben, ad = m.benAd;
+    await m.durdur();
+    for (final e in {
+      'ag_ana_adres': '${y['adres']}',
+      'ag_ana_iz': iz,
+      'ag_token': '${y['token']}',
+      'ag_kullanici': ben,
+      'ag_ad': ad,
+      'ag_rol': 'yonetici',
+      'ag_yetkiler': jsonEncode(Yetki.rol('yonetici')),
+      'ag_aralik': '${y['aralik']}',
+      'ag_sifre_tuz': s.ayar['giris_tuz'] ?? '',
+      'ag_sifre_ozet': s.ayar['giris_ozet'] ?? '',
+      'ag_son_seq': '0',
+      'ag_tam': '0',
+      // Ofisin kimliği artık yeni ana makinede; burada ikinci kopyası kalmasın.
+      'ag_sertifika': '',
+      'ag_ozel_anahtar': '',
+      'ag_gecici': '',
+      'ag_mod': 'bagli',
+    }.entries) {
+      await s.setAyar(e.key, e.value);
+    }
+    await m.baslat(s);
+    Gunluk.yaz('TAŞIMA tamam, ana makine ${y['adres']}');
   }
 }
