@@ -491,7 +491,8 @@ class _MusteriDetailScreenState extends State<MusteriDetailScreen> {
                   for (final a in list)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(_aktiviteTurleri[a.tur] ?? a.tur),
+                      // "ilgi" bilgisayardaki haritadan eklenir; burada elle seçilmez ama adıyla görünür.
+                      title: Text(_aktiviteTurleri[a.tur] ?? L.t('customers.${a.tur}')),
                       subtitle: Text(a.not.isEmpty ? '-' : a.not),
                       trailing: Text(fmtDate(a.tarih),
                           style: Theme.of(context).textTheme.bodySmall),
