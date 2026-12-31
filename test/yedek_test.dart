@@ -79,6 +79,9 @@ void main() {
       expect(yedekHatirlatmaGerekli(null, simdi, 1), isTrue);
       expect(yedekHatirlatmaGerekli(simdi.subtract(const Duration(days: 13)), simdi, 5), isFalse);
       expect(yedekHatirlatmaGerekli(simdi.subtract(const Duration(days: 14)), simdi, 5), isTrue);
+      // "Hayır" denince 3 gün sorulmaz.
+      expect(yedekHatirlatmaGerekli(null, simdi, 5, soruldu: simdi.subtract(const Duration(days: 2))), isFalse);
+      expect(yedekHatirlatmaGerekli(null, simdi, 5, soruldu: simdi.subtract(const Duration(days: 3))), isTrue);
     });
   });
 

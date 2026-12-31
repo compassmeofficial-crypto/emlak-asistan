@@ -80,8 +80,12 @@ String yedekDurumMetni(DateTime? son, DateTime simdi) {
 }
 
 /// Açılışta yedek sorusu gösterilsin mi: veri var ve yedek yok ya da eski.
-bool yedekHatirlatmaGerekli(DateTime? son, DateTime simdi, int kayitSayisi) {
+/// "Hayır" denince kaç gün sorulmaz.
+const yedekErteleGun = 3;
+
+bool yedekHatirlatmaGerekli(DateTime? son, DateTime simdi, int kayitSayisi, {DateTime? soruldu}) {
   if (kayitSayisi <= 0) return false;
+  if (soruldu != null && simdi.difference(soruldu).abs().inDays < yedekErteleGun) return false;
   if (son == null) return true;
   return simdi.difference(son).inDays >= yedekHatirlatmaGun;
 }

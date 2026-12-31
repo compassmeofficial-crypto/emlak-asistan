@@ -81,7 +81,7 @@ class YatirimPdf {
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Text(ofis.isEmpty ? L.p('yatirim_pdf.gayrimenkul_danismanligi') : ofis.toUpperCase(),
+            pw.Text(ofis.isEmpty ? L.p('yatirim_pdf.gayrimenkul_danismanligi') : L.buyuk(ofis, pdf: true),
                 style: _s(8, color: _soluk, bold: true)),
             pw.Text(sayfa, style: _s(8, color: _soluk)),
           ],
@@ -200,7 +200,7 @@ class YatirimPdf {
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(ofis.isEmpty ? L.p('yatirim_pdf.gayrimenkul_danismanligi') : ofis.toUpperCase(),
+            pw.Text(ofis.isEmpty ? L.p('yatirim_pdf.gayrimenkul_danismanligi') : L.buyuk(ofis, pdf: true),
                 style: _s(10, color: _acikYazi, bold: true)),
             pw.Spacer(),
             pw.Container(width: 48, height: 4, color: _kirmizi),

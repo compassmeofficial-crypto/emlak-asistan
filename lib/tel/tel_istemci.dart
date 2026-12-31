@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:path/path.dart' as p;
 
 import '../app_state.dart';
@@ -22,7 +23,8 @@ class TelIstemci extends ChangeNotifier {
 
   AppState? _s;
   TelEsitleyici? _e;
-  Timer? _saat, _gecikme;
+  Timer? _saat, _gecikme, _yoklama;
+  AppLifecycleListener? _donus;
   bool _calisiyor = false, _tekrar = false;
   Completer<void>? _bitis;
 
@@ -59,7 +61,47 @@ class TelIstemci extends ChangeNotifier {
     s.addListener(_degisti);
     _saat?.cancel();
     _saat = Timer.periodic(const Duration(seconds: 30), (_) => esitle());
+    // Uygulamaya dönülünce beklemeden eşitlenir.
+    _donus?.dispose();
+    _donus = AppLifecycleListener(onResume: () => unawaited(esitle()));
+    _yoklama?.cancel();
+    _yoklama = Timer.periodic(const Duration(seconds: 5), (_) => unawaited(yokla()));
     if (eslesti) unawaited(esitle());
+  }
+
+  /// Bilgisayarın son eşitlemede bildirdiği değişiklik sayacı; eski program bildirmez (null).
+  Object? _pcSira;
+  String _ag = '';
+  bool _yokluyor = false;
+
+  /// Uygulama ekrandayken 5 saniyede bir: ağ değiştiyse (Wi-Fi'ye girildi) ya da bilgisayarda bir şey
+  /// değiştiyse hemen eşitler. Kayıtlara bakmaz, bilgisayara yalnızca küçük bir durum sorusu gider.
+  @visibleForTesting
+  Future<void> yokla() async {
+    if (!eslesti || yenilenmeli || _calisiyor || _yokluyor || silmeOnayi != null) return;
+    final hal = WidgetsBinding.instance.lifecycleState;
+    if (hal != null && hal != AppLifecycleState.resumed) return;
+    _yokluyor = true;
+    try {
+      final ag = [
+        for (final n in await NetworkInterface.list(type: InternetAddressType.IPv4))
+          for (final a in n.addresses) a.address,
+      ]..sort();
+      final yeniAg = ag.join(','), degisti = _ag.isNotEmpty && yeniAg != _ag;
+      _ag = yeniAg.isEmpty ? '-' : yeniAg;
+      if (degisti && yeniAg.isNotEmpty) return await esitle();
+      if (durum != 'bagli' || _pcSira == null) return;
+      final anahtar = _ayar['tel_pc_anahtar'] ?? '';
+      final r = await _istek(_ayar['tel_pc_adres'] ?? '', 'GET', _durumYolu(anahtar),
+          basliklar: const {}, sure: const Duration(seconds: 2), sessiz: true);
+      if (r.$1 == 200 && r.$2['ozet'] == TelSabit.anahtarOzeti(anahtar) && r.$2['sira'] != null && r.$2['sira'] != _pcSira) {
+        await esitle();
+      }
+    } catch (_) {
+      // Ağ bilgisi okunamadı: 30 saniyelik eşitleme sürer.
+    } finally {
+      _yokluyor = false;
+    }
   }
 
   /// Testler: zamanlayıcıyı ve dinleyiciyi kapatır.
@@ -67,6 +109,9 @@ class TelIstemci extends ChangeNotifier {
   void dinlemeyiBirak() {
     _saat?.cancel();
     _gecikme?.cancel();
+    _yoklama?.cancel();
+    _donus?.dispose();
+    _donus = null;
     _s?.removeListener(_degisti);
   }
 
@@ -93,6 +138,7 @@ class TelIstemci extends ChangeNotifier {
     Map<String, String>? basliklar,
     String? iz,
     Duration sure = const Duration(seconds: 20),
+    bool sessiz = false,
   }) async {
     final c = TelSertifika.istemci(iz ?? _iz)..connectionTimeout = const Duration(seconds: 3);
     final sw = Stopwatch()..start();
@@ -107,10 +153,10 @@ class TelIstemci extends ChangeNotifier {
         final x = jsonDecode(metin);
         if (x is Map) j = Map<String, dynamic>.from(x);
       } catch (_) {}
-      Gunluk.ag(yontem, 'https://$adres$yol', sw, durum: y.statusCode);
+      if (!sessiz) Gunluk.ag(yontem, 'https://$adres$yol', sw, durum: y.statusCode);
       return (y.statusCode, j);
     } catch (e) {
-      Gunluk.ag(yontem, 'https://$adres$yol', sw, hata: e);
+      if (!sessiz) Gunluk.ag(yontem, 'https://$adres$yol', sw, hata: e);
       return (0, <String, dynamic>{});
     } finally {
       c.close(force: true);
@@ -196,7 +242,7 @@ class TelIstemci extends ChangeNotifier {
     final port = u['p'] ?? '${TelSabit.port}';
     final adresler = [
       for (final a in (u['a'] ?? '').split(','))
-        if (a.isNotEmpty) '$a:$port',
+        if (TelSabit.yerelAdres('$a:$port')) '$a:$port',
     ];
     final adres = await _bul(anahtar, iz, adresler);
     if (adres == null) return (_suresiDoldu ? 'eskidi' : 'ulasilamadi', null);
@@ -403,6 +449,7 @@ class TelIstemci extends ChangeNotifier {
       return;
     }
     durum = 'bagli';
+    _pcSira = r.$2['sira'];
     final gelen = [
       for (final x in r.$2['degisimler'] as List? ?? const []) TelDegisim.fromJson(Map<String, dynamic>.from(x as Map)),
     ];

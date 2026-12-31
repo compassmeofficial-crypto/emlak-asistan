@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
 import 'theme.dart';
 
 /// Marka altını: logo ve vurgular.
@@ -109,10 +110,19 @@ class IslemIzgarasi extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
       final w = (c.maxWidth - 10) / 2;
-      return Wrap(
-        spacing: 10,
-        runSpacing: 10,
-        children: [for (final b in children) SizedBox(width: w, child: b)],
+      // Dar ekranda "Sözleşmeler" gibi tek kelimeler bölünmesin, uzun yazı düğmeden taşmasın: iç boşluk azaltılır.
+      final t = Theme.of(context);
+      const bosluk = WidgetStatePropertyAll<EdgeInsetsGeometry>(EdgeInsets.symmetric(horizontal: 8, vertical: 6));
+      return Theme(
+        data: t.copyWith(
+          filledButtonTheme: FilledButtonThemeData(style: t.filledButtonTheme.style?.copyWith(padding: bosluk)),
+          outlinedButtonTheme: OutlinedButtonThemeData(style: t.outlinedButtonTheme.style?.copyWith(padding: bosluk)),
+        ),
+        child: Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [for (final b in children) SizedBox(width: w, child: b)],
+        ),
       );
     });
   }
@@ -155,8 +165,8 @@ class Avatar extends StatelessWidget {
   String get _harfler {
     final p = ad.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
     if (p.isEmpty) return '?';
-    if (p.length == 1) return p.first.substring(0, 1).toUpperCase();
-    return (p.first.substring(0, 1) + p.last.substring(0, 1)).toUpperCase();
+    if (p.length == 1) return L.buyuk(p.first.substring(0, 1));
+    return L.buyuk(p.first.substring(0, 1) + p.last.substring(0, 1));
   }
 
   @override

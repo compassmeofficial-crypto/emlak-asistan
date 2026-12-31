@@ -60,7 +60,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
 
   Widget _baslik(String metin) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-        child: Text(metin.toUpperCase(),
+        child: Text(L.buyuk(metin),
             style: TextStyle(fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w700, color: Renk.soluk)),
       );
 
@@ -266,8 +266,12 @@ class _KurKartiState extends State<_KurKarti> with SingleTickerProviderStateMixi
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(kurEtiketi(kod),
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: r, fontWeight: FontWeight.w800)),
+            // Dar ekranda "Gram altın" kesilmesin: yazı sığacak kadar küçülür.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(kurEtiketi(kod), maxLines: 1, style: TextStyle(color: r, fontWeight: FontWeight.w800)),
+            ),
           ),
           YonOku(yon, boyut: 30),
         ]),

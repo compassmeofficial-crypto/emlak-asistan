@@ -65,7 +65,9 @@ class DevletKarti extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (otomatikIl)
-                Hap(L.t('devlet.konuma_gore'), ton: HapTonu.notr),
+                Flexible(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Hap(L.t('devlet.konuma_gore'), ton: HapTonu.notr)),
+                ),
             ]),
             const SizedBox(height: 8),
             if (!t.tamam)

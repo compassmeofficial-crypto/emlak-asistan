@@ -157,6 +157,10 @@ class L extends ChangeNotifier {
   static const sunumDilKodlari = [...pdfDilKodlari, 'ar', 'fa', 'zh'];
 
   static String get pdfKod => dil._pdfKod;
+
+  /// Büyük harfe çevirir; Türkçe ve Azericede "i" harfi "İ" olur ("KİRA", "KIRA" değil).
+  static String buyuk(String s, {bool pdf = false}) =>
+      (const ['tr', 'az'].contains(pdf ? dil._pdfKod : kod) ? s.replaceAll('i', 'İ') : s).toUpperCase();
   static String get pdfYerel => dil._pdfKod;
   static List<DilBilgi> get pdfDilleri => [
         for (final k in pdfDilKodlari) bilgi(k),

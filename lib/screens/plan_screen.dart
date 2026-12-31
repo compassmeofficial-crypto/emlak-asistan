@@ -53,6 +53,7 @@ class _PlanScreenState extends State<PlanScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       // Aşağı çekmek sormadan kapatıyordu; yazılan randevu yanlışlıkla gitmesin.
       enableDrag: false,
       backgroundColor: Renk.zemin,

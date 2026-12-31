@@ -114,7 +114,7 @@ class PaylasimGorseli {
     // Üstte işlem etiketi.
     final etiket = TextPainter(
       text: TextSpan(
-        text: (kiralik ? L.t('ortak.kiralik') : L.t('ortak.satilik')).toUpperCase(),
+        text: L.buyuk(kiralik ? L.t('ortak.kiralik') : L.t('ortak.satilik')),
         style: const TextStyle(color: _lacivert, fontSize: 38, fontWeight: FontWeight.w700, letterSpacing: 3, fontFamily: 'DejaVu'),
       ),
       textDirection: L.yon,

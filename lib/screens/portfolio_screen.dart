@@ -611,7 +611,7 @@ class MulkDetailScreen extends StatelessWidget {
           if (m.ada.isNotEmpty || m.parsel.isNotEmpty)
             KeyValue(L.t('portfolio.ada_parsel'), '${m.ada} / ${m.parsel}'),
           if (m.yapili) ...[
-            KeyValue(L.t('portfolio.oda'), '${m.oda}'),
+            KeyValue(L.t('portfolio.oda'), m.oda > 0 ? '${m.oda}' : '—'),
             KeyValue(L.t('portfolio.kat'),
                 m.toplamKat == null ? '${m.kat}' : '${m.kat} / ${m.toplamKat}'),
             KeyValue(L.t('portfolio.bina_yasi'), '${m.binaYasi}'),

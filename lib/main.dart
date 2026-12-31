@@ -332,8 +332,11 @@ class _HomeShellState extends State<HomeShell> {
     }
     // Kayıt yokken ya da yakın zamanda yedek alındıysa sorulmaz.
     final kayit = s.mulkler.length + s.musteriler.length + s.randevular.length;
-    if (!yedekHatirlatmaGerekli(s.sonYedek, DateTime.now(), kayit)) return;
-    if (await YedekUyari.sor(context) && mounted) {
+    final soruldu = DateTime.tryParse(s.ayar['yedek_soruldu'] ?? '');
+    if (!yedekHatirlatmaGerekli(s.sonYedek, DateTime.now(), kayit, soruldu: soruldu)) return;
+    final evet = await YedekUyari.sor(context);
+    await s.setAyar('yedek_soruldu', DateTime.now().toIso8601String());
+    if (evet && mounted) {
       await Navigator.push(
           context, MaterialPageRoute<void>(builder: (_) => const ProfileScreen(yedegeGit: true)));
     }

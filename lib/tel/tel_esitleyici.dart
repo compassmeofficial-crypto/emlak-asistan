@@ -56,6 +56,16 @@ class TelSabit {
   /// anlaşmayı unutur; aynı kalınca telefon yeniden eşleşse de silinen kayıtlar geri gelmez.
   static String taban(String anahtar) => sha256.convert(utf8.encode('taban:$anahtar')).toString().substring(0, 24);
 
+  /// Karekoddaki "ip:port" bu ağdaki bir bilgisayara mı gidiyor? Kameradan ya da bir web sayfasından gelen bağlantı,
+  /// kullanıcının adını ve yetki numarasını internetteki bir sunucuya göndertemesin diye yalnızca özel adresler kabul edilir.
+  static bool yerelAdres(String adres) {
+    final m = RegExp(r'^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):(\d{1,5})$').firstMatch(adres);
+    if (m == null) return false;
+    final n = [for (var i = 1; i <= 5; i++) int.parse(m.group(i)!)];
+    if (n.take(4).any((x) => x > 255) || n[4] < 1 || n[4] > 65535) return false;
+    return n[0] == 10 || n[0] == 127 || (n[0] == 172 && n[1] >= 16 && n[1] <= 31) || (n[0] == 192 && n[1] == 168) || (n[0] == 169 && n[1] == 254);
+  }
+
   /// Anahtarın kısa özeti (ağda yayınlanır; anahtarın kendisi yayınlanmaz).
   static String anahtarOzeti(String anahtar) => sha1.convert(utf8.encode('tel:$anahtar')).toString().substring(0, 12);
 }
