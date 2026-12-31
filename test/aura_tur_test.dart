@@ -244,6 +244,37 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('gerçek beklemelerle: her durakta gelen fareye birkaç saniye içinde tepki verir', (t) async {
+    await hazirla(t);
+    // Öbür testlerdeki kolaylık kapalı; ekran saati de gerçek saatle birlikte ilerler.
+    TurDurumu.sinamaBeklemesiz = false;
+    final g = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await g.addPointer(location: const Offset(5, 5));
+    addTearDown(g.removePointer);
+    const olcek = 768 * .47 / 541;
+    for (final (d, soz) in [('selam', 'aura.kis'), ('musteri', 'aura.uzak_tut')]) {
+      await kadar(t, () => var_('aura.${d}_b'), d);
+      final o = AuraOynatici.sinamaSon!;
+      await g.moveTo(Offset(o.x * olcek + 25, 768 - 6 - 330 * olcek));
+      // Ekran saatiyle geçen süre.
+      var sn = 0.0;
+      while (!var_(soz) && sn < 12) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+        await t.pump(const Duration(milliseconds: 33));
+        sn += .033;
+      }
+      // ignore: avoid_print
+      print('TEPKI $d ${var_(soz) ? sn.toStringAsFixed(1) : 'YOK'}');
+      expect(var_(soz), isTrue, reason: '$d durağında tepki yok');
+      expect(sn, lessThan(5), reason: '$d durağında çok geç');
+      await g.moveTo(const Offset(5, 5));
+      await kadar(t, () => o.klip == 'dinlen', 'dinlensin');
+      await t.tap(find.text(L.t('aura.ileri')), warnIfMissed: false);
+      await t.pump();
+    }
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('hızlı ileri basınca ve pencere küçülünce takılmaz; Esc çıkar', (t) async {
     await hazirla(t, boy: const Size(1920, 1080));
     await kadar(t, () => var_('aura.selam_b'), 'selam');

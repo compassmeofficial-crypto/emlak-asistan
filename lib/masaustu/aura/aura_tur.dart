@@ -255,7 +255,7 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
   void _kovalama(Offset p) {
     if (_kovala >= 4 || !_yeniGeldi || !_rahat) return;
     // ignore: invalid_use_of_visible_for_testing_member
-    if (!TurDurumu.sinamaBeklemesiz && DateTime.now().difference(_sonTepki) < const Duration(seconds: 6)) return;
+    if (!TurDurumu.sinamaBeklemesiz && DateTime.now().difference(_sonTepki) < const Duration(seconds: 2)) return;
     // Fare hangi taraftaysa oraya döner; klipte sağını kovalar.
     final solda = p.dx < _bas.dx;
     _kovala++;
@@ -331,8 +331,10 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
 
   void _tepkiKapat() {
     _tepkiBit?.cancel();
+    if (_tepki == null && !_dugme) return;
+    // Yalnızca gerçek bir tepkiden sonra beklenir; durak değişince Aura fareye kapalı kalmaz.
     _sonTepki = DateTime.now();
-    if (!mounted || (_tepki == null && !_dugme)) return;
+    if (!mounted) return;
     setState(() {
       _tepki = null;
       _dugme = false;
