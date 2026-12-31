@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
+import '../theme.dart' show Yazi;
 import 'ag/ofis_kodu.dart';
 
 /// Windows girişi: ilk açılışta kullanıcı adı, şifre ve gizli soru belirlenir; sonraki her
@@ -167,7 +168,7 @@ Widget girisDugme(String yazi, VoidCallback? onTap) => SizedBox(
     style: FilledButton.styleFrom(
       backgroundColor: const Color(0xFFE9B94E),
       foregroundColor: const Color(0xFF0B1F3A),
-      textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+      textStyle: const TextStyle(fontFamily: Yazi.sans, fontWeight: FontWeight.w800, fontSize: 15),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     onPressed: onTap,
