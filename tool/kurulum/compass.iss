@@ -23,6 +23,8 @@ DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
 DisableWelcomePage=yes
+; Dil, Windows'un dilinden seçilir; sihirbazın karşılama ekranında değiştirilir.
+ShowLanguageDialog=no
 DisableFinishedPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=commandline
