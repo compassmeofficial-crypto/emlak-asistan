@@ -7,6 +7,7 @@ import '../../app_state.dart';
 import '../../gunluk.dart';
 import '../../l10n.dart';
 import '../../main.dart' show kSurumNo;
+import '../../screens/acilis_ekrani.dart' show kTamAd;
 import '../giris.dart';
 import '../kurulum/sihirbaz.dart';
 import 'ag_motor.dart';
@@ -81,7 +82,7 @@ class _MotorBaslaticiState extends State<_MotorBaslatici> {
 /// Ofis kipindeyken pencere kapatılınca program tepside çalışmaya devam eder.
 Future<void> tepsiGuncelle() async {
   if (AgMotor.ornek.ofis) {
-    await AgPencere.tepsiKur(ac: L.t('ag.tepsi_ac'), cikis: L.t('ag.tepsi_cikis'), ipucu: 'Compass Pro');
+    await AgPencere.tepsiKur(ac: L.t('ag.tepsi_ac'), cikis: L.t('ag.tepsi_cikis'), ipucu: kTamAd);
   } else {
     await AgPencere.tepsiKaldir();
   }

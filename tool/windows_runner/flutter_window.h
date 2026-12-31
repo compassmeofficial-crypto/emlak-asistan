@@ -39,7 +39,7 @@ class FlutterWindow : public Win32Window {
   bool tepsi_ = false;
   std::wstring ac_ = L"Open";
   std::wstring cikis_ = L"Exit";
-  std::wstring ipucu_ = L"Compass Pro";
+  std::wstring ipucu_ = L"Compass Pro by Raina Kara";
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

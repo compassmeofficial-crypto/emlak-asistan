@@ -48,7 +48,9 @@ static bool TekKopya() {
   const ULONGLONG benim = DosyaSurumu(ben);
   bool kapatildi = false;
   for (int i = 0; i < 8; i++) {
-    HWND acik = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Compass Pro");
+    HWND acik = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Compass Pro by Raina Kara");
+    // 37 oncesi surumlerin pencere adi.
+    if (acik == nullptr) acik = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Compass Pro");
     if (acik == nullptr) return kurulum || kapatildi || !kilit;
     DWORD pid = 0;
     ::GetWindowThreadProcessId(acik, &pid);
@@ -62,10 +64,10 @@ static bool TekKopya() {
       degistir = kurulum ? ::MessageBoxW(nullptr,
           tr ? L"Compass Pro a\u00E7\u0131k. Kurulum i\u00E7in kapat\u0131ls\u0131n m\u0131?\n\nKaydetmedi\u011Finiz bilgi varsa \u00F6nce kaydedin."
              : L"Compass Pro is open. Close it to continue the setup?\n\nSave any unsaved work first.",
-          L"Compass Pro", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST) == IDYES : ::MessageBoxW(nullptr,
+          L"Compass Pro by Raina Kara", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST) == IDYES : ::MessageBoxW(nullptr,
           tr ? L"Compass Pro'nun eski s\u00FCr\u00FCm\u00FC a\u00E7\u0131k. Kapat\u0131l\u0131p yeni s\u00FCr\u00FCm a\u00E7\u0131ls\u0131n m\u0131?\n\nKaydetmedi\u011Finiz bilgi varsa \u00F6nce kaydedin."
              : L"An older version of Compass Pro is open. Close it and open the new version?\n\nSave any unsaved work first.",
-          L"Compass Pro", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST) == IDYES;
+          L"Compass Pro by Raina Kara", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST) == IDYES;
     }
     if (degistir && ::TerminateProcess(islem, 0)) {
       ::WaitForSingleObject(islem, 5000);
@@ -84,7 +86,7 @@ static bool TekKopya() {
 '''
 m = m.replace(giris, yardimci + giris, 1)
 m = m.replace(isaret, isaret + '\n  if (!TekKopya()) {\n    return EXIT_SUCCESS;\n  }\n', 1)
-# Kurulum penceresi: 1008x594 icerik, ekranin ortasinda, "Compass Pro Kurulumu" basligiyla; tam ekran degil.
+# Kurulum penceresi: 1008x594 icerik, ekranin ortasinda, "Compass Pro by Raina Kara Kurulumu" basligiyla; tam ekran degil.
 for a, b in [
     ('Win32Window::Size size(1600, 900);', '''Win32Window::Size size(1600, 900);
   if (Kurulum()) {
@@ -96,7 +98,7 @@ for a, b in [
     const double x = ((is.right - is.left) / k - (r.right - r.left)) / 2, y = ((is.bottom - is.top) / k - (r.bottom - r.top)) / 2;
     origin = Win32Window::Point(x > 0 ? static_cast<unsigned int>(x) : 0, y > 0 ? static_cast<unsigned int>(y) : 0);
   }'''),
-    ('L"Compass Pro", origin, size', '(Kurulum() ? L"Compass Pro Kurulumu" : L"Compass Pro"), origin, size'),
+    ('L"Compass Pro by Raina Kara", origin, size', '(Kurulum() ? L"Compass Pro by Raina Kara Kurulumu" : L"Compass Pro by Raina Kara"), origin, size'),
 ]:
     if m.count(a) != 1:
         sys.exit('main.cpp beklenen satiri bulunamadi: ' + a)

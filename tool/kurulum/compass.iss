@@ -8,16 +8,19 @@
   #define SurumNo "0"
 #endif
 
+; Programın görünen adı KİLİTLİDİR (tool/ad_kilidi.py). Kurulum klasörü "Compass Pro" kalır.
+#define Ad "Compass Pro by Raina Kara"
+
 [Setup]
 AppId={{7C1B6E0A-4C5D-4B1E-9A53-C0117A55BB10}
-AppName=Compass Pro
+AppName={#Ad}
 AppVersion={#SurumNo}
-AppVerName=Compass Pro {#SurumNo}
+AppVerName={#Ad} {#SurumNo}
 AppPublisher=Raina Kara
 AppPublisherURL=https://compasspro.com.tr/
 VersionInfoVersion={#Surum}
-VersionInfoProductName=Compass Pro
-VersionInfoDescription=Compass Pro Kurulumu
+VersionInfoProductName={#Ad}
+VersionInfoDescription={#Ad}
 DefaultDirName={autopf}\Compass Pro
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -39,9 +42,9 @@ Compression=lzma2/max
 SolidCompression=yes
 SetupIconFile=..\..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\CompassPro.exe
-UninstallDisplayName=Compass Pro
+UninstallDisplayName={#Ad}
 OutputDir=..\..
-OutputBaseFilename=CompassPro-Kurulum
+OutputBaseFilename={#Ad}
 
 [Languages]
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
@@ -61,14 +64,18 @@ Name: "acilis"; Description: "Bilgisayar açılınca başlat"
 [InstallDelete]
 ; Eski sürümden kalan, yenisinde olmayan dosyalar birikmesin. Kullanıcı verisi burada değil, AppData'dadır.
 Type: filesandordirs; Name: "{app}\data\flutter_assets"
+; Eski adlı simgeler (37'nin ilk denemeleri).
+Type: files; Name: "{autoprograms}\Compass Pro.lnk"
+Type: files; Name: "{autodesktop}\Compass Pro.lnk"
+Type: files; Name: "{autostartup}\Compass Pro.lnk"
 
 [Files]
 Source: "..\..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Compass Pro"; Filename: "{app}\CompassPro.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\Compass Pro"; Filename: "{app}\CompassPro.exe"; WorkingDir: "{app}"; Tasks: simge
-Name: "{autostartup}\Compass Pro"; Filename: "{app}\CompassPro.exe"; WorkingDir: "{app}"; Tasks: acilis
+Name: "{autoprograms}\{#Ad}"; Filename: "{app}\CompassPro.exe"; WorkingDir: "{app}"
+Name: "{autodesktop}\{#Ad}"; Filename: "{app}\CompassPro.exe"; WorkingDir: "{app}"; Check: MasaustuSimgesi
+Name: "{autostartup}\{#Ad}"; Filename: "{app}\CompassPro.exe"; WorkingDir: "{app}"; Tasks: acilis
 
 [Run]
 ; Güvenlik duvarı: yalnızca özel (ev, ofis) ve etki alanı ağlarında, yalnızca bu program için.
@@ -82,6 +89,19 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 var
   IlerlemeYolu: String;
   SonYuzde: Integer;
+  EskiSimge: Boolean;
+
+// Güncellemede "simge" görevi verilmez; eski adlı simge duruyorsa yenisi onun yerine konur.
+function MasaustuSimgesi(): Boolean;
+begin
+  Result := EskiSimge or WizardIsTaskSelected('simge');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    EskiSimge := FileExists(ExpandConstant('{autodesktop}\Compass Pro.lnk'));
+end;
 
 function InitializeSetup(): Boolean;
 var
@@ -99,7 +119,7 @@ begin
   Result := False;
   Bekle := CreateCustomForm(ScaleX(420), ScaleY(90), False, True);
   try
-    Bekle.Caption := 'Compass Pro';
+    Bekle.Caption := '{#Ad}';
     Bekle.Color := $361C0B;
     Yazi := TNewStaticText.Create(Bekle);
     Yazi.Parent := Bekle;

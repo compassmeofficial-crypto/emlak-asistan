@@ -12,6 +12,10 @@ String get kSlogan => L.t('acilis_ekrani.dogru_fiyat_dogru_karar');
 /// Açılış ekranının altındaki imza.
 const String kImza = 'by Raina Kara';
 
+/// Programın tam adı: Windows simgesi, pencere başlığı, Başlat menüsü ve kurulum dosyası. Bu ad KİLİTLİDİR (Omega
+/// onayı 31.12.2026): tool/ad_kilidi.py ve test/ad_kilidi_test.dart başka ad yazılınca derlemeyi durdurur.
+const String kTamAd = '$kUygulamaAdi $kImza';
+
 /// Açılış animasyonunun toplam süresi (tek yerden).
 const Duration kAcilisSuresi = Duration(milliseconds: 5800);
 

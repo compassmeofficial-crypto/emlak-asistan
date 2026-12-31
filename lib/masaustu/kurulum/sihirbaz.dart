@@ -12,6 +12,7 @@ import '../../app_state.dart';
 import '../../gunluk.dart';
 import '../../l10n.dart';
 import '../../main.dart' show kSurumNo;
+import '../../screens/acilis_ekrani.dart' show kImza, kTamAd;
 import '../ag/ag_motor.dart';
 import '../ag/ag_ui.dart' show guvenlikKoduOnayi;
 import '../ag/ofis_kodu.dart';
@@ -250,7 +251,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
   }
 
   String get _kodMetni => [
-    'Compass Pro',
+    kTamAd,
     '${L.t('kur.ofis_adi')}: ${_ofisAd.text.trim()}',
     '${L.t('kur.yonetici_adi')}: ${_kul.text.trim().toLowerCase()}',
     '${L.t('kur.ofis_kodu')}: $_ofisKodu',
@@ -262,7 +263,7 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
   Future<void> _txt() async {
     try {
       final yol = await FilePicker.platform.saveFile(
-        fileName: 'Compass Pro.txt',
+        fileName: '$kTamAd.txt',
         type: FileType.custom,
         allowedExtensions: ['txt'],
       );
@@ -682,6 +683,16 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
                   fontSize: 23,
                   letterSpacing: 2,
                   fontWeight: FontWeight.w700,
+                  color: gece ? _altinAcik : const Color(0xFF0B1F3A),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                kImza,
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                  fontFamily: 'GreatVibes',
+                  fontSize: 30,
                   color: gece ? _altinAcik : const Color(0xFF0B1F3A),
                 ),
               ),
