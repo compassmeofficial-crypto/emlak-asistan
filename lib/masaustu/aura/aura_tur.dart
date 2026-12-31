@@ -21,8 +21,8 @@ class _Durak {
 }
 
 /// Aura'nın küçük balonda söylediği söz: tepkinin kaçıncı saniyesinde, ne kadar süreyle.
-class _Soz {
-  const _Soz(this.bas, this.sure, this.baslik, [this.metin = '']);
+class AuraSoz {
+  const AuraSoz(this.bas, this.sure, this.baslik, [this.metin = '']);
   final double bas, sure;
   final String baslik, metin;
 }
@@ -69,14 +69,14 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
   // Şakalar
   int _kovala = 0, _tik = 0;
   DateTime _sonTepki = DateTime(0);
-  List<_Soz> _sozler = const [];
+  List<AuraSoz> _sozler = const [];
   DateTime? _tepki;
   Timer? _tepkiBit;
   Timer? _oyalan;
   Offset _fare = Offset.zero;
 
-  /// Son şakadan beri fare oynadı mı; unutulup duran fare için şaka tekrarlanmaz.
-  bool _oynadi = false;
+  /// Son şakadan sonra fare uzaklaşıp yeniden mi geldi; yanında duran ya da oradan giden fareye şaka yapılmaz.
+  bool _yeniGeldi = true;
   bool _dugme = false;
 
   double get _s => _boy.height <= 0 ? .6 : min(_boy.height * .47, 460) / 541;
@@ -233,8 +233,8 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
   /// sayılmaz; yoksa "İleri" tam basılacakken kaybolur.
   void _hareket(Offset p) {
     _fare = p;
-    _oynadi = true;
     if (!_yakin) {
+      _yeniGeldi = true;
       _oyalan?.cancel();
       _oyalan = null;
       return;
@@ -253,13 +253,13 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
       _fare.dy > _taban - 560 * _s && ((_fare - _bas).distance <= 105 * _s || _govde.inflate(40 * _s).contains(_fare));
 
   void _kovalama(Offset p) {
-    if (_kovala >= 4 || !_oynadi || !_rahat) return;
+    if (_kovala >= 4 || !_yeniGeldi || !_rahat) return;
     // ignore: invalid_use_of_visible_for_testing_member
     if (!TurDurumu.sinamaBeklemesiz && DateTime.now().difference(_sonTepki) < const Duration(seconds: 6)) return;
     // Fare hangi taraftaysa oraya döner; klipte sağını kovalar.
     final solda = p.dx < _bas.dx;
     _kovala++;
-    _oynadi = false;
+    _yeniGeldi = false;
     final l = <String>[if (solda != _o.ters && _kovala != 4) 'cevir'];
     final gecikme = l.isEmpty ? 0.0 : .42;
     switch (_kovala) {
@@ -267,15 +267,15 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
         _tepkiVer(
           [...l, 'sinek1'],
           7.3 + gecikme,
-          [_Soz(gecikme + 1.0, 1.9, L.t('aura.kis')), _Soz(gecikme + 3.4, 2.6, L.t('aura.sinek_sandim'))],
+          [AuraSoz(gecikme + 1.0, 1.9, L.t('aura.kis')), AuraSoz(gecikme + 3.4, 2.6, L.t('aura.sinek_sandim'))],
         );
       case 2:
         _tepkiVer(
           [...l, 'sinek2'],
           6.2 + gecikme,
           [
-            _Soz(gecikme + 1.15, 2.8, L.t('aura.uzak_tut'), L.t('aura.bir_sey')),
-            _Soz(gecikme + 4.1, 1.7, L.t('aura.neyse')),
+            AuraSoz(gecikme + 1.15, 2.8, L.t('aura.uzak_tut'), L.t('aura.bir_sey')),
+            AuraSoz(gecikme + 4.1, 1.7, L.t('aura.neyse')),
           ],
         );
       case 3:
@@ -284,7 +284,7 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
         _tepkiVer(
           const ['goster', 'tut', 'tut', 'tut', 'tut', 'indir'],
           8,
-          [_Soz(.5, 7.2, L.t('aura.istemiyorsaniz'), L.t('aura.suraya'))],
+          [AuraSoz(.5, 7.2, L.t('aura.istemiyorsaniz'), L.t('aura.suraya'))],
         );
         setState(() => _dugme = true);
     }
@@ -299,13 +299,13 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
         const ['dus'],
         6.3,
         [
-          _Soz(.5, 1.3, L.t('aura.aaa')),
-          _Soz(2.4, 2.3, L.t('aura.hey'), L.t('aura.tiklamadan')),
-          _Soz(4.8, 1.4, L.t('aura.nerede')),
+          AuraSoz(.5, 1.3, L.t('aura.aaa')),
+          AuraSoz(2.4, 2.3, L.t('aura.hey'), L.t('aura.tiklamadan')),
+          AuraSoz(4.8, 1.4, L.t('aura.nerede')),
         ],
       );
     } else {
-      _tepkiVer(const ['parmak'], 3.2, [_Soz(.3, 2.6, L.t('aura.bir_daha'), L.t('aura.gozum'))]);
+      _tepkiVer(const ['parmak'], 3.2, [AuraSoz(.3, 2.6, L.t('aura.bir_daha'), L.t('aura.gozum'))]);
     }
   }
 
@@ -313,12 +313,12 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
   void _blof() {
     setState(() => _dugme = false);
     _tepkiVer(const [], 5.2, [
-      _Soz(.15, 2.4, L.t('aura.blof')),
-      _Soz(2.7, 2.5, L.t('aura.saka', {'a': L.t('aura.atla')})),
+      AuraSoz(.15, 2.4, L.t('aura.blof')),
+      AuraSoz(2.7, 2.5, L.t('aura.saka', {'a': L.t('aura.atla')})),
     ]);
   }
 
-  void _tepkiVer(List<String> klipler, double sn, List<_Soz> sozler) {
+  void _tepkiVer(List<String> klipler, double sn, List<AuraSoz> sozler) {
     _tepkiBit?.cancel();
     _o.oynat(klipler);
     setState(() {
@@ -392,7 +392,7 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
                     if (_yazi != null) _balon(k.biggest, sonDurak),
                     if (_tepki != null)
                       for (final z in _sozler)
-                        _SozBalonu(
+                        AuraSozBalonu(
                           key: ValueKey((_tepki, z.bas)),
                           soz: z,
                           bas: _tepki!,
@@ -597,8 +597,8 @@ class _YazilanMetin extends StatelessWidget {
 }
 
 /// Şakalardaki küçük balon: zamanı gelince açılır, süresi dolunca kapanır.
-class _SozBalonu extends StatefulWidget {
-  const _SozBalonu({
+class AuraSozBalonu extends StatefulWidget {
+  const AuraSozBalonu({
     super.key,
     required this.soz,
     required this.bas,
@@ -606,14 +606,14 @@ class _SozBalonu extends StatefulWidget {
     required this.alt,
     required this.genislik,
   });
-  final _Soz soz;
+  final AuraSoz soz;
   final DateTime bas;
   final double x, alt, genislik;
   @override
-  State<_SozBalonu> createState() => _SozBalonuState();
+  State<AuraSozBalonu> createState() => _AuraSozBalonuState();
 }
 
-class _SozBalonuState extends State<_SozBalonu> {
+class _AuraSozBalonuState extends State<AuraSozBalonu> {
   bool _acik = false, _bitti = false;
   late final Timer _a, _k;
 
@@ -655,7 +655,7 @@ class _SozBalonuState extends State<_SozBalonu> {
               curve: Curves.easeOutBack,
               builder: (_, v, c) => Transform.scale(scale: v, alignment: Alignment.bottomCenter, child: c),
               child: CustomPaint(
-                painter: const _BalonRessam(null),
+                painter: _BalonRessam(null, (widget.x - sol) / enBuyuk),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
                   child: Column(
@@ -688,14 +688,15 @@ class _SozBalonuState extends State<_SozBalonu> {
 }
 
 class _BalonRessam extends CustomPainter {
-  const _BalonRessam(this.uc);
+  const _BalonRessam(this.uc, [this.oran = .5]);
 
-  /// Kuyruğun ucu (soldan); null: ortada.
+  /// Kuyruğun ucu (soldan); null: genişliğin [oran] kadarında.
   final double? uc;
+  final double oran;
 
   @override
   void paint(Canvas c, Size b) {
-    final x = uc ?? b.width / 2;
+    final x = uc ?? (b.width * oran).clamp(34.0, max(34.0, b.width - 34)).toDouble();
     Path yol(double i) =>
         Path()
           ..addRRect(RRect.fromRectAndRadius((Offset.zero & b).deflate(i), Radius.circular(20 - i)))
@@ -713,7 +714,7 @@ class _BalonRessam extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BalonRessam o) => o.uc != uc;
+  bool shouldRepaint(_BalonRessam o) => o.uc != uc || o.oran != oran;
 }
 
 class _PerdeRessam extends CustomPainter {

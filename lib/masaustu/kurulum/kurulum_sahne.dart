@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import '../../gunluk.dart';
 import '../../l10n.dart';
 import '../aura/aura_oynatici.dart';
-import '../aura/aura_tur.dart' show AuraRessam;
+import '../aura/aura_tur.dart';
 
 /// Yalnızca ileri giden kare dizisi (animasyonlu WebP); kareler sırayla çözülür.
 class _Dizi {
@@ -86,6 +86,64 @@ class _KurulumSahnesiState extends State<KurulumSahnesi> with TickerProviderStat
   double _q = 0, _imzaSn = -1;
   bool _auraGeldi = false, _balon = false;
 
+  // Fareye tepkiler (turdakiyle aynı)
+  static const _olcek = .62;
+  Size _boy = KurulumSahnesi.olcu;
+  Offset _fare = const Offset(-999, -999);
+  bool _yeniGeldi = true;
+  int _kovala = 0;
+  Timer? _oyalan, _tepkiBit;
+  DateTime? _tepki;
+  List<AuraSoz> _sozler = const [];
+
+  double get _taban => _boy.height - 10;
+  double get _basX => _aura.x * _olcek;
+
+  /// Başının çevresi ya da gövdesi; karşılama balonu dışarıda kalır.
+  bool get _yakin =>
+      _balon &&
+      _fare.dy > _taban - 575 * _olcek &&
+      ((_fare - Offset(_basX, _taban - 488 * _olcek)).distance <= 105 * _olcek ||
+          (_fare.dx - _basX).abs() <= 100 * _olcek);
+
+  void _hareket(Offset p) {
+    _fare = p;
+    if (!_yakin) {
+      _yeniGeldi = true;
+      _oyalan?.cancel();
+      _oyalan = null;
+      return;
+    }
+    _oyalan ??= Timer.periodic(const Duration(milliseconds: 350), (z) {
+      if (mounted && _yakin) return _kovalama();
+      z.cancel();
+      _oyalan = null;
+    });
+  }
+
+  void _kovalama() {
+    if (_kovala >= 3 || !_yeniGeldi || _tepki != null || (_aura.klip != 'dinlen' && _aura.klip != 'tut')) return;
+    _yeniGeldi = false;
+    _kovala++;
+    // Fare solundaysa oraya döner, bitince yine balona bakar.
+    final don = _fare.dx < _basX != _aura.ters;
+    final g = don ? .42 : 0.0;
+    final (klip, sn, sozler) = switch (_kovala) {
+      1 => ('sinek1', 7.3, [AuraSoz(g + 1.0, 1.9, L.t('aura.kis')), AuraSoz(g + 3.4, 2.6, L.t('aura.sinek_sandim'))]),
+      2 => ('sinek2', 6.2, [AuraSoz(g + 1.15, 2.8, L.t('aura.uzak_tut')), AuraSoz(g + 4.1, 1.7, L.t('aura.neyse'))]),
+      _ => ('sinek3', 5.4, const <AuraSoz>[]),
+    };
+    _aura.oynat([if (don) 'cevir', klip, if (don) 'cevir']);
+    setState(() {
+      _sozler = sozler;
+      _tepki = DateTime.now();
+    });
+    _tepkiBit?.cancel();
+    _tepkiBit = Timer(Duration(milliseconds: ((sn + g) * 1000).round()), () {
+      if (mounted) setState(() => _tepki = null);
+    });
+  }
+
   void _yenile() {
     if (mounted) setState(() {});
   }
@@ -138,6 +196,8 @@ class _KurulumSahnesiState extends State<KurulumSahnesi> with TickerProviderStat
 
   @override
   void dispose() {
+    _oyalan?.cancel();
+    _tepkiBit?.cancel();
     _t.dispose();
     _gun.kapat();
     _imza.kapat();
@@ -207,9 +267,26 @@ class _KurulumSahnesiState extends State<KurulumSahnesi> with TickerProviderStat
           if (_auraGeldi)
             Positioned.fill(
               child: LayoutBuilder(
-                builder: (_, k) => CustomPaint(painter: AuraRessam(_aura, .62, k.maxHeight - 10), isComplex: true),
+                builder: (_, k) {
+                  _boy = k.biggest;
+                  return MouseRegion(
+                    onHover: (e) => _hareket(e.localPosition),
+                    onExit: (_) => _hareket(const Offset(-999, -999)),
+                    child: CustomPaint(painter: AuraRessam(_aura, _olcek, _taban), isComplex: true),
+                  );
+                },
               ),
             ),
+          if (_tepki case final an?)
+            for (final z in _sozler)
+              AuraSozBalonu(
+                key: ValueKey((an, z.bas)),
+                soz: z,
+                bas: an,
+                x: _basX,
+                alt: _boy.height - (_taban - 560 * _olcek),
+                genislik: _boy.width,
+              ),
           if (_balon)
             Positioned(
               left: 205,
@@ -281,10 +358,9 @@ class _KarsilamaBalonu extends StatelessWidget {
                         backgroundColor: const Color(0xFFF0C768),
                         foregroundColor: const Color(0xFF0B1F3A),
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                        ),
+                        textStyle: Theme.of(
+                          context,
+                        ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: onBasla,
