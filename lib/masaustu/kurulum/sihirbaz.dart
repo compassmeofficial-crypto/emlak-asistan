@@ -459,7 +459,8 @@ class _KurulumSihirbaziState extends State<KurulumSihirbazi> {
       try {
         await _m.yedekle(tur: 'guncelleme');
         _guncelYedek = true;
-      } catch (_) {
+      } catch (e) {
+        Gunluk.yaz('KURULUM güncelleme öncesi yedek HATA $e');
         if (!mounted) return;
         setState(() {
           _bekle = false;

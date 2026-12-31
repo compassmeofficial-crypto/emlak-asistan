@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
+import 'package:emlak_asistan/foto.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/masaustu/ag/ag_motor.dart';
 import 'package:emlak_asistan/masaustu/ag/ofis_kodu.dart';
@@ -27,6 +28,11 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting();
     kok = await Directory.systemTemp.createTemp('kurulum_');
+    TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => kok.path,
+    );
+    await FotoDeposu.klasor(); // önbellekteki sonuç bir testin sahte saatine bağlı kalmasın
   });
   tearDownAll(() => kok.delete(recursive: true));
 
