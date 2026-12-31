@@ -375,7 +375,7 @@ class _AuraTuruState extends State<AuraTuru> with TickerProviderStateMixin {
                       Positioned.fill(
                         child: IgnorePointer(
                           child: RepaintBoundary(
-                            child: CustomPaint(painter: _AuraRessam(_o, _s, _taban), isComplex: true, willChange: true),
+                            child: CustomPaint(painter: AuraRessam(_o, _s, _taban), isComplex: true, willChange: true),
                           ),
                         ),
                       ),
@@ -755,8 +755,8 @@ class _PerdeRessam extends CustomPainter {
   bool shouldRepaint(_PerdeRessam o) => o.v != v || o.yeni != yeni || o.eski != eski;
 }
 
-class _AuraRessam extends CustomPainter {
-  _AuraRessam(this.o, this.s, this.taban) : super(repaint: o);
+class AuraRessam extends CustomPainter {
+  AuraRessam(this.o, this.s, this.taban) : super(repaint: o);
   final AuraOynatici o;
   final double s, taban;
 
@@ -795,5 +795,5 @@ class _AuraRessam extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_AuraRessam e) => e.s != s || e.taban != taban;
+  bool shouldRepaint(AuraRessam e) => e.s != s || e.taban != taban;
 }

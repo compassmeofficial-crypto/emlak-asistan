@@ -29,6 +29,8 @@ import 'theme.dart';
 import 'masaustu/db_kur.dart';
 import 'masaustu/kabuk.dart';
 import 'masaustu/ag/ag_kapi.dart';
+import 'masaustu/kurulum/kurulum_isi.dart';
+import 'masaustu/kurulum/sihirbaz.dart';
 
 /// Derleme numarası (APK'yı derleyen iş akışı doldurur; yerelde "yerel").
 /// Kullanıcının gördüğü sürüm (ör. 27.11.122026); yerel denemede boş.
@@ -37,8 +39,9 @@ const kSurum = String.fromEnvironment('SURUM', defaultValue: 'yerel');
 
 final _gozcu = GunlukGozcu();
 
-Future<void> main() async {
+Future<void> main(List<String> arg) async {
   WidgetsFlutterBinding.ensureInitialized();
+  KurulumIsi.oku(arg);
   Gunluk.baslat();
   masaustuDbKur(); // yalnızca Windows'ta iş yapar
   await L.baslat();
@@ -56,7 +59,8 @@ class _Baslat extends StatefulWidget {
 }
 
 class _BaslatState extends State<_Baslat> {
-  bool _animBitti = false;
+  // Kurulum penceresi doğrudan sihirbazla açılır; açılış animasyonu kurulan programda oynar.
+  bool _animBitti = KurulumIsi.acik;
   late final Future<(AppState, BillingService)> _hazir = _yukle();
   final _adim = ValueNotifier<String>(L.t('main.basliyor'));
 
@@ -210,7 +214,9 @@ class EmlakApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: acilis
+        home: KurulumIsi.acik
+            ? KurulumSihirbazi(onBitti: () {})
+            : acilis
             ? AcilisKapisi(child: HomeShell(turBaslat: tur))
             // Windows'ta önce ofis kipi ve şifre kapısı; telefonda doğrudan ana ekran.
             : (masaustuMu ? AgKapisi(child: HomeShell(turBaslat: tur)) : HomeShell(turBaslat: tur)),

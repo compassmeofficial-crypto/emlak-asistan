@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
+import 'ag/ofis_kodu.dart';
 
 /// Windows girişi: ilk açılışta kullanıcı adı, şifre ve gizli soru belirlenir; sonraki her
 /// açılışta şifre sorulur. Şifre ve cevap düz yazı olarak değil, tuzlu özet olarak saklanır.
@@ -48,15 +49,18 @@ class Giris {
 
 /// Uygulamanın önündeki kapı: hesap yoksa oluşturma, varsa şifre ekranı; doğruysa [child].
 class GirisKapisi extends StatefulWidget {
-  const GirisKapisi({super.key, required this.child});
+  const GirisKapisi({super.key, required this.child, this.acik = false});
   final Widget child;
+
+  /// Parola az önce belirlendi, şimdi sorulmaz.
+  final bool acik;
 
   @override
   State<GirisKapisi> createState() => _GirisKapisiState();
 }
 
 class _GirisKapisiState extends State<GirisKapisi> {
-  bool _acik = false;
+  late bool _acik = widget.acik;
 
   @override
   Widget build(BuildContext context) {
@@ -198,6 +202,7 @@ class _SifreAlaniState extends State<SifreAlani> {
     return TextFormField(
       controller: widget.c,
       obscureText: _gizli,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       autofocus: widget.autofocus,
       validator: widget.validator,
       onFieldSubmitted: widget.onSubmitted,
@@ -419,6 +424,7 @@ class _Sifirla extends StatefulWidget {
 }
 
 class _SifirlaState extends State<_Sifirla> {
+  static bool _soruVar(AppState s) => (s.ayar['giris_cevap'] ?? '').isNotEmpty;
   final _form = GlobalKey<FormState>();
   final _cevap = TextEditingController();
   final _sifre = TextEditingController();
@@ -438,7 +444,7 @@ class _SifirlaState extends State<_Sifirla> {
     if (!_form.currentState!.validate()) return;
     final s = context.read<AppState>();
     if (_yanlis >= 5) return;
-    if (!Giris.cevapDogru(s, _cevap.text)) {
+    if (!(_soruVar(s) && Giris.cevapDogru(s, _cevap.text)) && !OfisKodu.yoneticiDogru(s, _cevap.text)) {
       setState(() {
         _yanlis++;
         _hata = _yanlis >= 5 ? L.t('giris.cok_deneme') : L.t('giris.cevap_yanlis');
@@ -460,12 +466,18 @@ class _SifirlaState extends State<_Sifirla> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            girisUst(L.t('giris.sifirla_baslik'), L.t(s.ayar['giris_soru'] ?? Giris.sorular.first)),
+            girisUst(L.t('giris.sifirla_baslik'), 
+              L.t(_soruVar(s) ? s.ayar['giris_soru'] ?? Giris.sorular.first : 'kur.kodla_sifirla'),
+            ),
             TextFormField(
               controller: _cevap,
               autofocus: true,
               validator: _bosOlmasin,
-              decoration: InputDecoration(labelText: L.t('giris.cevap'), prefixIcon: const Icon(Icons.key_outlined)),
+              decoration: InputDecoration(
+                labelText: L.t(_soruVar(s) ? 'giris.cevap' : 'kur.yonetici_kodu'),
+                helperText: _soruVar(s) && OfisKodu.yoneticiVar(s) ? L.t('kur.kodla_sifirla') : null,
+                prefixIcon: const Icon(Icons.key_outlined),
+              ),
             ),
             const SizedBox(height: 12),
             SifreAlani(c: _sifre, etiket: L.t('giris.yeni_sifre'), validator: _sifreKurali),

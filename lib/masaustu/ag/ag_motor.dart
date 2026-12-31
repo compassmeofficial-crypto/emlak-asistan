@@ -2179,6 +2179,34 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     notifyListeners();
   }
 
+  /// Kurulumda "Yeniden yükle": bu bilgisayardaki kayıtlar, hesaplar, fotoğraflar ve ofis dosyaları silinir.
+  /// Yedek dosyalarına dokunulmaz.
+  Future<void> herSeyiSil() async {
+    final s = _s!;
+    await durdur();
+    _yedekSaati?.cancel();
+    final pro = s.ayar['pro'];
+    await _db.transaction((t) async {
+      final l = await t.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
+      for (final r in l) {
+        if (r['name'] != 'android_metadata') await t.delete(r['name'] as String);
+      }
+    });
+    if (pro != null) await s.setAyar('pro', pro);
+    for (final d in [await FotoDeposu.klasor(), await dosyaKlasoru()]) {
+      try {
+        if (await d.exists()) await for (final f in d.list()) await f.delete(recursive: true);
+      } catch (e) {
+        Gunluk.yaz('SİLME klasör silinemedi HATA $e');
+      }
+    }
+    await s.load();
+    mesajlar = [];
+    istekler = [];
+    adlar = {};
+    notifyListeners();
+  }
+
   /// Testlerde durumu sıfırlar.
   @visibleForTesting
   Future<void> sifirla() async {

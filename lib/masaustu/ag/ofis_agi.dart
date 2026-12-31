@@ -1,16 +1,19 @@
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 
 import '../../app_state.dart';
 import '../../l10n.dart';
 import '../../widgets.dart';
 import '../ortak.dart';
+import '../kurulum/sihirbaz.dart' show IstekPaneli;
 import 'ag_kapi.dart';
 import 'ag_motor.dart';
 import 'ag_ortak.dart';
 import 'ag_ui.dart';
+import 'ofis_kodu.dart';
 import 'ofis_ui.dart';
 
 /// Profil › Ofis ağı: kip, kullanıcılar ve yetkiler, otomatik yedek, ofis günlüğü.
@@ -39,7 +42,7 @@ class _Govde extends StatelessWidget {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(flex: 3, child: ListView(children: const [_AnaDurum(), SizedBox(height: 14), _Kullanicilar()])),
+          Expanded(flex: 3, child: ListView(children: const [_Istekler(), _AnaDurum(), SizedBox(height: 14), _Kodlar(), SizedBox(height: 14), _Kullanicilar()])),
           const SizedBox(width: 14),
           Expanded(
             flex: 2,
@@ -56,6 +59,7 @@ class _Govde extends StatelessWidget {
         width: 620,
         child: ListView(
           children: [
+            const _Istekler(),
             if (m.bagliMod) const _BagliDurum() else const _TekDurum(),
             const SizedBox(height: 14),
             const _OtoKilit(),
@@ -117,6 +121,91 @@ class _AnaDurum extends StatelessWidget {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ofis koduyla gelen katılma istekleri.
+class _Istekler extends StatelessWidget {
+  const _Istekler();
+  @override
+  Widget build(BuildContext context) {
+    final m = context.watch<AgMotor>();
+    if (!m.yonetici || m.istekler.isEmpty) return const SizedBox.shrink();
+    return Column(
+      children: [
+        for (final i in m.istekler)
+          Padding(padding: const EdgeInsets.only(bottom: 14), child: IstekPaneli(istek: i, key: ValueKey(i.no))),
+      ],
+    );
+  }
+}
+
+/// Ofis kodu her zaman görünür; yönetici kodu yalnızca oluşturulduğu an gösterilir.
+class _Kodlar extends StatefulWidget {
+  const _Kodlar();
+  @override
+  State<_Kodlar> createState() => _KodlarState();
+}
+
+class _KodlarState extends State<_Kodlar> {
+  String? _yeni;
+
+  Future<void> _yenile(String metin, Future<void> Function() is_) async {
+    if (!await _onay(context, metin)) return;
+    await is_();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    Widget kod(String ad, String deger, String dugme, VoidCallback f, {bool kopyala = true}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          SizedBox(width: 130, child: Text(ad, style: const TextStyle(color: MR.soluk, fontSize: 13.5))),
+          Expanded(
+            child: SelectableText(
+              deger,
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.start,
+              style: const TextStyle(color: MR.altinAcik, fontSize: 16.5, fontWeight: FontWeight.w800, letterSpacing: 1.2),
+            ),
+          ),
+          if (kopyala)
+            IconButton(
+              tooltip: L.t('kur.kopyala'),
+              icon: const Icon(Icons.copy_rounded, size: 18, color: MR.ikincil),
+              onPressed: () => Clipboard.setData(ClipboardData(text: deger)),
+            ),
+          CizgiDugme(dugme, yukseklik: 34, onTap: f),
+        ],
+      ),
+    );
+    return Panel(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PanelBaslik(L.t('kur.kodlar')),
+          kod(
+            L.t('kur.ofis_kodu'),
+            OfisKodu.ofis(s),
+            L.t('kur.yenile'),
+            () => _yenile(L.t('kur.ofis_kod_yenile'), () => OfisKodu.ofisYenile(s)),
+          ),
+          kod(
+            L.t('kur.yonetici_kodu'),
+            _yeni ?? (OfisKodu.yoneticiVar(s) ? '••••-••••-••••' : '—'),
+            L.t(OfisKodu.yoneticiVar(s) ? 'kur.yenile' : 'kur.kod_olustur'),
+            () => _yenile(L.t('kur.yonetici_kod_yenile'), () async => _yeni = await OfisKodu.yoneticiYenile(s)),
+            kopyala: _yeni != null,
+          ),
+          const SizedBox(height: 6),
+          Text(L.t('kur.kod_not'), style: const TextStyle(color: MR.ikincil, fontSize: 13, height: 1.45)),
         ],
       ),
     );
@@ -306,14 +395,14 @@ class _KullanicilarState extends State<_Kullanicilar> {
 
   Future<void> _ekle(BuildContext context) async {
     final ad = TextEditingController(), k = TextEditingController(), s = TextEditingController();
-    var rol = 'danisman';
+    const rol = 'danisman';
     final m = AgMotor.ornek;
     await showDialog<void>(
       context: context,
       builder:
           (ctx) => StatefulBuilder(
             builder:
-                (ctx, yenile) => AlertDialog(
+                (ctx, _) => AlertDialog(
                   title: Text(L.t('ag.kullanici_ekle')),
                   content: SizedBox(
                     width: 380,
@@ -328,13 +417,8 @@ class _KullanicilarState extends State<_Kullanicilar> {
                           decoration: InputDecoration(labelText: L.t('ag.ilk_sifre')),
                         ),
                         const SizedBox(height: 12),
-                        SegmentedButton<String>(
-                          segments: [
-                            for (final r in Yetki.roller) ButtonSegment(value: r, label: Text(L.t('ag.rol_$r'))),
-                          ],
-                          selected: {rol},
-                          onSelectionChanged: (v) => yenile(() => rol = v.first),
-                        ),
+                        // Ofiste tek yönetici vardır; yeni hesap danışman olur.
+                        Text(L.t('kur.tek_yonetici'), style: const TextStyle(color: MR.soluk, fontSize: 12.5)),
                       ],
                     ),
                   ),

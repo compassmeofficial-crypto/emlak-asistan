@@ -95,6 +95,68 @@ jobs:
           foreach ($d in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') { Copy-Item "$env:WINDIR\System32\$d" build/windows/x64/runner/Release/ }
           Get-ChildItem build/windows/x64/runner/Release | Select-Object Name, Length
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath CompassPro-Windows.zip
+      - name: Kurulum dosyasi
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress | Select-Object -Last 3 }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = (Get-Command iscc).Source }
+          $no = (Get-Content tool/win_surum.txt -Raw).Trim()
+          $p = $no.Split('.')
+          & $iscc /Qp "/DSurumNo=$no" "/DSurum=$($p[0]).$($p[1]).0.0" tool/kurulum/compass.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Item CompassPro-Kurulum.exe | Select-Object Name, Length
+      - name: Kurulumu dene
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Cek($ad) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $r = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($r).CopyFromScreen(0, 0, 0, 0, $r.Size)
+            $r.Save("$PWD/ekran/kurulum_$ad.png")
+          }
+          # 1) Cift tiklama: sihirbaz acilmali.
+          $s = Start-Process ./CompassPro-Kurulum.exe -PassThru
+          Start-Sleep 3; Cek 1; Start-Sleep 25; Cek 2
+          $w = Get-Process CompassPro -ErrorAction SilentlyContinue
+          if (-not $w) { Write-Error 'Sihirbaz acilmadi'; exit 1 }
+          Write-Host "Baslik: $($w.MainWindowTitle)"; Write-Host "Yer: $($w.Path)"
+          if ($w.MainWindowTitle -notlike 'Compass Pro Kurulumu*') { Write-Error 'Baslik yanlis'; exit 1 }
+          Stop-Process -Id $w.Id -Force; $s.WaitForExit(20000) | Out-Null
+          if (-not $s.HasExited) { Write-Error 'Kurulum kapanmadi'; exit 1 }
+          # 2) Sihirbazin calistirdigi sessiz kurulum: herkes icin, sonra yalniz ben.
+          foreach ($k in @(@('/ALLUSERS', "$env:ProgramFiles\Compass Pro"), @('/CURRENTUSER', "$env:LOCALAPPDATA\Programs\Compass Pro"))) {
+            $d = "$env:TEMP\ilerleme.txt"; Set-Content $d 0 -NoNewline
+            $i = Start-Process ./CompassPro-Kurulum.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ASAMA=kur',"/ILERLEME=$d","`"/DIR=$($k[1])`"",'/TASKS=simge,ag,acilis',$k[0] -PassThru
+            $gor = @(); while (-not $i.HasExited) { try { $gor += (Get-Content $d -Raw) } catch {}; Start-Sleep -Milliseconds 200 }
+            Write-Host "$($k[0]) kod $($i.ExitCode) ilerleme: $(($gor | Select-Object -Unique) -join ' ')"
+            if ($i.ExitCode -ne 0 -or -not (Test-Path "$($k[1])\CompassPro.exe")) { Write-Error 'Kurulmadi'; exit 1 }
+          }
+          netsh advfirewall firewall show rule name="Compass Pro" | Select-String 'Profiles|Enabled|Action'
+          Get-ChildItem "$env:PUBLIC\Desktop\Compass Pro.lnk", "$env:USERPROFILE\Desktop\Compass Pro.lnk", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Compass Pro.lnk" | Select-Object FullName
+          # 3) Kurulan program acilmali.
+          $p = Start-Process "$env:ProgramFiles\Compass Pro\CompassPro.exe" -PassThru
+          Start-Sleep 25; Cek 3
+          if ($p.HasExited) { Write-Error "Kurulan program kapandi: $($p.ExitCode)"; exit 1 }
+          Stop-Process -Id $p.Id -Force; Start-Sleep 2
+          # 4) Kaldirma: program gider, kullanici verisi kalir.
+          $u = Start-Process "$env:ProgramFiles\Compass Pro\unins000.exe" -ArgumentList '/VERYSILENT','/NORESTART' -PassThru -Wait
+          Start-Sleep 3
+          Write-Host "Kaldirma $($u.ExitCode), program kaldi mi: $(Test-Path "$env:ProgramFiles\Compass Pro\CompassPro.exe")"
+          Get-ChildItem $env:APPDATA -Recurse -Filter emlak.db -ErrorAction SilentlyContinue | Select-Object FullName, Length
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran-kurulum
+          path: ekran
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compasspro-kurulum
+          path: CompassPro-Kurulum.exe
+          retention-days: 14
+          compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: compasspro-windows

@@ -92,6 +92,9 @@ flutter:
     # Aura'nın tur hareketleri yalnızca bilgisayarda; telefon paketini büyütmesin.
     - path: assets/aura/
       platforms: [windows, linux]
+    # Kurulum sihirbazının gün doğumu sahnesi.
+    - path: assets/kurulum/
+      platforms: [windows, linux]
     - assets/logo/amblem.png
     - assets/logo/amblem_ikon.png
     - assets/logo/amblem_kucuk.png

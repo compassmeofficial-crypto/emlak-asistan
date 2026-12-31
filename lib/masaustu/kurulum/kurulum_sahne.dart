@@ -1,0 +1,324 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+
+import '../../gunluk.dart';
+import '../../l10n.dart';
+import '../aura/aura_oynatici.dart';
+import '../aura/aura_tur.dart' show AuraRessam;
+
+/// Yalnızca ileri giden kare dizisi (animasyonlu WebP); kareler sırayla çözülür.
+class _Dizi {
+  _Dizi(this.yol, this.adet, this.yeni);
+  final String yol;
+  final int adet;
+  final VoidCallback yeni;
+  ui.Codec? _c;
+  ui.Image? kare;
+  int sira = -1, _hedef = 0;
+  bool _calisiyor = false, _kapandi = false, hatali = false;
+
+  Future<void> ac() async {
+    try {
+      final b = await rootBundle.load(yol);
+      _c = await ui.instantiateImageCodec(b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes));
+      unawaited(git(_hedef));
+    } catch (e) {
+      hatali = true;
+      Gunluk.yaz('KURULUM sahnesi açılamadı $yol HATA $e');
+    }
+  }
+
+  Future<void> git(int hedef) async {
+    if (hedef > _hedef) _hedef = hedef.clamp(0, adet - 1);
+    if (_calisiyor || _c == null) return;
+    _calisiyor = true;
+    while (!_kapandi && sira < _hedef) {
+      final f = await _c!.getNextFrame();
+      if (_kapandi) {
+        f.image.dispose();
+        break;
+      }
+      final eski = kare;
+      kare = f.image;
+      sira++;
+      yeni();
+      if (eski != null) WidgetsBinding.instance.addPostFrameCallback((_) => eski.dispose());
+    }
+    _calisiyor = false;
+  }
+
+  void kapat() {
+    _kapandi = true;
+    kare?.dispose();
+    kare = null;
+    _c?.dispose();
+  }
+}
+
+/// Dosyalar yüklenirken Bodrum'da gün doğar: güneş, Compass Pro'nun amblemidir. Bitince kalemle imza atılır, Aura
+/// gelip karşılar. [ilerleme] 0..1; sahne ondan geri kalabilir ama önüne geçmez.
+class KurulumSahnesi extends StatefulWidget {
+  const KurulumSahnesi({super.key, required this.ilerleme, required this.onBasla, this.dugme});
+  final ValueNotifier<double> ilerleme;
+  final VoidCallback onBasla;
+  final String? dugme;
+
+  static const olcu = Size(1008, 594);
+
+  /// Kurulum daha hızlı bitse de gün en az bu sürede doğar.
+  static const enAz = Duration(milliseconds: 8000);
+  static const gunKare = 121, imzaKare = 160;
+
+  @override
+  State<KurulumSahnesi> createState() => _KurulumSahnesiState();
+}
+
+class _KurulumSahnesiState extends State<KurulumSahnesi> with TickerProviderStateMixin {
+  late final _gun = _Dizi('assets/kurulum/gun.webp', KurulumSahnesi.gunKare, _yenile);
+  late final _imza = _Dizi('assets/kurulum/imza.webp', KurulumSahnesi.imzaKare, _yenile);
+  late final _aura = AuraOynatici(this);
+  late final Ticker _t;
+  Duration _once = Duration.zero;
+  double _q = 0, _imzaSn = -1;
+  bool _auraGeldi = false, _balon = false;
+
+  void _yenile() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _gun.ac();
+    _t = createTicker(_adim)..start();
+  }
+
+  void _adim(Duration t) {
+    final dt = ((t - _once).inMicroseconds / 1e6).clamp(0.0, .1);
+    _once = t;
+    if (_imzaSn < 0) {
+      final once = _q;
+      _q = (_q + dt * 1000 / KurulumSahnesi.enAz.inMilliseconds).clamp(0.0, widget.ilerleme.value);
+      if (_q != once) {
+        unawaited(_gun.git((_q * (KurulumSahnesi.gunKare - 1)).floor()));
+        setState(() {});
+      }
+      if (_q > .7 && _imza._c == null && !_imza._calisiyor && !_imza.hatali) {
+        _imza._calisiyor = true;
+        unawaited(_imza.ac().whenComplete(() => _imza._calisiyor = false));
+      }
+      if (_q >= 1 && (_gun.sira >= KurulumSahnesi.gunKare - 1 || _gun.hatali)) _imzaSn = 0;
+    } else {
+      _imzaSn += dt;
+      final k = (_imzaSn * 25).floor();
+      unawaited(_imza.git(k));
+      if (_imzaSn < 2) setState(() {}); // yazının sönüşü
+      if (!_auraGeldi && k >= KurulumSahnesi.imzaKare) unawaited(_auraGelsin());
+    }
+  }
+
+  Future<void> _auraGelsin() async {
+    _auraGeldi = true;
+    try {
+      _aura.x = -90;
+      await _aura.hazirla();
+      if (!mounted) return;
+      setState(() {});
+      _aura.oynat([..._aura.yuruyus(160), 'selam', 'goster', 'tut', 'indir']);
+    } catch (e) {
+      Gunluk.yaz('KURULUM Aura HATA $e');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 3400));
+    if (mounted) setState(() => _balon = true);
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    _gun.kapat();
+    _imza.kapat();
+    _aura.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kare = _imzaSn >= 0 && _imza.kare != null ? _imza.kare : _gun.kare;
+    final yazi = _imzaSn < 0 ? 1.0 : (1 - (_imzaSn - .6) / .6).clamp(0.0, 1.0);
+    const golge = [Shadow(blurRadius: 6, color: Color(0xCC000A19), offset: Offset(1, 2))];
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Color(0xFF0A1226)),
+          if (kare != null) RawImage(image: kare, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+          if (yazi > 0)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Opacity(
+                opacity: yazi,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(34, 60, 34, 20),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00040E1E), Color(0xC3040E1E)],
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Text(
+                            L.t(_q < 1 ? 'kur.yukleniyor' : 'kur.yuklendi'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 26,
+                              fontWeight: FontWeight.w800,
+                              shadows: golge,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '%${(_q * 100).floor()}',
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(
+                          color: Color(0xFFFFDA78),
+                          fontSize: 46,
+                          fontWeight: FontWeight.w800,
+                          shadows: golge,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (_auraGeldi)
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (_, k) => CustomPaint(painter: AuraRessam(_aura, .62, k.maxHeight - 10), isComplex: true),
+              ),
+            ),
+          if (_balon)
+            Positioned(
+              left: 205,
+              right: 22,
+              bottom: 22,
+              child: _KarsilamaBalonu(dugme: widget.dugme ?? L.t('kur.basla'), onBasla: widget.onBasla),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KarsilamaBalonu extends StatelessWidget {
+  const _KarsilamaBalonu({required this.dugme, required this.onBasla});
+  final String dugme;
+  final VoidCallback onBasla;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = L.t('kur.aura_baslik'), s = L.t('kur.aura_soz');
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 500 + (b.length + s.length) * 26),
+      builder: (_, v, _) {
+        final n = (v * (b.length + s.length)).floor();
+        Text yaz(String m, int gorunen, TextStyle st) => Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: m.substring(0, gorunen), style: st),
+              TextSpan(text: m.substring(gorunen), style: st.copyWith(color: Colors.transparent)),
+            ],
+          ),
+        );
+        return Opacity(
+          opacity: (v * 8).clamp(0, 1),
+          child: CustomPaint(
+            painter: const _Kuyruklu(),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 14, 16, 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        yaz(
+                          b,
+                          n.clamp(0, b.length),
+                          const TextStyle(color: Color(0xFFA8700C), fontSize: 20, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 3),
+                        yaz(
+                          s,
+                          (n - b.length).clamp(0, s.length),
+                          const TextStyle(color: Color(0xFF0B1F3A), fontSize: 16, height: 1.35),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  AnimatedOpacity(
+                    opacity: v > .98 ? 1 : 0,
+                    duration: const Duration(milliseconds: 300),
+                    child: FilledButton(
+                      autofocus: true,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFF0C768),
+                        foregroundColor: const Color(0xFF0B1F3A),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: onBasla,
+                      child: Text(dugme),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Kuyruklu extends CustomPainter {
+  const _Kuyruklu();
+  @override
+  void paint(Canvas c, Size b) {
+    Path yol(double i) => Path.combine(
+      PathOperation.union,
+      Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & b).deflate(i), Radius.circular(18 - i))),
+      Path()
+        ..moveTo(18 + i, 6 + i)
+        ..lineTo(-26 + i * 2, -28 + i * 2)
+        ..lineTo(56 - i, 4 + i)
+        ..close(),
+    );
+    c.drawShadow(yol(0), Colors.black, 10, false);
+    c.drawPath(yol(0), Paint()..color = const Color(0xFFE9B94E));
+    c.drawPath(yol(2.5), Paint()..color = const Color(0xFFFFFCF3));
+  }
+
+  @override
+  bool shouldRepaint(_Kuyruklu o) => false;
+}
