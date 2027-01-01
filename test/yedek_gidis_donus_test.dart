@@ -298,28 +298,54 @@ void main() {
     await expectLater(Yedek.ac(f), throwsA(isA<FormatException>()));
   });
 
-  group('ücretsiz plan sınırı', () {
-    String? mesaj({bool pro = false, int mm = 0, int mc = 0, int ym = 0, int yc = 0}) =>
-        yedekSinirMesaji(
-            pro: pro,
-            mevcutAktifMulk: mm,
-            mevcutMusteri: mc,
-            yedekAktifMulk: ym,
-            yedekMusteri: yc,
-            mulkSiniri: AppState.freeMulkLimit,
-            musteriSiniri: AppState.freeMusteriLimit);
+  test('ücretsiz planda sınırı aşan yedek tamamen gelir; yeni ekleme durur, düzenleme sürer', () async {
+    const mulk = AppState.freeMulkLimit + 3, musteri = AppState.freeMusteriLimit + 4;
+    final a = await yeniDurum();
+    for (var i = 0; i < mulk; i++) {
+      await a.saveMulk(Mulk(baslik: 'M$i', fiyat: 1000.0 + i));
+    }
+    for (var i = 0; i < musteri; i++) {
+      await a.saveMusteri(Musteri(ad: 'K$i'));
+    }
+    final zip = (await Yedek.olustur(a)).dosya!;
+    final b = await yeniDurum();
+    await b.setPro(false);
+    final o = await Yedek.ac(zip);
+    await Yedek.geriYukle(b, o);
+    await o.temizle();
+    expect(b.isPro, isFalse);
+    expect(b.mulkler, hasLength(mulk));
+    expect(b.musteriler, hasLength(musteri));
+    expect(await b.saveMulk(Mulk(baslik: 'fazla')), isNotNull);
+    expect(await b.saveMusteri(Musteri(ad: 'fazla')), isNotNull);
+    expect(await b.saveMulk(b.mulkler.first..fiyat = 7), isNull);
+    expect(await b.saveMusteri(b.musteriler.first..ad = 'değişti'), isNull);
+    expect(b.mulkler, hasLength(mulk));
+    expect(b.musteriler, hasLength(musteri));
+  });
 
-    test('sınır içinde geri yükleme serbest', () {
-      expect(mesaj(mm: 3, ym: AppState.freeMulkLimit - 3, mc: 2, yc: AppState.freeMusteriLimit - 2), isNull);
-    });
+  test('ücretsiz müşteri sınırı yalnızca süren alıcı ve kiracıları sayar', () async {
+    final a = await yeniDurum();
+    await a.setPro(false);
+    for (var i = 0; i < AppState.freeMusteriLimit + 5; i++) {
+      expect(await a.saveMusteri(Musteri(ad: 'S$i', tur: 'satici')), isNull);
+      expect(await a.saveMusteri(Musteri(ad: 'E$i', asama: i.isEven ? 'kapanis' : 'kayip')), isNull);
+    }
+    for (var i = 0; i < AppState.freeMusteriLimit; i++) {
+      expect(await a.saveMusteri(Musteri(ad: 'A$i', tur: i.isEven ? 'alici' : 'kiraci')), isNull);
+    }
+    expect(await a.saveMusteri(Musteri(ad: 'fazla')), isNotNull);
+    expect(await a.saveMusteri(Musteri(ad: 'fazla kiracı', tur: 'kiraci')), isNotNull);
+    expect(await a.saveMusteri(Musteri(ad: 'satıcı hâlâ girer', tur: 'satici')), isNull);
+    // Satıcı olarak girip alıcıya çevirmek sınırı aşırmaz.
+    final satici = a.musteriler.firstWhere((m) => m.ad == 'S0');
+    expect(await a.saveMusteri(Musteri.fromMap(satici.toMap())..tur = 'alici'), isNotNull);
+    // Bir alıcının işi bitince yer açılır.
+    await a.setAsama(a.musteriler.firstWhere((m) => m.ad == 'A0'), 'kapanis');
+    expect(await a.saveMusteri(Musteri(ad: 'yeni alıcı')), isNull);
+  });
 
-    test('sınırı aşan geri yükleme Pro ister', () {
-      expect(mesaj(mm: 3, ym: AppState.freeMulkLimit - 2), isNotNull);
-      expect(mesaj(mc: 3, yc: AppState.freeMusteriLimit - 2), isNotNull);
-    });
-
-    test('Pro kullanıcıya sınır yok', () {
-      expect(mesaj(pro: true, ym: 500, yc: 500), isNull);
-    });
+  test('ücretsiz sınırlar: 10 portföy, 10 alıcı ve kiracı, ayda 3 değerleme', () {
+    expect([AppState.freeMulkLimit, AppState.freeMusteriLimit, AppState.freeDegerleme], [10, 10, 3]);
   });
 }

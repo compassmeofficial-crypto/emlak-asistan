@@ -34,6 +34,6 @@ Program guide (screens in the left menu):
 - Ctrl+K opens search everywhere, Ctrl+J opens this assistant.
 - Phone pairing: the QR code at the bottom left of the menu is scanned in the phone app under Settings > Pair.
 - Office network: one computer is the main computer; others connect to it and share records, messages and the agenda.
-- Free version limits: 15 properties, 7 customers, 5 valuations. Pro removes the limits.
+- Free version limits: 10 active properties, 10 active buyers or tenants, 3 valuations a month. Sellers and finished work do not count. Pro removes the limits.
 ''';
 }

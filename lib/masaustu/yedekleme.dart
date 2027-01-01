@@ -9,7 +9,6 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
-import '../screens/paywall.dart';
 import '../screens/profile_screen.dart';
 import '../widgets.dart';
 import '../yedek.dart';
@@ -317,16 +316,6 @@ class _MYedeklemeState extends State<MYedekleme> {
     kapat();
     try {
       if (!mounted) return;
-      final sinir = yedekSinirMesaji(
-        pro: s.isPro,
-        mevcutAktifMulk: s.mulkler.where((m) => !m.kapandi).length,
-        mevcutMusteri: s.musteriler.length,
-        yedekAktifMulk: o.aktifMulk,
-        yedekMusteri: o.musteri,
-        mulkSiniri: AppState.freeMulkLimit,
-        musteriSiniri: AppState.freeMusteriLimit,
-      );
-      if (sinir != null) return await showPaywall(context, reason: sinir);
       final tamam = await showDialog<bool>(
         context: context,
         builder:
