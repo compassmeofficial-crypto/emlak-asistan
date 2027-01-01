@@ -1134,10 +1134,18 @@ class AgMotor extends ChangeNotifier implements DbKanca {
     final c = await _istek('GET', '/ben');
     if (c.$1 == 401) return _oturumDustu();
     if (c.$1 != 200) return;
+    // Görebildiği kayıtlar değiştiyse (yalnızca kendi müşterileri, prim oranları) ofis baştan alınır:
+    // artık görmemesi gerekenler bu bilgisayarda kalmaz, yeni gördükleri gelir.
+    String gorunen() => '$yonetici|${yetkiler[Yetki.sadeceKendi] == true}|${yetkili(Yetki.komisyon)}';
+    final once = gorunen();
     await _s!.setAyar('ag_rol', c.$2['rol'] as String? ?? 'danisman');
     await _s!.setAyar('ag_yetkiler', jsonEncode(c.$2['yetkiler'] ?? {}));
     await _s!.setAyar('ag_ad', c.$2['ad'] as String? ?? '');
     notifyListeners();
+    if (gorunen() != once) {
+      await _s!.setAyar('ag_tam', '0');
+      await esitle();
+    }
   }
 
   void _itmeZamanla() {

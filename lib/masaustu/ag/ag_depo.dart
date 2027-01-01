@@ -259,12 +259,38 @@ class AgDepo {
       );
       if (_gorunur(d.tablo, veri, d.id, gizli)) {
         l.add(d);
+        if (gizli != null && d.tablo == 'ag_sorumlu' && d.id % 10 == 2) await _sahipDegisti(d, gizli, l);
       } else if (d.tablo == 'musteri') {
         // Görünürlük değiştiyse bağlı bilgisayardan silinsin.
         l.add(AgDegisim(seq: d.seq, tablo: d.tablo, id: d.id, islem: 'sil', veri: null, zaman: d.zaman, kim: d.kim));
       }
     }
     return l;
+  }
+
+  /// Müşterinin sorumlusu değişince, yalnızca kendi müşterilerini gören danışmana müşteri bütün kayıtlarıyla
+  /// gider ya da bilgisayarından silinir (müşteri kaydının kendisi değişmediği için ayrıca eklenir).
+  Future<void> _sahipDegisti(AgDegisim d, Set<int> gizli, List<AgDegisim> l) async {
+    final musteri = d.id ~/ 10;
+    final sil = gizli.contains(musteri);
+    for (final t in ['musteri', 'talep', 'aktivite', 'hatirlatici', 'ag_musteri_konum']) {
+      for (final r in await db.query(t, where: t == 'musteri' ? 'id = ?' : 'musteri_id = ?', whereArgs: [musteri])) {
+        final id = r['id'] as int;
+        final s = await db.query('ag_surum', where: 'tablo = ? AND id = ?', whereArgs: [t, id], limit: 1);
+        l.add(
+          AgDegisim(
+            seq: d.seq,
+            tablo: t,
+            id: id,
+            islem: sil ? 'sil' : 'guncelle',
+            veri: sil ? null : satirKopya(r),
+            zaman: d.zaman,
+            kim: d.kim,
+            olusturan: s.isEmpty ? '' : (s.first['olusturan'] as String?) ?? '',
+          ),
+        );
+      }
+    }
   }
 
   /// Prim oranları gizlidir: komisyon yetkisi olmayan yalnızca kendi oranını ve kendi işlerini alır.
