@@ -1492,7 +1492,7 @@ class UcCizer extends CustomPainter {
 /// Gezilebilen 3D Türkiye. Nokta verilirse oraya iner, verilmezse bütün ülkeyi gösterir.
 class TurkiyeUcEkrani extends StatefulWidget {
   const TurkiyeUcEkrani(
-      {super.key, this.enlem, this.boylam, this.yer, this.veri, this.fare = false, this.onMulk, this.eylemler = const []});
+      {super.key, this.enlem, this.boylam, this.yer, this.veri, this.fare = false, this.onMulk, this.onNokta, this.nokta, this.eylemler = const []});
   final double? enlem, boylam;
   final String? yer;
   final UcVeri? veri;
@@ -1502,6 +1502,12 @@ class TurkiyeUcEkrani extends StatefulWidget {
 
   /// Verilirse mülke tıklanınca mülk sayfası yerine bu çağrılır.
   final ValueChanged<Mulk>? onMulk;
+
+  /// Verilirse boş yere tıklanınca oranın enlem ve boylamıyla çağrılır.
+  final void Function(double enlem, double boylam)? onNokta;
+
+  /// Seçili nokta: işareti konur, oraya uçulmaz.
+  final (double, double)? nokta;
 
   /// Başlıktaki ek düğmeler.
   final List<Widget> eylemler;
@@ -1740,7 +1746,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
     final e = widget.enlem, b = widget.boylam;
     if (_b == null || _alan == null || e == null || b == null || (e == eski.enlem && b == eski.boylam)) return;
     // Listeden başka mülk seçildi.
-    _ucAc(UcBakis(e, b, math.min(_b!.olcek, 34), _b!.yon, 0.66), 2600);
+    _ucAc(UcBakis(e, b, math.min(_b!.olcek, _varis), _b!.yon, 0.66), 2600);
   }
 
   @override
@@ -1757,12 +1763,15 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
     super.dispose();
   }
 
+  /// Mülkün çevresi, seçilen noktanın sokağı görünecek uzaklık.
+  double get _varis => widget.nokta == null ? 34 : 4.5;
+
   void _basla(double en) {
     _en = en;
     final e = widget.enlem, b = widget.boylam;
     if (e != null && b != null) {
       _b = UcBakis(e, b, 420, -0.5, 1.15);
-      _ilkUcus = (UcBakis(e, b, 34, -0.2, 0.66), 3400);
+      _ilkUcus = (UcBakis(e, b, _varis, -0.2, 0.66), 3400);
     } else {
       _b = UcBakis(38.9, 35.2, _enUzak * 1.25, -0.35, 1.35);
       _ilkUcus = (_butun, 2400);
@@ -1995,9 +2004,29 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
     _yereUc(UcAd(y.ad, m?.enlem ?? y.merkezLat, m?.boylam ?? y.merkezLon, 0), math.max(en, boy) / _en * (y.ilMi ? 0.9 : 0.7));
   }
 
+  /// Ekranda tıklanan yer; arazinin yüksekliği hesaba katılır.
+  (double, double) _tiklanan(Offset p) {
+    final iz = UcIzdusum(_b!, _boy), a = _alan!;
+    var q = p;
+    var y = iz.zemin(q);
+    for (var i = 0; i < 12; i++) {
+      final fark = p - iz.yer(y.$1, y.$2, a.yukseklik(y.$1, y.$2) - _taban);
+      if (fark.distance < 0.5) break;
+      q += fark * 0.7;
+      y = iz.zemin(q);
+    }
+    return y;
+  }
+
   void _dokun(Offset p, List<UcKume> kumeler) {
     final k = kumeler.where((k) => (k.bas - p).distance < 26).firstOrNull;
-    if (k == null) return;
+    if (k == null) {
+      if (widget.onNokta case final f?) {
+        final (e, bo) = _tiklanan(p);
+        f(e, bo);
+      }
+      return;
+    }
     final b = _b!;
     // Kalabalık işarette önce yaklaşılır; daha yaklaşılamıyorsa liste açılır.
     if (k.mulkler.length > 1 && b.olcek > 3) {
@@ -2198,7 +2227,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                             altlar: _altlar,
                             hafif: _hafif,
                             sagdanSola: Directionality.of(context) == TextDirection.rtl,
-                            isaret: widget.enlem == null ? null : (widget.enlem!, widget.boylam!)),
+                            isaret: widget.nokta ?? (widget.enlem == null ? null : (widget.enlem!, widget.boylam!))),
                       ),
                     ),
                   ),

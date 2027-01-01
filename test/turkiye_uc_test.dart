@@ -452,6 +452,38 @@ void main() {
       expect(find.text('arka'), findsOneWidget);
     });
 
+    testWidgets('boş yere tıklayınca işaret tam oraya konur, harita uçmaz', (w) async {
+      w.view.physicalSize = const Size(1400, 800);
+      w.view.devicePixelRatio = 1;
+      addTearDown(w.view.reset);
+      (double, double)? nokta;
+      await w.pumpWidget(MaterialApp(
+        home: StatefulBuilder(
+          builder: (_, kur) => TurkiyeUcEkrani(
+            enlem: 37.03,
+            boylam: 28.33,
+            veri: _Sahte(),
+            fare: true,
+            nokta: nokta,
+            onNokta: (e, b) => kur(() => nokta = (e, b)),
+          ),
+        ),
+      ));
+      await bekle(w, () => cizildi(w) && cizer(w).b.olcek < 35 && cizer(w).a.kademe == 0);
+      await dur(w);
+      final once = cizer(w).b;
+      final kutu = find.byWidgetPredicate((x) => x is CustomPaint && x.painter is UcCizer);
+      final yer = w.getCenter(kutu) + const Offset(180, 90);
+      await w.tapAt(yer, kind: PointerDeviceKind.mouse);
+      await dur(w);
+      expect(nokta, isNotNull);
+      final c = cizer(w);
+      expect(c.isaret, nokta);
+      expect((c.b.enlem, c.b.boylam, c.b.olcek), (once.enlem, once.boylam, once.olcek));
+      final p = UcIzdusum(c.b, w.getSize(kutu)).yer(nokta!.$1, nokta!.$2, c.a.yukseklik(nokta!.$1, nokta!.$2) - c.taban);
+      expect((p + w.getTopLeft(kutu) - yer).distance, lessThan(4));
+    });
+
     testWidgets('bütün ülkeye çıkınca deniz renkleri kapanır', (w) async {
       await ac(w);
       await w.tap(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(2)})));

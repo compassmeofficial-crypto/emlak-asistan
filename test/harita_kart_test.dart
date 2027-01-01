@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:emlak_asistan/app_state.dart';
+import 'package:emlak_asistan/arazi_uc.dart';
 import 'package:emlak_asistan/db.dart';
 import 'package:emlak_asistan/masaustu/ag/ag_motor.dart';
 import 'package:emlak_asistan/masaustu/ag/ag_ortak.dart';
@@ -14,6 +15,7 @@ import 'package:emlak_asistan/turkiye_uc.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:latlong2/latlong.dart';
@@ -209,12 +211,19 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await bekle();
     expect(find.byType(BosNoktaKarti), findsOneWidget);
+    // Panelde ufak 3D yüklenirken işareti döner: durması beklenmez.
+    Future<void> gecis() async {
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
     await t.tap(find.text('Müşteri ata'));
-    await t.pumpAndSettle();
+    await gecis();
     await t.tap(find.text('Örnek Merve').last);
-    await t.pumpAndSettle();
+    await gecis();
     await t.tap(find.byKey(const ValueKey('konum-arama')));
-    await t.pumpAndSettle();
+    await gecis();
     await bekle();
     expect(ag.musteriKonumlari.single.tur, 'arama');
     expect(find.byType(MusteriIsareti), findsOneWidget);
@@ -248,6 +257,12 @@ void main() {
       await w.pump(const Duration(milliseconds: 100));
     }
     await w.tap(find.text(L.t('uc.duz_harita')));
+    await w.pump(const Duration(milliseconds: 300));
+    // Boş noktaya tıklanınca ufak 3D sağda kendiliğinden gelir.
+    await w.tapAt(w.getTopLeft(find.byType(FlutterMap)) + const Offset(120, 520));
+    await w.pump(const Duration(milliseconds: 400));
+    expect(find.byType(AraziOnizleme), findsOneWidget);
+    expect(w.getSize(find.byType(AraziOnizleme)).height, greaterThan(200));
     await w.pump(const Duration(milliseconds: 300));
     expect(find.byType(TurkiyeUcEkrani), findsNothing);
     expect(w.takeException(), isNull);

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../app_state.dart';
 import '../cevre.dart';
 import '../bolge_karnesi.dart';
+import '../arazi_uc.dart';
 import '../cevre_analizi.dart';
 import '../il_merkezleri.dart';
 import '../kfe_yukle.dart' show ilceYukle;
@@ -78,26 +79,43 @@ class _MHaritaState extends State<MHarita> {
   /// Soldaki harita 3D mi.
   bool _uc = false;
 
-  /// 3D haritada tıklanan mülk sağ sütunda açılır.
-  Widget _ucHarita(Mulk? m, {bool tam = false}) => TurkiyeUcEkrani(
-    key: ValueKey('uc-$tam'),
-    enlem: m?.enlem,
-    boylam: m?.boylam,
-    yer: m?.baslik,
-    fare: true,
-    onMulk: (x) {
-      if (tam) Navigator.pop(context);
-      _git(x);
-    },
-    eylemler: [
-      if (!tam)
+  /// 3D haritanın uçtuğu nokta; yoksa seçili mülk.
+  LatLng? _ucYer;
+
+  /// Seçili noktayı 3D haritada gösterir.
+  void _ucGoster() => setState(() {
+    _uc = true;
+    _ucYer = _nokta;
+  });
+
+  /// 3D haritada tıklanan mülk ya da boş yer sağ sütunda açılır.
+  Widget _ucHarita(Mulk? m) {
+    final y = _ucYer;
+    return TurkiyeUcEkrani(
+      enlem: y?.latitude ?? m?.enlem,
+      boylam: y?.longitude ?? m?.boylam,
+      yer: y == null ? m?.baslik : (_yer?.metin ?? L.t('uc.turkiye')),
+      nokta: _nokta == null ? null : (_nokta!.latitude, _nokta!.longitude),
+      fare: true,
+      onMulk: _git,
+      onNokta: (e, b) => _noktaSec(LatLng(e, b)),
+      eylemler: [
         IconButton(
           tooltip: L.t('uc.tam_ekran'),
           icon: const Icon(Icons.fullscreen_rounded),
-          onPressed: () => masaustuAc(context, _ucHarita(m, tam: true)),
+          onPressed:
+              () => masaustuAc(
+                context,
+                _TamEkranUc(
+                  merkez: y ?? (m?.enlem == null ? null : LatLng(m!.enlem!, m.boylam!)),
+                  yer: y == null ? m?.baslik : _yer?.metin,
+                  onMulk: _git,
+                ),
+              ),
         ),
-    ],
-  );
+      ],
+    );
+  }
 
   void _kartKapat() => setState(() => _acik = _acikKonum = _nokta = null);
 
@@ -155,7 +173,7 @@ class _MHaritaState extends State<MHarita> {
 
   void _git(Mulk m) {
     setState(() {
-      _nokta = _acikKonum = _uzerinde = null;
+      _nokta = _ucYer = _acikKonum = _uzerinde = null;
       _acik = m.id;
     });
     // Dinleyici (_disSecim) haritayı portföye götürür; zaten seçiliyse harita yerinde kalır.
@@ -272,7 +290,8 @@ class _MHaritaState extends State<MHarita> {
                   ikon: _uc ? Icons.map_outlined : Icons.view_in_ar_rounded,
                   onTap: () => setState(() {
                     _uc = !_uc;
-                    _acik = _acikKonum = _nokta = null;
+                    _acik = _acikKonum = null;
+                    _ucYer = _nokta;
                   }),
                 ),
                 if (_arcgisAnahtar.isNotEmpty && !_uc)
@@ -302,7 +321,7 @@ class _MHaritaState extends State<MHarita> {
                           FlutterMap(
                             mapController: _harita,
                             options: MapOptions(
-                              initialCenter: merkez,
+                              initialCenter: _nokta ?? merkez,
                               initialZoom: konumlu.isEmpty ? 6 : 13,
                               minZoom: 5,
                               backgroundColor: const Color(0xFF0A1A30),
@@ -504,6 +523,7 @@ class _MHaritaState extends State<MHarita> {
                               nokta: _nokta!,
                               yer: _yer,
                               onKapat: () => setState(() => _nokta = null),
+                              onUc: _ucGoster,
                             )
                             : secili == null
                             ? Panel(child: Bosluk(L.t('masaustu.mulk_sec'), ikon: Icons.place_outlined))
@@ -785,10 +805,13 @@ class _SagSutunState extends State<_SagSutun> {
 /// Haritada seçilen noktanın bölge analizi: konum, TCMB fiyat tahmini, yakındaki emsaller ve
 /// portföy. Telefondaki haritanın masaüstü karşılığı.
 class _NoktaPaneli extends StatefulWidget {
-  const _NoktaPaneli({super.key, required this.nokta, required this.yer, required this.onKapat});
+  const _NoktaPaneli({super.key, required this.nokta, required this.yer, required this.onKapat, required this.onUc});
   final LatLng nokta;
   final IlceYeri? yer;
   final VoidCallback onKapat;
+
+  /// Ufak maket tıklanınca.
+  final VoidCallback onUc;
   @override
   State<_NoktaPaneli> createState() => _NoktaPaneliState();
 }
@@ -815,6 +838,14 @@ class _NoktaPaneliState extends State<_NoktaPaneli> {
 
     return ListView(
       children: [
+        // Noktanın ufak 3D'si: kendiliğinden açılıp döner.
+        AraziOnizleme(
+          enlem: p.latitude,
+          boylam: p.longitude,
+          yer: widget.yer?.metin ?? il,
+          manzaraVar: true,
+          onTap: widget.onUc,
+        ),
         Panel(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -951,6 +982,75 @@ class _NoktaPaneliState extends State<_NoktaPaneli> {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Pencerenin tamamında 3D harita. Boş yere tıklanınca panel sağda, haritanın üstünde açılır.
+class _TamEkranUc extends StatefulWidget {
+  const _TamEkranUc({required this.merkez, required this.yer, required this.onMulk});
+  final LatLng? merkez;
+  final String? yer;
+  final ValueChanged<Mulk> onMulk;
+  @override
+  State<_TamEkranUc> createState() => _TamEkranUcState();
+}
+
+class _TamEkranUcState extends State<_TamEkranUc> {
+  late LatLng? _merkez = widget.merkez;
+  LatLng? _nokta;
+  IlceYeri? _yer;
+
+  void _sec(double e, double b) {
+    final p = LatLng(e, b);
+    if (!_MHaritaState._turkiye.contains(p)) {
+      snack(context, L.t('map.veri_yalnizca_turkiye_icindeki_nok'));
+      return;
+    }
+    setState(() {
+      _nokta = p;
+      _yer = null;
+    });
+    ilceYukle().then((v) {
+      if (mounted && _nokta == p) setState(() => _yer = v.bul(e, b));
+    }).catchError((Object _) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = _nokta;
+    return Stack(
+      children: [
+        TurkiyeUcEkrani(
+          enlem: _merkez?.latitude,
+          boylam: _merkez?.longitude,
+          yer: widget.yer,
+          nokta: n == null ? null : (n.latitude, n.longitude),
+          fare: true,
+          onMulk: (m) {
+            Navigator.pop(context);
+            widget.onMulk(m);
+          },
+          onNokta: _sec,
+        ),
+        if (n != null)
+          Positioned(
+            top: 68,
+            right: 72,
+            bottom: 56,
+            width: 360,
+            child: Material(
+              type: MaterialType.transparency,
+              child: _NoktaPaneli(
+                key: ValueKey(n),
+                nokta: n,
+                yer: _yer,
+                onKapat: () => setState(() => _nokta = null),
+                onUc: () => setState(() => _merkez = n),
+              ),
+            ),
+          ),
       ],
     );
   }

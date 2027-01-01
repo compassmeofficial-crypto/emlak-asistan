@@ -382,10 +382,13 @@ class EksenYazilari {
 /// Karnenin tepesinde kendiliğinden açılan küçük maket: bir kez döner ve durur, dokununca tam ekran açılır.
 /// Veri gelmezse yer kaplamaz.
 class AraziOnizleme extends StatefulWidget {
-  const AraziOnizleme({super.key, required this.enlem, required this.boylam, required this.yer, required this.manzaraVar, this.hazir, this.veri});
+  const AraziOnizleme({super.key, required this.enlem, required this.boylam, required this.yer, required this.manzaraVar, this.hazir, this.veri, this.onTap});
   final double enlem, boylam;
   final String yer;
   final bool manzaraVar;
+
+  /// Verilirse maket sayfası yerine bu açılır.
+  final VoidCallback? onTap;
 
   @visibleForTesting
   final AraziAlani? hazir;
@@ -398,6 +401,7 @@ class AraziOnizleme extends StatefulWidget {
 class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProviderStateMixin {
   AraziAlani? _alan;
   ui.Image? _resim;
+  bool _bitti = false;
   late final AnimationController _donus = AnimationController(vsync: this, duration: const Duration(seconds: 7));
 
   @override
@@ -432,6 +436,7 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
     setState(() {
       _alan = a;
       _resim = r;
+      _bitti = true;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => eski?.dispose());
     if (a != null) _donus.forward(from: 0);
@@ -440,14 +445,24 @@ class _AraziOnizlemeState extends State<AraziOnizleme> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final a = _alan;
-    if (a == null || _resim == null) return const SizedBox();
+    if (a == null || _resim == null) {
+      // Bilgisayarda yeri baştan ayrılır: gelince alttaki düğmeler kaymasın.
+      if (widget.onTap == null || _bitti) return const SizedBox();
+      return Container(
+        height: 210,
+        margin: const EdgeInsets.only(bottom: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: const Color(0xFF0B1F3A), borderRadius: BorderRadius.circular(14)),
+        child: const SizedBox.square(dimension: 26, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFFE9B94E))),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Semantics(
         button: true,
         label: L.t('uc.dugme'),
         child: GestureDetector(
-          onTap: () => Navigator.push(
+          onTap: widget.onTap ?? () => Navigator.push(
               context,
               MaterialPageRoute(
                   builder: (_) => AraziUcEkrani(
