@@ -1397,5 +1397,9 @@
  "kartvizit.yetki": "显示执照号",
  "kartvizit.paylas": "分享名片",
  "kartvizit.karekod": "全屏显示二维码",
- "kartvizit.eksik": "名片根据您的个人资料生成。请先在个人资料中填写姓名和电话并保存。"
+ "kartvizit.eksik": "名片根据您的个人资料生成。请先在个人资料中填写姓名和电话并保存。",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "订阅会在每个周期（按月或按年）结束时自动续订，并从您的 Apple 账户扣除相同金额。您可以在周期结束前随时在 App Store › 订阅中取消续订；Pro 将保持有效直至已付费周期结束。",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "目前无法加载订阅产品。请确认应用是从 App Store 安装的，并且已连接互联网。",
+ "yedekuyari.ilk_metin_ios": "您在应用中拍摄的照片和视频保存在您的手机上；如果您允许，也会添加到“照片”应用。您的数据不会传给我们，我们也不会存储。换手机或删除应用后数据可能丢失，因此建议您定期备份。",
+ "paywall.kullanim_kosullari": "使用条款"
 }

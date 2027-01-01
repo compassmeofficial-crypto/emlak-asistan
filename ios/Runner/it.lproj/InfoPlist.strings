@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "La fotocamera serve per scattare foto e video degli immobili e per leggere il codice QR sul computer.";
+"NSMicrophoneUsageDescription" = "Il microfono serve per registrare l’audio quando filmi un immobile.";
+"NSPhotoLibraryUsageDescription" = "Serve per scegliere foto di immobili e del profilo dalla tua libreria.";
+"NSPhotoLibraryAddUsageDescription" = "Serve per aggiungere alla tua libreria le foto e i video realizzati nell’app.";
+"NSLocalNetworkUsageDescription" = "Serve per sincronizzare con Compass Pro sul tuo computer collegato alla stessa rete Wi-Fi.";

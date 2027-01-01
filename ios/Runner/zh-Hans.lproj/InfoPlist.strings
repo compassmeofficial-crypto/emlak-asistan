@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "相机用于拍摄房源照片和视频，以及扫描电脑上的二维码。";
+"NSMicrophoneUsageDescription" = "麦克风用于在拍摄房源视频时录制声音。";
+"NSPhotoLibraryUsageDescription" = "用于从您的相册中选择房源照片和头像。";
+"NSPhotoLibraryAddUsageDescription" = "用于将您在应用中拍摄的照片和视频添加到相册。";
+"NSLocalNetworkUsageDescription" = "用于与同一 Wi-Fi 网络中电脑上的 Compass Pro 同步。";

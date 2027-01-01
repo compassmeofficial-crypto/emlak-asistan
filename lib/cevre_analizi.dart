@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'harita_veri.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'magaza.dart';
 
 /// Mülkün çevresi: OpenStreetMap verisinden (kendi kopyamız, yedeği Overpass) 1 km içindeki okul, hastane,
 /// eczane, market ve toplu taşıma noktalarının sayısı ve en yakınına uzaklık.
@@ -149,7 +150,7 @@ class CevreAnalizi {
       try {
         final istek = await istemci.postUrl(Uri.parse(adres));
         istek.headers.contentType = ContentType('application', 'x-www-form-urlencoded', charset: 'utf-8');
-        istek.headers.set(HttpHeaders.userAgentHeader, 'CompassPro (Android; +https://compasspro.com.tr; support@compasspro.com.tr)');
+        istek.headers.set(HttpHeaders.userAgentHeader, 'CompassPro (${kApple ? 'iOS' : 'Android'}; +https://compasspro.com.tr; support@compasspro.com.tr)');
         istek.write('data=${Uri.encodeQueryComponent(sorgu)}');
         final yanit = await istek.close().timeout(const Duration(seconds: 30));
         Gunluk.ag('POST', adres, sw, durum: yanit.statusCode);

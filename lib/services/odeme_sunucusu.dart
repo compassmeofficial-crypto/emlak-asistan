@@ -79,14 +79,15 @@ class OdemeSunucusu {
   static String ozet(String kod) => sha256.convert(utf8.encode(kod)).toString();
 
   /// Dönen: (imzalı belge, çözülmüş hâli, sunucunun son cevabı). Ulaşılamazsa ya da cevap güvenilmezse belge null.
-  Future<(String?, ProBelgesi?, String)> dogrula(String kod) async {
+  /// [apple]: kod, Apple'ın imzaladığı App Store işlemidir.
+  Future<(String?, ProBelgesi?, String)> dogrula(String kod, {bool apple = false}) async {
     final r = Random.secure();
     final soru = [for (var i = 0; i < 16; i++) r.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
     final c = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
       final istek = await c.postUrl(Uri.parse('$adres/dogrula')).timeout(const Duration(seconds: 15));
       istek.headers.contentType = ContentType.json;
-      istek.write(jsonEncode({'kod': kod, 'soru': soru}));
+      istek.write(jsonEncode({'kod': kod, 'soru': soru, if (apple) 'magaza': 'apple'}));
       final y = await istek.close().timeout(const Duration(seconds: 25));
       final govde = await y.transform(utf8.decoder).join().timeout(const Duration(seconds: 15));
       if (y.statusCode != 200) return (null, null, 'HTTP ${y.statusCode}');

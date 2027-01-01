@@ -1,0 +1,94 @@
+name: iPhone deneme
+
+# iPhone sürümünü Mac'te derler ya da simülatörde gezer. İmza yok, App Store'a hiçbir şey gitmez.
+# Yalnızca elle çalışır; dala kayıt göndermek Mac'i çalıştırmaz. Android (aab.yml, apk.yml, gama-apk.yml)
+# ve Windows (windows.yml) derlemeleriyle bağı yoktur:
+#   gh workflow run iphone.yml --ref gama-ios -f tur=derle -f surum_adi=1.0.17
+on:
+  workflow_dispatch:
+    inputs:
+      tur:
+        description: 'derle: imzasız derler | gez: simülatörde gezer, ekran resmi alır | dosya: kabloyla kurulum dosyası'
+        type: choice
+        options: [derle, gez, dosya]
+        default: derle
+      surum_adi:
+        description: 'Sürüm adı'
+        default: '1.0.17'
+
+concurrency: iphone
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    # Yeni Mac (arm64) sırası uzun olabiliyor; Intel de herkese açık depoda ücretsiz.
+    runs-on: macos-26-intel
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: xcodebuild -version && flutter pub get
+      - name: Apple kök sertifikasının izi (ödeme sunucusundaki ile aynı olmalı)
+        run: security find-certificate -a -c "Apple Root CA - G3" -Z /System/Library/Keychains/SystemRootCertificates.keychain | grep -i "SHA-256" || true
+      - name: Gerçek telefon için derle (imzasız)
+        if: inputs.tur == 'derle'
+        run: |
+          flutter build ios --release --no-codesign --build-name=${{ inputs.surum_adi }} --build-number=${{ github.run_number }} --dart-define=SURUM=${GITHUB_SHA::7}
+          du -sh build/ios/iphoneos/Runner.app
+          plutil -p build/ios/iphoneos/Runner.app/Info.plist | grep -E "Bundle|Usage|MinimumOS|DTXcode"
+          ls build/ios/iphoneos/Runner.app | grep -E "lproj|caf|xcprivacy"
+      # Apple hesabı olmadan kabloyla kurulacak deneme dosyası. Kimliği ayrıdır: asıl kimlik
+      # (com.rainakara.compasspro) ücretsiz bir Apple hesabına yazılırsa App Store'da kullanılamayabilir.
+      - name: Kabloyla kurulum dosyası
+        if: inputs.tur == 'dosya'
+        run: |
+          sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = com.rainakara.compasspro;/PRODUCT_BUNDLE_IDENTIFIER = com.rainakara.compasspro.deneme;/' ios/Runner.xcodeproj/project.pbxproj
+          plutil -replace CFBundleDisplayName -string "Compass Deneme" ios/Runner/Info.plist
+          flutter build ios --release --no-codesign --build-name=${{ inputs.surum_adi }} --build-number=${{ github.run_number }} --dart-define=SURUM=${GITHUB_SHA::7}
+          plutil -extract CFBundleIdentifier raw build/ios/iphoneos/Runner.app/Info.plist
+          lipo -archs build/ios/iphoneos/Runner.app/Runner
+          mkdir -p dosya/Payload && cp -R build/ios/iphoneos/Runner.app dosya/Payload/
+          (cd dosya && zip -qry "CompassPro-iPhone-deneme.ipa" Payload && rm -rf Payload && ls -la)
+      - uses: actions/upload-artifact@v4
+        if: inputs.tur == 'dosya'
+        with:
+          name: iphone-dosya
+          path: dosya/CompassPro-iPhone-deneme.ipa
+          retention-days: 7
+      - name: Simülatörde gez
+        if: inputs.tur == 'gez'
+        run: |
+          mkdir -p ekran
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          l=[d for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if d['name'].startswith('iPhone')]
+          l.sort(key=lambda d:('Pro' in d['name'] and 'Max' not in d['name'],d['name']));print(l[-1]['udid']);print(l[-1]['name'],file=sys.stderr)")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+          xcrun simctl spawn $ID defaults write "Apple Global Domain" AppleLanguages -array tr-TR
+          xcrun simctl spawn $ID defaults write "Apple Global Domain" AppleLocale -string tr_TR
+          xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+          flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
+          # Yedek çekim: satırlar geç gelirse diye 4 saniyede bir
+          (n=0; while true; do n=$((n+1)); xcrun simctl io $ID screenshot --type=jpeg "ekran/sira-$(printf %03d $n).jpg" >/dev/null 2>&1; sleep 4; done) &
+          CEKIM=$!
+          set -o pipefail
+          flutter test --reporter expanded integration_test/iphone_yuruyus_test.dart -d $ID 2>&1 | while IFS= read -r l; do
+            echo "$l"
+            case "$l" in *EKRAN:*) sleep 1; xcrun simctl io $ID screenshot "ekran/${l##*EKRAN:}.png" >/dev/null 2>&1 || true;; esac
+          done | tee yuruyus.txt
+          kill $CEKIM || true
+          grep -qE "All tests passed|tests? passed" yuruyus.txt
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.tur == 'gez'
+        with:
+          name: iphone-ekranlar
+          path: |
+            ekran
+            yuruyus.txt
+          retention-days: 14

@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Mülk fotoğrafı ve videosu çekmek, bilgisayardaki karekodu okutmak için kamera kullanılır.";
+"NSMicrophoneUsageDescription" = "Mülk videosu çekerken ses kaydetmek için mikrofon kullanılır.";
+"NSPhotoLibraryUsageDescription" = "Mülk ve profil fotoğraflarını galerinizden seçmek için kullanılır.";
+"NSPhotoLibraryAddUsageDescription" = "Uygulamada çektiğiniz fotoğraf ve videoları Fotoğraflar uygulamanıza eklemek için kullanılır.";
+"NSLocalNetworkUsageDescription" = "Aynı Wi-Fi ağındaki bilgisayarınızda çalışan Compass Pro ile eşleşmek için kullanılır.";

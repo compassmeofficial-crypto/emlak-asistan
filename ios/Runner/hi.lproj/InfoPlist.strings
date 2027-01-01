@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "प्रॉपर्टी की फ़ोटो और वीडियो लेने तथा कंप्यूटर पर QR कोड स्कैन करने के लिए कैमरे का उपयोग होता है।";
+"NSMicrophoneUsageDescription" = "प्रॉपर्टी का वीडियो बनाते समय आवाज़ रिकॉर्ड करने के लिए माइक्रोफ़ोन का उपयोग होता है।";
+"NSPhotoLibraryUsageDescription" = "आपकी लाइब्रेरी से प्रॉपर्टी और प्रोफ़ाइल फ़ोटो चुनने के लिए उपयोग होता है।";
+"NSPhotoLibraryAddUsageDescription" = "ऐप में ली गई फ़ोटो और वीडियो को आपकी लाइब्रेरी में जोड़ने के लिए उपयोग होता है।";
+"NSLocalNetworkUsageDescription" = "उसी Wi-Fi नेटवर्क पर आपके कंप्यूटर के Compass Pro से सिंक करने के लिए उपयोग होता है।";

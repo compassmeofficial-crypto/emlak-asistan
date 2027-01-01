@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'app_state.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'magaza.dart';
 
 /// Portföy ve müşterileri Excel'in doğrudan açtığı iki CSV dosyası olarak paylaşır
 /// (UTF-8 BOM, noktalı virgül ayraç: Türkçe Excel'de sütunlar doğru ayrılır).
@@ -74,6 +75,6 @@ class DisaAktar {
     await Share.shareXFiles([
       XFile(mulk.path, mimeType: 'text/csv'),
       XFile(musteri.path, mimeType: 'text/csv'),
-    ], text: L.t('aktar.buton'));
+    ], text: L.t('aktar.buton'), sharePositionOrigin: paylasimYeri());
   }
 }

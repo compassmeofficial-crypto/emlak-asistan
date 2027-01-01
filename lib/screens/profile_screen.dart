@@ -22,6 +22,7 @@ import '../profil_resmi.dart';
 import '../widgets.dart';
 import 'paywall.dart';
 import '../tel/eslestir_ekrani.dart';
+import '../magaza.dart';
 import 'dil_menusu.dart' show DovizSecici;
 
 class ProfileScreen extends StatefulWidget {
@@ -191,6 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               name: f.uri.pathSegments.last)
         ],
         text: L.t('profile.compass_pro_yedegi'),
+        sharePositionOrigin: paylasimYeri(),
       );
       tamamlandi = r.status != ShareResultStatus.dismissed;
     }
@@ -512,7 +514,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             label: Text(L.t('profile.yedekten_geri_yukle')),
           ),
           const SizedBox(height: 12),
-          Card(
+          if (!kApple) Card(
             child: SwitchListTile(
               title: Text(L.t('profile.google_yedek')),
               subtitle: Text(L.t('profile.google_yedek_aciklama')),

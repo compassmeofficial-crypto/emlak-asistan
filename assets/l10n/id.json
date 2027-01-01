@@ -1397,5 +1397,9 @@
  "kartvizit.yetki": "Tampilkan nomor izin",
  "kartvizit.paylas": "Bagikan kartu",
  "kartvizit.karekod": "Tampilkan kode QR layar penuh",
- "kartvizit.eksik": "Kartu dibuat dari profil Anda. Isi nama dan nomor telepon di profil terlebih dahulu, lalu simpan."
+ "kartvizit.eksik": "Kartu dibuat dari profil Anda. Isi nama dan nomor telepon di profil terlebih dahulu, lalu simpan.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "Langganan diperpanjang otomatis di akhir setiap periode (bulanan atau tahunan) dan jumlah yang sama ditagihkan ke akun Apple Anda. Anda dapat membatalkan perpanjangan kapan saja sebelum periode berakhir di App Store › Langganan; Pro tetap aktif hingga akhir periode yang dibayar.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Produk langganan tidak dapat dimuat saat ini. Pastikan aplikasi dipasang dari App Store dan Anda terhubung ke internet.",
+ "yedekuyari.ilk_metin_ios": "Foto dan video yang Anda ambil di aplikasi disimpan di ponsel Anda; jika Anda mengizinkan, juga ditambahkan ke aplikasi Foto. Data Anda tidak sampai ke kami dan tidak kami simpan. Data bisa hilang jika Anda berganti ponsel atau menghapus aplikasi, jadi kami sarankan mencadangkan secara berkala.",
+ "paywall.kullanim_kosullari": "Ketentuan penggunaan"
 }

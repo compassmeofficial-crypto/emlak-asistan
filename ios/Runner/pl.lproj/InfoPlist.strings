@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Aparat służy do robienia zdjęć i filmów nieruchomości oraz do skanowania kodu QR na komputerze.";
+"NSMicrophoneUsageDescription" = "Mikrofon służy do nagrywania dźwięku podczas filmowania nieruchomości.";
+"NSPhotoLibraryUsageDescription" = "Służy do wybierania zdjęć nieruchomości i profilu z biblioteki.";
+"NSPhotoLibraryAddUsageDescription" = "Służy do dodawania do biblioteki zdjęć i filmów zrobionych w aplikacji.";
+"NSLocalNetworkUsageDescription" = "Służy do synchronizacji z programem Compass Pro na komputerze w tej samej sieci Wi-Fi.";

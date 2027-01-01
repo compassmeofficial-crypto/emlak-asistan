@@ -7,6 +7,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
 import '../widgets.dart';
+import '../magaza.dart';
 
 /// Toplu mesaj: müşteri seç, kişiye özel mesaj hazırla, her kişi için WhatsApp'ı (ya da SMS'i)
 /// hazır mesajla sırayla aç. WhatsApp otomatik toplu gönderime izin vermez; gönderen kullanıcıdır.
@@ -79,7 +80,10 @@ class _TopluMesajScreenState extends State<TopluMesajScreen> {
   Uri _adres(Musteri k, String metin) =>
       _kanal == 'wa'
           ? Uri.parse('https://wa.me/${waNumber(k.telefon)}?text=${Uri.encodeComponent(metin)}')
-          : Uri(scheme: 'sms', path: k.telefon.replaceAll(RegExp(r'[^\d+]'), ''), queryParameters: {'body': metin});
+          : kApple
+              // iPhone gövdeyi "&body=" ile alır; boşluklar "+" değil %20 olmalı.
+              ? Uri.parse('sms:${k.telefon.replaceAll(RegExp(r'[^\d+]'), '')}&body=${Uri.encodeComponent(metin)}')
+              : Uri(scheme: 'sms', path: k.telefon.replaceAll(RegExp(r'[^\d+]'), ''), queryParameters: {'body': metin});
 
   Future<void> _gonder(AppState s, Musteri k) async {
     final metin = topluMesajDoldur(_mesaj.text, k: k, mulk: widget.mulk, danisman: s.adSoyad);

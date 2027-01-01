@@ -11,6 +11,7 @@ import 'package:video_player/video_player.dart';
 
 import 'models.dart' show MedyaKaydi, medyaTurleri;
 import 'theme.dart';
+import 'magaza.dart';
 import 'yedek.dart' show yedekBoyutMetni;
 import 'widgets.dart' show snack;
 
@@ -85,14 +86,17 @@ class FotoDeposu {
     return ad;
   }
 
+  /// iPhone'da albüme yazmak bütün fotoğraflara erişim izni ister; albümsüz kayıt yalnızca ekleme izniyle olur.
+  static String? get _album => kApple ? null : 'Compass Pro';
+
   /// Kamerayla çekilen fotoğraf/video telefonun galerisinde de görünsün (Compass Pro albümü).
   /// Başarısız olursa kayıt akışı bozulmaz; dosya yine uygulama klasöründe durur.
   static Future<void> _galeriyeKaydet(String yol, {required bool video}) async {
     try {
       if (video) {
-        await Gal.putVideo(yol, album: 'Compass Pro');
+        await Gal.putVideo(yol, album: _album);
       } else {
-        await Gal.putImage(yol, album: 'Compass Pro');
+        await Gal.putImage(yol, album: _album);
       }
     } catch (_) {}
   }

@@ -1397,5 +1397,9 @@
  "kartvizit.yetki": "免許番号を表示",
  "kartvizit.paylas": "名刺を共有",
  "kartvizit.karekod": "QRコードを全画面表示",
- "kartvizit.eksik": "名刺はプロフィールから作成されます。先に名前と電話番号を入力して保存してください。"
+ "kartvizit.eksik": "名刺はプロフィールから作成されます。先に名前と電話番号を入力して保存してください。",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "サブスクリプションは各期間（月額または年額）の終了時に自動更新され、同じ金額がAppleアカウントに請求されます。期間終了前ならいつでもApp Store › 定期購入から更新を解約できます。解約後も支払済み期間の終了まではProをご利用いただけます。",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "現在、サブスクリプション商品を読み込めませんでした。アプリが App Store からインストールされていること、インターネットに接続していることをご確認ください。",
+ "yedekuyari.ilk_metin_ios": "アプリで撮影した写真と動画はお使いのiPhoneに保存され、許可すると「写真」アプリにも追加されます。データは当社に送信されず、当社に保存されることもありません。機種変更やアプリの削除で失われる可能性があるため、定期的なバックアップをおすすめします。",
+ "paywall.kullanim_kosullari": "利用規約"
 }

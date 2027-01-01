@@ -7,6 +7,7 @@ import 'gunluk.dart';
 import 'l10n.dart';
 import 'kira.dart';
 import 'models.dart';
+import 'magaza.dart';
 
 /// Zamanlanacak tek bir bildirim.
 class PlanliBildirim {
@@ -45,7 +46,10 @@ class Bildirimler {
   static final _eklenti = FlutterLocalNotificationsPlugin();
   static bool _hazir = false;
 
-  static bool get desteklenir => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  static bool get desteklenir => !kIsWeb && (kApple || defaultTargetPlatform == TargetPlatform.android);
+
+  static IOSFlutterLocalNotificationsPlugin? get _ios =>
+      _eklenti.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
 
   /// Seçenek etiketi: Kapalı, 15 dk, 1 saat, 1 gün.
   static String etiket(int dk) {
@@ -60,6 +64,9 @@ class Bildirimler {
     try {
       await _eklenti.initialize(const InitializationSettings(
         android: AndroidInitializationSettings('@drawable/ic_bildirim'),
+        // İzin açılışta değil, ilk randevuda sorulur.
+        iOS: DarwinInitializationSettings(
+            requestAlertPermission: false, requestSoundPermission: false, requestBadgePermission: false),
       ));
       _hazir = true;
       final android = _eklenti.resolvePlatformSpecificImplementation<
@@ -77,6 +84,7 @@ class Bildirimler {
     if (!desteklenir) return false;
     try {
       await baslat();
+      if (kApple) return await _ios?.requestPermissions(alert: true, sound: true) ?? false;
       final android = _eklenti.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
       return await android?.requestNotificationsPermission() ?? false;
@@ -106,6 +114,7 @@ class Bildirimler {
     if (!desteklenir) return false;
     try {
       await baslat();
+      if (kApple) return (await _ios?.checkPermissions())?.isEnabled ?? false;
       final android = _eklenti.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
       return await android?.areNotificationsEnabled() ?? false;
@@ -299,5 +308,6 @@ class Bildirimler {
           sound: const RawResourceAndroidNotificationSound('compass_bildirim'),
           playSound: true,
         ),
+        iOS: const DarwinNotificationDetails(sound: 'compass_bildirim.caf'),
       );
 }

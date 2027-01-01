@@ -2,9 +2,12 @@ import '../l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 import 'package:provider/provider.dart';
 
 import '../app_state.dart';
+import '../magaza.dart';
 import '../plan.dart';
 import '../services/billing.dart';
 import '../theme.dart';
@@ -23,9 +26,18 @@ Future<void> showPaywall(BuildContext context, {String? reason}) {
   );
 }
 
-/// Google Play'deki abonelik sayfasını açar (iptal, ödeme yöntemi).
-Future<void> abonelikYonet(BuildContext context) => openUri(
-    context, Uri.parse('https://play.google.com/store/account/subscriptions?package=com.rainakara.compasspro'));
+/// Apple'ın standart kullanım koşulları (abonelik satan uygulamada bağlantısı zorunlu).
+const kAppleKosullari = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+
+/// Mağazadaki abonelik sayfasını açar (iptal, ödeme yöntemi).
+Future<void> abonelikYonet(BuildContext context) async {
+  if (kApple) {
+    if (await context.read<BillingService>().appleAbonelikYonet() || !context.mounted) return;
+    return openUri(context, Uri.parse('https://apps.apple.com/account/subscriptions'));
+  }
+  return openUri(
+      context, Uri.parse('https://play.google.com/store/account/subscriptions?package=com.rainakara.compasspro'));
+}
 
 class _Paywall extends StatelessWidget {
   const _Paywall({this.reason});
@@ -91,7 +103,7 @@ class _Paywall extends StatelessWidget {
               Text(L.t('paywall.abonelik_urunleri_bulunamadi'),
                   style: TextStyle(color: Renk.soluk))
             else
-              for (final plan in AbonelikPlani.listele(billing.products))
+              for (final plan in AbonelikPlani.listele(billing.products, denemeHakki: billing.denemeHakki))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -115,7 +127,7 @@ class _Paywall extends StatelessWidget {
             if (billing.available && billing.products.isNotEmpty)
               Center(
                 child: TextButton.icon(
-                  onPressed: () => _davetKoduBilgisi(context),
+                  onPressed: () => kApple ? billing.kodKullan() : _davetKoduBilgisi(context),
                   icon: const Icon(Icons.card_giftcard_rounded, size: 18),
                   label: Text(L.t('paywall.davet_kodu_soru')),
                 ),
@@ -148,6 +160,17 @@ class _Paywall extends StatelessWidget {
               L.t('paywall.abonelik_google_play_hesabinizdan_'),
               style: TextStyle(color: Renk.soluk, fontSize: 12, height: 1.4),
             ),
+            if (kApple)
+              Wrap(alignment: WrapAlignment.center, children: [
+                TextButton(
+                  onPressed: () => openUri(context, Uri.parse(kAppleKosullari)),
+                  child: Text(L.t('paywall.kullanim_kosullari')),
+                ),
+                TextButton(
+                  onPressed: () => openUri(context, Uri.parse(kGizlilikAdresi)),
+                  child: Text(L.t('profile.gizlilik')),
+                ),
+              ]),
           ],
         ),
       ),
@@ -250,14 +273,15 @@ class AbonelikPlani {
   /// ISO 8601 süre (ör. P14D, P2W, P1M); deneme yoksa null.
   final String? denemeSuresi;
 
-  static List<AbonelikPlani> listele(List<ProductDetails> urunler) {
+  /// [denemeHakki]: App Store'da ücretsiz deneme hakkı olan ürünler (Play'de gerekmez).
+  static List<AbonelikPlani> listele(List<ProductDetails> urunler, {Set<String> denemeHakki = const {}}) {
     final out = <AbonelikPlani>[];
     for (final id in const [BillingService.monthlyId, BillingService.yearlyId]) {
       final adaylar = urunler.where((p) => p.id == id).toList();
       if (adaylar.isEmpty) continue;
       AbonelikPlani? secilen;
       for (final p in adaylar) {
-        final plan = _coz(p, yillik: id == BillingService.yearlyId);
+        final plan = _coz(p, yillik: id == BillingService.yearlyId, denemeHakki: denemeHakki);
         if (secilen == null || (secilen.denemeSuresi == null && plan.denemeSuresi != null)) secilen = plan;
       }
       out.add(secilen!);
@@ -265,7 +289,7 @@ class AbonelikPlani {
     return out;
   }
 
-  static AbonelikPlani _coz(ProductDetails p, {required bool yillik}) {
+  static AbonelikPlani _coz(ProductDetails p, {required bool yillik, required Set<String> denemeHakki}) {
     if (p is GooglePlayProductDetails && p.subscriptionIndex != null) {
       final evreler = p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!].pricingPhases;
       final ilk = evreler.first;
@@ -274,7 +298,26 @@ class AbonelikPlani {
           fiyat: evreler.last.formattedPrice,
           denemeSuresi: evreler.length > 1 && ilk.priceAmountMicros == 0 ? ilk.billingPeriod : null);
     }
+    if (p is AppStoreProduct2Details && denemeHakki.contains(p.id)) {
+      return AbonelikPlani(p, yillik: yillik, fiyat: p.price, denemeSuresi: _appleDeneme(p.sk2Product));
+    }
     return AbonelikPlani(p, yillik: yillik, fiyat: p.price);
+  }
+
+  static String? _appleDeneme(SK2Product u) {
+    for (final t in u.subscription?.promotionalOffers ?? const <SK2SubscriptionOffer>[]) {
+      if (t.type != SK2SubscriptionOfferType.introductory || t.paymentMode != SK2SubscriptionOfferPaymentMode.freeTrial) {
+        continue;
+      }
+      final n = t.period.value * t.periodCount;
+      return switch (t.period.unit) {
+        SK2SubscriptionPeriodUnit.day => 'P${n}D',
+        SK2SubscriptionPeriodUnit.week => 'P${n}W',
+        SK2SubscriptionPeriodUnit.month => 'P${n}M',
+        SK2SubscriptionPeriodUnit.year => 'P${n * 12}M',
+      };
+    }
+    return null;
   }
 
   /// "İlk 14 gün ücretsiz; deneme bitince ... otomatik tahsil edilir." Deneme yoksa null.

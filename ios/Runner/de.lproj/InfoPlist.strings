@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Die Kamera wird für Objektfotos und -videos sowie zum Scannen des QR-Codes auf Ihrem Computer verwendet.";
+"NSMicrophoneUsageDescription" = "Das Mikrofon wird verwendet, um beim Filmen eines Objekts Ton aufzunehmen.";
+"NSPhotoLibraryUsageDescription" = "Wird verwendet, um Objekt- und Profilfotos aus Ihrer Mediathek auszuwählen.";
+"NSPhotoLibraryAddUsageDescription" = "Wird verwendet, um in der App aufgenommene Fotos und Videos zu Ihrer Mediathek hinzuzufügen.";
+"NSLocalNetworkUsageDescription" = "Wird verwendet, um mit Compass Pro auf Ihrem Computer im selben WLAN abzugleichen.";

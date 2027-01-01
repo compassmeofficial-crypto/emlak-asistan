@@ -7,10 +7,16 @@ import 'package:flutter/widgets.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart' hide kIAPSource;
+import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
+
+import '../magaza.dart';
 
 import 'odeme_sunucusu.dart';
 
-/// Google Play Billing ile Pro abonelik.
+/// Google Play ya da App Store ile Pro abonelik.
+///
+/// App Store'da da aynı iki ürün kimliği kullanılır; satın alma kodu yerine Apple'ın imzaladığı işlem (JWS) gönderilir.
 ///
 /// Play Console'da şu ürün kimlikleriyle iki abonelik tanımlanmalı:
 /// `pro_monthly` ve `pro_yearly`. Fiyatlar koda yazılmaz, Play'den gelir.
@@ -60,6 +66,12 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
   /// Ödeme Play'de beklemede (ör. nakit ödeme) ya da sunucu henüz doğrulayamadı.
   bool onayBekliyor = false;
 
+  /// iPhone: bekleyen ödeme (ör. ebeveyn onayı) sorgulanamaz, yalnızca bildirimle gelir.
+  bool _appleBekleyen = false;
+
+  /// iPhone: bu Apple hesabının ücretsiz deneme hakkı olan ürünler. Android'de Play yalnızca hakkı olana gösterir.
+  Set<String> denemeHakki = const {};
+
   // Tanılama ekranı için; satın alma kodu yazılmaz.
   String _sonCevap = '-', _sonHata = '-', _sonUrun = '-', _sonOnay = '-';
   DateTime? _sonSorgu;
@@ -88,6 +100,7 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
         final r = await _iap.queryProductDetails({monthlyId, yearlyId});
         products = List<ProductDetails>.of(r.productDetails)
           ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
+        if (kApple) denemeHakki = await _appleDenemeHakki();
       }
     } catch (e) {
       error = _sonHata = '$e';
@@ -137,6 +150,7 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<List<PurchaseDetails>?> _play() async {
     if (playSorgusu != null) return playSorgusu!();
+    if (kApple) return _appStore();
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
     try {
       final r = await _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>().queryPastPurchases();
@@ -147,6 +161,46 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
     }
     return null;
   }
+
+  /// App Store'daki etkin abonelikler. Süresi biten ve iade edilenler bu listede yer almaz.
+  Future<List<PurchaseDetails>?> _appStore() async {
+    try {
+      return [for (final t in await SK2Transaction.currentEntitlements()) appleSatisi(t)];
+    } catch (e) {
+      _sonHata = 'App Store: ${e.runtimeType}';
+      return null;
+    }
+  }
+
+  @visibleForTesting
+  static PurchaseDetails appleSatisi(SK2Transaction t) => SK2PurchaseDetails(
+        productID: t.productId,
+        purchaseID: t.id,
+        verificationData: PurchaseVerificationData(
+          localVerificationData: t.jsonRepresentation ?? '',
+          serverVerificationData: t.receiptData ?? '',
+          source: 'app_store',
+        ),
+        transactionDate: t.purchaseDate,
+        status: PurchaseStatus.restored,
+        expirationDate: t.expirationDate,
+        sk2Transaction: t,
+      );
+
+  Future<Set<String>> _appleDenemeHakki() async {
+    final out = <String>{};
+    for (final p in products) {
+      try {
+        if (await SK2Product.isIntroductoryOfferEligible(p.id)) out.add(p.id);
+      } catch (_) {} // Sorulamazsa deneme yazılmaz; Apple kendi penceresinde yine gösterir.
+    }
+    return out;
+  }
+
+  /// Geçici Pro kaydının kimliği. Apple aynı işlemi her soruşta yeniden imzalayabilir, bu yüzden işlem numarası kullanılır.
+  static String _ozet(PurchaseDetails p) => OdemeSunucusu.ozet(p is SK2PurchaseDetails
+      ? 'apple:${p.sk2Transaction?.originalId ?? p.purchaseID}'
+      : p.verificationData.serverVerificationData);
 
   Future<void>? _suren;
   bool _tekrar = false;
@@ -177,7 +231,8 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
     if (hepsi == null) return;
     _sonSorgu = saat();
     final odenen = [for (final p in hepsi) if (_bizim(p) && odenmis(p)) p];
-    var bekleyen = hepsi.any((p) => _bizim(p) && _askida(p));
+    if (odenen.isNotEmpty) _appleBekleyen = false;
+    var bekleyen = _appleBekleyen || hepsi.any((p) => _bizim(p) && _askida(p));
     if (!sunucu.kurulu || odenen.isEmpty) {
       onayBekliyor = bekleyen;
       if (odenen.isEmpty && (_ayar()[_belgeAnahtari] ?? '').isNotEmpty) await _ayarYaz(_belgeAnahtari, '');
@@ -187,14 +242,14 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
     var acik = false, ulasilamadi = false;
     for (final p in odenen) {
       final kod = p.verificationData.serverVerificationData;
-      final (ham, b, cevap) = await sunucu.dogrula(kod);
+      final (ham, b, cevap) = await sunucu.dogrula(kod, apple: p is SK2PurchaseDetails);
       _sonUrun = p.productID;
       _sonCevap = cevap;
       Gunluk.yaz('ÖDEME ${p.productID}: sunucu $cevap');
       if (b == null) {
         ulasilamadi = true;
         _sonHata = cevap;
-        await _ulasilamayanaBak(p, OdemeSunucusu.ozet(kod));
+        await _ulasilamayanaBak(p, _ozet(p));
         continue;
       }
       _sonOnay = b.onayli ? 'verildi' : 'verilmedi';
@@ -212,7 +267,7 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
       if ((_ayar()[_geciciAnahtari] ?? '').isNotEmpty) await _ayarYaz(_geciciAnahtari, '');
       await onProChanged(true);
     } else if (ulasilamadi) {
-      final sure = _belgeGecerli() || odenen.any((p) => _geciciGecerli(OdemeSunucusu.ozet(p.verificationData.serverVerificationData)));
+      final sure = _belgeGecerli() || odenen.any((p) => _geciciGecerli(_ozet(p)));
       if (sure) onayBekliyor = false;
       await onProChanged(sure);
     } else {
@@ -265,6 +320,7 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
       Gunluk.yaz('SATIN ALMA ${p.productID}: ${p.status.name}${p.error != null ? ' HATA ${p.error!.message}' : ''}');
       if (p.status == PurchaseStatus.error) error = _sonHata = p.error?.message ?? 'satın alma hatası';
     }
+    if (kApple) await _appleBildirimi(list);
     // İptal cevabında da sorulur: promosyon kodu kullanılınca Play "iptal" bildirip satın almayı tanıyabiliyor.
     await esitle();
   }
@@ -279,7 +335,51 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<void> restore() => esitle();
+  /// iPhone'da işlem tamamlandı denmezse Apple her açılışta yeniden bildirir. Abonelik yine etkin listede kalır.
+  Future<void> _appleBildirimi(List<PurchaseDetails> list) async {
+    for (final p in list.where(_bizim)) {
+      if (p.status == PurchaseStatus.pending) _appleBekleyen = true;
+      if (p.status == PurchaseStatus.canceled) _appleBekleyen = false;
+      if (!p.pendingCompletePurchase) continue;
+      try {
+        await _iap.completePurchase(p);
+      } catch (e) {
+        _sonHata = 'App Store: ${e.runtimeType}';
+      }
+    }
+  }
+
+  Future<void> restore() async {
+    if (kApple) {
+      try {
+        // Apple hesabındaki satın almaları yeniden indirir (hesap girişi sorabilir).
+        await _iap.getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>().sync();
+      } catch (e) {
+        _sonHata = 'App Store: ${e.runtimeType}';
+      }
+    }
+    await esitle();
+  }
+
+  /// iPhone: Apple'ın davet kodu penceresi.
+  Future<void> kodKullan() async {
+    try {
+      await _iap.getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>().presentCodeRedemptionSheet();
+    } catch (e) {
+      error = _sonHata = '$e';
+      notifyListeners();
+    }
+  }
+
+  /// iPhone: Apple'ın abonelik yönetme penceresi. Açılamazsa false.
+  Future<bool> appleAbonelikYonet() async {
+    try {
+      await _iap.getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>().showManageSubscriptions();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   void dispose() {

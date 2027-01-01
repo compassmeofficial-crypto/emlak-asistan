@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "The camera is used to take property photos and videos and to scan the QR code on your computer.";
+"NSMicrophoneUsageDescription" = "The microphone is used to record sound while filming a property video.";
+"NSPhotoLibraryUsageDescription" = "Used to choose property and profile photos from your library.";
+"NSPhotoLibraryAddUsageDescription" = "Used to add the photos and videos you take in the app to your Photos library.";
+"NSLocalNetworkUsageDescription" = "Used to sync with Compass Pro running on your computer on the same Wi-Fi network.";

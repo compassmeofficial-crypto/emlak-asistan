@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Камера потрібна для фото й відео об’єктів і для зчитування QR-коду на комп’ютері.";
+"NSMicrophoneUsageDescription" = "Мікрофон потрібен для запису звуку під час зйомки об’єкта.";
+"NSPhotoLibraryUsageDescription" = "Потрібно, щоб вибирати фото об’єктів і профілю з медіатеки.";
+"NSPhotoLibraryAddUsageDescription" = "Потрібно, щоб додавати до медіатеки фото й відео, зняті в застосунку.";
+"NSLocalNetworkUsageDescription" = "Потрібно для синхронізації з Compass Pro на вашому комп’ютері в тій самій мережі Wi-Fi.";

@@ -1397,5 +1397,9 @@
  "kartvizit.yetki": "Lizenznummer anzeigen",
  "kartvizit.paylas": "Karte teilen",
  "kartvizit.karekod": "QR-Code im Vollbild zeigen",
- "kartvizit.eksik": "Ihre Karte wird aus Ihrem Profil erstellt. Tragen Sie zuerst Namen und Telefonnummer im Profil ein und speichern Sie."
+ "kartvizit.eksik": "Ihre Karte wird aus Ihrem Profil erstellt. Tragen Sie zuerst Namen und Telefonnummer im Profil ein und speichern Sie.",
+ "paywall.abonelik_google_play_hesabinizdan__ios": "Das Abo verlängert sich am Ende jedes Zeitraums (monatlich oder jährlich) automatisch und derselbe Betrag wird Ihrem Apple-Konto belastet. Sie können die Verlängerung jederzeit vor Ablauf unter App Store › Abos kündigen; Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
+ "paywall.abonelik_urunleri_su_an_yuklenemed_ios": "Die Abonnementprodukte konnten derzeit nicht geladen werden. Stellen Sie sicher, dass die App über den App Store installiert wurde und Sie mit dem Internet verbunden sind.",
+ "yedekuyari.ilk_metin_ios": "Fotos und Videos, die Sie in der App aufnehmen, werden auf Ihrem Telefon gespeichert; wenn Sie es erlauben, werden sie auch zur App „Fotos“ hinzugefügt. Ihre Daten gelangen nicht zu uns und werden nicht von uns gespeichert. Bei einem Telefonwechsel oder wenn Sie die App löschen, können sie verloren gehen. Wir empfehlen daher regelmäßige Sicherungen.",
+ "paywall.kullanim_kosullari": "Nutzungsbedingungen"
 }

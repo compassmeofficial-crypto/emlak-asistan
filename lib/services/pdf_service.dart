@@ -16,6 +16,7 @@ import 'pdf_imza.dart';
 import '../cevre_analizi.dart';
 import '../deprem.dart';
 import '../doviz.dart';
+import '../magaza.dart';
 
 class PdfService {
   static NumberFormat get _tl =>
@@ -268,6 +269,7 @@ class PdfService {
     await L.pdfDisinda(() => Share.shareXFiles(
           [XFile(f.path, mimeType: 'application/pdf', name: dosyaAdi)],
           text: text,
+          sharePositionOrigin: paylasimYeri(),
         ));
   }
 
@@ -280,6 +282,6 @@ class PdfService {
   }
 
   static Future<void> share(File file, {String? text}) async {
-    await Share.shareXFiles([XFile(file.path, mimeType: 'application/pdf')], text: text);
+    await Share.shareXFiles([XFile(file.path, mimeType: 'application/pdf')], text: text, sharePositionOrigin: paylasimYeri());
   }
 }

@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "دوربین برای گرفتن عکس و ویدیوی ملک و خواندن کد QR روی رایانه استفاده می‌شود.";
+"NSMicrophoneUsageDescription" = "میکروفون برای ضبط صدا هنگام فیلم‌برداری از ملک استفاده می‌شود.";
+"NSPhotoLibraryUsageDescription" = "برای انتخاب عکس ملک و پروفایل از گالری شما استفاده می‌شود.";
+"NSPhotoLibraryAddUsageDescription" = "برای افزودن عکس‌ها و ویدیوهای گرفته‌شده در برنامه به گالری شما استفاده می‌شود.";
+"NSLocalNetworkUsageDescription" = "برای همگام‌سازی با Compass Pro روی رایانهٔ شما در همان شبکهٔ Wi-Fi استفاده می‌شود.";
