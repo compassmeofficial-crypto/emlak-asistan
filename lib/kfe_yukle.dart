@@ -14,7 +14,7 @@ import 'kfe.dart';
 
 /// Güncel KFE verisinin adresi: depodaki dosya her ay TCMB EVDS'den otomatik yenilenir.
 const kfeAdresi =
-    'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/main/assets/data/kfe.json';
+    'https://veri.compasspro.com.tr/kfe.json';
 
 /// Açılıştaki güncelleme sonucu.
 class KfeGuncelleme {
