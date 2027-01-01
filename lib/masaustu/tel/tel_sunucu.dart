@@ -92,6 +92,7 @@ class TelSunucu extends ChangeNotifier {
   Future<void> baslat(AppState s) async {
     if (_s != null) return;
     _s = s;
+    _sira = Future.value(); // kapanışta yarım kalan iş yeni oturumu bekletmesin
     _e = TelEsitleyici(s.db);
     await _e!.kur();
     s.addListener(_kayitDegisti);
