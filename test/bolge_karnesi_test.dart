@@ -5,6 +5,7 @@ import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/bolge_karnesi.dart';
 import 'package:emlak_asistan/cevre_analizi.dart';
 import 'package:emlak_asistan/db.dart';
+import 'package:emlak_asistan/kat_bolgesi.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/theme.dart';
 import 'package:emlak_asistan/yer_bilgisi.dart';
@@ -35,7 +36,7 @@ const cevap = '''
   "tags":{"natural":"coastline"}}
 ]}''';
 
-BolgeKarnesi ornek({bool deniz = true}) => BolgeKarnesi(
+BolgeKarnesi ornek({bool deniz = true, KatDurumu kat = KatDurumu.belirsiz}) => BolgeKarnesi(
       {
         'okul': const CevreOgesi(4, 350),
         'saglik': const CevreOgesi(2, 600),
@@ -59,6 +60,7 @@ BolgeKarnesi ornek({bool deniz = true}) => BolgeKarnesi(
         egim: 12,
         gorus: 3,
         gorus5: 24,
+        kat: kat,
         dikkat: const [('koruma', 0), ('anayol', 120), ('copluk', 640), ('sanayi', 780)],
       ),
     );
@@ -179,6 +181,14 @@ void main() {
         expect(w.takeException(), isNull, reason: '${d.kod} kart');
         expect(find.text(L.t('karne.gonder')), findsOneWidget);
         expect(find.text(rainaCore), findsOneWidget);
+        final besinci = find.textContaining('(${L.t('uc.kat', {'n': 5})})');
+        expect(besinci, findsNothing);
+        expect(find.text(L.t('karne.kat_notu')), findsOneWidget);
+        if (d.kod == 'tr') await cek(w, 'kart-kapali');
+        await w.tap(find.text(L.t('karne.daha_kat')));
+        await w.pump(const Duration(milliseconds: 400));
+        expect(besinci, findsOneWidget);
+        expect(find.text(L.t('karne.daha_kat')), findsNothing);
         expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget);
         expect(find.text(L.t('karne.d_sanayi')), findsNothing); // kartta en yakın üçü
         if (const ['tr', 'de', 'ar'].contains(d.kod)) await cek(w, 'kart-${d.kod}');
@@ -192,6 +202,17 @@ void main() {
       expect(w.takeException(), isNull);
       expect(find.textContaining(L.t('karne.manzara')), findsNothing); // deniz uzakta
       await cek(w, 'ekran-koyu');
+    });
+
+    testWidgets('5. kat yüksek yerde kendiliğinden çıkar, sınırlı ilçede hiç çıkmaz', (w) async {
+      for (final (kat, n) in [(KatDurumu.yuksek, 1), (KatDurumu.sinirli, 0)]) {
+        await ac(w, KarneEkrani(karne: ornek(kat: kat), yer: 'X'));
+        expect(find.textContaining('(${L.t('uc.kat', {'n': 2})})'), findsOneWidget);
+        expect(find.textContaining('(${L.t('uc.kat', {'n': 5})})'), findsNWidgets(n));
+        expect(find.text(L.t('karne.daha_kat')), findsNothing);
+        expect(find.text(L.t('karne.kat_notu')), findsOneWidget);
+        await cek(w, 'kat-${kat.name}');
+      }
     });
 
     testWidgets('bağlantı yoksa hata ve yeniden deneme çıkar', (w) async {

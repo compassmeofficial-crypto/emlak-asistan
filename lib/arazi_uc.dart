@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
+import 'kat_bolgesi.dart';
 import 'l10n.dart';
 import 'theme.dart';
 import 'turkiye_uc.dart';
@@ -513,6 +514,8 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
   AraziAlani? _alan;
   bool _hata = false;
   int _kat = 0;
+  KatDurumu _durum = KatDurumu.belirsiz;
+  bool _katAcik = false;
   ui.Image? _resim;
   EksenYazilari? _eksen;
 
@@ -534,6 +537,9 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
+    KatBolgesi.yukle().then((v) {
+      if (mounted) setState(() => _durum = v.durum(widget.enlem, widget.boylam));
+    });
     _yukle();
   }
 
@@ -633,7 +639,19 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
                       secim(L.t('karne.arazi'), 0),
-                      for (final n in const [2, 5]) secim(L.t('uc.deniz_kat', {'n': n}), n),
+                      for (final n in [2, if (_durum == KatDurumu.yuksek || (_katAcik && _durum != KatDurumu.sinirli)) 5])
+                        secim(L.t('uc.deniz_kat', {'n': n}), n),
+                      if (_durum == KatDurumu.belirsiz && !_katAcik)
+                        ActionChip(
+                          label: Text(L.t('karne.daha_kat')),
+                          onPressed: () {
+                            _katAcik = true;
+                            _katman(5);
+                          },
+                          backgroundColor: const Color(0xFF14305A),
+                          side: BorderSide.none,
+                          labelStyle: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFB9C9E0)),
+                        ),
                     ]),
                   ),
                 Padding(
@@ -678,7 +696,7 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                 if (!yatayTelefon(context))
                   Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                  child: Text('${L.t('uc.ipucu')}\n${L.t('uc.abarti')} ${L.t(_kat > 0 ? 'uc.manzara_not' : 'karne.arazi_notu')}',
+                  child: Text('${L.t('uc.ipucu')}\n${L.t('uc.abarti')} ${L.t(_kat > 0 ? 'uc.manzara_not' : 'karne.arazi_notu')}${_kat > 0 ? ' ${L.t('karne.kat_notu')}' : ''}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Color(0xFF9DB0CC), fontSize: 11, height: 1.4)),
                 ),

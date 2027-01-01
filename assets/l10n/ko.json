@@ -1408,5 +1408,8 @@
  "arka.dunya": "세계",
  "arka.indir": "휴대전화에 저장",
  "arka.indirildi": "갤러리에 저장됨: Compass Pro 앨범",
- "arka.indirilemedi": "이미지를 저장하지 못했습니다. 갤러리 권한과 여유 공간을 확인하세요."
+ "arka.indirilemedi": "이미지를 저장하지 못했습니다. 갤러리 권한과 여유 공간을 확인하세요.",
+ "karne.daha_kat": "더 높은 층",
+ "karne.kat_notu": "허용 층수는 지자체에서 확인하세요.",
+ "tel.uc_deneme": "카메라로는 안 됐지만 괜찮습니다. 아래 버튼으로 컴퓨터의 코드를 앱 안에서 스캔하세요. 휴대폰과 컴퓨터가 같은 Wi-Fi에 있는지도 확인하세요."
 }

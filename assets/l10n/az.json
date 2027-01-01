@@ -1408,5 +1408,8 @@
  "arka.dunya": "Dünya",
  "arka.indir": "Telefona endir",
  "arka.indirildi": "Qalereyada saxlanıldı: Compass Pro albomu",
- "arka.indirilemedi": "Şəkil saxlanılmadı. Qalereya icazəsini və boş yeri yoxlayın."
+ "arka.indirilemedi": "Şəkil saxlanılmadı. Qalereya icazəsini və boş yeri yoxlayın.",
+ "karne.daha_kat": "Daha yüksək mərtəbə",
+ "karne.kat_notu": "Mərtəbə icazəsi üçün bələdiyyədən tikinti planı məlumatı alın.",
+ "tel.uc_deneme": "Kamera ilə alınmadı, problem deyil. Aşağıdakı düymə ilə kompüterdəki kodu tətbiqin içindən oxudun. Telefon və kompüterin eyni Wi-Fi-da olduğunu da yoxlayın."
 }

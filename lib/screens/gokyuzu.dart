@@ -173,12 +173,14 @@ class GokyuzuPainter extends CustomPainter {
           ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 34)),
       );
 
-      // Bulutlar: sağ yarıda süzülür (metnin okunurluğunu bozmasın diye soluk).
+      // Bulut: amblemin olduğu sağ uçta belirip sağa süzülür; selam ve ad yazısının üstüne gelmez.
       void bulut(double taban, double hiz, double y, double olcek) {
-        final alan = w * 0.58;
-        final x = w * 0.46 + ((taban + t * hiz) % (alan + 110)) - 55;
-        final p = Paint()..color = Colors.white.withValues(alpha: 0.5 * a);
-        final gol = Paint()..color = const Color(0xFFB5D6F5).withValues(alpha: 0.35 * a);
+        const alan = kEmblemSagBosluk * 2;
+        final yol = (taban + t * hiz) % alan;
+        final x = w - alan + 28 + yol;
+        final belir = (yol / 24).clamp(0.0, 1.0);
+        final p = Paint()..color = Colors.white.withValues(alpha: 0.5 * a * belir);
+        final gol = Paint()..color = const Color(0xFFB5D6F5).withValues(alpha: 0.35 * a * belir);
         for (final (dx, dy, r) in [(0.0, 0.0, 15.0), (16.0, -9.0, 19.0), (36.0, -2.0, 16.0), (22.0, 6.0, 15.0), (-4.0, 6.0, 11.0)]) {
           canvas.drawCircle(Offset(x + dx * olcek, y + dy * olcek + 3), r * olcek, gol);
         }
@@ -187,7 +189,7 @@ class GokyuzuPainter extends CustomPainter {
         }
       }
 
-      bulut(10, 2.2, h * 0.13, 0.9);
+      bulut(30, 2.2, h * 0.13, 0.9);
     }
   }
 

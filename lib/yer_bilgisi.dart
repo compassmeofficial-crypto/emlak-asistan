@@ -7,11 +7,12 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'gunluk.dart';
 import 'harita_onbellek.dart';
 import 'harita_veri.dart';
+import 'kat_bolgesi.dart';
 
 /// Noktanın mahallesi, arazisi ve yakınındaki dikkat edilecek yerler. Kendi verimizden okunur:
 /// arazi-veri (Copernicus yükseklik modeli, tool/arazi_veri.py) ve cevre-veri (OpenStreetMap, tool/cevre_veri.py).
 class YerBilgisi {
-  const YerBilgisi({this.mahalle, this.rakim, this.egim, this.gorus, this.gorus5, this.dikkat = const []});
+  const YerBilgisi({this.mahalle, this.rakim, this.egim, this.gorus, this.gorus5, this.dikkat = const [], this.kat = KatDurumu.belirsiz});
   final String? mahalle;
 
   /// Metre; yüzde.
@@ -22,6 +23,9 @@ class YerBilgisi {
 
   /// (tür, uzaklık m), yakından uzağa. 0: içinde.
   final List<(String, double)> dikkat;
+
+  /// 5. kat manzarası gösterilsin mi?
+  final KatDurumu kat;
 
   bool get bos => mahalle == null && rakim == null && dikkat.isEmpty;
 
@@ -56,12 +60,14 @@ class YerBilgisi {
     } catch (x) {
       Gunluk.yaz('ÇEVRE VERİSİ okunamadı: $x');
     }
-    return coz(arazi.$2, ham, e, b, deniz: deniz.$1 == 404 ? const [] : deniz.$2);
+    return coz(arazi.$2, ham, e, b,
+        deniz: deniz.$1 == 404 ? const [] : deniz.$2, kat: (await KatBolgesi.yukle()).durum(e, b));
   }
 
   @visibleForTesting
   /// [deniz]: tool/manzara.py karesi; boşsa deniz hiç görünmüyor.
-  static YerBilgisi coz(List<int>? arazi, List<int>? cevre, double e, double b, {List<int>? deniz}) {
+  static YerBilgisi coz(List<int>? arazi, List<int>? cevre, double e, double b,
+      {List<int>? deniz, KatDurumu kat = KatDurumu.belirsiz}) {
     int? rakim, egim, gorus, gorus5;
     if (arazi != null) {
       try {
@@ -112,7 +118,7 @@ class YerBilgisi {
         Gunluk.yaz('ÇEVRE VERİSİ okunamadı: $x');
       }
     }
-    return YerBilgisi(mahalle: mahalle, rakim: rakim, egim: egim, gorus: gorus, gorus5: gorus5, dikkat: dikkat);
+    return YerBilgisi(mahalle: mahalle, rakim: rakim, egim: egim, gorus: gorus, gorus5: gorus5, dikkat: dikkat, kat: kat);
   }
 
   /// Çizgiye uzaklık (m); [alan] ise halkanın içi 0 sayılır. [l]: enlem, boylam, enlem, ... (1e-5 derece).

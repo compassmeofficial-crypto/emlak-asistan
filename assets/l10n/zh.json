@@ -1408,5 +1408,8 @@
  "arka.dunya": "世界",
  "arka.indir": "保存到手机",
  "arka.indirildi": "已保存到相册：Compass Pro",
- "arka.indirilemedi": "无法保存图片。请检查相册权限和剩余空间。"
+ "arka.indirilemedi": "无法保存图片。请检查相册权限和剩余空间。",
+ "karne.daha_kat": "更高楼层",
+ "karne.kat_notu": "允许层数请向市政部门查询。",
+ "tel.uc_deneme": "用相机没有成功，没关系。请用下方按钮在应用内扫描电脑上的二维码，并确认手机和电脑连接的是同一个 Wi-Fi。"
 }

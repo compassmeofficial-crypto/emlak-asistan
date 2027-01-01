@@ -72,6 +72,7 @@ flutter:
     - assets/data/ilce.json
     - assets/data/faiz.json
     - assets/data/tufe.json
+    - assets/data/kat.bin.gz
     - assets/data/adres.json
     - assets/data/sokak/
     - assets/l10n/

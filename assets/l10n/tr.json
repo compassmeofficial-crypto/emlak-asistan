@@ -1408,5 +1408,8 @@
  "arka.dunya": "Dünya",
  "arka.indir": "Telefona indir",
  "arka.indirildi": "Galeriye kaydedildi: Compass Pro albümü",
- "arka.indirilemedi": "Görsel kaydedilemedi. Galeri iznini ve boş yeri kontrol edin."
+ "arka.indirilemedi": "Görsel kaydedilemedi. Galeri iznini ve boş yeri kontrol edin.",
+ "karne.daha_kat": "Daha yüksek kat",
+ "karne.kat_notu": "Kat izni için belediyeden imar durumu alın.",
+ "tel.uc_deneme": "Kamerayla olmadı, sorun değil. Aşağıdaki düğmeyle bilgisayardaki kodu uygulamanın içinden okut. Telefon ve bilgisayar aynı Wi-Fi'de mi, ona da bak."
 }

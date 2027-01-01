@@ -1408,5 +1408,8 @@
  "arka.dunya": "Monde",
  "arka.indir": "Enregistrer sur le téléphone",
  "arka.indirildi": "Enregistré dans la galerie : album Compass Pro",
- "arka.indirilemedi": "L'image n'a pas pu être enregistrée. Vérifiez l'accès à la galerie et l'espace libre."
+ "arka.indirilemedi": "L'image n'a pas pu être enregistrée. Vérifiez l'accès à la galerie et l'espace libre.",
+ "karne.daha_kat": "Étage plus élevé",
+ "karne.kat_notu": "Pour le nombre d'étages autorisé, renseignez-vous à la mairie.",
+ "tel.uc_deneme": "Cela n'a pas marché avec l'appareil photo, pas de souci. Scannez le code de l'ordinateur depuis l'application avec le bouton ci-dessous. Vérifiez aussi que le téléphone et l'ordinateur sont sur le même Wi-Fi."
 }

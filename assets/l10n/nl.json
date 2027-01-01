@@ -1408,5 +1408,8 @@
  "arka.dunya": "Wereld",
  "arka.indir": "Opslaan op telefoon",
  "arka.indirildi": "Opgeslagen in galerij: album Compass Pro",
- "arka.indirilemedi": "De afbeelding kon niet worden opgeslagen. Controleer de galerijtoegang en vrije ruimte."
+ "arka.indirilemedi": "De afbeelding kon niet worden opgeslagen. Controleer de galerijtoegang en vrije ruimte.",
+ "karne.daha_kat": "Hogere verdieping",
+ "karne.kat_notu": "Vraag het toegestane aantal verdiepingen na bij de gemeente.",
+ "tel.uc_deneme": "Met de camera lukte het niet, geen probleem. Scan de code op de computer in de app met de knop hieronder. Controleer ook of telefoon en computer op dezelfde wifi zitten."
 }

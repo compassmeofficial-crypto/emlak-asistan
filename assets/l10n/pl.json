@@ -1408,5 +1408,8 @@
  "arka.dunya": "Świat",
  "arka.indir": "Zapisz w telefonie",
  "arka.indirildi": "Zapisano w galerii: album Compass Pro",
- "arka.indirilemedi": "Nie udało się zapisać obrazu. Sprawdź dostęp do galerii i wolne miejsce."
+ "arka.indirilemedi": "Nie udało się zapisać obrazu. Sprawdź dostęp do galerii i wolne miejsce.",
+ "karne.daha_kat": "Wyższe piętro",
+ "karne.kat_notu": "Dozwoloną liczbę pięter sprawdź w urzędzie gminy.",
+ "tel.uc_deneme": "Aparatem się nie udało, to nic. Zeskanuj kod z komputera w aplikacji przyciskiem poniżej. Sprawdź też, czy telefon i komputer są w tej samej sieci Wi-Fi."
 }

@@ -1408,5 +1408,8 @@
  "arka.dunya": "Mundo",
  "arka.indir": "Guardar en el teléfono",
  "arka.indirildi": "Guardado en la galería: álbum Compass Pro",
- "arka.indirilemedi": "No se pudo guardar la imagen. Compruebe el permiso de galería y el espacio libre."
+ "arka.indirilemedi": "No se pudo guardar la imagen. Compruebe el permiso de galería y el espacio libre.",
+ "karne.daha_kat": "Piso más alto",
+ "karne.kat_notu": "Para las plantas permitidas, solicite la información urbanística al ayuntamiento.",
+ "tel.uc_deneme": "Con la cámara no funcionó, no pasa nada. Escanee el código del ordenador desde la aplicación con el botón de abajo. Compruebe también que el teléfono y el ordenador estén en la misma Wi-Fi."
 }

@@ -17,6 +17,7 @@ import 'gunluk.dart';
 import 'harita_onbellek.dart';
 import 'ilce_bul.dart';
 import 'kfe_yukle.dart' show ilceYukle;
+import 'kat_bolgesi.dart';
 import 'l10n.dart';
 import 'matching.dart' show trFold;
 import 'models.dart';
@@ -1514,6 +1515,8 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
   double _taban = 0;
   bool _hata = false;
   int _kat = 0; // 0: arazi; 2 ya da 5: o kattan deniz manzarası
+  KatBolgesi? _bolge;
+  bool _katAcik = false;
   double _ilkOlcek = 1, _sonDonus = 0;
 
   // Uzak yere uçarken yükselinir.
@@ -1644,6 +1647,9 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
   void initState() {
     super.initState();
     WidgetsBinding.instance.addTimingsCallback(_kareler);
+    KatBolgesi.yukle().then((v) {
+      if (mounted) setState(() => _bolge = v);
+    });
     _ucus.addStatusListener((d) {
       if (d == AnimationStatus.completed) _durdu();
     });
@@ -1695,6 +1701,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
     setState(() {
       _b = UcBakis(b.enlem.clamp(35.4, 42.4), b.boylam.clamp(25.4, 45.0), b.olcek.clamp(0.7, _enUzak * 1.3), b.yon,
           b.egim.clamp(0.36, 1.5));
+      _katDenetle();
       _sec();
       final a = _alan;
       if (a != null) _taban += (a.yukseklik(_b!.enlem, _b!.boylam) - _taban) * 0.18;
@@ -1840,6 +1847,11 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
   }
 
   int _bekle = 0;
+
+  /// 2 katla sınırlı ilçeye girince 5. katın resmi kalmaz.
+  void _katDenetle() {
+    if (_kat == 5 && _bolge?.durum(_b!.enlem, _b!.boylam) == KatDurumu.sinirli) _kat = 2;
+  }
 
   void _katman(int m) {
     setState(() {
@@ -2048,6 +2060,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                 );
               }
               final yakin = b.olcek < 130;
+              final durum = _bolge?.durum(b.enlem, b.boylam) ?? KatDurumu.belirsiz;
               final kumeler = UcKume.topla(mulkler, a, b, _taban, c.biggest);
               return Stack(fit: StackFit.expand, children: [
                 Listener(
@@ -2092,7 +2105,23 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                     right: 60,
                     child: Wrap(spacing: 8, children: [
                       secim(L.t('karne.arazi'), 0),
-                      for (final n in const [2, 5]) secim(L.t('uc.deniz_kat', {'n': n}), n),
+                      for (final n in [
+                        2,
+                        if (durum != KatDurumu.sinirli && (_kat == 5 || _katAcik || durum == KatDurumu.yuksek)) 5,
+                      ])
+                        secim(L.t('uc.deniz_kat', {'n': n}), n),
+                      if (durum == KatDurumu.belirsiz && !_katAcik && _kat != 5)
+                        ActionChip(
+                          label: Text(L.t('karne.daha_kat')),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () {
+                            _katAcik = true;
+                            _katman(5);
+                          },
+                          backgroundColor: _lacivert.withValues(alpha: 0.85),
+                          side: BorderSide.none,
+                          labelStyle: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFB9C9E0)),
+                        ),
                     ]),
                   ),
                 PositionedDirectional(

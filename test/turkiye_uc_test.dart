@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:emlak_asistan/app_state.dart';
 import 'package:emlak_asistan/db.dart';
+import 'package:emlak_asistan/kat_bolgesi.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/matching.dart' show trFold;
 import 'package:emlak_asistan/models.dart';
@@ -58,6 +59,11 @@ const _koyler = [
 ];
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  // Sahte saatin dışında bir kez okunur; sonra her ekran hazır bulur.
+  late KatBolgesi kat;
+  setUpAll(() async => kat = await KatBolgesi.yukle());
+
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -207,13 +213,17 @@ void main() {
     w.view.devicePixelRatio = 1;
     addTearDown(w.view.reset);
     final v = _Sahte();
-    await w.pumpWidget(MaterialApp(home: TurkiyeUcEkrani(enlem: 37.03, boylam: 27.43, yer: 'Bodrum', veri: v)));
+    await w.pumpWidget(MaterialApp(home: TurkiyeUcEkrani(enlem: 37.03, boylam: 28.33, yer: 'Akyaka', veri: v)));
     await bekle(w, () => cizildi(w) && cizer(w).b.olcek < 35 && cizer(w).a.kademe == 0);
     await w.tap(find.text(L.t('uc.deniz_kat', {'n': 2})));
     await bekle(w, () => cizer(w).a.kat == 2);
     expect(find.text(L.t('uc.manzara_not')), findsOneWidget);
-    await w.tap(find.text(L.t('uc.deniz_kat', {'n': 5})));
+    expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsNothing);
+    await w.ensureVisible(find.text(L.t('karne.daha_kat')));
+    await w.pump(const Duration(milliseconds: 400));
+    await w.tap(find.text(L.t('karne.daha_kat')));
     await bekle(w, () => cizer(w).a.kat == 5);
+    expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsOneWidget);
     expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget);
     final once = cizer(w).b;
     await w.dragFrom(const Offset(180, 400), const Offset(0, 90));
@@ -232,6 +242,29 @@ void main() {
     await w.tap(find.byIcon(Icons.public_rounded));
     await bekle(w, () => cizer(w).a.kademe == 6 && cizer(w).b.olcek > 4000);
     expect(w.takeException(), isNull);
+  });
+
+  testWidgets("5. kat açıkken Bodrum'a kayınca 2. kata döner", (w) async {
+    w.view.physicalSize = const Size(360, 700);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    // Bodrum ilçesinin doğu sınırının hemen dışı
+    var b = 27.43;
+    while (kat.durum(37.06, b) == KatDurumu.sinirli) {
+      b += 0.001;
+    }
+    await w.pumpWidget(MaterialApp(home: TurkiyeUcEkrani(enlem: 37.06, boylam: b + 0.002, yer: 'Sınır', veri: _Sahte())));
+    await bekle(w, () => cizildi(w) && cizer(w).b.olcek < 35 && cizer(w).a.kademe == 0);
+    await w.tap(find.text(L.t('karne.daha_kat')), warnIfMissed: false);
+    await bekle(w, () => cizer(w).a.kat == 5);
+    for (var i = 0; i < 40 && kat.durum(cizer(w).b.enlem, cizer(w).b.boylam) != KatDurumu.sinirli; i++) {
+      await w.dragFrom(const Offset(100, 400), const Offset(160, 0));
+      await w.pump(const Duration(milliseconds: 50));
+    }
+    expect(kat.durum(cizer(w).b.enlem, cizer(w).b.boylam), KatDurumu.sinirli);
+    await bekle(w, () => cizer(w).a.kat == 2);
+    expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsNothing);
+    expect(find.text(L.t('karne.daha_kat')), findsNothing);
   });
 
   testWidgets('savrulan harita süzülüp durur, dokununca hemen durur; uzaklaşınca altta boşluk kalmaz', (w) async {

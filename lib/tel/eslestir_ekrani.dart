@@ -43,6 +43,10 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
   bool _bekliyor = false;
   int _deneme = 0;
 
+  /// Telefonun kamerasıyla üst üste kaç kez bağlanılamadı; 3 olunca uygulama içi okuyucu önerilir.
+  /// Her kamera denemesi sayfayı yeniden açabildiği için sayfadan bağımsız tutulur.
+  static int _kamera = 0;
+
   /// Karekod okununca bilgisayardan gelen bilgiler; kullanıcı onaylayana kadar gösterilir.
   Map<String, String>? _pc;
   bool _pcBekleniyor = false;
@@ -52,7 +56,8 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
       context,
     ).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const _Tarayici()));
     if (kod == null || !mounted) return;
-    await _baglan(kod);
+    _kamera = 0;
+    await _baglan(kod, kamera: false);
   }
 
   @override
@@ -66,7 +71,7 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
   }
 
   /// Karekoddaki bilgisayara bağlanır; bilgileri onay için gösterir.
-  Future<void> _baglan(String kod) async {
+  Future<void> _baglan(String kod, {bool kamera = true}) async {
     // Eşleşme tamamlanırken gelen ikinci kod yarıda kesmesin.
     if (!mounted || _pcBekleniyor) return;
     final no = ++_deneme;
@@ -81,6 +86,8 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
       _bekliyor = false;
       _sonuc = hata;
       _pc = pc;
+      if (hata == null) _kamera = 0;
+      if (kamera && (hata == 'ulasilamadi' || hata == 'eskidi')) _kamera++;
     });
   }
 
@@ -217,6 +224,7 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
               t.yenilenmeli && _sonuc == null ? L.t('tel.yenile_baslik') : L.t('tel.olmadi'),
               L.t(switch (_sonuc) {
                 null || 'sifresiz' => 'tel.sifreli_yenile',
+                'ulasilamadi' || 'eskidi' when _kamera >= 3 => 'tel.uc_deneme',
                 'gecersiz' => 'tel.gecersiz',
                 'eskidi' => 'tel.eskidi',
                 'bekle' => 'tel.bekle',
@@ -225,7 +233,7 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
                 _ => 'tel.ulasilamadi',
               }, {'dk': t.bekleDk}),
             ),
-            FilledButton(onPressed: _tarat, child: Text(L.t('tel.tekrar_tarat'))),
+            FilledButton(onPressed: _tarat, child: Text(L.t(_kamera >= 3 ? 'tel.tarat' : 'tel.tekrar_tarat'))),
           ] else if (t.eslesti) ...[
             Kart(
               child: Row(

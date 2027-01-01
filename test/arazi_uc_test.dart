@@ -2,6 +2,7 @@
 import 'dart:typed_data';
 
 import 'package:emlak_asistan/arazi_uc.dart';
+import 'package:emlak_asistan/kat_bolgesi.dart';
 import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/turkiye_uc.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,10 @@ class _Sahte extends UcVeri {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  // Sahte saatin dışında bir kez okunur; sonra her ekran hazır bulur.
+  setUpAll(KatBolgesi.yukle);
+
   TestWidgetsFlutterBinding.ensureInitialized();
   final veri = _Sahte();
   late AraziAlani alan;
@@ -80,10 +85,17 @@ void main() {
     for (final d in kDiller) {
       await w.runAsync(() => L.sec(d.kod));
       await w.pumpWidget(MaterialApp(
-          key: UniqueKey(), home: AraziUcEkrani(enlem: 37.02, boylam: 27.42, yer: 'Örnek Mahallesi, Bodrum, Muğla', hazir: alan, veri: veri)));
+          key: UniqueKey(), home: AraziUcEkrani(enlem: 36.72, boylam: 27.68, yer: 'Örnek Mahallesi, Datça, Muğla', hazir: alan, veri: veri)));
       await bekle(w, maket);
       await w.pumpAndSettle();
-      await w.tap(find.text(L.t('uc.deniz_kat', {'n': 5})));
+      // Alçak yer: 5. kat kendiliğinden çıkmaz, dokununca açılır.
+      expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsNothing);
+      await w.ensureVisible(find.text(L.t('karne.daha_kat')));
+      await w.pumpAndSettle();
+      await w.tap(find.text(L.t('karne.daha_kat')));
+      await w.pump();
+      expect(find.text(L.t('karne.daha_kat')), findsNothing);
+      expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsOneWidget);
       await w.pump();
       expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget, reason: d.kod);
       expect(w.takeException(), isNull, reason: d.kod);
@@ -93,6 +105,17 @@ void main() {
       await w.pump();
     }
     expect(w.takeException(), isNull);
+  });
+
+  testWidgets("Bodrum'da 5. kat hiç çıkmaz; yüksek binalı yerde kendiliğinden çıkar", (w) async {
+    for (final (e, b, bodrum) in [(37.1046, 27.2925, true), (40.98, 29.06, false)]) {
+      await w.pumpWidget(MaterialApp(key: UniqueKey(), home: AraziUcEkrani(enlem: e, boylam: b, yer: 'X', hazir: alan, veri: veri)));
+      await bekle(w, maket);
+      await w.pumpAndSettle();
+      expect(find.text(L.t('uc.deniz_kat', {'n': 2})), findsOneWidget);
+      expect(find.text(L.t('uc.deniz_kat', {'n': 5})), bodrum ? findsNothing : findsOneWidget);
+      expect(find.text(L.t('karne.daha_kat')), findsNothing);
+    }
   });
 
   testWidgets('önizleme kendiliğinden döner, dokununca tam ekran açılır', (w) async {

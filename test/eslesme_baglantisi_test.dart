@@ -122,4 +122,34 @@ void main() {
       await sunucu.close(force: true);
     });
   });
+
+  testWidgets('kamerayla üçüncü kez olmayınca uygulamanın içinden okutmaya yönlendirir', (w) async {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+    final t = TelIstemci.ornek;
+    late AppState s;
+    await w.runAsync(() async {
+      s = AppState(await Db.open(path: inMemoryDatabasePath));
+      await s.load();
+      await s.setAyar('yetki_no', '1234');
+      await t.baslat(s);
+    });
+    final kod = TelSabit.karekod(anahtar: anahtar, iz: 'i' * 43, ad: 'OFIS-PC', adresler: ['127.0.0.1'], port: 1);
+    for (var n = 1; n <= 3; n++) {
+      // Kamera her seferinde sayfayı yeniden açabilir.
+      await w.pumpWidget(MultiProvider(
+        key: UniqueKey(),
+        providers: [ChangeNotifierProvider<AppState>.value(value: s), ChangeNotifierProvider<TelIstemci>.value(value: t)],
+        child: MaterialApp(home: EslestirEkrani(kod: kod)),
+      ));
+      for (var i = 0; i < 200 && find.text(L.t('tel.olmadi')).evaluate().isEmpty; i++) {
+        await w.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await w.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text(L.t('tel.ulasilamadi')), n < 3 ? findsOneWidget : findsNothing, reason: '$n');
+      expect(find.text(L.t('tel.uc_deneme')), n < 3 ? findsNothing : findsOneWidget, reason: '$n');
+      expect(find.text(L.t(n < 3 ? 'tel.tekrar_tarat' : 'tel.tarat')), findsOneWidget, reason: '$n');
+    }
+    await w.pumpWidget(const SizedBox());
+  });
 }

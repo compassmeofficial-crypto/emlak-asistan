@@ -1408,5 +1408,8 @@
  "arka.dunya": "Dunia",
  "arka.indir": "Simpan ke ponsel",
  "arka.indirildi": "Disimpan ke galeri: album Compass Pro",
- "arka.indirilemedi": "Gambar tidak dapat disimpan. Periksa izin galeri dan ruang kosong."
+ "arka.indirilemedi": "Gambar tidak dapat disimpan. Periksa izin galeri dan ruang kosong.",
+ "karne.daha_kat": "Lantai lebih tinggi",
+ "karne.kat_notu": "Untuk jumlah lantai yang diizinkan, tanyakan ke pemerintah kota.",
+ "tel.uc_deneme": "Dengan kamera tidak berhasil, tidak masalah. Pindai kode di komputer dari dalam aplikasi dengan tombol di bawah. Periksa juga apakah ponsel dan komputer berada di Wi-Fi yang sama."
 }

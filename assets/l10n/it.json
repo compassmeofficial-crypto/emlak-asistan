@@ -1408,5 +1408,8 @@
  "arka.dunya": "Mondo",
  "arka.indir": "Salva sul telefono",
  "arka.indirildi": "Salvato nella galleria: album Compass Pro",
- "arka.indirilemedi": "Impossibile salvare l'immagine. Controlli l'accesso alla galleria e lo spazio libero."
+ "arka.indirilemedi": "Impossibile salvare l'immagine. Controlli l'accesso alla galleria e lo spazio libero.",
+ "karne.daha_kat": "Piano più alto",
+ "karne.kat_notu": "Per i piani consentiti, chieda la situazione urbanistica al comune.",
+ "tel.uc_deneme": "Con la fotocamera non ha funzionato, nessun problema. Scansioni il codice sul computer dall'app con il pulsante qui sotto. Controlli anche che telefono e computer siano sulla stessa rete Wi-Fi."
 }

@@ -1408,5 +1408,8 @@
  "arka.dunya": "World",
  "arka.indir": "Save to phone",
  "arka.indirildi": "Saved to gallery: Compass Pro album",
- "arka.indirilemedi": "The image could not be saved. Check gallery permission and free space."
+ "arka.indirilemedi": "The image could not be saved. Check gallery permission and free space.",
+ "karne.daha_kat": "Higher floor",
+ "karne.kat_notu": "For permitted floors, get the zoning status from the municipality.",
+ "tel.uc_deneme": "The camera didn't work, no problem. Use the button below to scan the code on the computer from inside the app. Also check that the phone and computer are on the same Wi-Fi."
 }

@@ -15,6 +15,7 @@ import 'app_state.dart';
 import 'arazi_uc.dart';
 import 'cevre_analizi.dart';
 import 'ilan_metni.dart';
+import 'kat_bolgesi.dart';
 import 'l10n.dart';
 import 'screens/paywall.dart';
 import 'theme.dart';
@@ -403,14 +404,29 @@ class _Kutular extends StatelessWidget {
 }
 
 /// Rakım, eğim ve deniz manzarası ihtimali.
-class _Arazi extends StatelessWidget {
+class _Arazi extends StatefulWidget {
   const _Arazi(this.k);
   final BolgeKarnesi k;
 
   @override
+  State<_Arazi> createState() => _AraziState();
+}
+
+class _AraziState extends State<_Arazi> {
+  /// Alçak görünen yerde 5. kat satırını kullanıcı açar.
+  bool _acik = false;
+
+  @override
+  void didUpdateWidget(_Arazi eski) {
+    super.didUpdateWidget(eski);
+    if (eski.k != widget.k) _acik = false;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final b = k.bilgi;
+    final k = widget.k, b = k.bilgi;
     if (b.rakim == null) return const SizedBox();
+    final besinci = b.kat == KatDurumu.yuksek || (_acik && b.kat != KatDurumu.sinirli);
     Widget satir(IconData simge, String ad, String deger, {Color? renk}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(children: [
@@ -429,10 +445,31 @@ class _Arazi extends StatelessWidget {
       child: Column(children: [
         satir(Icons.terrain_rounded, L.t('karne.rakim'), L.t('cevre.metre', {'n': b.rakim!})),
         satir(Icons.trending_up_rounded, L.t('karne.egim'), L.numara('%${b.egim}')),
-        for (final (kat, m) in [(2, k.manzara), (5, k.manzara5)])
+        for (final (kat, m) in [(2, k.manzara), if (besinci) (5, k.manzara5)])
           if (m != null)
             satir(Icons.waves_rounded, '${L.t('karne.manzara')} (${L.t('uc.kat', {'n': kat})})', L.t('karne.manzara_$m'),
                 renk: m == 'yok' ? Renk.soluk : _denizRengi),
+        if (k.manzara != null) ...[
+          if (!besinci && b.kat == KatDurumu.belirsiz && k.manzara5 != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('daha-kat'),
+                style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 4), foregroundColor: _denizRengi, minimumSize: const Size(0, 36)),
+                onPressed: () => setState(() => _acik = true),
+                icon: const Icon(Icons.expand_more_rounded, size: 18),
+                label: Text(L.t('karne.daha_kat'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 6),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(L.t('karne.kat_notu'), style: TextStyle(color: Renk.soluk, fontSize: 11.5, height: 1.3)),
+            ),
+          ),
+        ],
       ]),
     );
   }
