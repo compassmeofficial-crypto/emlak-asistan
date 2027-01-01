@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Afficher le numéro de licence",
  "kartvizit.paylas": "Partager la carte",
  "kartvizit.karekod": "Afficher le QR code en plein écran",
- "kartvizit.eksik": "Votre carte est créée à partir de votre profil. Saisissez d’abord votre nom et votre téléphone, puis enregistrez."
+ "kartvizit.eksik": "Votre carte est créée à partir de votre profil. Saisissez d’abord votre nom et votre téléphone, puis enregistrez.",
+ "arka.baslik": "Arrière-plan",
+ "arka.aciklama": "Le design choisi devient l'arrière-plan des pages principales. Dans l'application, il est plus discret et sans logos pour que le texte reste lisible. Vous pouvez aussi télécharger l'image et l'utiliser comme fond d'écran ou fond de discussion.",
+ "arka.klasik": "Classique",
+ "arka.pusula": "Boussole dorée",
+ "arka.bodrum": "Nuit de Bodrum",
+ "arka.zeka": "Réseau d'intelligence",
+ "arka.desen": "Motif au trait",
+ "arka.dunya": "Monde",
+ "arka.indir": "Enregistrer sur le téléphone",
+ "arka.indirildi": "Enregistré dans la galerie : album Compass Pro",
+ "arka.indirilemedi": "L'image n'a pas pu être enregistrée. Vérifiez l'accès à la galerie et l'espace libre."
 }

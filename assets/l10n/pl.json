@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Pokaż numer licencji",
  "kartvizit.paylas": "Udostępnij wizytówkę",
  "kartvizit.karekod": "Pokaż kod QR na pełnym ekranie",
- "kartvizit.eksik": "Wizytówka powstaje z danych profilu. Najpierw wpisz w profilu imię, nazwisko i telefon, a potem zapisz."
+ "kartvizit.eksik": "Wizytówka powstaje z danych profilu. Najpierw wpisz w profilu imię, nazwisko i telefon, a potem zapisz.",
+ "arka.baslik": "Tło",
+ "arka.aciklama": "Wybrany wzór staje się tłem głównych stron. W aplikacji jest spokojniejszy i bez logo, aby tekst był czytelny. Możesz też pobrać obraz i ustawić go jako tapetę telefonu lub tło czatu.",
+ "arka.klasik": "Klasyczne",
+ "arka.pusula": "Złoty kompas",
+ "arka.bodrum": "Noc w Bodrum",
+ "arka.zeka": "Sieć inteligencji",
+ "arka.desen": "Wzór liniowy",
+ "arka.dunya": "Świat",
+ "arka.indir": "Zapisz w telefonie",
+ "arka.indirildi": "Zapisano w galerii: album Compass Pro",
+ "arka.indirilemedi": "Nie udało się zapisać obrazu. Sprawdź dostęp do galerii i wolne miejsce."
 }

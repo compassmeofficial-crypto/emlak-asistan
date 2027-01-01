@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Vergunningsnummer tonen",
  "kartvizit.paylas": "Kaartje delen",
  "kartvizit.karekod": "QR-code op volledig scherm",
- "kartvizit.eksik": "Uw kaartje wordt gemaakt van uw profiel. Vul eerst uw naam en telefoonnummer in en sla op."
+ "kartvizit.eksik": "Uw kaartje wordt gemaakt van uw profiel. Vul eerst uw naam en telefoonnummer in en sla op.",
+ "arka.baslik": "Achtergrond",
+ "arka.aciklama": "Het gekozen ontwerp wordt de achtergrond van de hoofdpagina's. In de app is het rustiger en zonder logo's, zodat tekst leesbaar blijft. U kunt de afbeelding ook downloaden en als telefoon- of chatachtergrond gebruiken.",
+ "arka.klasik": "Klassiek",
+ "arka.pusula": "Gouden kompas",
+ "arka.bodrum": "Nacht in Bodrum",
+ "arka.zeka": "Intelligentienetwerk",
+ "arka.desen": "Lijnpatroon",
+ "arka.dunya": "Wereld",
+ "arka.indir": "Opslaan op telefoon",
+ "arka.indirildi": "Opgeslagen in galerij: album Compass Pro",
+ "arka.indirilemedi": "De afbeelding kon niet worden opgeslagen. Controleer de galerijtoegang en vrije ruimte."
 }

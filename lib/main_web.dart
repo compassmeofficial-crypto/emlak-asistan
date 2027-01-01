@@ -11,6 +11,7 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'app_state.dart';
 import 'db.dart';
+import 'arka_plan.dart';
 import 'l10n.dart';
 import 'main.dart' show EmlakApp;
 import 'models.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await L.baslat();
   await TemaModu.baslat();
+  await ArkaPlan.baslat();
   await initializeDateFormatting();
   databaseFactory = databaseFactoryFfiWebNoWebWorker;
   final db = await Db.open(path: inMemoryDatabasePath);

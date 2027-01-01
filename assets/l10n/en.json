@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Show licence number",
  "kartvizit.paylas": "Share card",
  "kartvizit.karekod": "Show QR code full screen",
- "kartvizit.eksik": "Your card is prepared from your profile. First enter your name and phone number in your profile and save."
+ "kartvizit.eksik": "Your card is prepared from your profile. First enter your name and phone number in your profile and save.",
+ "arka.baslik": "Background",
+ "arka.aciklama": "The design you choose becomes the background of the main pages. In the app it appears calmer and without logos so text stays readable. You can also download the image and use it as your phone wallpaper or chat background.",
+ "arka.klasik": "Classic",
+ "arka.pusula": "Golden Compass",
+ "arka.bodrum": "Bodrum Night",
+ "arka.zeka": "Intelligence Network",
+ "arka.desen": "Line Pattern",
+ "arka.dunya": "World",
+ "arka.indir": "Save to phone",
+ "arka.indirildi": "Saved to gallery: Compass Pro album",
+ "arka.indirilemedi": "The image could not be saved. Check gallery permission and free space."
 }

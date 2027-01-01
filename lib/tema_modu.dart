@@ -69,7 +69,7 @@ class TemaKoprusu extends StatefulWidget {
 }
 
 class _TemaKoprusuState extends State<TemaKoprusu> {
-  bool? _onceki;
+  (bool, bool)? _onceki;
 
   static void _yenile(Element e) {
     e.markNeedsBuild();
@@ -80,12 +80,13 @@ class _TemaKoprusuState extends State<TemaKoprusu> {
   Widget build(BuildContext context) {
     final koyu = Theme.of(context).brightness == Brightness.dark;
     Renk.koyu = koyu;
-    if (_onceki != null && _onceki != koyu) {
+    final simdi = (koyu, Renk.desenli);
+    if (_onceki != null && _onceki != simdi) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _yenile(context as Element);
       });
     }
-    _onceki = koyu;
+    _onceki = simdi;
     return widget.builder(context);
   }
 }

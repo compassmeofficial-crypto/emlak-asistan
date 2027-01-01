@@ -105,7 +105,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
               child: Padding(
                 padding: const EdgeInsets.all(4),
                 child: Text('${Doviz.kurTarihi} · ${L.t('piyasa.kaynaga_git')}',
-                    style: const TextStyle(color: Color(0xFFB98A2C), fontSize: 11.5)),
+                    style: TextStyle(color: Renk.altinYazi, fontSize: 11.5)),
               ),
             ),
           ]);

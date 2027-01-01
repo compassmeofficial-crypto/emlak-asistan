@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Mostra numero di licenza",
  "kartvizit.paylas": "Condividi biglietto",
  "kartvizit.karekod": "Mostra il codice QR a schermo intero",
- "kartvizit.eksik": "Il biglietto viene creato dal tuo profilo. Inserisci prima nome e telefono nel profilo e salva."
+ "kartvizit.eksik": "Il biglietto viene creato dal tuo profilo. Inserisci prima nome e telefono nel profilo e salva.",
+ "arka.baslik": "Sfondo",
+ "arka.aciklama": "Il design scelto diventa lo sfondo delle pagine principali. Nell'app appare più tenue e senza loghi, così i testi restano leggibili. Può anche scaricare l'immagine e usarla come sfondo del telefono o delle chat.",
+ "arka.klasik": "Classico",
+ "arka.pusula": "Bussola d'oro",
+ "arka.bodrum": "Notte a Bodrum",
+ "arka.zeka": "Rete di intelligenza",
+ "arka.desen": "Motivo a linee",
+ "arka.dunya": "Mondo",
+ "arka.indir": "Salva sul telefono",
+ "arka.indirildi": "Salvato nella galleria: album Compass Pro",
+ "arka.indirilemedi": "Impossibile salvare l'immagine. Controlli l'accesso alla galleria e lo spazio libero."
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'arka_plan.dart';
 import 'filigran.dart';
 import 'gunluk.dart';
 import 'kitap_cevirici.dart';
@@ -46,6 +47,7 @@ Future<void> main() async {
   EslesmeBaglantisi.ornek.baslat();
   await L.baslat();
   await TemaModu.baslat();
+  await ArkaPlan.baslat();
   await Bildirimler.baslat();
   // Açılış animasyonu veritabanı yüklenmeden başlasın: önce ekranı çiz, veriyi arkada yükle.
   runApp(const _Baslat());
@@ -224,7 +226,7 @@ class EmlakApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([L.dil, TemaModu.ornek]),
+      listenable: Listenable.merge([L.dil, TemaModu.ornek, ArkaPlan.ornek]),
       builder: (context, _) => MaterialApp(
         title: L.t('main.compass_pro'),
         debugShowCheckedModeBanner: false,

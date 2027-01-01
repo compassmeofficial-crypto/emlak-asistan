@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Tampilkan nomor izin",
  "kartvizit.paylas": "Bagikan kartu",
  "kartvizit.karekod": "Tampilkan kode QR layar penuh",
- "kartvizit.eksik": "Kartu dibuat dari profil Anda. Isi nama dan nomor telepon di profil terlebih dahulu, lalu simpan."
+ "kartvizit.eksik": "Kartu dibuat dari profil Anda. Isi nama dan nomor telepon di profil terlebih dahulu, lalu simpan.",
+ "arka.baslik": "Latar belakang",
+ "arka.aciklama": "Desain pilihan Anda menjadi latar halaman utama. Di aplikasi tampil lebih lembut dan tanpa logo agar teks tetap terbaca. Anda juga dapat mengunduh gambar dan memakainya sebagai wallpaper ponsel atau latar chat.",
+ "arka.klasik": "Klasik",
+ "arka.pusula": "Kompas Emas",
+ "arka.bodrum": "Malam Bodrum",
+ "arka.zeka": "Jaringan Kecerdasan",
+ "arka.desen": "Pola Garis",
+ "arka.dunya": "Dunia",
+ "arka.indir": "Simpan ke ponsel",
+ "arka.indirildi": "Disimpan ke galeri: album Compass Pro",
+ "arka.indirilemedi": "Gambar tidak dapat disimpan. Periksa izin galeri dan ruang kosong."
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'arka_plan.dart';
 import 'theme.dart';
 
 const _emblem = 'assets/logo/amblem_ikon.png';
@@ -41,14 +42,38 @@ class _FiligranState extends State<Filigran> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    return ListenableBuilder(
+      listenable: ArkaPlan.ornek,
+      builder: (context, _) => _kur(context, tema, ArkaPlan.secim),
+    );
+  }
+
+  Widget _kur(BuildContext context, ThemeData tema, ArkaPlanSecimi secim) {
+    final desenli = secim != ArkaPlanSecimi.klasik;
     return _BosMetinKapsami(
       liste: _liste,
       sayfaZemini: widget.sayfaZemini,
       child: Stack(
       children: [
+        if (desenli)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: ColoredBox(
+                  color: Renk.zemin,
+                  child: Image.asset(
+                    secim.zemin(koyu: Renk.koyu),
+                    key: const ValueKey('arka-plan'),
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
         Positioned.fill(
           child: ColoredBox(
-            color: Renk.zemin,
+            color: desenli ? Colors.transparent : Renk.zemin,
             child: IgnorePointer(
               child: ExcludeSemantics(
                 child: LayoutBuilder(builder: (context, c) {
@@ -58,9 +83,10 @@ class _FiligranState extends State<Filigran> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // Desenli zeminde logo çizilmez ama yeri korunur, yazı aynı yerde kalır.
                       Opacity(
                         key: const ValueKey('filigran'),
-                        opacity: kFiligranOpaklik,
+                        opacity: desenli ? 0 : kFiligranOpaklik,
                         child: SizedBox(
                           width: boy,
                           child: Image.asset(_emblem, fit: BoxFit.fitWidth),
@@ -79,10 +105,24 @@ class _FiligranState extends State<Filigran> {
                             duration: widget.sayfaZemini ? Duration.zero : const Duration(milliseconds: 250),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 24),
-                              child: Text(
-                                l.isEmpty ? '' : l.last,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Renk.soluk, fontSize: 15, height: 1.3),
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: desenli ? Renk.yuzey.withValues(alpha: 0.88) : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Padding(
+                                    padding: desenli
+                                        ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
+                                        : EdgeInsets.zero,
+                                    child: Text(
+                                      l.isEmpty ? '' : l.last,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: Renk.soluk, fontSize: 15, height: 1.3),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -98,7 +138,11 @@ class _FiligranState extends State<Filigran> {
         ),
         Positioned.fill(
           child: Theme(
-            data: tema.copyWith(scaffoldBackgroundColor: Colors.transparent),
+            data: tema.copyWith(
+              scaffoldBackgroundColor: Colors.transparent,
+              // Başlık şeridi deseni kesmesin.
+              appBarTheme: desenli ? tema.appBarTheme.copyWith(backgroundColor: Colors.transparent) : null,
+            ),
             child: widget.child,
           ),
         ),

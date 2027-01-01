@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Lisenziya nömrəsi görünsün",
  "kartvizit.paylas": "Kartı paylaş",
  "kartvizit.karekod": "QR kodu tam ekran göstər",
- "kartvizit.eksik": "Kartınız profil məlumatlarınızdan hazırlanır. Əvvəlcə profilə adınızı və telefonunuzu yazıb yadda saxlayın."
+ "kartvizit.eksik": "Kartınız profil məlumatlarınızdan hazırlanır. Əvvəlcə profilə adınızı və telefonunuzu yazıb yadda saxlayın.",
+ "arka.baslik": "Arxa fon",
+ "arka.aciklama": "Seçdiyiniz dizayn əsas səhifələrin fonu olur; yazılar oxunsun deyə tətbiqdə loqosuz və daha sakit görünür. İstəsəniz, şəkli telefonunuza endirib divar kağızı və ya söhbət fonu edə bilərsiniz.",
+ "arka.klasik": "Klassik",
+ "arka.pusula": "Qızıl Kompas",
+ "arka.bodrum": "Bodrum Gecəsi",
+ "arka.zeka": "Zəka Şəbəkəsi",
+ "arka.desen": "Xətti Naxış",
+ "arka.dunya": "Dünya",
+ "arka.indir": "Telefona endir",
+ "arka.indirildi": "Qalereyada saxlanıldı: Compass Pro albomu",
+ "arka.indirilemedi": "Şəkil saxlanılmadı. Qalereya icazəsini və boş yeri yoxlayın."
 }

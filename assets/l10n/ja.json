@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "免許番号を表示",
  "kartvizit.paylas": "名刺を共有",
  "kartvizit.karekod": "QRコードを全画面表示",
- "kartvizit.eksik": "名刺はプロフィールから作成されます。先に名前と電話番号を入力して保存してください。"
+ "kartvizit.eksik": "名刺はプロフィールから作成されます。先に名前と電話番号を入力して保存してください。",
+ "arka.baslik": "背景",
+ "arka.aciklama": "選んだデザインがメインページの背景になります。アプリ内では文字が読みやすいよう、ロゴなしの控えめな表示になります。画像をスマホに保存して、壁紙やチャットの背景としても使えます。",
+ "arka.klasik": "クラシック",
+ "arka.pusula": "金のコンパス",
+ "arka.bodrum": "ボドルムの夜",
+ "arka.zeka": "知能ネットワーク",
+ "arka.desen": "線画パターン",
+ "arka.dunya": "世界",
+ "arka.indir": "スマホに保存",
+ "arka.indirildi": "ギャラリーに保存しました：Compass Pro アルバム",
+ "arka.indirilemedi": "画像を保存できませんでした。ギャラリーの権限と空き容量を確認してください。"
 }

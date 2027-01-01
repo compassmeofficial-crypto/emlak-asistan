@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "显示执照号",
  "kartvizit.paylas": "分享名片",
  "kartvizit.karekod": "全屏显示二维码",
- "kartvizit.eksik": "名片根据您的个人资料生成。请先在个人资料中填写姓名和电话并保存。"
+ "kartvizit.eksik": "名片根据您的个人资料生成。请先在个人资料中填写姓名和电话并保存。",
+ "arka.baslik": "背景",
+ "arka.aciklama": "所选设计会成为主要页面的背景。在应用内显示得更柔和且不带标志，以便文字清晰可读。您也可以下载图片，用作手机壁纸或聊天背景。",
+ "arka.klasik": "经典",
+ "arka.pusula": "金色罗盘",
+ "arka.bodrum": "博德鲁姆之夜",
+ "arka.zeka": "智能网络",
+ "arka.desen": "线条图案",
+ "arka.dunya": "世界",
+ "arka.indir": "保存到手机",
+ "arka.indirildi": "已保存到相册：Compass Pro",
+ "arka.indirilemedi": "无法保存图片。请检查相册权限和剩余空间。"
 }

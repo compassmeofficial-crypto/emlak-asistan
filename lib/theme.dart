@@ -7,6 +7,9 @@ class Renk {
   /// Karanlık tema etkin mi? MaterialApp oluşturulurken [TemaModu] tarafından ayarlanır.
   static bool koyu = false;
 
+  /// Ana sekmelerin zemininde desenli bir görsel var mı? Varsa soluk yazı güçlenir ki desenin üstünde okunsun.
+  static bool desenli = false;
+
   static Color _s(int acik, int karanlik) => Color(koyu ? karanlik : acik);
 
   /// Metin, simge ve çizgi olarak kullanılan ana renk (karanlıkta açık renk).
@@ -23,7 +26,7 @@ class Renk {
   static Color get zemin => _s(0xFFF6F8FB, 0xFF0B1220);
   static Color get yuzey => _s(0xFFFFFFFF, 0xFF152033);
   static Color get cizgi => _s(0xFFE2E8F0, 0xFF2A3850);
-  static Color get soluk => _s(0xFF5B6B82, 0xFF9DABC0);
+  static Color get soluk => desenli ? _s(0xFF3E4C62, 0xFFC3CEDE) : _s(0xFF5B6B82, 0xFF9DABC0);
   static Color get notrAcik => _s(0xFFEEF1F5, 0xFF1C283B);
 
   /// Üzerinde beyaz yazı olan kırmızı dolgu (düğme, FAB).

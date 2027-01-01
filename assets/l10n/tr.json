@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Yetki belgesi no görünsün",
  "kartvizit.paylas": "Kartı paylaş",
  "kartvizit.karekod": "Karekodu tam ekran göster",
- "kartvizit.eksik": "Kartınız profil bilgilerinizden hazırlanır. Önce profilinize adınızı ve telefonunuzu yazıp kaydedin."
+ "kartvizit.eksik": "Kartınız profil bilgilerinizden hazırlanır. Önce profilinize adınızı ve telefonunuzu yazıp kaydedin.",
+ "arka.baslik": "Arka plan",
+ "arka.aciklama": "Seçtiğiniz tasarım ana sayfaların zemini olur; yazılar okunsun diye uygulamada logosuz ve daha sakin görünür. İsterseniz görseli telefonunuza indirip duvar kağıdı ya da sohbet arka planı yapabilirsiniz.",
+ "arka.klasik": "Klasik",
+ "arka.pusula": "Altın Pusula",
+ "arka.bodrum": "Bodrum Gecesi",
+ "arka.zeka": "Zeka Ağı",
+ "arka.desen": "Çizgi Desen",
+ "arka.dunya": "Dünya",
+ "arka.indir": "Telefona indir",
+ "arka.indirildi": "Galeriye kaydedildi: Compass Pro albümü",
+ "arka.indirilemedi": "Görsel kaydedilemedi. Galeri iznini ve boş yeri kontrol edin."
 }

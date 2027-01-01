@@ -1,3 +1,4 @@
+import '../arka_plan.dart';
 import '../kartvizit.dart';
 import '../l10n.dart';
 import '../tur.dart';
@@ -411,6 +412,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: Text(L.t('kartvizit.alt')),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KartvizitEkrani())),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.wallpaper_rounded),
+              title: Text(L.t('arka.baslik')),
+              subtitle: Text(L.t('arka.${ArkaPlan.secim.name}')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ArkaPlanEkrani()));
+                if (mounted) setState(() {});
+              },
             ),
           ),
           Card(

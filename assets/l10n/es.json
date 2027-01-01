@@ -1397,5 +1397,16 @@
  "kartvizit.yetki": "Mostrar número de licencia",
  "kartvizit.paylas": "Compartir tarjeta",
  "kartvizit.karekod": "Mostrar el código QR a pantalla completa",
- "kartvizit.eksik": "Tu tarjeta se crea con los datos de tu perfil. Primero escribe tu nombre y teléfono en el perfil y guarda."
+ "kartvizit.eksik": "Tu tarjeta se crea con los datos de tu perfil. Primero escribe tu nombre y teléfono en el perfil y guarda.",
+ "arka.baslik": "Fondo",
+ "arka.aciklama": "El diseño que elija será el fondo de las páginas principales. En la aplicación se ve más suave y sin logotipos para que el texto se lea bien. También puede descargar la imagen y usarla como fondo de pantalla o de chat.",
+ "arka.klasik": "Clásico",
+ "arka.pusula": "Brújula dorada",
+ "arka.bodrum": "Noche de Bodrum",
+ "arka.zeka": "Red de inteligencia",
+ "arka.desen": "Patrón de líneas",
+ "arka.dunya": "Mundo",
+ "arka.indir": "Guardar en el teléfono",
+ "arka.indirildi": "Guardado en la galería: álbum Compass Pro",
+ "arka.indirilemedi": "No se pudo guardar la imagen. Compruebe el permiso de galería y el espacio libre."
 }
