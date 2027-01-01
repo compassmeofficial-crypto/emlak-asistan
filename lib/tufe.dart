@@ -7,7 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 /// Kira artışının yasal üst sınırı: TÜFE'nin 12 aylık ortalamalara göre değişimi (TBK 344).
-/// Veri uygulamayla gelir; açılışta GitHub'daki güncel dosya indirilir (aylık iş akışı yeniler).
+/// Veri uygulamayla gelir; açılışta sunucudaki güncel dosya indirilir (tool/veri_paket.py).
 class Tufe {
   const Tufe({required this.ay, required this.oran});
 
@@ -16,7 +16,7 @@ class Tufe {
   final double oran;
 
   static const adres =
-      'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/main/assets/data/tufe.json';
+      'https://veri.compasspro.com.tr/tufe.json';
 
   static Tufe? _son;
   static Tufe? get son => _son;

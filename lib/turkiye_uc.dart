@@ -137,7 +137,9 @@ class UcVeri {
 
   /// 2. ve 5. kat için denizin göründüğü yön sayısı; denizi hiç görmeyen karede boş, ulaşılamazsa null.
   Future<Uint8List?> manzaraKare(int k, int y, int x) async {
-    final (durum, b) = await HaritaOnbellek.genel.indir('$adres/arazi-veri/tr/p/g/$k/$y/$x.gz');
+    final (durum, b) = adres == YerBilgisi.kok
+        ? await HaritaOnbellek.veri.al('g/$k/$y/$x.gz')
+        : await HaritaOnbellek.genel.indir('$adres/arazi-veri/tr/p/g/$k/$y/$x.gz');
     if (durum == 404) return Uint8List(0);
     if (b == null) return null;
     final v = gzip.decode(b);

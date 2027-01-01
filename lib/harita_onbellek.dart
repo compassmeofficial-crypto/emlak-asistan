@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
@@ -10,13 +11,32 @@ import 'gunluk.dart';
 /// İnen harita dosyalarını telefonda saklar: aynı yer ikinci kez internet beklemez. Bağlantı da açık tutulur.
 /// Küçük dosyalar paketler halinde Cloudflare'den gelir.
 class HaritaOnbellek {
-  HaritaOnbellek({this.klasor, this.paketKok = 'https://harita.compasspro.com.tr', this.sinir = 100 * 1024 * 1024, this.omur = const Duration(days: 30)});
+  HaritaOnbellek(
+      {this.klasor,
+      this.paketKok = kok,
+      this.altKlasor = 'harita',
+      this.dogrula = false,
+      this.sinir = 100 * 1024 * 1024,
+      this.omur = const Duration(days: 30)});
+
+  /// 3D harita paketleri (tool/harita_paket.py).
+  static const kok = 'https://harita.compasspro.com.tr';
   static final genel = HaritaOnbellek();
+
+  /// Karne, deniz manzarası ve endeksler (tool/veri_paket.py). Başka yedeği yoktur: ulaşılamazsa "yok" değil, "bilinmiyor" denir.
+  static const veriKok = 'https://veri.compasspro.com.tr';
+  static HaritaOnbellek veri =
+      HaritaOnbellek(paketKok: veriKok, altKlasor: 'veri', dogrula: true, sinir: 40 * 1024 * 1024);
+
+  final String altKlasor;
+
+  /// true: sunucunun 404 cevabına ancak bilgi.json o bölümün yayında olduğunu söylüyorsa inanılır.
+  final bool dogrula;
 
   /// Yalnızca testte verilir.
   final Directory? klasor;
 
-  /// Paketlerin durduğu yer (tool/harita_paket.py). Ulaşılamazsa dosyalar eskisi gibi tek tek GitHub'dan iner.
+  /// Paketlerin durduğu yer. [indir] adresi başka bir sunucudaysa (testler) paket yoksa dosya oradan istenir.
   final String paketKok;
 
   /// En çok yer (bayt); aşılınca en eski dosyalar silinir.
@@ -34,7 +54,7 @@ class HaritaOnbellek {
   /// Dosya sistemi yoksa ya da izin vermezse null: saklamadan çalışılır.
   Future<Directory?> _ac() => _yer ??= () async {
         try {
-          final d = klasor ?? Directory('${(await getApplicationCacheDirectory().timeout(const Duration(seconds: 2))).path}/harita');
+          final d = klasor ?? Directory('${(await getApplicationCacheDirectory().timeout(const Duration(seconds: 2))).path}/$altKlasor');
           await d.create(recursive: true);
           unawaited(_yerAc(d));
           return d;
@@ -49,6 +69,7 @@ class HaritaOnbellek {
   /// (HTTP durumu, içerik); ulaşılamazsa durum 0.
   Future<(int, Uint8List?)> indir(String adres) async {
     final i = adres.indexOf('/arazi-veri/tr/');
+    final yedekVar = !adres.startsWith(paketKok);
     final (yol, ad) = i < 0 ? (null, null) : paketYolu(adres.substring(i + 15));
     if (_acik.remove(yol) case final m?) {
       final v = (_acik[yol!] = m)[ad];
@@ -56,9 +77,8 @@ class HaritaOnbellek {
     }
     if (yol != null && DateTime.now().isAfter(_paketBekle)) {
       final (durum, b) = await _dosya('$paketKok/$yol');
-      // Paket yoksa içindeki dosya da yoktur. Tek başına duran dosyalarda (deniz manzarası gibi) bu yetmez: sunucuya henüz
-      // konmamış olabilir, asıl yerine de bakılır. Yoksa Bodrum'da bile "deniz görünmüyor" yazar.
-      if (durum == 404 && ad != null) return (404, null);
+      // Paket yoksa içindeki dosya da yoktur.
+      if (durum == 404 && (ad != null || !yedekVar)) return (404, null);
       if (b != null) {
         if (ad == null) return (200, b);
         try {
@@ -72,7 +92,43 @@ class HaritaOnbellek {
         _paketBekle = DateTime.now().add(const Duration(minutes: 1));
       }
     }
-    return _dosya(adres);
+    return yedekVar ? _dosya(adres) : (0, null);
+  }
+
+  /// [yol] paketindeki [ad] dosyası; [ad] yoksa [yol] dosyasının kendisi. 404: veri yayında ama burada kayıt yok. 0: ulaşılamadı.
+  Future<(int, Uint8List?)> al(String yol, [String? ad]) async {
+    final acik = _acik.remove(yol);
+    if (acik != null) {
+      final v = (_acik[yol] = acik)[ad];
+      return v == null ? (404, null) : (200, v);
+    }
+    final (durum, b) = await _dosya('$paketKok/$yol');
+    if (b == null || ad == null) return (durum, b);
+    try {
+      final v = (_acik[yol] = _paketAc(b))[ad];
+      if (_acik.length > 24) _acik.remove(_acik.keys.first);
+      return v == null ? (404, null) : (200, v);
+    } on Object catch (e) {
+      Gunluk.yaz('VERİ paketi bozuk: $yol $e');
+      return (0, null);
+    }
+  }
+
+  Map<String, dynamic>? _bolum;
+
+  /// 404 gerçekten "burada kayıt yok" mu? Bölüm sunucuda hiç yoksa (yayın eksikse) değildir.
+  Future<bool> _yokGercek(String adres) async {
+    if (!dogrula) return true;
+    try {
+      if (_bolum == null) {
+        final (_, b) = await _ag('$paketKok/bilgi.json');
+        if (b == null) return false;
+        _bolum = (jsonDecode(utf8.decode(b)) as Map<String, dynamic>)['bolum'] as Map<String, dynamic>;
+      }
+      return ((_bolum![adres.substring(paketKok.length + 1).split('/').first] as num?) ?? 0) > 0;
+    } catch (_) {
+      return false;
+    }
   }
 
   DateTime _paketBekle = DateTime(2000);
@@ -135,7 +191,11 @@ class HaritaOnbellek {
         // Daha önce inmemiş.
       }
     }
-    final (durum, b) = await _ag(adres);
+    var (durum, b) = await _ag(adres);
+    if (durum == 404 && !await _yokGercek(adres)) {
+      Gunluk.yaz('VERİ yayında değil: $adres');
+      durum = 0;
+    }
     if (durum != 200 && durum != 404) return eski == null ? (durum, null) : _cevap(eski);
     if (f != null) unawaited(_yaz(f, b ?? Uint8List(0), eski?.length ?? 0));
     return (durum, b);

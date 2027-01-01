@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -41,36 +40,23 @@ class YerBilgisi {
   String? get manzara => _ad(gorus);
   String? get manzara5 => _ad(gorus5);
 
-  static const kok = 'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan';
+  static const kok = HaritaOnbellek.kok;
 
   /// Ulaşılamayan bölüm boş kalır; karne yine gösterilir.
-  static Future<YerBilgisi> getir(double e, double b, {@visibleForTesting String? adres}) async {
+  static Future<YerBilgisi> getir(double e, double b) async {
     final k = HaritaVeri.kare(e, b);
     final (arazi, cevre, deniz) = await (
-      HaritaOnbellek.genel.indir('${adres ?? kok}/arazi-veri/tr/k/$k.bin.gz'),
-      indir('${adres ?? kok}/cevre-veri/tr/k/$k.json'),
-      HaritaOnbellek.genel.indir('${adres ?? kok}/arazi-veri/tr/p/g/0/${(e * 5 + 1e-6).floor()}/${(b * 5 + 1e-6).floor()}.gz'),
+      HaritaOnbellek.genel.indir('$kok/arazi-veri/tr/k/$k.bin.gz'),
+      HaritaOnbellek.veri.al('v/${HaritaVeri.paket(k, 4)}', k),
+      HaritaOnbellek.veri.al('g/0/${(e * 5 + 1e-6).floor()}/${(b * 5 + 1e-6).floor()}.gz'),
     ).wait;
-    return coz(arazi.$2, cevre.$2, e, b, deniz: deniz.$1 == 404 ? const [] : deniz.$2);
-  }
-
-  /// (HTTP durumu, içerik); ulaşılamazsa durum 0.
-  static Future<(int, Uint8List?)> indir(String adres) async {
-    final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
-    final sw = Stopwatch()..start();
+    List<int>? ham;
     try {
-      final yanit = await (await istemci.getUrl(Uri.parse(adres))).close().timeout(const Duration(seconds: 15));
-      Gunluk.ag('GET', adres, sw, durum: yanit.statusCode);
-      if (yanit.statusCode != 200) return (yanit.statusCode, null);
-      final b = BytesBuilder(copy: false);
-      await yanit.forEach(b.add).timeout(const Duration(seconds: 20));
-      return (200, b.takeBytes());
-    } catch (e) {
-      Gunluk.ag('GET', adres, sw, hata: e);
-      return (0, null);
-    } finally {
-      istemci.close(force: true);
+      ham = cevre.$2 == null ? null : gzip.decode(cevre.$2!);
+    } catch (x) {
+      Gunluk.yaz('ÇEVRE VERİSİ okunamadı: $x');
     }
+    return coz(arazi.$2, ham, e, b, deniz: deniz.$1 == 404 ? const [] : deniz.$2);
   }
 
   @visibleForTesting

@@ -4,8 +4,9 @@
 import base64, hashlib, json, os, random, sys, time, urllib.error, urllib.request, uuid
 from concurrent.futures import ThreadPoolExecutor
 
-API, AD, YER = "https://api.cloudflare.com/client/v4", "compass-harita", "https://harita.compasspro.com.tr"
-EN_COK = 19500  # ücretsiz planda sınır 20.000
+API = "https://api.cloudflare.com/client/v4"
+AD, YER = os.environ.get("AD", "compass-harita"), os.environ.get("YER", "https://harita.compasspro.com.tr")
+EN_AZ, EN_COK = int(os.environ.get("EN_AZ", 10000)), 19500  # ücretsiz planda sınır 20.000
 
 
 def istek(yol, govde=None, tur="application/json", metot="GET", anahtar=None, sure=300):
@@ -42,7 +43,7 @@ def listele(kok):
 def main(kok, *ek):
     L = listele(kok)
     print("paket", len(L), "MB", round(sum(n for _, n in L.values()) / 1e6))
-    assert 10000 < len(L) <= EN_COK, "paket sayısı beklenmedik"
+    assert EN_AZ < len(L) <= EN_COK, "paket sayısı beklenmedik"
     if ek:
         return json.dump(L, open(ek[1], "w"), separators=(",", ":"))
     T, H = os.environ["CLOUDFLARE_API_TOKEN"], os.environ["CLOUDFLARE_ACCOUNT_ID"]

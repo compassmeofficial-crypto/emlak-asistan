@@ -77,7 +77,7 @@ void snack(BuildContext context, String message) {
 
 /// Gizlilik politikası (Play: mağaza sayfasında ve uygulama içinde bağlantı zorunlu).
 const kGizlilikAdresi =
-    'https://github.com/compassmeofficial-crypto/emlak-asistan/blob/main/docs/play-store/gizlilik-politikasi.md';
+    'https://compasspro.com.tr/gizlilik/';
 
 Future<void> openUri(BuildContext context, Uri uri) async {
   try {

@@ -6,29 +6,34 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'cevre_analizi.dart';
 import 'gunluk.dart';
+import 'harita_onbellek.dart';
 
 /// Kendi harita verimiz (OpenStreetMap'ten ayda bir ayıklanır, tool/harita_veri.py). Ülke 0,05
 /// derecelik karelere bölünmüştür; dokunulan noktanın karesi çevresindeki 1 km'yi ve 10 km içindeki
 /// kıyıyı da içerdiği için tek dosya yeter.
 class HaritaVeri {
-  static const kok = 'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/harita-veri/tr';
-
   /// Son açılan kareler (en çok 12); aynı mahallede yeniden indirilmez.
   static final _onbellek = <String, String>{};
 
   static String kare(double e, double b) => '${(e * 20 + 1e-9).floor()}/${(b * 20 + 1e-9).floor()}';
 
+  /// Karenin, [n] x [n] karelik paketi (tool/veri_paket.py).
+  static String paket(String kare, int n) => '${kare.split('/').map((x) => (int.parse(x) / n).floor()).join('/')}.p';
+
   /// Noktanın çevresi, Overpass cevabı biçiminde; ulaşılamazsa null.
-  static Future<String?> cevre(double e, double b, {@visibleForTesting String? adres}) async {
+  static Future<String?> cevre(double e, double b) async {
     final k = kare(e, b);
     var ham = _onbellek[k];
     if (ham == null) {
-      final (durum, metin) = await _indir('${adres ?? kok}/k/$k.json');
-      if (durum == 200) {
-        ham = metin;
-      } else if (durum == 404 && (await _indir('${adres ?? kok}/bilgi.json')).$1 == 200) {
-        // Veri yayında ama bu kare yok: çevrede kayıtlı yer de kıyı da yok (ıssız arazi, açık deniz).
-        ham = '{"e":[],"n":[],"k":[]}';
+      final (durum, v) = await HaritaOnbellek.veri.al('h/${paket(k, 2)}', k);
+      // Veri yayında ama bu kare yok: çevrede kayıtlı yer de kıyı da yok (ıssız arazi, açık deniz).
+      if (durum == 404) ham = '{"e":[],"n":[],"k":[]}';
+      if (v != null) {
+        try {
+          ham = utf8.decode(gzip.decode(v));
+        } catch (x) {
+          Gunluk.yaz('HARİTA VERİSİ açılamadı: $x');
+        }
       }
       if (ham == null) return null;
       _onbellek[k] = ham;
@@ -39,20 +44,8 @@ class HaritaVeri {
     return cevir(ham, e, b);
   }
 
-  static Future<(int, String)> _indir(String adres) async {
-    final istemci = HttpClient()..connectionTimeout = const Duration(seconds: 8);
-    final sw = Stopwatch()..start();
-    try {
-      final yanit = await (await istemci.getUrl(Uri.parse(adres))).close().timeout(const Duration(seconds: 15));
-      Gunluk.ag('GET', adres, sw, durum: yanit.statusCode);
-      return (yanit.statusCode, await yanit.transform(utf8.decoder).join().timeout(const Duration(seconds: 20)));
-    } catch (e) {
-      Gunluk.ag('GET', adres, sw, hata: e);
-      return (0, '');
-    } finally {
-      istemci.close(force: true);
-    }
-  }
+  @visibleForTesting
+  static void unut() => _onbellek.clear();
 
   @visibleForTesting
   static String? cevir(String ham, double e, double b) {

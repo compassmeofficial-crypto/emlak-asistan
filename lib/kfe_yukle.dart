@@ -12,9 +12,9 @@ import 'faiz.dart';
 import 'ilce_bul.dart';
 import 'kfe.dart';
 
-/// Güncel KFE verisinin adresi: depodaki dosya her ay TCMB EVDS'den otomatik yenilenir.
+/// Güncel KFE verisinin adresi (tool/veri_paket.py); kaynağı TCMB EVDS, ayda bir yenilenir.
 const kfeAdresi =
-    'https://raw.githubusercontent.com/compassmeofficial-crypto/emlak-asistan/main/assets/data/kfe.json';
+    'https://veri.compasspro.com.tr/kfe.json';
 
 /// Açılıştaki güncelleme sonucu.
 class KfeGuncelleme {
