@@ -69,7 +69,7 @@ String haberTuru(String baslik) {
 }
 
 /// Kritik haber yayın günü dahil kaç gün akışın başında sabit durur.
-const sabitGun = 3;
+const sabitGun = 7;
 const _sabitEnCok = 3;
 
 final _duzenleme = RegExp(r'yönetmeli|kanun|tebliğ|kararname|tüzü|mevzuat|düzenleme|zorunlu|(^|[^a-zçğıöşü])yasa(?!k)|yasak|eids|güvenli ödeme');

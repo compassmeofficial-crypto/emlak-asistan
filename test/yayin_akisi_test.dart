@@ -121,11 +121,11 @@ void main() {
     expect(kritikHaber(kh('Bazı Taşınmazların 2942 Sayılı Kamulaştırma Kanunu Uyarınca Acele Kamulaştırılması Hakkında Karar', tur: 'mevzuat')), isFalse);
   });
 
-  test('sabit haber yayın günü dahil 3 gün durur, Resmî Gazete öndedir, en çok 3 tane', () {
+  test('sabit haber yayın günü dahil 7 gün durur, Resmî Gazete öndedir, en çok 3 tane', () {
     final h = kh('Tapuda Güvenli Ödeme Sistemi zorunlu oldu');
     expect(sabitHaberler([h], DateTime(2027, 1, 1, 10)), [h]);
-    expect(sabitHaberler([h], DateTime(2027, 1, 3, 23, 59)), [h]);
-    expect(sabitHaberler([h], DateTime(2027, 1, 4)), isEmpty);
+    expect(sabitHaberler([h], DateTime(2027, 1, 7, 23, 59)), [h]);
+    expect(sabitHaberler([h], DateTime(2027, 1, 8)), isEmpty);
     final rg = kh('Tapu Planları Tüzüğünde Değişiklik', tur: 'mevzuat', t: DateTime(2027, 1, 1));
     final l = sabitHaberler([h, h, h, rg], DateTime(2027, 1, 2));
     expect(l, hasLength(3));
