@@ -80,9 +80,9 @@ class TelKarekodKarti extends StatelessWidget {
                 onTap: () => _buyukGoster(context, t),
                 child: Row(
                 children: [
-                  // Yayındaki telefon sürümünün okuduğu karekod. Kamera karekodunu telefon güncellemesi yayılmadan öne
-                  // almayın: eski sürüm onu tanımaz ve hiçbir uyarı vermez.
-                  Karekod(t.eskiKarekod),
+                  // Telefonun kendi kamerasının açtığı karekod; 1.0.17 ve sonrası uygulama içinden de okur.
+                  // 1.0.14 ve öncesi için büyük pencerede "Uygulama içinden" seçeneği var.
+                  Karekod(t.karekod),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -95,7 +95,7 @@ class TelKarekodKarti extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          L.t('tel.qr_alt'),
+                          L.t('tel.qr_s_kamera'),
                           style: const TextStyle(color: MR.ikincil, fontSize: 11.5, height: 1.35),
                         ),
                         const SizedBox(height: 4),
@@ -132,10 +132,10 @@ class TelKarekodKarti extends StatelessWidget {
   }
 
   /// Menüdeki küçük kod telefonla zor okunur; tıklayınca büyük hâli açılır.
-  /// "Uygulama içinden" seçeneği kaldırılmaz: site erişilemezken eşleşmenin yolu odur. Yalnızca gösterdiği
-  /// karekod, eski telefon sürümleri bitince [TelSunucu.karekod] olabilir.
+  /// Önce kamera karekodu durur: kullanıcı ekranda gördüğü kodu kendiliğinden telefonun kamerasıyla okutuyor.
+  /// "Uygulama içinden" seçeneği kaldırılmaz: eski telefon sürümleri ve kameranın açamadığı telefonlar içindir.
   static void _buyukGoster(BuildContext context, TelSunucu t) {
-    var uygulamadan = true;
+    var uygulamadan = false;
     showDialog<void>(
       context: context,
       builder:
@@ -153,14 +153,14 @@ class TelKarekodKarti extends StatelessWidget {
                             showSelectedIcon: false,
                             segments: [
                               ButtonSegment(
-                                value: true,
-                                icon: const Icon(Icons.phone_android_rounded, size: 18),
-                                label: Text(L.t('tel.qr_s_uygulama'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                              ),
-                              ButtonSegment(
                                 value: false,
                                 icon: const Icon(Icons.photo_camera_outlined, size: 18),
                                 label: Text(L.t('tel.qr_s_kamera'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                icon: const Icon(Icons.phone_android_rounded, size: 18),
+                                label: Text(L.t('tel.qr_s_uygulama'), maxLines: 1, overflow: TextOverflow.ellipsis),
                               ),
                             ],
                             selected: {uygulamadan},

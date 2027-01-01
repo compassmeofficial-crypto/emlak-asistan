@@ -131,11 +131,12 @@ void main() {
     await bekle(t);
     await cek(t, 'kod2');
     expect(find.byType(AlertDialog), findsOneWidget);
-    // Menüde de pencerede de önce, yayındaki telefonların okuduğu kod.
-    expect(t.widgetList<Karekod>(find.byType(Karekod)).map((k) => k.veri), everyElement(TelSunucu.ornek.eskiKarekod));
-    await t.tap(find.text(L.t('tel.qr_s_kamera')));
+    // Menüde de pencerede de önce, telefonun kendi kamerasının açtığı kod.
+    expect(t.widgetList<Karekod>(find.byType(Karekod)).map((k) => k.veri), everyElement(TelSunucu.ornek.karekod));
+    expect(TelSunucu.ornek.karekod, startsWith('https://compasspro.com.tr/eslestir#'));
+    await t.tap(find.text(L.t('tel.qr_s_uygulama')));
     await bekle(t, 3);
-    expect(t.widgetList<Karekod>(find.byType(Karekod)).map((k) => k.veri), contains(TelSunucu.ornek.karekod));
+    expect(t.widgetList<Karekod>(find.byType(Karekod)).map((k) => k.veri), contains(TelSunucu.ornek.eskiKarekod));
     await t.runAsync(TelSunucu.ornek.durdur);
     await t.pumpWidget(const SizedBox());
   });
