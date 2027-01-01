@@ -9,8 +9,10 @@ import '../../app_state.dart';
 import '../../l10n.dart';
 import '../ag/ag_motor.dart';
 import '../giris.dart';
+import '../kabuk.dart';
 import '../ortak.dart';
 import 'eslesme_gosterisi.dart';
+import 'eslesme_hatirlatma.dart';
 import 'eslesme_anahtari.dart';
 import 'tel_sunucu.dart';
 
@@ -77,7 +79,8 @@ class TelKarekodKarti extends StatelessWidget {
               )
               : InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => _buyukGoster(context, t),
+                // Menüdeki küçük kod telefonla zor okunur; tıklayınca büyük hâli açılır.
+                onTap: () => EslesmePenceresi.ac(context, onProfil: () => MasaustuKabuk.git(context, MS.profil)),
                 child: Row(
                 children: [
                   // Telefonun kendi kamerasının açtığı karekod; 1.0.17 ve sonrası uygulama içinden de okur.
@@ -128,68 +131,6 @@ class TelKarekodKarti extends StatelessWidget {
                 ],
               ),
               ),
-    );
-  }
-
-  /// Menüdeki küçük kod telefonla zor okunur; tıklayınca büyük hâli açılır.
-  /// Önce kamera karekodu durur: kullanıcı ekranda gördüğü kodu kendiliğinden telefonun kamerasıyla okutuyor.
-  /// "Uygulama içinden" seçeneği kaldırılmaz: eski telefon sürümleri ve kameranın açamadığı telefonlar içindir.
-  static void _buyukGoster(BuildContext context, TelSunucu t) {
-    var uygulamadan = false;
-    showDialog<void>(
-      context: context,
-      builder:
-          (c) => StatefulBuilder(
-            builder:
-                (c, yenile) => AlertDialog(
-                  title: Text(L.t('tel.qr_baslik'), textAlign: TextAlign.center),
-                  content: SizedBox(
-                    width: 380,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SegmentedButton<bool>(
-                            showSelectedIcon: false,
-                            segments: [
-                              ButtonSegment(
-                                value: false,
-                                icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                                label: Text(L.t('tel.qr_s_kamera'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                              ),
-                              ButtonSegment(
-                                value: true,
-                                icon: const Icon(Icons.phone_android_rounded, size: 18),
-                                label: Text(L.t('tel.qr_s_uygulama'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                              ),
-                            ],
-                            selected: {uygulamadan},
-                            onSelectionChanged: (v) => yenile(() => uygulamadan = v.first),
-                          ),
-                          const SizedBox(height: 16),
-                          // Anahtar yenilenince açık pencere de yeni karekodu gösterir.
-                          ListenableBuilder(
-                            listenable: t,
-                            builder: (_, _) => Karekod(uygulamadan ? t.eskiKarekod : t.karekod, boyut: 340),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(L.t(uygulamadan ? 'tel.qr_alt' : 'tel.qr_kamera'), textAlign: TextAlign.center),
-                          if (!uygulamadan) ...[
-                            const SizedBox(height: 8),
-                            // Site kapalıysa kamera uygulamayı açamaz; uygulama içinden okutma siteye bağlı değil.
-                            Text(
-                              L.t('tel.qr_kamera_not'),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: MR.ikincil, fontSize: 12.5, height: 1.4),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(L.t('veri.kapat')))],
-                ),
-          ),
     );
   }
 }

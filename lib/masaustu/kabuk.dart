@@ -31,6 +31,7 @@ import 'ag/ag_ortak.dart';
 import 'ag/ag_ui.dart';
 import 'tel/tel_sunucu.dart';
 import 'tel/eslesme_gosterisi.dart';
+import 'tel/eslesme_hatirlatma.dart';
 import 'tel/tel_ui.dart';
 import 'yayin_akisi.dart';
 import 'ajanda.dart';
@@ -259,7 +260,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
       sec(MS.mesajlar);
     };
     HardwareKeyboard.instance.addHandler(_tus);
-    _bosta = Timer.periodic(const Duration(seconds: 20), _bostaKontrol);
+    _bosta = Timer.periodic(_kontrolAraligi, _bostaKontrol);
     _eskiHata = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = (e, st) {
       if (e is YetkiYok || e is IslemIptal) {
@@ -332,11 +333,43 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
   void _hareket([Object? _]) => _sonHareket = DateTime.now();
 
   bool _tus(KeyEvent _) {
-    _sonHareket = DateTime.now();
+    _sonTus = _sonHareket = DateTime.now();
     return false;
   }
 
+  // Eşleşmiş telefon yoksa 10 dakika kullanımdan sonra hatırlatılır: her açılışta (program açık kalırsa her gün)
+  // bir kez, "Bugün tekrar gösterme" seçilmediyse.
+  static const _hatirlatmaSuresi = Duration(minutes: 10);
+  DateTime _sonTus = DateTime(2000);
+  Duration _kullanim = Duration.zero;
+  String _hatirlatmaGunu = '';
+
+  Future<void> _telefonHatirlat(Duration gecen) async {
+    final simdi = DateTime.now();
+    final gun = '${simdi.year}-${simdi.month}-${simdi.day}';
+    if (_hatirlatmaGunu == gun || _gercek.ayar['tel_hatirlatma_sus'] == gun || !TelSunucu.ornek.eslesmemis) return;
+    // Yalnızca gerçekten kullanılan süre sayılır.
+    if (simdi.difference(_sonHareket) < const Duration(minutes: 1)) _kullanim += gecen;
+    if (_kullanim < _hatirlatmaSuresi) return;
+    // Araya girmez: tanıtım turu, açık pencere, kilit ya da yazı yazma bitince çıkar.
+    if (!mounted ||
+        _kilit != null ||
+        TurDurumu.acik.value ||
+        !(ModalRoute.of(context)?.isCurrent ?? true) ||
+        simdi.difference(_sonTus) < const Duration(seconds: 15)) {
+      return;
+    }
+    _hatirlatmaGunu = gun;
+    _kullanim = Duration.zero;
+    final s = _gercek;
+    final sus = await EslesmePenceresi.ac(context, hatirlatma: true, onProfil: () => sec(MS.profil));
+    if (sus) await s.setAyar('tel_hatirlatma_sus', gun);
+  }
+
+  static const _kontrolAraligi = Duration(seconds: 20);
+
   void _bostaKontrol(Timer _) {
+    unawaited(_telefonHatirlat(_kontrolAraligi));
     final dk = _motor.otoKilitDk;
     if (dk <= 0 || _kilit != null) return;
     if (DateTime.now().difference(_sonHareket) >= Duration(minutes: dk)) {

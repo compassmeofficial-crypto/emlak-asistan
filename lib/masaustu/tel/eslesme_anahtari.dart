@@ -94,6 +94,12 @@ class TelCihazlar {
     return {'taban': taban, 'l': <String, dynamic>{}};
   }
 
+  /// Bu bilgisayarla eşleşmiş bir telefon var mı?
+  bool get varMi {
+    final j = _oku();
+    return (j['l'] as Map).isNotEmpty || j['bos'] != null;
+  }
+
   Future<void> _yaz(Map<String, dynamic> j) => _s.setAyar(_ad, jsonEncode(j));
 
   /// Oku-değiştir-yaz adımları sırayla: aynı anda gelen iki istek birbirinin kaydını silmesin.

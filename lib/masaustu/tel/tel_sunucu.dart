@@ -67,6 +67,13 @@ class TelSunucu extends ChangeNotifier {
   /// Karekod yalnızca profilde ad ve yetki numarası dolunca oluşur.
   bool get hazir => (_s?.adSoyad.trim().isNotEmpty ?? false) && (_s?.yetkiNo.trim().isNotEmpty ?? false);
 
+  /// Sunucu çalışıyor ve eşleşmiş telefon yok: eşleşme hatırlatılabilir.
+  bool get eslesmemis => _s != null && _cihazlar != null && !_cihazlar!.varMi;
+
+  /// Sonuçsuz kalan eşleşme denemeleri (eski karekod, tutmayan bilgi, yarıda kalan istek). Yalnızca telefon
+  /// bu bilgisayara ulaşabildiyse artar. Bilgisayarda bilerek "Vazgeç" demek sayılmaz.
+  final basarisiz = ValueNotifier<int>(0);
+
   /// Telefonun kendi kamerasının açtığı karekod.
   String get karekod => TelSabit.karekod(anahtar: anahtar, iz: _iz, ad: ad, adresler: adresler, port: port);
 
@@ -265,6 +272,7 @@ class TelSunucu extends ChangeNotifier {
 
   /// Bilgileri tutmayan telefon: yalnızca bu deneme reddedilir, program kilitlenmez.
   Future<void> _reddet(HttpRequest r, Map<String, dynamic> j, List<String> farkli) async {
+    basarisiz.value++;
     final durdu = _sinir.yanlis();
     Gunluk.yaz('EŞLEŞME reddedildi: farklı ${farkli.isEmpty ? 'yetki' : farkli.join(',')}${durdu ? ', eşleştirme durdu' : ''}');
     if (durdu) _koduYenile(); // elindeki karekod da işe yaramasın
@@ -281,6 +289,7 @@ class TelSunucu extends ChangeNotifier {
   Future<void> _tanis(HttpRequest r) async {
     final cihaz = _baslik(r, 'x-tel-cihaz');
     if (_s == null || !hazir || !_kod.gecerli(_baslik(r, 'x-tel-anahtar'))) {
+      basarisiz.value++;
       return _yaz(r, 401, {'hata': 'anahtar'});
     }
     if (cihaz.isEmpty || cihaz.length > 80) return _yaz(r, 400);
@@ -302,6 +311,9 @@ class TelSunucu extends ChangeNotifier {
       ip: _ip(r),
       yetki: _s!.yetkiNo.trim(),
     );
+    t.durum.addListener(() {
+      if (t.durum.value == 'iptal') basarisiz.value++;
+    });
     talep.value = t;
     await _yaz(r, 200, {
       'talep': t.id,
