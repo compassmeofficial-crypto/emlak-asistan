@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Taranıyor…",
  "tel.g_tamam": "Eşleşme tamamlandı",
  "tel.g_merhaba": "Merhaba, {ad}! 👋",
+ "tel.taninmiyor": "Bilgisayardaki program bu telefonu artık tanımıyor. Bilgisayar bir ofise katılınca ya da yedekten geri yüklenince olur. Karekodu yeniden taratın. Kayıtlarınız silinmez.",
  "tel.yenile_baslik": "Karekodu yeniden taratın",
  "tel.sifreli_yenile": "Bilgisayar bağlantısı artık şifreli. Bilgisayardaki Compass Pro'yu güncelleyin, sonra karekodu yeniden taratın. Kayıtlarınız silinmez.",
  "tel.silme_baslik": "Telefondaki kayıtlar da silinsin mi?",

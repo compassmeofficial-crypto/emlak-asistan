@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Memindai…",
  "tel.g_tamam": "Penyandingan selesai",
  "tel.g_merhaba": "Halo, {ad}! 👋",
+ "tel.taninmiyor": "Program di komputer tidak lagi mengenali ponsel ini. Ini terjadi saat komputer bergabung dengan kantor atau dipulihkan dari cadangan. Pindai kode lagi. Catatan Anda tidak dihapus.",
  "tel.yenile_baslik": "Pindai ulang kode QR",
  "tel.sifreli_yenile": "Koneksi ke komputer kini terenkripsi. Perbarui Compass Pro di komputer, lalu pindai ulang kode QR. Data Anda tidak akan dihapus.",
  "tel.silme_baslik": "Hapus juga data di ponsel?",

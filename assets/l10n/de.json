@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Suche läuft…",
  "tel.g_tamam": "Kopplung abgeschlossen",
  "tel.g_merhaba": "Hallo, {ad}! 👋",
+ "tel.taninmiyor": "Das Programm auf dem Computer erkennt dieses Telefon nicht mehr. Das passiert, wenn der Computer einem Büro beitritt oder aus einer Sicherung wiederhergestellt wird. Scannen Sie den Code erneut. Ihre Einträge werden nicht gelöscht.",
  "tel.yenile_baslik": "QR-Code erneut scannen",
  "tel.sifreli_yenile": "Die Verbindung zum Computer ist jetzt verschlüsselt. Aktualisieren Sie Compass Pro auf dem Computer und scannen Sie dann den QR-Code erneut. Ihre Daten werden nicht gelöscht.",
  "tel.silme_baslik": "Auch die Einträge auf dem Telefon löschen?",

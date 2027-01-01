@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "검색 중…",
  "tel.g_tamam": "페어링 완료",
  "tel.g_merhaba": "안녕하세요, {ad}님! 👋",
+ "tel.taninmiyor": "컴퓨터 프로그램이 이 휴대전화를 더 이상 인식하지 못해요. 컴퓨터가 사무실에 참여하거나 백업에서 복원되면 생겨요. 코드를 다시 스캔하세요. 기록은 삭제되지 않아요.",
  "tel.yenile_baslik": "QR 코드를 다시 스캔하세요",
  "tel.sifreli_yenile": "컴퓨터 연결이 이제 암호화됩니다. 컴퓨터의 Compass Pro를 업데이트한 다음 QR 코드를 다시 스캔하세요. 기록은 삭제되지 않습니다.",
  "tel.silme_baslik": "휴대폰의 기록도 삭제할까요?",

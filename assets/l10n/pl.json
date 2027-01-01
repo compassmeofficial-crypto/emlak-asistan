@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Wyszukiwanie…",
  "tel.g_tamam": "Parowanie zakończone",
  "tel.g_merhaba": "Cześć, {ad}! 👋",
+ "tel.taninmiyor": "Program na komputerze nie rozpoznaje już tego telefonu. Dzieje się tak, gdy komputer dołącza do biura lub jest przywracany z kopii. Zeskanuj kod ponownie. Twoje wpisy nie zostaną usunięte.",
  "tel.yenile_baslik": "Zeskanuj kod QR ponownie",
  "tel.sifreli_yenile": "Połączenie z komputerem jest teraz szyfrowane. Zaktualizuj Compass Pro na komputerze, a potem ponownie zeskanuj kod QR. Twoje dane nie zostaną usunięte.",
  "tel.silme_baslik": "Usunąć też dane z telefonu?",

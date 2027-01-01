@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Buscando…",
  "tel.g_tamam": "Vinculación completada",
  "tel.g_merhaba": "¡Hola, {ad}! 👋",
+ "tel.taninmiyor": "El programa del ordenador ya no reconoce este teléfono. Ocurre cuando el ordenador se une a una oficina o se restaura desde una copia. Vuelva a escanear el código. Sus registros no se borran.",
  "tel.yenile_baslik": "Vuelva a escanear el código QR",
  "tel.sifreli_yenile": "La conexión con el ordenador ahora está cifrada. Actualice Compass Pro en el ordenador y vuelva a escanear el código QR. Sus registros no se borrarán.",
  "tel.silme_baslik": "¿Borrar también los registros del teléfono?",

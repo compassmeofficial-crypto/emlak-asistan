@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Ricerca in corso…",
  "tel.g_tamam": "Abbinamento completato",
  "tel.g_merhaba": "Ciao, {ad}! 👋",
+ "tel.taninmiyor": "Il programma sul computer non riconosce più questo telefono. Succede quando il computer entra in un ufficio o viene ripristinato da un backup. Scansioni di nuovo il codice. I suoi dati non vengono eliminati.",
  "tel.yenile_baslik": "Scansiona di nuovo il codice QR",
  "tel.sifreli_yenile": "La connessione al computer ora è cifrata. Aggiorna Compass Pro sul computer, poi scansiona di nuovo il codice QR. I tuoi dati non verranno eliminati.",
  "tel.silme_baslik": "Eliminare anche i dati sul telefono?",

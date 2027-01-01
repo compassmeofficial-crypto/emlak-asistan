@@ -216,13 +216,14 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
               _sonuc == 'eskidi' ||
               _sonuc == 'bekle' ||
               _sonuc == 'sifresiz' ||
-              (t.yenilenmeli && _sonuc == null) ||
+              ((t.yenilenmeli || t.durum == 'taninmiyor') && _sonuc == null) ||
               _sonuc == 'yetki_yok' ||
               _sonuc == 'reddedildi') ...[
             uyari(
-              t.yenilenmeli && _sonuc == null ? Icons.lock_outline_rounded : Icons.wifi_off_rounded,
-              t.yenilenmeli && _sonuc == null ? L.t('tel.yenile_baslik') : L.t('tel.olmadi'),
+              _sonuc == null ? Icons.lock_outline_rounded : Icons.wifi_off_rounded,
+              _sonuc == null ? L.t('tel.yenile_baslik') : L.t('tel.olmadi'),
               L.t(switch (_sonuc) {
+                null when !t.yenilenmeli => 'tel.taninmiyor',
                 null || 'sifresiz' => 'tel.sifreli_yenile',
                 'ulasilamadi' || 'eskidi' when _kamera >= 3 => 'tel.uc_deneme',
                 'gecersiz' => 'tel.gecersiz',
@@ -248,6 +249,8 @@ class _EslestirEkraniState extends State<EslestirEkrani> {
                         Text(
                           t.esitleniyor
                               ? L.t('tel.esitleniyor')
+                              : t.durum == 'yetkisiz'
+                              ? L.t('tel.yetkisiz')
                               : t.durum == 'bagli'
                               ? L.t('tel.bagli', {'saat': saat == null ? '—' : fmtDateTime(saat)})
                               : L.t('tel.bekliyor', {'n': t.bekleyen}),

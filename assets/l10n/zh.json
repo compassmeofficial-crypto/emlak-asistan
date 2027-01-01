@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "正在扫描…",
  "tel.g_tamam": "配对完成",
  "tel.g_merhaba": "你好，{ad}！👋",
+ "tel.taninmiyor": "电脑上的程序已不再识别这部手机。电脑加入办公室或从备份恢复后会出现这种情况。请重新扫描二维码。您的记录不会被删除。",
  "tel.yenile_baslik": "请重新扫描二维码",
  "tel.sifreli_yenile": "与电脑的连接现已加密。请先更新电脑上的 Compass Pro，然后重新扫描二维码。您的记录不会被删除。",
  "tel.silme_baslik": "手机上的记录也要删除吗？",

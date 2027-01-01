@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Procurando…",
  "tel.g_tamam": "Pareamento concluído",
  "tel.g_merhaba": "Olá, {ad}! 👋",
+ "tel.taninmiyor": "O programa no computador não reconhece mais este telefone. Isso acontece quando o computador entra em um escritório ou é restaurado de um backup. Leia o código novamente. Seus registros não são apagados.",
  "tel.yenile_baslik": "Escaneie o QR code novamente",
  "tel.sifreli_yenile": "A conexão com o computador agora é criptografada. Atualize o Compass Pro no computador e escaneie o QR code novamente. Seus registros não serão apagados.",
  "tel.silme_baslik": "Apagar também os registros do telefone?",

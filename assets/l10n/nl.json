@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Zoeken…",
  "tel.g_tamam": "Koppeling voltooid",
  "tel.g_merhaba": "Hallo, {ad}! 👋",
+ "tel.taninmiyor": "Het programma op de computer herkent deze telefoon niet meer. Dat gebeurt als de computer bij een kantoor wordt gevoegd of uit een back-up wordt hersteld. Scan de code opnieuw. Uw gegevens worden niet verwijderd.",
  "tel.yenile_baslik": "Scan de QR-code opnieuw",
  "tel.sifreli_yenile": "De verbinding met de computer is nu versleuteld. Werk Compass Pro op de computer bij en scan de QR-code opnieuw. Uw gegevens worden niet verwijderd.",
  "tel.silme_baslik": "Ook de gegevens op je telefoon verwijderen?",

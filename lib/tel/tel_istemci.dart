@@ -28,7 +28,7 @@ class TelIstemci extends ChangeNotifier {
   bool _calisiyor = false, _tekrar = false;
   Completer<void>? _bitis;
 
-  /// yok | bagli | cevrimdisi | yetkisiz
+  /// yok | bagli | cevrimdisi | yetkisiz | taninmiyor (bilgisayar bu telefonu unuttu, karekod yeniden taratılmalı)
   String durum = 'yok';
   bool esitleniyor = false;
   int bekleyen = 0;
@@ -256,9 +256,8 @@ class TelIstemci extends ChangeNotifier {
       iz: iz,
     );
     if (r.$1 == 403) {
+      // [durum] değişmez: bu yalnızca eşleşme denemesinin sonucudur, sayfa yeniden açılınca karşıya çıkmasın.
       farkliAlanlar = [for (final a in r.$2['alanlar'] as List? ?? const []) '$a'];
-      durum = 'yetkisiz';
-      notifyListeners();
       return ('yetkisiz', null);
     }
     if (r.$1 == 429) {
@@ -404,9 +403,10 @@ class TelIstemci extends ChangeNotifier {
             ? (0, <String, dynamic>{})
             : await _istek(adres, 'GET', _durumYolu(_ayar['tel_pc_anahtar'] ?? ''), basliklar: const {}, sure: const Duration(seconds: 2));
     if (r.$1 != 200 || r.$2['ozet'] != TelSabit.anahtarOzeti(_ayar['tel_pc_anahtar'] ?? '')) {
-      final yeni = await _bul(_ayar['tel_pc_anahtar'] ?? '', _iz, (_ayar['tel_pc_adresler'] ?? '').split(','));
+      final yeni = await _bul(_ayar['tel_pc_anahtar'] ?? '', _iz, {adres, ...(_ayar['tel_pc_adresler'] ?? '').split(',')}.toList());
       if (yeni == null) {
-        durum = 'cevrimdisi';
+        // Bilgisayar açık ama ofise katıldı ya da yedekten geri yüklendi: eski eşleşmeyi tanımaz.
+        durum = _suresiDoldu ? 'taninmiyor' : 'cevrimdisi';
         notifyListeners();
         return;
       }
@@ -445,7 +445,7 @@ class TelIstemci extends ChangeNotifier {
       return;
     }
     if (r.$1 != 200) {
-      durum = 'cevrimdisi';
+      durum = r.$1 == 401 ? 'taninmiyor' : 'cevrimdisi';
       return;
     }
     durum = 'bagli';

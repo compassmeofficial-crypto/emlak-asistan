@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Scanning…",
  "tel.g_tamam": "Pairing complete",
  "tel.g_merhaba": "Hello, {ad}! 👋",
+ "tel.taninmiyor": "The program on the computer no longer recognizes this phone. This happens when the computer joins an office or is restored from a backup. Scan the code again. Your records are not deleted.",
  "tel.yenile_baslik": "Scan the QR code again",
  "tel.sifreli_yenile": "The computer connection is now encrypted. Update Compass Pro on your computer, then scan the QR code again. Your records will not be deleted.",
  "tel.silme_baslik": "Delete the records on your phone too?",

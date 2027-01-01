@@ -1376,6 +1376,7 @@
  "tel.g_taraniyor": "Recherche…",
  "tel.g_tamam": "Association terminée",
  "tel.g_merhaba": "Bonjour, {ad} ! 👋",
+ "tel.taninmiyor": "Le programme de l’ordinateur ne reconnaît plus ce téléphone. Cela arrive quand l’ordinateur rejoint une agence ou est restauré depuis une sauvegarde. Scannez à nouveau le code. Vos fiches ne sont pas supprimées.",
  "tel.yenile_baslik": "Scannez à nouveau le QR code",
  "tel.sifreli_yenile": "La connexion à l'ordinateur est désormais chiffrée. Mettez à jour Compass Pro sur l'ordinateur, puis scannez à nouveau le QR code. Vos données ne seront pas supprimées.",
  "tel.silme_baslik": "Supprimer aussi les données du téléphone ?",
