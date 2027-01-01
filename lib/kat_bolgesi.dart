@@ -2,10 +2,12 @@ import 'dart:io' show gzip;
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:intl/intl.dart' show NumberFormat;
 
 import 'gunluk.dart';
 import 'ilce_bul.dart';
 import 'kfe_yukle.dart';
+import 'l10n.dart';
 
 /// Bir yerde 5. kattan manzara gösterilsin mi?
 enum KatDurumu {
@@ -40,6 +42,10 @@ class KatBolgesi {
         }
         return KatBolgesi(bit, ilceler);
       }();
+
+  /// Hesabın bakış yüksekliği (tool/manzara.py KAT): 2. kat 4,5 m, 5. kat 13,5 m. Ekranda kat değil metre yazar,
+  /// yoksa binanın kat sayısı ya da kat izni sanılıyor.
+  static String metre(int kat) => (NumberFormat.decimalPattern(L.intlYerel)..minimumFractionDigits = 1).format(kat * 3 - 1.5);
 
   KatDurumu durum(double e, double b) {
     if (_bodrum(e, b)) return KatDurumu.sinirli;

@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "Relyef məlumatı təxminən 90 m aralı nöqtələrdən hesablanıb; yeni binalar nəzərə alınmır.",
  "uc.dugme": "3D bax",
  "uc.manzara": "Dəniz mənzərəsi",
- "uc.kat": "{n}-ci mərtəbə",
- "uc.deniz_kat": "Dəniz · {n}-ci mərtəbə",
+ "uc.kat": "{n} metr hündürlükdən",
+ "uc.deniz_kat": "Dəniz · {n} m",
  "uc.manzara_not": "Bu, təxmindir. Ətrafdakı binalar nəzərə alınır, amma əksəriyyətinin hündürlüyü təqribidir; yerində yoxlayın.",
  "uc.ipucu": "Barmağınızla çevirin, iki barmaqla yaxınlaşdırın.",
  "uc.abarti": "Hündürlüklər 1,5 dəfə böyüdülüb.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Telefona endir",
  "arka.indirildi": "Qalereyada saxlanıldı: Compass Pro albomu",
  "arka.indirilemedi": "Şəkil saxlanılmadı. Qalereya icazəsini və boş yeri yoxlayın.",
- "karne.daha_kat": "Daha yüksək mərtəbə",
- "karne.kat_notu": "Mərtəbə icazəsi üçün bələdiyyədən tikinti planı məlumatı alın.",
+ "karne.daha_kat": "Daha yüksəkdən bax",
+ "karne.kat_notu": "Tikinti hündürlüyü üçün bələdiyyənin tikinti planı əsasdır.",
  "tel.uc_deneme": "Kamera ilə alınmadı, problem deyil. Aşağıdakı düymə ilə kompüterdəki kodu tətbiqin içindən oxudun. Telefon və kompüterin eyni Wi-Fi-da olduğunu da yoxlayın."
 }

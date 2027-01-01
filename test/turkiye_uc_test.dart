@@ -215,15 +215,15 @@ void main() {
     final v = _Sahte();
     await w.pumpWidget(MaterialApp(home: TurkiyeUcEkrani(enlem: 37.03, boylam: 28.33, yer: 'Akyaka', veri: v)));
     await bekle(w, () => cizildi(w) && cizer(w).b.olcek < 35 && cizer(w).a.kademe == 0);
-    await w.tap(find.text(L.t('uc.deniz_kat', {'n': 2})));
+    await w.tap(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(2)})));
     await bekle(w, () => cizer(w).a.kat == 2);
     expect(find.text(L.t('uc.manzara_not')), findsOneWidget);
-    expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsNothing);
+    expect(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(5)})), findsNothing);
     await w.ensureVisible(find.text(L.t('karne.daha_kat')));
     await w.pump(const Duration(milliseconds: 400));
     await w.tap(find.text(L.t('karne.daha_kat')));
     await bekle(w, () => cizer(w).a.kat == 5);
-    expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsOneWidget);
+    expect(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(5)})), findsOneWidget);
     expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget);
     final once = cizer(w).b;
     await w.dragFrom(const Offset(180, 400), const Offset(0, 90));
@@ -263,7 +263,7 @@ void main() {
     }
     expect(kat.durum(cizer(w).b.enlem, cizer(w).b.boylam), KatDurumu.sinirli);
     await bekle(w, () => cizer(w).a.kat == 2);
-    expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsNothing);
+    expect(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(5)})), findsNothing);
     expect(find.text(L.t('karne.daha_kat')), findsNothing);
   });
 

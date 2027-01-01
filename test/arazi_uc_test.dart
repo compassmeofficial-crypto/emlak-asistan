@@ -89,13 +89,13 @@ void main() {
       await bekle(w, maket);
       await w.pumpAndSettle();
       // Alçak yer: 5. kat kendiliğinden çıkmaz, dokununca açılır.
-      expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsNothing);
+      expect(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(5)})), findsNothing);
       await w.ensureVisible(find.text(L.t('karne.daha_kat')));
       await w.pumpAndSettle();
       await w.tap(find.text(L.t('karne.daha_kat')));
       await w.pump();
       expect(find.text(L.t('karne.daha_kat')), findsNothing);
-      expect(find.text(L.t('uc.deniz_kat', {'n': 5})), findsOneWidget);
+      expect(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(5)})), findsOneWidget);
       await w.pump();
       expect(find.text(L.t('karne.manzara_yuksek')), findsOneWidget, reason: d.kod);
       expect(w.takeException(), isNull, reason: d.kod);
@@ -112,8 +112,8 @@ void main() {
       await w.pumpWidget(MaterialApp(key: UniqueKey(), home: AraziUcEkrani(enlem: e, boylam: b, yer: 'X', hazir: alan, veri: veri)));
       await bekle(w, maket);
       await w.pumpAndSettle();
-      expect(find.text(L.t('uc.deniz_kat', {'n': 2})), findsOneWidget);
-      expect(find.text(L.t('uc.deniz_kat', {'n': 5})), bodrum ? findsNothing : findsOneWidget);
+      expect(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(2)})), findsOneWidget);
+      expect(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(5)})), bodrum ? findsNothing : findsOneWidget);
       expect(find.text(L.t('karne.daha_kat')), findsNothing);
     }
   });
@@ -128,6 +128,6 @@ void main() {
     await w.pump();
     await bekle(w, find.descendant(of: find.byType(AraziUcEkrani), matching: maket));
     expect(find.byType(AraziUcEkrani), findsOneWidget);
-    expect(find.text(L.t('uc.deniz_kat', {'n': 2})), findsNothing);
+    expect(find.text(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(2)})), findsNothing);
   });
 }

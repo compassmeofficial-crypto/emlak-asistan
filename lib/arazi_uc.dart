@@ -640,7 +640,7 @@ class _AraziUcEkraniState extends State<AraziUcEkrani> with SingleTickerProvider
                     child: Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
                       secim(L.t('karne.arazi'), 0),
                       for (final n in [2, if (_durum == KatDurumu.yuksek || (_katAcik && _durum != KatDurumu.sinirli)) 5])
-                        secim(L.t('uc.deniz_kat', {'n': n}), n),
+                        secim(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(n)}), n),
                       if (_durum == KatDurumu.belirsiz && !_katAcik)
                         ActionChip(
                           label: Text(L.t('karne.daha_kat')),

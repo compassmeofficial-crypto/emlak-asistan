@@ -2109,7 +2109,7 @@ class _TurkiyeUcEkraniState extends State<TurkiyeUcEkrani> with TickerProviderSt
                         2,
                         if (durum != KatDurumu.sinirli && (_kat == 5 || _katAcik || durum == KatDurumu.yuksek)) 5,
                       ])
-                        secim(L.t('uc.deniz_kat', {'n': n}), n),
+                        secim(L.t('uc.deniz_kat', {'n': KatBolgesi.metre(n)}), n),
                       if (durum == KatDurumu.belirsiz && !_katAcik && _kat != 5)
                         ActionChip(
                           label: Text(L.t('karne.daha_kat')),

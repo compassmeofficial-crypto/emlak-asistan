@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "Dane terenu to szacunki z punktów co ok. 90 m; nowe budynki nie są uwzględnione.",
  "uc.dugme": "Zobacz w 3D",
  "uc.manzara": "Widok na morze",
- "uc.kat": "{n}. piętro",
- "uc.deniz_kat": "Morze · {n}. piętro",
+ "uc.kat": "Z wysokości {n} m",
+ "uc.deniz_kat": "Morze · {n} m",
  "uc.manzara_not": "To szacunek. Uwzględniono okoliczne budynki, ale większość ich wysokości jest przybliżona; sprawdź na miejscu.",
  "uc.ipucu": "Przeciągnij, aby obrócić; rozsuń palce, aby przybliżyć.",
  "uc.abarti": "Wysokości powiększono 1,5 raza.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Zapisz w telefonie",
  "arka.indirildi": "Zapisano w galerii: album Compass Pro",
  "arka.indirilemedi": "Nie udało się zapisać obrazu. Sprawdź dostęp do galerii i wolne miejsce.",
- "karne.daha_kat": "Wyższe piętro",
- "karne.kat_notu": "Dozwoloną liczbę pięter sprawdź w urzędzie gminy.",
+ "karne.daha_kat": "Zobacz z wyższa",
+ "karne.kat_notu": "O wysokości zabudowy rozstrzygają warunki zabudowy w urzędzie gminy.",
  "tel.uc_deneme": "Aparatem się nie udało, to nic. Zeskanuj kod z komputera w aplikacji przyciskiem poniżej. Sprawdź też, czy telefon i komputer są w tej samej sieci Wi-Fi."
 }

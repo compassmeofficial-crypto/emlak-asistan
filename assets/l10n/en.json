@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "Terrain figures are estimates from data spaced about 90 m apart; new buildings are not considered.",
  "uc.dugme": "View in 3D",
  "uc.manzara": "Sea view",
- "uc.kat": "floor {n}",
- "uc.deniz_kat": "Sea · floor {n}",
+ "uc.kat": "From {n} metres up",
+ "uc.deniz_kat": "Sea · {n} m",
  "uc.manzara_not": "This is an estimate. Nearby buildings are considered, but most of their heights are approximate; check on site.",
  "uc.ipucu": "Drag to rotate, pinch to zoom.",
  "uc.abarti": "Heights are enlarged 1.5 times.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Save to phone",
  "arka.indirildi": "Saved to gallery: Compass Pro album",
  "arka.indirilemedi": "The image could not be saved. Check gallery permission and free space.",
- "karne.daha_kat": "Higher floor",
- "karne.kat_notu": "For permitted floors, get the zoning status from the municipality.",
+ "karne.daha_kat": "View from higher up",
+ "karne.kat_notu": "For building height, the municipality's zoning status prevails.",
  "tel.uc_deneme": "The camera didn't work, no problem. Use the button below to scan the code on the computer from inside the app. Also check that the phone and computer are on the same Wi-Fi."
 }

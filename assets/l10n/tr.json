@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "Arazi bilgisi yaklaşık 90 m aralıklı veriden tahmindir; yeni yapılar hesaba katılmaz.",
  "uc.dugme": "3D gör",
  "uc.manzara": "Deniz manzarası",
- "uc.kat": "{n}. kat",
- "uc.deniz_kat": "Deniz · {n}. kat",
+ "uc.kat": "{n} metre yükseklikten",
+ "uc.deniz_kat": "Deniz · {n} m",
  "uc.manzara_not": "Tahmindir. Çevredeki binalar hesaba katılır ama boylarının çoğu yaklaşıktır; yerinde kontrol edin.",
  "uc.ipucu": "Parmağınla çevir, iki parmakla yakınlaştır.",
  "uc.abarti": "Yükseklikler 1,5 kat büyütülmüştür.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Telefona indir",
  "arka.indirildi": "Galeriye kaydedildi: Compass Pro albümü",
  "arka.indirilemedi": "Görsel kaydedilemedi. Galeri iznini ve boş yeri kontrol edin.",
- "karne.daha_kat": "Daha yüksek kat",
- "karne.kat_notu": "Kat izni için belediyeden imar durumu alın.",
+ "karne.daha_kat": "Daha yüksekten bak",
+ "karne.kat_notu": "Yapı yüksekliği için belediyenin imar durumu esastır.",
  "tel.uc_deneme": "Kamerayla olmadı, sorun değil. Aşağıdaki düğmeyle bilgisayardaki kodu uygulamanın içinden okut. Telefon ve bilgisayar aynı Wi-Fi'de mi, ona da bak."
 }

@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "I dati del terreno sono stime da punti distanti circa 90 m; i nuovi edifici non sono considerati.",
  "uc.dugme": "Vedi in 3D",
  "uc.manzara": "Vista mare",
- "uc.kat": "piano {n}",
- "uc.deniz_kat": "Mare · piano {n}",
+ "uc.kat": "Da {n} metri di altezza",
+ "uc.deniz_kat": "Mare · {n} m",
  "uc.manzara_not": "È una stima. Gli edifici vicini sono considerati, ma le altezze sono per lo più approssimative; verificare sul posto.",
  "uc.ipucu": "Trascina per ruotare, pizzica per ingrandire.",
  "uc.abarti": "Le altezze sono ingrandite 1,5 volte.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Salva sul telefono",
  "arka.indirildi": "Salvato nella galleria: album Compass Pro",
  "arka.indirilemedi": "Impossibile salvare l'immagine. Controlli l'accesso alla galleria e lo spazio libero.",
- "karne.daha_kat": "Piano più alto",
- "karne.kat_notu": "Per i piani consentiti, chieda la situazione urbanistica al comune.",
+ "karne.daha_kat": "Guarda da più in alto",
+ "karne.kat_notu": "Per l'altezza degli edifici fa fede la situazione urbanistica del comune.",
  "tel.uc_deneme": "Con la fotocamera non ha funzionato, nessun problema. Scansioni il codice sul computer dall'app con il pulsante qui sotto. Controlli anche che telefono e computer siano sulla stessa rete Wi-Fi."
 }

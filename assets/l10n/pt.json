@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "Os dados do terreno são estimativas com pontos a cerca de 90 m; prédios novos não são considerados.",
  "uc.dugme": "Ver em 3D",
  "uc.manzara": "Vista para o mar",
- "uc.kat": "{n}º andar",
- "uc.deniz_kat": "Mar · {n}º andar",
+ "uc.kat": "A {n} metros de altura",
+ "uc.deniz_kat": "Mar · {n} m",
  "uc.manzara_not": "É uma estimativa. Os edifícios próximos são considerados, mas a maioria das alturas é aproximada; confirme no local.",
  "uc.ipucu": "Arraste para girar, use dois dedos para ampliar.",
  "uc.abarti": "As alturas estão ampliadas 1,5 vez.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Guardar no telefone",
  "arka.indirildi": "Guardado na galeria: álbum Compass Pro",
  "arka.indirilemedi": "Não foi possível guardar a imagem. Verifique o acesso à galeria e o espaço livre.",
- "karne.daha_kat": "Piso mais alto",
- "karne.kat_notu": "Para os pisos permitidos, peça a informação urbanística à câmara municipal.",
+ "karne.daha_kat": "Ver de mais alto",
+ "karne.kat_notu": "Para a altura dos edifícios, prevalece a informação urbanística da câmara municipal.",
  "tel.uc_deneme": "Com a câmara não funcionou, não há problema. Leia o código do computador dentro da aplicação com o botão abaixo. Verifique também se o telefone e o computador estão na mesma rede Wi-Fi."
 }

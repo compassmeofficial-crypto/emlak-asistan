@@ -427,10 +427,10 @@ class _AraziState extends State<_Arazi> {
     final k = widget.k, b = k.bilgi;
     if (b.rakim == null) return const SizedBox();
     final besinci = b.kat == KatDurumu.yuksek || (_acik && b.kat != KatDurumu.sinirli);
-    Widget satir(IconData simge, String ad, String deger, {Color? renk}) => Padding(
+    Widget satir(IconData? simge, String ad, String deger, {Color? renk}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(children: [
-            Icon(simge, size: 18, color: renk ?? const Color(0xFF7A6A4F)),
+            if (simge == null) const SizedBox(width: 18) else Icon(simge, size: 18, color: renk ?? const Color(0xFF7A6A4F)),
             const SizedBox(width: 10),
             Expanded(child: Text(ad, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
             const SizedBox(width: 10),
@@ -445,9 +445,10 @@ class _AraziState extends State<_Arazi> {
       child: Column(children: [
         satir(Icons.terrain_rounded, L.t('karne.rakim'), L.t('cevre.metre', {'n': b.rakim!})),
         satir(Icons.trending_up_rounded, L.t('karne.egim'), L.numara('%${b.egim}')),
+        if (k.manzara != null) satir(Icons.waves_rounded, L.t('karne.manzara'), '', renk: _denizRengi),
         for (final (kat, m) in [(2, k.manzara), if (besinci) (5, k.manzara5)])
           if (m != null)
-            satir(Icons.waves_rounded, '${L.t('karne.manzara')} (${L.t('uc.kat', {'n': kat})})', L.t('karne.manzara_$m'),
+            satir(null, L.t('uc.kat', {'n': KatBolgesi.metre(kat)}), L.t('karne.manzara_$m'),
                 renk: m == 'yok' ? Renk.soluk : _denizRengi),
         if (k.manzara != null) ...[
           if (!besinci && b.kat == KatDurumu.belirsiz && k.manzara5 != null)

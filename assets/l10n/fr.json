@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "Les données de terrain sont des estimations à partir de points espacés d’environ 90 m ; les nouveaux bâtiments ne sont pas pris en compte.",
  "uc.dugme": "Voir en 3D",
  "uc.manzara": "Vue mer",
- "uc.kat": "étage {n}",
- "uc.deniz_kat": "Mer · étage {n}",
+ "uc.kat": "À {n} mètres de hauteur",
+ "uc.deniz_kat": "Mer · {n} m",
  "uc.manzara_not": "Estimation. Les bâtiments voisins sont pris en compte, mais leur hauteur est souvent approximative ; vérifiez sur place.",
  "uc.ipucu": "Glissez pour tourner, pincez pour zoomer.",
  "uc.abarti": "Les hauteurs sont agrandies 1,5 fois.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Enregistrer sur le téléphone",
  "arka.indirildi": "Enregistré dans la galerie : album Compass Pro",
  "arka.indirilemedi": "L'image n'a pas pu être enregistrée. Vérifiez l'accès à la galerie et l'espace libre.",
- "karne.daha_kat": "Étage plus élevé",
- "karne.kat_notu": "Pour le nombre d'étages autorisé, renseignez-vous à la mairie.",
+ "karne.daha_kat": "Voir de plus haut",
+ "karne.kat_notu": "Pour la hauteur des bâtiments, les règles d'urbanisme de la mairie font foi.",
  "tel.uc_deneme": "Cela n'a pas marché avec l'appareil photo, pas de souci. Scannez le code de l'ordinateur depuis l'application avec le bouton ci-dessous. Vérifiez aussi que le téléphone et l'ordinateur sont sur le même Wi-Fi."
 }

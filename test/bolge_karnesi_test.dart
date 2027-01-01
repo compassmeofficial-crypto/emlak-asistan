@@ -181,7 +181,7 @@ void main() {
         expect(w.takeException(), isNull, reason: '${d.kod} kart');
         expect(find.text(L.t('karne.gonder')), findsOneWidget);
         expect(find.text(rainaCore), findsOneWidget);
-        final besinci = find.textContaining('(${L.t('uc.kat', {'n': 5})})');
+        final besinci = find.text(L.t('uc.kat', {'n': KatBolgesi.metre(5)}));
         expect(besinci, findsNothing);
         expect(find.text(L.t('karne.kat_notu')), findsOneWidget);
         if (d.kod == 'tr') await cek(w, 'kart-kapali');
@@ -207,8 +207,8 @@ void main() {
     testWidgets('5. kat yüksek yerde kendiliğinden çıkar, sınırlı ilçede hiç çıkmaz', (w) async {
       for (final (kat, n) in [(KatDurumu.yuksek, 1), (KatDurumu.sinirli, 0)]) {
         await ac(w, KarneEkrani(karne: ornek(kat: kat), yer: 'X'));
-        expect(find.textContaining('(${L.t('uc.kat', {'n': 2})})'), findsOneWidget);
-        expect(find.textContaining('(${L.t('uc.kat', {'n': 5})})'), findsNWidgets(n));
+        expect(find.text(L.t('uc.kat', {'n': KatBolgesi.metre(2)})), findsOneWidget);
+        expect(find.text(L.t('uc.kat', {'n': KatBolgesi.metre(5)})), findsNWidgets(n));
         expect(find.text(L.t('karne.daha_kat')), findsNothing);
         expect(find.text(L.t('karne.kat_notu')), findsOneWidget);
         await cek(w, 'kat-${kat.name}');

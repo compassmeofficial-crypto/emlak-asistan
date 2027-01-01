@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "지형 수치는 약 90m 간격 데이터로 추정한 값이며 새 건물은 반영되지 않습니다.",
  "uc.dugme": "3D로 보기",
  "uc.manzara": "바다 전망",
- "uc.kat": "{n}층",
- "uc.deniz_kat": "바다 · {n}층",
+ "uc.kat": "높이 {n}미터에서",
+ "uc.deniz_kat": "바다 · {n} m",
  "uc.manzara_not": "추정치입니다. 주변 건물을 반영했지만 높이는 대부분 근삿값이므로 현장에서 확인하세요.",
  "uc.ipucu": "끌어서 돌리고 두 손가락으로 확대하세요.",
  "uc.abarti": "높이는 1.5배로 확대했습니다.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "휴대전화에 저장",
  "arka.indirildi": "갤러리에 저장됨: Compass Pro 앨범",
  "arka.indirilemedi": "이미지를 저장하지 못했습니다. 갤러리 권한과 여유 공간을 확인하세요.",
- "karne.daha_kat": "더 높은 층",
- "karne.kat_notu": "허용 층수는 지자체에서 확인하세요.",
+ "karne.daha_kat": "더 높은 곳에서 보기",
+ "karne.kat_notu": "건물 높이는 지자체의 도시계획 기준을 따릅니다.",
  "tel.uc_deneme": "카메라로는 안 됐지만 괜찮습니다. 아래 버튼으로 컴퓨터의 코드를 앱 안에서 스캔하세요. 휴대폰과 컴퓨터가 같은 Wi-Fi에 있는지도 확인하세요."
 }

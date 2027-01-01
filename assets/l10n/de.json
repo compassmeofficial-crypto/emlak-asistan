@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "Geländeangaben sind Schätzungen aus Daten im Abstand von etwa 90 m; neue Gebäude sind nicht berücksichtigt.",
  "uc.dugme": "In 3D ansehen",
  "uc.manzara": "Meerblick",
- "uc.kat": "{n}. Etage",
- "uc.deniz_kat": "Meer · {n}. Etage",
+ "uc.kat": "Aus {n} Metern Höhe",
+ "uc.deniz_kat": "Meer · {n} m",
  "uc.manzara_not": "Schätzung. Umliegende Gebäude sind berücksichtigt, ihre Höhen sind aber meist ungefähr; bitte vor Ort prüfen.",
  "uc.ipucu": "Zum Drehen ziehen, zum Zoomen zwei Finger spreizen.",
  "uc.abarti": "Höhen sind 1,5-fach vergrößert.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Auf Telefon speichern",
  "arka.indirildi": "In der Galerie gespeichert: Album Compass Pro",
  "arka.indirilemedi": "Das Bild konnte nicht gespeichert werden. Prüfen Sie Galeriezugriff und freien Speicher.",
- "karne.daha_kat": "Höheres Stockwerk",
- "karne.kat_notu": "Zulässige Geschosse: Auskunft bei der Gemeinde einholen.",
+ "karne.daha_kat": "Von weiter oben ansehen",
+ "karne.kat_notu": "Für die Gebäudehöhe gilt die Bauauskunft der Gemeinde.",
  "tel.uc_deneme": "Mit der Kamera hat es nicht geklappt, kein Problem. Scanne den Code am Computer mit der Schaltfläche unten direkt in der App. Prüfe auch, ob Telefon und Computer im selben WLAN sind."
 }

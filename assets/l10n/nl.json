@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "Terreingegevens zijn schattingen op basis van punten om de circa 90 m; nieuwe gebouwen tellen niet mee.",
  "uc.dugme": "Bekijk in 3D",
  "uc.manzara": "Zeezicht",
- "uc.kat": "verdieping {n}",
- "uc.deniz_kat": "Zee · verdieping {n}",
+ "uc.kat": "Vanaf {n} meter hoogte",
+ "uc.deniz_kat": "Zee · {n} m",
  "uc.manzara_not": "Dit is een schatting. Omliggende gebouwen tellen mee, maar hun hoogte is meestal bij benadering; controleer ter plaatse.",
  "uc.ipucu": "Sleep om te draaien, knijp om te zoomen.",
  "uc.abarti": "Hoogtes zijn 1,5 keer vergroot.",
@@ -1409,7 +1409,7 @@
  "arka.indir": "Opslaan op telefoon",
  "arka.indirildi": "Opgeslagen in galerij: album Compass Pro",
  "arka.indirilemedi": "De afbeelding kon niet worden opgeslagen. Controleer de galerijtoegang en vrije ruimte.",
- "karne.daha_kat": "Hogere verdieping",
- "karne.kat_notu": "Vraag het toegestane aantal verdiepingen na bij de gemeente.",
+ "karne.daha_kat": "Bekijk van hoger",
+ "karne.kat_notu": "Voor de bouwhoogte zijn de regels van de gemeente bepalend.",
  "tel.uc_deneme": "Met de camera lukte het niet, geen probleem. Scan de code op de computer in de app met de knop hieronder. Controleer ook of telefoon en computer op dezelfde wifi zitten."
 }

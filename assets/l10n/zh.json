@@ -1024,8 +1024,8 @@
  "karne.arazi_notu": "地形数据根据约90米间隔的数据估算，未计入新建筑。",
  "uc.dugme": "3D查看",
  "uc.manzara": "海景",
- "uc.kat": "{n}层",
- "uc.deniz_kat": "海景 · {n}层",
+ "uc.kat": "从{n}米高处",
+ "uc.deniz_kat": "海景 · {n} 米",
  "uc.manzara_not": "此为估算。已考虑周边建筑，但多数建筑高度为近似值，请实地核实。",
  "uc.ipucu": "拖动旋转，双指缩放。",
  "uc.abarti": "高度放大了1.5倍。",
@@ -1409,7 +1409,7 @@
  "arka.indir": "保存到手机",
  "arka.indirildi": "已保存到相册：Compass Pro",
  "arka.indirilemedi": "无法保存图片。请检查相册权限和剩余空间。",
- "karne.daha_kat": "更高楼层",
- "karne.kat_notu": "允许层数请向市政部门查询。",
+ "karne.daha_kat": "从更高处看",
+ "karne.kat_notu": "建筑高度以市政部门的规划状况为准。",
  "tel.uc_deneme": "用相机没有成功，没关系。请用下方按钮在应用内扫描电脑上的二维码，并确认手机和电脑连接的是同一个 Wi-Fi。"
 }
