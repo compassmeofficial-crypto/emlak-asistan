@@ -159,4 +159,11 @@ void main() {
     bozuk = tam;
     expect((await HaritaOnbellek(klasor: kok, paketKok: '$k/pk').indir(a)).$2, [4, 5]);
   });
+
+  test('bilgisayarda bütün harita sığar, telefonda yer sınırlıdır', () {
+    expect(HaritaOnbellek.haritaSiniri(true), greaterThan(700 * 1000 * 1000));
+    expect(HaritaOnbellek.veriSiniri(true), greaterThan(180 * 1000 * 1000));
+    expect(HaritaOnbellek.haritaSiniri(false), 100 * 1024 * 1024);
+    expect(HaritaOnbellek.veriSiniri(false), 40 * 1024 * 1024);
+  });
 }

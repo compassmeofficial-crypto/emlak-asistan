@@ -21,12 +21,20 @@ class HaritaOnbellek {
 
   /// 3D harita paketleri (tool/harita_paket.py).
   static const kok = 'https://harita.compasspro.com.tr';
-  static final genel = HaritaOnbellek();
+  static final genel = HaritaOnbellek(sinir: haritaSiniri(bilgisayar));
+
+  static bool get bilgisayar => Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+
+  /// Bilgisayarda bütün harita (693 MB) sığar: bir kez inen yer silinmez. Telefonda yer dardır.
+  static int haritaSiniri(bool bilgisayar) => (bilgisayar ? 1024 : 100) * 1024 * 1024;
+
+  /// Karne ve deniz manzarasının tamamı 165 MB.
+  static int veriSiniri(bool bilgisayar) => (bilgisayar ? 250 : 40) * 1024 * 1024;
 
   /// Karne, deniz manzarası ve endeksler (tool/veri_paket.py). Başka yedeği yoktur: ulaşılamazsa "yok" değil, "bilinmiyor" denir.
   static const veriKok = 'https://veri.compasspro.com.tr';
   static HaritaOnbellek veri =
-      HaritaOnbellek(paketKok: veriKok, altKlasor: 'veri', dogrula: true, sinir: 40 * 1024 * 1024);
+      HaritaOnbellek(paketKok: veriKok, altKlasor: 'veri', dogrula: true, sinir: veriSiniri(bilgisayar));
 
   final String altKlasor;
 
