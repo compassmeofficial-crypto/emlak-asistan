@@ -74,6 +74,9 @@ class TelSunucu extends ChangeNotifier {
   /// bu bilgisayara ulaşabildiyse artar. Bilgisayarda bilerek "Vazgeç" demek sayılmaz.
   final basarisiz = ValueNotifier<int>(0);
 
+  /// Bu oturumda tamamlanan eşleşme sayısı (açık karekod penceresi bununla kapanır).
+  int eslesen = 0;
+
   /// Telefonun kendi kamerasının açtığı karekod.
   String get karekod => TelSabit.karekod(anahtar: anahtar, iz: _iz, ad: ad, adresler: adresler, port: port);
 
@@ -108,7 +111,7 @@ class TelSunucu extends ChangeNotifier {
     _sinir = DenemeSiniri(() => saat());
     _koduYenile();
     _iz = kimlik.iz;
-    adresler = await _adresler();
+    adresler = adresSec(await agOku());
     _http = await portAc([TelSabit.port, for (var i = 2; i < 10; i++) TelSabit.port + i, 0], kimlik.sunucu());
     if (_http != null) {
       port = _http!.port;
@@ -132,6 +135,7 @@ class TelSunucu extends ChangeNotifier {
     // Değişiklik zamanları doğru kalsın diye kayıtlar arada bir taranır.
     _tarayici = Timer.periodic(const Duration(seconds: 30), (_) {
       if (_kod.eskidi) _koduYenile(); // bilgisayar uykudayken zamanlayıcı işlemez
+      unawaited(agiYenile());
       _sirayla(() async => _e?.tara());
     });
     notifyListeners();
@@ -203,27 +207,51 @@ class TelSunucu extends ChangeNotifier {
     return null;
   }
 
-  static Future<List<String>> _adresler() async {
+  /// Ağ bağdaştırıcılarının adı ve IPv4 adresleri (testler değiştirebilir).
+  @visibleForTesting
+  static Future<List<(String, String)>> Function() agOku = _agOku;
+  static Future<List<(String, String)>> _agOku() async {
     try {
-      final l = await NetworkInterface.list(type: InternetAddressType.IPv4);
-      // Yalnızca yerel ağ adresleri, en fazla 3 tane: sanal bağdaştırıcılar (VPN, Hyper-V) ve
-      // otomatik adresler (169.254) karekodu büyütüp okunmaz hale getiriyordu.
-      bool ozel(String a) {
-        if (a.startsWith('192.168.') || a.startsWith('10.')) return true;
-        final p = a.split('.');
-        final b = p.length == 4 ? int.tryParse(p[1]) ?? 0 : 0;
-        return a.startsWith('172.') && b >= 16 && b <= 31;
-      }
-      final hepsi = [
-        for (final i in l)
+      return [
+        for (final i in await NetworkInterface.list(type: InternetAddressType.IPv4))
           for (final a in i.addresses)
-            if (!a.isLoopback && !a.address.startsWith('169.254.')) a.address,
+            if (!a.isLoopback) (i.name, a.address),
       ];
-      final yerel = hepsi.where(ozel).toList()..sort((x, y) => (y.startsWith('192.168.') ? 1 : 0) - (x.startsWith('192.168.') ? 1 : 0));
-      return (yerel.isNotEmpty ? yerel : hepsi).take(3).toList();
     } catch (_) {
       return const [];
     }
+  }
+
+  /// Karekoda yazılacak adresler: yalnızca yerel ağ adresleri, en fazla 3 tane. Sanal bağdaştırıcılar
+  /// (VPN, Hyper-V) ve otomatik adresler (169.254) karekodu büyütüp okunmaz hale getiriyordu;
+  /// sanal olanlar gerçek ağın önüne geçmez.
+  @visibleForTesting
+  static List<String> adresSec(List<(String, String)> ag) {
+    bool ozel(String a) {
+      if (a.startsWith('192.168.') || a.startsWith('10.')) return true;
+      final p = a.split('.');
+      final b = p.length == 4 ? int.tryParse(p[1]) ?? 0 : 0;
+      return a.startsWith('172.') && b >= 16 && b <= 31;
+    }
+    final sanal = RegExp(r'vethernet|virtual|vmware|hyper-?v|wsl|docker|vpn|\btap\b|tailscale|zerotier|wireguard', caseSensitive: false);
+    final hepsi = [for (final x in ag) if (!x.$2.startsWith('169.254.')) x];
+    final yerel = [for (final x in hepsi) if (ozel(x.$2)) x];
+    int sira((String, String) x) => (sanal.hasMatch(x.$1) ? 2 : 0) + (x.$2.startsWith('192.168.') ? 0 : 1);
+    final l = yerel.isNotEmpty ? yerel : hepsi;
+    return [
+      for (var s = 0; s < 4; s++)
+        for (final x in l)
+          if (sira(x) == s) x.$2,
+    ].take(3).toList();
+  }
+
+  /// Wi-Fi sonradan bağlandıysa ya da ağ değiştiyse karekod yeni adresi taşısın. Ağ yokken eski adresler kalır.
+  Future<void> agiYenile() async {
+    final yeni = adresSec(await agOku());
+    if (_s == null || yeni.isEmpty || listEquals(yeni, adresler)) return;
+    adresler = yeni;
+    Gunluk.yaz('TELEFON karekodu yeni ağ adresiyle yenilendi');
+    notifyListeners();
   }
 
   Future<T> _sirayla<T>(Future<T> Function() f) {
@@ -358,6 +386,7 @@ class TelSunucu extends ChangeNotifier {
     if (!kendi || j['taban'] != taban) await _sirayla(() => _e!.unut(t.cihaz));
     await _cihazlar!.ekle(t.cihaz, yeni, _ip(r));
     _sinir.sifirla();
+    eslesen++;
     _koduYenile();
     t.telefonPro = r.headers.value('x-tel-pro') == '1';
     t.bitir('eslesti');

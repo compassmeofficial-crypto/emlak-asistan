@@ -231,11 +231,11 @@ void main() {
     await sure(t, const Duration(minutes: 11));
     expect(pencere, findsOneWidget);
     HttpOverrides.global = null;
-    Future<(int, Map<String, dynamic>)> gonder(String yol, String anahtar, Map<String, Object?> j) async {
+    Future<(int, Map<String, dynamic>)> gonder(String yol, String anahtar, Map<String, Object?> j, {String cihaz = 'ornek-telefon'}) async {
       final c = HttpClient()..badCertificateCallback = (_, _, _) => true;
       final r = await c.postUrl(Uri.parse('https://127.0.0.1:${TelSunucu.ornek.port}$yol'));
       r.headers
-        ..set('x-tel-cihaz', 'ornek-telefon')
+        ..set('x-tel-cihaz', cihaz)
         ..set('x-tel-anahtar', anahtar)
         ..set('x-tel-yetki', '1234567');
       r.add(utf8.encode(jsonEncode(j)));
@@ -275,6 +275,23 @@ void main() {
     await bekle(t, 60);
     await sure(t, const Duration(minutes: 11));
     expect(pencere, findsNothing);
+
+    // Eşleşmiş telefon varken ikinci telefon eşleşince de açık karekod penceresi kapanır.
+    await t.tap(find.text(L.t('tel.qr_buyut')));
+    await bekle(t, 3);
+    expect(pencere, findsOneWidget);
+    final a2 = TelSunucu.ornek.anahtar;
+    await t.runAsync(() async {
+      final (_, j) = await gonder('/tel/tanis', a2, {'kisi': s.adSoyad, 'ofis': s.ofis, 'tel': s.telefon, 'telefon': 'İkinci telefon'}, cihaz: 'ikinci');
+      gonder('/tel/esle', a2, {'talep': j['talep'], 'kendi': true}, cihaz: 'ikinci');
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await bekle(t, 2);
+    await t.tap(find.text(L.t('tel.eslestir_dugme')).last);
+    await bekle(t, 6);
+    expect(pencere, findsNothing);
+    expect(t.takeException(), isNull);
+    await bekle(t, 60);
     await bitir(t);
   });
 

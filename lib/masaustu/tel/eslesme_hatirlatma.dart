@@ -38,14 +38,15 @@ class _EslesmePenceresiState extends State<EslesmePenceresi> {
   final _t = TelSunucu.ornek;
   var _yol = EslesmeYolu.kamera;
   var _bugun = false;
-  late final _eslesmemisti = _t.eslesmemis;
+  late final _eslesen = _t.eslesen;
   late int _ilk;
   Timer? _saat;
 
   @override
   void initState() {
     super.initState();
-    _eslesmemisti;
+    _eslesen;
+    unawaited(_t.agiYenile()); // açılan karekod bilgisayarın şu anki ağını taşısın
     _basla();
     _t.basarisiz.addListener(_denemeBitti);
     _t.addListener(_degisti);
@@ -85,7 +86,7 @@ class _EslesmePenceresiState extends State<EslesmePenceresi> {
 
   void _degisti() {
     if (!mounted) return;
-    if (_eslesmemisti && !_t.eslesmemis) {
+    if (_t.eslesen != _eslesen) {
       // Üstte onay penceresi olabilir: yalnızca bu pencere kapanır.
       final r = ModalRoute.of(context);
       if (r != null && r.isActive) Navigator.of(context).removeRoute(r);
