@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../app_state.dart';
 import '../cevre.dart';
+import '../bolge_karnesi.dart';
 import '../cevre_analizi.dart';
 import '../il_merkezleri.dart';
 import '../kfe_yukle.dart' show ilceYukle;
@@ -17,6 +18,7 @@ import '../matching.dart';
 import '../models.dart';
 import '../screens/devlet_karti.dart';
 import '../screens/portfolio_screen.dart' show MulkFormScreen;
+import '../turkiye_uc.dart';
 import '../widgets.dart';
 import 'ag/ag_motor.dart';
 import 'harita_kart.dart';
@@ -30,6 +32,23 @@ const _gece = ColorFilter.matrix(<double>[
   -0.20, -0.25, -0.30, 0, 225, //
   0, 0, 0, 1, 0,
 ]);
+
+/// Bölge karnesi, telefondakinin aynısı: ayrı sayfada, okunur genişlikte.
+Future<void> karneAc(BuildContext context, double enlem, double boylam, String yer) => masaustuAc(
+  context,
+  Scaffold(
+    appBar: AppBar(title: Text(yer)),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: KarneKarti(enlem: enlem, boylam: boylam, yer: yer, ucBoyut: true),
+        ),
+      ),
+    ),
+  ),
+);
 
 /// Masaüstü harita: portföy fiyat etiketleriyle, seçili mülkün 1 km çevresi ve emsaller.
 class MHarita extends StatefulWidget {
@@ -55,6 +74,30 @@ class _MHaritaState extends State<MHarita> {
 
   /// Kartı açık olan portföy, fare altındaki portföy ve kartı açık olan müşteri konumu.
   int? _acik, _uzerinde, _acikKonum;
+
+  /// Soldaki harita 3D mi.
+  bool _uc = false;
+
+  /// 3D haritada tıklanan mülk sağ sütunda açılır.
+  Widget _ucHarita(Mulk? m, {bool tam = false}) => TurkiyeUcEkrani(
+    key: ValueKey('uc-$tam'),
+    enlem: m?.enlem,
+    boylam: m?.boylam,
+    yer: m?.baslik,
+    fare: true,
+    onMulk: (x) {
+      if (tam) Navigator.pop(context);
+      _git(x);
+    },
+    eylemler: [
+      if (!tam)
+        IconButton(
+          tooltip: L.t('uc.tam_ekran'),
+          icon: const Icon(Icons.fullscreen_rounded),
+          onPressed: () => masaustuAc(context, _ucHarita(m, tam: true)),
+        ),
+    ],
+  );
 
   void _kartKapat() => setState(() => _acik = _acikKonum = _nokta = null);
 
@@ -224,7 +267,15 @@ class _MHaritaState extends State<MHarita> {
                     },
                   ),
                 ),
-                if (_arcgisAnahtar.isNotEmpty)
+                CizgiDugme(
+                  L.t(_uc ? 'uc.duz_harita' : 'uc.harita'),
+                  ikon: _uc ? Icons.map_outlined : Icons.view_in_ar_rounded,
+                  onTap: () => setState(() {
+                    _uc = !_uc;
+                    _acik = _acikKonum = _nokta = null;
+                  }),
+                ),
+                if (_arcgisAnahtar.isNotEmpty && !_uc)
                   CizgiDugme(
                     _uydu ? L.t('masaustu.sokak') : L.t('masaustu.uydu'),
                     onTap: () => setState(() {
@@ -246,7 +297,7 @@ class _MHaritaState extends State<MHarita> {
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: const Color(0x2EE9B94E)),
                       ),
-                      child: Stack(
+                      child: _uc ? _ucHarita(secili) : Stack(
                         children: [
                           FlutterMap(
                             mapController: _harita,
@@ -583,6 +634,14 @@ class _SagSutunState extends State<_SagSutun> {
                   ),
                 ],
               ),
+              if (m.enlem != null && m.boylam != null) ...[
+                const SizedBox(height: 8),
+                CizgiDugme(
+                  L.t('karne.baslik'),
+                  ikon: Icons.fact_check_outlined,
+                  onTap: () => karneAc(context, m.enlem!, m.boylam!, [m.ilce, m.il].where((x) => x.isNotEmpty).join(', ')),
+                ),
+              ],
             ],
           ),
         ),
@@ -806,6 +865,12 @@ class _NoktaPaneliState extends State<_NoktaPaneli> {
                   secim('satilik', L.t('map.satilik'), 'islem'),
                   secim('kiralik', L.t('map.kiralik'), 'islem'),
                 ],
+              ),
+              const SizedBox(height: 8),
+              CizgiDugme(
+                L.t('karne.baslik'),
+                ikon: Icons.fact_check_outlined,
+                onTap: () => karneAc(context, p.latitude, p.longitude, widget.yer?.metin ?? il),
               ),
               const SizedBox(height: 8),
               AltinDugme(

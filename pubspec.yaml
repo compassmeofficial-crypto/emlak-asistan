@@ -86,6 +86,7 @@ flutter:
     - assets/data/ilce.json
     - assets/data/faiz.json
     - assets/data/tufe.json
+    - assets/data/kat.bin.gz
     - assets/data/adres.json
     - assets/data/sokak/
     - assets/l10n/
@@ -95,6 +96,7 @@ flutter:
     # Kurulum sihirbazının gün doğumu sahnesi.
     - path: assets/kurulum/
       platforms: [windows, linux]
+    - assets/logo/raina_core.png
     - assets/logo/amblem.png
     - assets/logo/amblem_ikon.png
     - assets/logo/amblem_kucuk.png

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'matching.dart';
 import 'models.dart';
+import 'widgets.dart' show latinRakam;
 import 'valuation.dart';
 
 /// İki koordinat arasındaki kuş uçuşu mesafe (km).
@@ -26,6 +27,13 @@ double haversineKm(double lat1, double lon1, double lat2, double lon2) {
   final lon = double.parse(m.group(2)!);
   if (lat < 35 || lat > 43 || lon < 25 || lon > 45) return null;
   return (lat: lat, lon: lon);
+}
+
+/// Elle yazılan koordinat: ondalık virgülle de olur ("37,0344 27,4305", "37,0344; 27,4305").
+({double lat, double lon})? koordinatOku(String yazi) {
+  final t = latinRakam(yazi.trim());
+  return parseLatLng(t) ??
+      parseLatLng(t.replaceAllMapped(RegExp(r'(\d),(\d)'), (m) => '${m[1]}.${m[2]}').replaceAll(RegExp(r'[°NEKDnekd]'), ' ').trim());
 }
 
 /// Bankadan seçilmiş bir emsal ve nereden geldiğini açıklayan bilgiler.

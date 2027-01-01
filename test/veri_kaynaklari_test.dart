@@ -15,7 +15,7 @@ void main() {
     await tester.tap(find.text('aç'));
     await tester.pumpAndSettle();
     expect(find.text('Veri kaynakları ve atıflar'), findsOneWidget);
-    expect(find.textContaining('Overture Maps Foundation'), findsOneWidget);
+    expect(find.textContaining('Overture Maps Foundation'), findsNWidgets(2)); // ilçe sınırları ve çevre verisi
     expect(find.textContaining('OpenStreetMap'), findsWidgets);
     expect(find.textContaining('TCMB EVDS'), findsOneWidget);
     await tester.tap(find.text('Kapat'));

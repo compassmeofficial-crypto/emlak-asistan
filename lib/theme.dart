@@ -16,6 +16,8 @@ class Renk {
   static Color get lacivertDolgu => _s(0xFF0B1F3A, 0xFF2D5599);
   static Color get lacivertOrta => _s(0xFF1D3B6E, 0xFF3A66B5);
   static Color get lacivertAcik => _s(0xFFE8EEF7, 0xFF1B2A44);
+  /// Altın yazı; açık zeminde okunsun diye açık temada koyulaşır.
+  static Color get altinYazi => _s(0xFF7A5A12, 0xFFE9B94E);
   static Color get kirmizi => _s(0xFFC8102E, 0xFFE5384F);
   static Color get kirmiziAcik => _s(0xFFFCE9EC, 0xFF3A1A22);
   static Color get zemin => _s(0xFFF6F8FB, 0xFF0B1220);

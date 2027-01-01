@@ -68,6 +68,13 @@ class L extends ChangeNotifier {
   /// intl (tarih, sayı) için yerel adı.
   static String get intlYerel => dil._pdfModu ? dil._pdfKod : dil._kod;
 
+  static final _numaraKalibi = RegExp(r'[+(]?\d[\d\s().\-]*\d');
+
+  /// Sağdan sola dillerde numara ters dizilmesin diye soldan sağa kilitlenir; öteki dillerde metin değişmez.
+  static String numara(String t) => sagdanSola || bilgi(intlYerel).sagdanSola
+      ? t.replaceAllMapped(_numaraKalibi, (m) => '\u2066${m[0]}\u2069')
+      : t;
+
   /// Ondalık ayracı seçili dile göre olan sayı metni (ör. 12,5 / 12.5).
   static String sayi(num v, int hane) =>
       NumberFormat.decimalPatternDigits(locale: intlYerel, decimalDigits: hane).format(v);

@@ -8,7 +8,9 @@ import 'package:emlak_asistan/masaustu/ag/ag_ortak.dart';
 import 'package:emlak_asistan/masaustu/harita.dart';
 import 'package:emlak_asistan/masaustu/harita_kart.dart';
 import 'package:emlak_asistan/masaustu/kabuk.dart';
+import 'package:emlak_asistan/l10n.dart';
 import 'package:emlak_asistan/models.dart';
+import 'package:emlak_asistan/turkiye_uc.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -220,5 +222,37 @@ void main() {
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
     await t.runAsync(bitir);
+  });
+
+  testWidgets('3D harita düğmesi: açılır, tam ekran olur, düz haritaya dönülür; karne düğmesi vardır', (w) async {
+    w.view.physicalSize = const Size(1440, 900);
+    w.view.devicePixelRatio = 1;
+    addTearDown(w.view.reset);
+    await w.runAsync(kur);
+    await w.pumpWidget(MultiProvider(
+      providers: [ChangeNotifierProvider.value(value: s), ChangeNotifierProvider.value(value: ag)],
+      child: const MaterialApp(home: Scaffold(body: MHarita())),
+    ));
+    await w.pump(const Duration(milliseconds: 300));
+    expect(find.text(L.t('karne.baslik')), findsOneWidget);
+    await w.tap(find.text(L.t('uc.harita')));
+    await w.pump(const Duration(milliseconds: 300));
+    expect(find.byType(TurkiyeUcEkrani), findsOneWidget);
+    await w.tap(find.byIcon(Icons.fullscreen_rounded));
+    for (var i = 0; i < 8; i++) {
+      await w.pump(const Duration(milliseconds: 100));
+    }
+    expect(w.getSize(find.byType(TurkiyeUcEkrani)).width, 1440);
+    Navigator.pop(w.element(find.byType(TurkiyeUcEkrani)));
+    for (var i = 0; i < 8; i++) {
+      await w.pump(const Duration(milliseconds: 100));
+    }
+    await w.tap(find.text(L.t('uc.duz_harita')));
+    await w.pump(const Duration(milliseconds: 300));
+    expect(find.byType(TurkiyeUcEkrani), findsNothing);
+    expect(w.takeException(), isNull);
+    await w.pumpWidget(const SizedBox());
+    await w.pump(const Duration(seconds: 30));
+    await w.runAsync(bitir);
   });
 }
