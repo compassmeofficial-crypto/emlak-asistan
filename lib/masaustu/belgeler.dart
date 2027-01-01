@@ -403,7 +403,7 @@ class _Kagit extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                baslik.toUpperCase(),
+                L.buyuk(baslik),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 1.5, color: koyu),
               ),

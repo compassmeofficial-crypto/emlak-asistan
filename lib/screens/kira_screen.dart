@@ -381,7 +381,7 @@ class KiraMakbuzu {
                   padding: const pw.EdgeInsets.all(12),
                   decoration: pw.BoxDecoration(color: lacivert, borderRadius: pw.BorderRadius.circular(6)),
                   child: pw.Text(
-                    L.t('kira.makbuz_baslik').toUpperCase(),
+                    L.buyuk(L.t('kira.makbuz_baslik')),
                     style: pw.TextStyle(color: PdfColors.white, fontSize: 16, fontWeight: pw.FontWeight.bold),
                   ),
                 ),

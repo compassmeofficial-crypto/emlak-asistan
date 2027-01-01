@@ -222,7 +222,7 @@ class _MProfilState extends State<MProfil> {
                       const DovizSecici(),
                       const SizedBox(height: 14),
                       Text(
-                        L.t('modul.baslik').toUpperCase(),
+                        L.buyuk(L.t('modul.baslik')),
                         style: const TextStyle(
                           fontSize: 12,
                           letterSpacing: 1.4,

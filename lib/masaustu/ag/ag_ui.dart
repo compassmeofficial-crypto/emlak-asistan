@@ -89,7 +89,7 @@ class OfisSatiri extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              L.t('ag.ofis').toUpperCase(),
+              L.buyuk(L.t('ag.ofis')),
               style: const TextStyle(fontSize: 11, letterSpacing: 1.4, color: MR.etiket, fontWeight: FontWeight.w800),
             ),
             const SizedBox(width: 10),

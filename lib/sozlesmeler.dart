@@ -264,7 +264,7 @@ class _SozlesmeEkraniState extends State<SozlesmeEkrani> {
       margin: const pw.EdgeInsets.all(40),
       build: (ctx) => [
         pw.Center(
-          child: pw.Text(sozlesmeAdi(_t, pdf: true).toUpperCase(),
+          child: pw.Text(L.buyuk(sozlesmeAdi(_t, pdf: true), pdf: true),
               textAlign: pw.TextAlign.center,
               style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
         ),

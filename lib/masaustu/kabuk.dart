@@ -733,7 +733,7 @@ class _Menu extends StatelessWidget {
     Widget baslik(String t) => Padding(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
       child: Text(
-        t.toUpperCase(),
+        L.buyuk(t),
         style: const TextStyle(fontSize: 11, letterSpacing: 1.6, color: MR.etiket, fontWeight: FontWeight.w700),
       ),
     );

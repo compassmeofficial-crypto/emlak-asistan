@@ -288,21 +288,21 @@ class MulkTablosu extends StatelessWidget {
               decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: MR.cizgi))),
               child: Row(
                 children: [
-                  hucre(L.t('masaustu.mulk').toUpperCase(), flex: kisa ? 9 : 8, stil: baslikStil),
-                  if (!kisa) hucre(L.t('masaustu.tur').toUpperCase(), flex: 3, stil: baslikStil),
-                  if (konum) hucre(L.t('masaustu.konum').toUpperCase(), flex: kisa ? 5 : 5, stil: baslikStil),
+                  hucre(L.buyuk(L.t('masaustu.mulk')), flex: kisa ? 9 : 8, stil: baslikStil),
+                  if (!kisa) hucre(L.buyuk(L.t('masaustu.tur')), flex: 3, stil: baslikStil),
+                  if (konum) hucre(L.buyuk(L.t('masaustu.konum')), flex: kisa ? 5 : 5, stil: baslikStil),
                   if (!kisa) hucre('M²', flex: 2, hiza: TextAlign.right, stil: baslikStil),
-                  if (!kisa) hucre(L.t('masaustu.oda').toUpperCase(), flex: 2, stil: baslikStil),
+                  if (!kisa) hucre(L.buyuk(L.t('masaustu.oda')), flex: 2, stil: baslikStil),
                   hucre(
-                    L.t('masaustu.fiyat').toUpperCase(),
+                    L.buyuk(L.t('masaustu.fiyat')),
                     flex: kisa ? 5 : 4,
                     hiza: TextAlign.right,
                     stil: baslikStil,
                   ),
                   if (!kisa) hucre('₺/M²', flex: 3, hiza: TextAlign.right, stil: baslikStil),
-                  hucre(L.t('masaustu.durum').toUpperCase(), flex: 3, stil: baslikStil),
+                  hucre(L.buyuk(L.t('masaustu.durum')), flex: 3, stil: baslikStil),
                   hucre(
-                    kisa ? L.t('masaustu.eslesen').toUpperCase() : L.t('masaustu.yetki_bitisi').toUpperCase(),
+                    kisa ? L.buyuk(L.t('masaustu.eslesen')) : L.buyuk(L.t('masaustu.yetki_bitisi')),
                     flex: 3,
                     hiza: kisa ? TextAlign.right : TextAlign.left,
                     stil: baslikStil,

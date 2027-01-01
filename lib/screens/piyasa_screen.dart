@@ -59,7 +59,7 @@ class _PiyasaSekmesiState extends State<PiyasaSekmesi> {
 
   Widget _baslik(String metin) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-        child: Text(metin.toUpperCase(),
+        child: Text(L.buyuk(metin),
             style: TextStyle(fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w700, color: Renk.soluk)),
       );
 

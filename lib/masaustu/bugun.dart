@@ -448,7 +448,7 @@ class _PortfoyOzetiState extends State<_PortfoyOzeti> {
                 if (firsatlar.isNotEmpty && kisit.maxHeight >= 340) ...[
                   const SizedBox(height: 10),
                   Text(
-                    L.t('masaustu.eslesme_firsatlari').toUpperCase(),
+                    L.buyuk(L.t('masaustu.eslesme_firsatlari')),
                     style: const TextStyle(
                       fontSize: 11.5,
                       letterSpacing: 1.4,
@@ -758,7 +758,7 @@ class _GununPlani extends StatelessWidget {
                 if (yarin.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
-                    L.t('masaustu.yarin').toUpperCase(),
+                    L.buyuk(L.t('masaustu.yarin')),
                     style: const TextStyle(
                       fontSize: 11.5,
                       letterSpacing: 1.4,
@@ -1141,7 +1141,7 @@ class _CanliBaslikState extends State<_CanliBaslik> with SingleTickerProviderSta
             const SizedBox(width: 8),
             Text(
               [
-                L.t('masaustu.canli_piyasa').toUpperCase(),
+                L.buyuk(L.t('masaustu.canli_piyasa')),
                 if (z != null) L.t('masaustu.guncellendi', {'saat': DateFormat.Hm(L.intlYerel).format(z)}),
               ].join(' · '),
               style: const TextStyle(

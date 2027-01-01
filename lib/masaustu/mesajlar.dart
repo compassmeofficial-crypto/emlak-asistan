@@ -215,7 +215,7 @@ class _Liste extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
             child: Text(
-              L.t('ag.kisiler').toUpperCase(),
+              L.buyuk(L.t('ag.kisiler')),
               style: const TextStyle(fontSize: 11, letterSpacing: 1.4, color: MR.etiket, fontWeight: FontWeight.w800),
             ),
           ),
@@ -560,7 +560,7 @@ class _Balon extends StatelessWidget {
                       Icon(talimat ? Icons.campaign_rounded : Icons.info_outline_rounded, size: 14, color: MR.lacivert),
                       const SizedBox(width: 4),
                       Text(
-                        talimat ? L.t('ag.tur_talimat').toUpperCase() : L.t('ag.tur_bilgi').toUpperCase(),
+                        talimat ? L.buyuk(L.t('ag.tur_talimat')) : L.buyuk(L.t('ag.tur_bilgi')),
                         style: const TextStyle(color: MR.lacivert, fontWeight: FontWeight.w900, fontSize: 11.5),
                       ),
                     ],

@@ -365,12 +365,12 @@ class _Liste extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
           child: Row(
             children: [
-              h(L.t('masaustu.ad').toUpperCase(), 5, stil: bs),
-              h(L.t('masaustu.tur').toUpperCase(), 2, stil: bs),
-              h(L.t('masaustu.asama').toUpperCase(), 2, stil: bs),
-              h(L.t('masaustu.telefon').toUpperCase(), 3, stil: bs),
-              h(L.t('masaustu.talep').toUpperCase(), 4, stil: bs),
-              h(L.t('masaustu.son_temas').toUpperCase(), 3, stil: bs),
+              h(L.buyuk(L.t('masaustu.ad')), 5, stil: bs),
+              h(L.buyuk(L.t('masaustu.tur')), 2, stil: bs),
+              h(L.buyuk(L.t('masaustu.asama')), 2, stil: bs),
+              h(L.buyuk(L.t('masaustu.telefon')), 3, stil: bs),
+              h(L.buyuk(L.t('masaustu.talep')), 4, stil: bs),
+              h(L.buyuk(L.t('masaustu.son_temas')), 3, stil: bs),
             ],
           ),
         ),
@@ -449,7 +449,7 @@ class _Ayrinti extends StatelessWidget {
     Widget bolum(String t) => Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 8),
       child: Text(
-        t.toUpperCase(),
+        L.buyuk(t),
         style: const TextStyle(fontSize: 12, letterSpacing: 1.4, color: MR.altin, fontWeight: FontWeight.w800),
       ),
     );
