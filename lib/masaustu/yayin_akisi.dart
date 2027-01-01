@@ -68,6 +68,39 @@ String haberTuru(String baslik) {
   return piyasa.any(k.contains) ? 'piyasa' : 'haber';
 }
 
+/// Kritik haber yayın günü dahil kaç gün akışın başında sabit durur.
+const sabitGun = 3;
+const _sabitEnCok = 3;
+
+final _duzenleme = RegExp(r'yönetmeli|kanun|tebliğ|kararname|tüzü|mevzuat|düzenleme|zorunlu|(^|[^a-zçğıöşü])yasa(?!k)|yasak|eids|güvenli ödeme');
+final _kesin = RegExp(r'yürürlü|resm[iî] gazete|zorunlu|yasalaştı|kabul edildi|değişti|değişiklik|başladı|başlıyor|yasaklandı|kaldırıldı');
+final _kesinDegil = RegExp(r'\?|teklif|taslak|iddia|bekleniyor|gündem|tartış|çağrı|talep');
+
+/// Uymayanın ceza yiyebileceği yasa ya da mevzuat değişikliği mi?
+/// Resmî Gazete'deki tek tek kamulaştırma ve özelleştirme kararları sayılmaz.
+bool kritikHaber(Haber h) {
+  final k = _kucuk(h.baslik);
+  if (h.tur == 'mevzuat') {
+    return RegExp(r'yönetmeli|kanun|tebliğ|kararname|tüzü').hasMatch(k) &&
+        (!RegExp(r'kamulaştır|özelleştir').hasMatch(k) || k.contains('değişiklik'));
+  }
+  return _duzenleme.hasMatch(k) && _kesin.hasMatch(k) && !_kesinDegil.hasMatch(k);
+}
+
+/// Akışın başında sabit duracak haberler: önce Resmî Gazete, sonra bakanlık, sonra basın; en çok üç tane.
+List<Haber> sabitHaberler(List<Haber> l, DateTime simdi) {
+  final s = [
+    for (final h in l)
+      if (kritikHaber(h) &&
+          !h.tarih.isAfter(simdi) &&
+          simdi.isBefore(DateTime(h.tarih.year, h.tarih.month, h.tarih.day + sabitGun)))
+        h,
+  ];
+  int sira(Haber h) => h.tur == 'mevzuat' ? 0 : (h.tur == 'bakanlik' ? 1 : 2);
+  s.sort((a, b) => sira(a) != sira(b) ? sira(a) - sira(b) : b.tarih.compareTo(a.tarih));
+  return s.take(_sabitEnCok).toList();
+}
+
 String _temiz(String s) {
   s = s.replaceAll(RegExp(r'<!\[CDATA\[|\]\]>'), '').replaceAll(RegExp(r'<[^>]+>'), ' ');
   s = s
@@ -439,7 +472,9 @@ class _YayinAkisiPaneliState extends State<YayinAkisiPaneli> {
 
   Widget _panel(BuildContext context) {
     final a = YayinAkisi.ornek;
-    final liste = [for (final h in a.haberler) if (_filtre.isEmpty || h.tur == _filtre) h];
+    final secili = [for (final h in a.haberler) if (_filtre.isEmpty || h.tur == _filtre) h];
+    final sabit = sabitHaberler(secili, DateTime.now());
+    final liste = [for (final h in secili) if (!sabit.contains(h)) h];
     final guncel = a.sonGuncelleme;
     return Container(
       width: 384,
@@ -497,9 +532,12 @@ class _YayinAkisiPaneliState extends State<YayinAkisiPaneli> {
             ),
           ),
           const Divider(height: 1, color: MR.cizgi),
+          for (final h in sabit) _satir(h, kritik: true),
           Expanded(
             child:
-                liste.isEmpty
+                liste.isEmpty && sabit.isNotEmpty
+                    ? const SizedBox.shrink()
+                    : liste.isEmpty
                     ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
@@ -554,7 +592,7 @@ class _YayinAkisiPaneliState extends State<YayinAkisiPaneli> {
     );
   }
 
-  Widget _satir(Haber h) {
+  Widget _satir(Haber h, {bool kritik = false}) {
     final renk = _renkler[h.tur] ?? MR.mavi;
     return InkWell(
       onTap: () {
@@ -563,7 +601,10 @@ class _YayinAkisiPaneliState extends State<YayinAkisiPaneli> {
       },
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: MR.cizgi))),
+        decoration: BoxDecoration(
+          color: kritik ? MR.kirmizi.withValues(alpha: 0.12) : null,
+          border: const Border(bottom: BorderSide(color: MR.cizgi)),
+        ),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -573,6 +614,10 @@ class _YayinAkisiPaneliState extends State<YayinAkisiPaneli> {
                 decoration: BoxDecoration(color: renk, borderRadius: BorderRadius.circular(4)),
               ),
               const SizedBox(width: 12),
+              if (kritik) ...[
+                const Center(child: Icon(Icons.error_rounded, color: Color(0xFFFF3B30), size: 26)),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

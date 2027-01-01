@@ -1,5 +1,6 @@
 // Yayın akışı: kaynakların başlıkları doğru süzülüyor mu (internete çıkmadan, örnek yanıtlarla).
 import 'package:emlak_asistan/masaustu/yayin_akisi.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -92,5 +93,67 @@ void main() {
       h('Eski konut haberi', 9),
     ], s);
     expect(l.map((e) => e.baslik), ['Bu yıl kentsel dönüşüm kaynağı 8 katına çıktı', 'KİRA ARTIŞINDA YENİ DÖNEM']);
+  });
+
+  Haber kh(String b, {String tur = 'haber', DateTime? t}) =>
+      Haber(tur: tur, baslik: b, kaynak: 'x', adres: 'https://a.b', tarih: t ?? DateTime(2027, 1, 1, 9));
+
+  test('kritik: yasa ve mevzuat değişikliği seçilir, söylenti ve piyasa haberi seçilmez', () {
+    for (final x in [
+      'Tapuda Güvenli Ödeme Sistemi zorunlu oldu',
+      'Satılık ilanlarda EİDS zorunlu oluyor',
+      'Emlak satışında yeni düzenleme yürürlüğe girdi',
+      "Kira düzenlemesi Resmi Gazete'de",
+      "Planlı Alanlar İmar Yönetmeliği'nde değişiklik",
+    ]) {
+      expect(kritikHaber(kh(x)), isTrue, reason: x);
+    }
+    for (final x in [
+      'Konut satışları kasımda yüzde 12 arttı',
+      'Güvenli ödeme sistemi zorunlu mu?',
+      'Kira için yeni kanun teklifi: zorunlu arabuluculuk değişiyor',
+      'Kiracılar yeni düzenleme bekliyor',
+      'TOKİ kura çekimi başladı',
+    ]) {
+      expect(kritikHaber(kh(x)), isFalse, reason: x);
+    }
+    expect(kritikHaber(kh('Taşınmaz Ticareti Hakkında Yönetmelikte Değişiklik Yapılmasına Dair Yönetmelik', tur: 'mevzuat')), isTrue);
+    expect(kritikHaber(kh('Bazı Taşınmazların 2942 Sayılı Kamulaştırma Kanunu Uyarınca Acele Kamulaştırılması Hakkında Karar', tur: 'mevzuat')), isFalse);
+  });
+
+  test('sabit haber yayın günü dahil 3 gün durur, Resmî Gazete öndedir, en çok 3 tane', () {
+    final h = kh('Tapuda Güvenli Ödeme Sistemi zorunlu oldu');
+    expect(sabitHaberler([h], DateTime(2027, 1, 1, 10)), [h]);
+    expect(sabitHaberler([h], DateTime(2027, 1, 3, 23, 59)), [h]);
+    expect(sabitHaberler([h], DateTime(2027, 1, 4)), isEmpty);
+    final rg = kh('Tapu Planları Tüzüğünde Değişiklik', tur: 'mevzuat', t: DateTime(2027, 1, 1));
+    final l = sabitHaberler([h, h, h, rg], DateTime(2027, 1, 2));
+    expect(l, hasLength(3));
+    expect(l.first, rg);
+  });
+
+  testWidgets('akış paneli: kritik haber kırmızı ünlemle başta, kısa ekranda taşma yok', (t) async {
+    t.view.physicalSize = const Size(420, 620);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final s = DateTime.now();
+    final bugun = DateTime(s.year, s.month, s.day);
+    YayinAkisi.ornek.haberler = [
+      kh('Konut satışları kasımda yüzde 11 azaldı', tur: 'piyasa', t: bugun),
+      kh('Kiracılara taşınma desteği geliyor', t: bugun),
+      for (final x in ['Tapuda Güvenli Ödeme Sistemi bugünden itibaren bütün taşınmaz satışlarında zorunlu oldu', 'EİDS zorunlu oldu', 'Kira kanunu yürürlüğe girdi'])
+        kh(x, tur: 'bakanlik', t: bugun),
+    ];
+    await t.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: Scaffold(body: YayinAkisiPaneli(acik: true, onAcKapa: () {}, onHaber: (_) {})),
+    ));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(t.takeException(), isNull);
+    expect(find.byIcon(Icons.error_rounded), findsNWidgets(3));
+    final ust = t.getTopLeft(find.textContaining('Tapuda Güvenli')).dy;
+    expect(ust, lessThan(t.getTopLeft(find.textContaining('Konut satışları').first).dy));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 30));
   });
 }
