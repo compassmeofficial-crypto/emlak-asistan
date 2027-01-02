@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
+import 'mac_zincir.dart';
+
 final class _Blob extends Struct {
   @Uint32()
   external int boy;
@@ -17,12 +19,13 @@ typedef _KoruD =
     int Function(Pointer<_Blob>, Pointer<Void>, Pointer<Void>, Pointer<Void>, Pointer<Void>, int, Pointer<_Blob>);
 
 /// Google iznini Windows'un kendi korumasıyla (DPAPI) saklar: dosya başka bilgisayara ya da başka Windows
-/// kullanıcısına kopyalansa da açılmaz. Windows dışında (yalnızca testler) düz saklanır.
+/// kullanıcısına kopyalansa da açılmaz. Mac'te aynı işi Anahtar Zinciri görür ([MacZincir]). İkisi dışında (yalnızca testler) düz saklanır.
 class Kasa {
   static String kapat(String s) => base64Encode(_calistir('CryptProtectData', utf8.encode(s)));
   static String ac(String s) => utf8.decode(_calistir('CryptUnprotectData', base64Decode(s)));
 
   static Uint8List _calistir(String ad, List<int> girdi) {
+    if (Platform.isMacOS) return ad == 'CryptProtectData' ? MacZincir.kapat(girdi) : MacZincir.ac(girdi);
     if (!Platform.isWindows) return Uint8List.fromList(girdi);
     final f = DynamicLibrary.open('crypt32.dll').lookupFunction<_KoruC, _KoruD>(ad);
     final birak = DynamicLibrary.open(

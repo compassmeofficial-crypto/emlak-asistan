@@ -48,6 +48,8 @@ dependencies:
   # Windows yardım asistanı: bilgisayarda çalışan yapay zekâ (llama.cpp) ve program içi tarayıcı.
   llamadart: 0.14.0
   webview_flutter_windows: ^1.3.3
+  # Mac'te program içi tarayıcı (Apple'ın WKWebView'i).
+  webview_flutter: ^4.10.0
 
 dev_dependencies:
   flutter_test:

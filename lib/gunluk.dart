@@ -311,6 +311,10 @@ Future<File> gunlukDosyayaKaydet(String metin, {Directory? klasor}) async {
     try {
       await Process.start('explorer.exe', ['/select,', f.path]);
     } catch (_) {}
+  } else if (Platform.isMacOS) {
+    try {
+      await Process.start('open', ['-R', f.path]); // Finder'da seçili gösterir
+    } catch (_) {}
   }
   return f;
 }
@@ -324,6 +328,10 @@ Future<Directory> _masaustu() async {
     } catch (_) {}
     final ev = Platform.environment['USERPROFILE'];
     if (ev != null && await Directory('$ev\\Desktop').exists()) return Directory('$ev\\Desktop');
+  }
+  if (Platform.isMacOS) {
+    final d = Directory('${Platform.environment['HOME']}/Desktop');
+    if (await d.exists()) return d;
   }
   return Directory.systemTemp;
 }

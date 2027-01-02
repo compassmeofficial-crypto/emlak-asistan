@@ -1,0 +1,82 @@
+name: Mac
+
+# Yalnızca gama-mac dalında tool/mac_runner/DERLE değişince çalışır (Mac dakikası pahalı); başka derlemelere dokunmaz.
+on:
+  push:
+    branches: [gama-mac]
+    paths: [tool/mac_runner/DERLE]
+  workflow_dispatch:
+
+concurrency: mac
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - name: Mac proje dosyalarini uret
+        run: |
+          sw_vers; xcodebuild -version
+          flutter create --org com.compasspro --platforms macos --project-name emlak_asistan .
+          rm -f test/widget_test.dart
+          python3 tool/ad_kilidi.py
+          python3 tool/mac_runner/hazirla.py
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+          /tmp/v/bin/python tool/mac_runner/ikon.py macos/Runner/Assets.xcassets/AppIcon.appiconset
+      - run: flutter pub get
+      - name: Testler (gercek Mac)
+        run: flutter test test/mac_test.dart test/foto_klasoru_test.dart test/drive_test.dart test/tam_yedek_test.dart
+      - name: Mac surumunu derle
+        env:
+          YEDEK_ANAHTARI: ${{ secrets.YEDEK_ANAHTARI }}
+          DRIVE_ID: ${{ secrets.GOOGLE_DRIVE_ID }}
+          DRIVE_GIZLI: ${{ secrets.GOOGLE_DRIVE_GIZLI }}
+          ARCGIS: ${{ secrets.ARCGIS_API_KEY }}
+        run: |
+          test -n "$YEDEK_ANAHTARI" || { echo "::error::YEDEK_ANAHTARI secret eksik"; exit 1; }
+          DRIVE_ID=$(printf %s "$DRIVE_ID" | tr -d '\r\n '); DRIVE_GIZLI=$(printf %s "$DRIVE_GIZLI" | tr -d '\r\n ')
+          [[ "$DRIVE_ID" == *.apps.googleusercontent.com ]] || { echo "::error::GOOGLE_DRIVE_ID"; exit 1; }
+          NO=$(tr -d '\r\n ' < tool/win_surum.txt)
+          flutter build macos --release --build-name=${NO%.*}.0 --build-number=${{ github.run_number }} --dart-define=SURUM_NO=$NO --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=ARCGIS_API_KEY=$ARCGIS "--dart-define=YEDEK_ANAHTARI=$YEDEK_ANAHTARI" "--dart-define=GOOGLE_DRIVE_ID=$DRIVE_ID" "--dart-define=GOOGLE_DRIVE_GIZLI=$DRIVE_GIZLI"
+      - name: Denetle ve imzala (Apple hesabi yok, yerel imza)
+        run: |
+          A="build/macos/Build/Products/Release/Compass Pro by Raina Kara.app"
+          codesign --force --deep -s - --entitlements macos/Runner/Release.entitlements "$A"
+          codesign --verify --deep --strict --verbose=1 "$A"
+          codesign -d --entitlements - "$A" 2>&1 | head -20
+          plutil -p "$A/Contents/Info.plist" | grep -E "Bundle|LSMin"
+          echo "ANA:"; lipo -archs "$A/Contents/MacOS/Compass Pro by Raina Kara"
+          find "$A/Contents/Frameworks" -type f -perm +111 | while read -r f; do echo "$(lipo -archs "$f" 2>/dev/null) $(basename "$f")"; done | sort | uniq
+          du -sh "$A"
+      - name: Kurulum dosyasi (dmg)
+        run: |
+          mkdir d; cp -R "build/macos/Build/Products/Release/Compass Pro by Raina Kara.app" d/; ln -s /Applications d/Applications
+          for i in 1 2 3; do hdiutil create -volname "Compass Pro by Raina Kara" -srcfolder d -ov -format UDZO "Compass Pro by Raina Kara.dmg" && break; sleep 5; done
+          ls -la *.dmg
+      - name: Dmg'den kur, ac, ekran goruntusu al
+        run: |
+          mkdir ekran
+          hdiutil attach "Compass Pro by Raina Kara.dmg" -nobrowse
+          cp -R "/Volumes/Compass Pro by Raina Kara/Compass Pro by Raina Kara.app" /Applications/
+          hdiutil detach "/Volumes/Compass Pro by Raina Kara"
+          defaults write -g AppleLanguages -array tr-TR; defaults write -g AppleLocale -string tr_TR
+          open -a "/Applications/Compass Pro by Raina Kara.app"
+          for i in 1 2 3 4; do sleep 11; screencapture -x ekran/$i.png || true; done
+          pgrep -fl "Compass Pro by Raina Kara" || { echo "::error::Program kapandi"; ls ~/Library/Logs/DiagnosticReports; cat ~/Library/Logs/DiagnosticReports/*Compass* | head -80; exit 1; }
+          find "$HOME/Library/Application Support/com.rainakara.compasspro" -type f | head -20
+          test -f "$HOME/Library/Application Support/com.rainakara.compasspro/veritabani/emlak.db"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-ekran, path: ekran, retention-days: 5, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-dmg, path: '*.dmg', retention-days: 5, if-no-files-found: ignore }

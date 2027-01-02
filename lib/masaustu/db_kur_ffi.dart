@@ -16,11 +16,11 @@ void masaustuDbKur() {
   }
 }
 
-/// Windows: veritabanı programın klasöründe değil AppData'da tutulur; program hangi klasörden
+/// Windows ve Mac: veritabanı programın klasöründe değil AppData'da (Mac'te Application Support) tutulur; program hangi klasörden
 /// açılırsa açılsın aynı veriyi görür. Eski sürümlerin klasördeki veritabanı ilk açılışta
 /// kopyalanır (eskisi yedek olarak yerinde kalır).
 Future<void> masaustuDbYolu({@visibleForTesting String? hedefKlasor, @visibleForTesting List<String>? eskiKlasorler}) async {
-  if (!Platform.isWindows && hedefKlasor == null) return;
+  if (!Platform.isWindows && !Platform.isMacOS && hedefKlasor == null) return;
   final hedef = hedefKlasor ?? p.join((await getApplicationSupportDirectory()).path, 'veritabani');
   await Directory(hedef).create(recursive: true);
   final yeni = File(p.join(hedef, 'emlak.db'));

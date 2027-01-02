@@ -153,6 +153,19 @@ class KurulumIsi {
         } catch (_) {}
       }
     }
+    if (Platform.isMacOS) {
+      // Takılı USB ve harici diskler; açılış diski de burada bir bağlantı olarak durur, o atlanır.
+      try {
+        await for (final d in Directory('/Volumes').list(followLinks: false)) {
+          if (d is! Directory) continue;
+          l.add(d);
+          for (final alt in ['Yedekler', 'Compass Pro/Yedekler', 'Compass Pro']) {
+            final a = Directory(p.join(d.path, alt));
+            if (await a.exists().timeout(const Duration(seconds: 2))) l.add(a);
+          }
+        }
+      } catch (_) {}
+    }
     return l;
   }
 }

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:webview_flutter_windows/webview_flutter_windows.dart';
 
 import '../../foto.dart';
 import '../../l10n.dart';
 import 'asistan_aletler.dart';
 import 'ilan_cek.dart';
+import 'web_motor.dart';
 
 /// İlan sayfasını açıp okuyan taraf (testte sahtesi konur).
 abstract class IlanSayfasi {
@@ -20,36 +20,36 @@ abstract class IlanSayfasi {
 }
 
 class WebviewIlanSayfasi implements IlanSayfasi {
-  final _c = WebviewController();
+  final _c = WebMotor();
   bool _hazir = false;
-  LoadingState _durum = LoadingState.none;
-  StreamSubscription<LoadingState>? _dinle;
+  bool _yukleniyor = false;
+  StreamSubscription<bool>? _dinle;
 
   @override
   Future<void> ac(Uri u) async {
     if (!_hazir) {
-      await _c.initialize();
+      await _c.baslat();
       _hazir = true;
-      _dinle = _c.loadingState.listen((s) => _durum = s);
+      _dinle = _c.yukleniyor.listen((s) => _yukleniyor = s);
     }
-    _durum = LoadingState.loading;
-    await _c.loadUrl('$u');
+    _yukleniyor = true;
+    await _c.git('$u');
   }
 
   @override
   Future<Map<String, dynamic>?> oku() async {
-    if (!_hazir || _durum == LoadingState.loading) return null;
-    final r = await _c.executeScript(ilanSayfaBetigi);
+    if (!_hazir || _yukleniyor) return null;
+    final r = await _c.betik(ilanSayfaBetigi);
     return r is Map ? Map<String, dynamic>.from(r) : null;
   }
 
   @override
-  Widget gorunum() => _hazir ? Webview(_c) : const Center(child: CircularProgressIndicator());
+  Widget gorunum() => _hazir ? _c.gorunum() : const Center(child: CircularProgressIndicator());
 
   @override
   Future<void> kapat() async {
     await _dinle?.cancel();
-    if (_hazir) await _c.dispose();
+    if (_hazir) await _c.kapat();
   }
 }
 

@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:io';
 
 /// Cihaz açıldığından beri geçen süre (saniye), libc clock_gettime(CLOCK_BOOTTIME) ile.
 /// Android /proc/uptime okumayı engelleyebildiği için yerel kod gerektirmeyen yol.
@@ -17,7 +18,8 @@ double? acilistanBeriSaniye() {
       'clock_gettime');
   final p = ayir(sizeOf<_Zaman>()).cast<_Zaman>();
   try {
-    if (saat(7, p) != 0) return null; // 7 = CLOCK_BOOTTIME
+    // 7 = CLOCK_BOOTTIME; Apple'da aynı işi (uyku dahil) 6 = CLOCK_MONOTONIC görür.
+    if (saat(Platform.isMacOS || Platform.isIOS ? 6 : 7, p) != 0) return null;
     return p.ref.saniye + p.ref.nano / 1e9;
   } finally {
     birak(p.cast());

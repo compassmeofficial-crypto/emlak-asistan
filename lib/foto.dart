@@ -35,7 +35,7 @@ class FotoDeposu {
   /// kayıtlar geçiyor, fotoğraflar geçmiyordu.
   @visibleForTesting
   static bool? appDataSinama;
-  static bool get _appData => appDataSinama ?? (!kIsWeb && Platform.isWindows);
+  static bool get _appData => appDataSinama ?? (!kIsWeb && (Platform.isWindows || Platform.isMacOS));
 
   static Future<Directory> klasor() => _klasor ??= _klasorHazirla();
 
@@ -44,7 +44,8 @@ class FotoDeposu {
       final belgeler = _appData ? null : await getApplicationDocumentsDirectory();
       final d = Directory(p.join((belgeler ?? await getApplicationSupportDirectory()).path, 'mulk_foto'));
       if (!await d.exists()) await d.create(recursive: true);
-      if (_appData) {
+      // Mac'te eski sürüm yok; Belgeler'e bakmak boşuna izin sorusu çıkarır.
+      if (_appData && !Platform.isMacOS) {
         try {
           await eskiKlasordenAl(Directory(p.join((await getApplicationDocumentsDirectory()).path, 'mulk_foto')), d);
         } catch (e) {

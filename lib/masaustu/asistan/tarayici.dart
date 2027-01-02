@@ -6,20 +6,20 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:webview_flutter_windows/webview_flutter_windows.dart';
 
 import '../../app_state.dart';
 import '../../l10n.dart';
 import '../../widgets.dart';
 import '../ortak.dart';
 import 'ilan_cek.dart';
+import 'web_motor.dart';
 
 /// Program içi tarayıcının tek örneği: asistan açık sayfayı okuyabilsin diye kabuktan bağımsız durur.
 class Tarayici extends ChangeNotifier {
   Tarayici._();
   static final ornek = Tarayici._();
 
-  WebviewController? _c;
+  WebMotor? _c;
   String adres = '';
   String baslik = '';
   bool geri = false, ileri = false, yukleniyor = false;
@@ -29,21 +29,21 @@ class Tarayici extends ChangeNotifier {
   /// İndirme bitince kabuk "programa kaydet" sorar.
   final indirilen = ValueNotifier<String?>(null);
 
-  WebviewController? get denetci => _c;
-  bool get acik => _c?.value.isInitialized ?? false;
+  WebMotor? get denetci => _c;
+  bool get acik => _c?.acik ?? false;
 
   Future<void> ac(Uri u) async {
     adres = u.toString();
     notifyListeners();
     final c = await _hazirla();
-    if (c != null) await c.loadUrl(adres);
+    if (c != null) await c.git(adres);
   }
 
-  Future<WebviewController?> _hazirla() async {
+  Future<WebMotor?> _hazirla() async {
     if (_c != null) return _c;
-    final c = WebviewController();
+    final c = WebMotor();
     try {
-      await c.initialize();
+      await c.baslat();
     } catch (e) {
       hata = '$e';
       notifyListeners();
@@ -54,24 +54,20 @@ class Tarayici extends ChangeNotifier {
         adres = u;
         notifyListeners();
       }),
-      c.title.listen((t) {
+      c.baslik.listen((t) {
         baslik = t;
         notifyListeners();
       }),
-      c.loadingState.listen((s) {
-        yukleniyor = s == LoadingState.loading;
+      c.yukleniyor.listen((s) {
+        yukleniyor = s;
         notifyListeners();
       }),
-      c.historyChanged.listen((h) {
-        geri = h.canGoBack;
-        ileri = h.canGoForward;
+      c.gecmis.listen((h) {
+        geri = h.geri;
+        ileri = h.ileri;
         notifyListeners();
       }),
-      c.onDownloadEvent.listen((e) {
-        if (e.kind == WebviewDownloadEventKind.downloadCompleted && e.resultFilePath.isNotEmpty) {
-          indirilen.value = e.resultFilePath;
-        }
-      }),
+      c.indirilen.listen((yol) => indirilen.value = yol),
     ]);
     _c = c;
     hata = '';
@@ -84,7 +80,7 @@ class Tarayici extends ChangeNotifier {
     final c = _c;
     if (c == null || !acik || adres.isEmpty) return null;
     try {
-      final r = await c.executeScript('document.body ? document.body.innerText : ""');
+      final r = await c.betik('document.body ? document.body.innerText : ""');
       return '${r ?? ''}'.trim();
     } catch (_) {
       return null;
@@ -103,7 +99,7 @@ class Tarayici extends ChangeNotifier {
     final c = _c;
     if (c == null || !acik || adres.isEmpty) return null;
     try {
-      final r = await c.executeScript(ilanSayfaBetigi);
+      final r = await c.betik(ilanSayfaBetigi);
       return r is Map ? Map<String, dynamic>.from(r) : null;
     } catch (_) {
       return null;
@@ -120,7 +116,7 @@ class Tarayici extends ChangeNotifier {
     adres = '';
     baslik = '';
     notifyListeners();
-    await c?.dispose();
+    await c?.kapat();
   }
 }
 
@@ -244,17 +240,17 @@ class _TarayiciSayfasiState extends State<TarayiciSayfasi> {
           children: [
             IconButton(
               tooltip: L.t('asistan.geri'),
-              onPressed: t.geri ? () => c?.goBack() : null,
+              onPressed: t.geri ? () => c?.geri() : null,
               icon: const Icon(Icons.arrow_back_rounded),
             ),
             IconButton(
               tooltip: L.t('asistan.ileri'),
-              onPressed: t.ileri ? () => c?.goForward() : null,
+              onPressed: t.ileri ? () => c?.ileri() : null,
               icon: const Icon(Icons.arrow_forward_rounded),
             ),
             IconButton(
               tooltip: L.t('asistan.yenile'),
-              onPressed: c == null ? null : () => c.reload(),
+              onPressed: c == null ? null : () => c.yenile(),
               icon: const Icon(Icons.refresh_rounded),
             ),
             const SizedBox(width: 6),
@@ -290,7 +286,7 @@ class _TarayiciSayfasiState extends State<TarayiciSayfasi> {
                 t.hata.isNotEmpty
                     ? Center(child: SolukYazi(L.t('asistan.tarayici_acilamadi'), boyut: 13))
                     : (c != null && t.acik)
-                    ? Webview(c)
+                    ? c.gorunum()
                     : const Center(child: CircularProgressIndicator()),
           ),
         ),

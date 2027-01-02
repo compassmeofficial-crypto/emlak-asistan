@@ -33,7 +33,7 @@ class KfeGuncelleme {
 int _sonAy(KfeVeri v) => v.seri('TP.KFE.TR')?.son?.ayNo ?? 0;
 
 Future<File> _yerelDosya() async =>
-    File(p.join((await getApplicationDocumentsDirectory()).path, 'kfe_guncel.json'));
+    File(p.join((await (Platform.isMacOS ? getApplicationSupportDirectory() : getApplicationDocumentsDirectory())).path, 'kfe_guncel.json'));
 
 /// Uygulamayla gelen veri ile telefona indirilen veriden hangisi yeniyse onu okur.
 Future<KfeVeri> _oku() async {
