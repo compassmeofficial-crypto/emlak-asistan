@@ -206,9 +206,9 @@ class PdfService {
           ],
           if (mulk.ada.isNotEmpty || mulk.parsel.isNotEmpty)
             _row(L.p('pdf_service.ada_parsel'), '${mulk.ada} / ${mulk.parsel}'),
-          if (mulk.notlar.trim().isNotEmpty) ...[
+          if (mulk.notMetni.isNotEmpty) ...[
             pw.SizedBox(height: 10),
-            _metin(mulk.notlar),
+            _metin(mulk.notMetni),
           ],
           if (degerleme != null && degerleme.ok) ...[
             pw.SizedBox(height: 18),
@@ -217,7 +217,7 @@ class PdfService {
             pw.SizedBox(height: 6),
             pw.Text('${_round(degerleme.low)} - ${_round(degerleme.high)}',
                 style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-            pw.Text(L.p('pdf.deger_ozet', {'orta': _round(degerleme.mid), 'guven': degerleme.confidence, 'n': degerleme.usedCount})),
+            pw.Text(L.p('pdf.deger_ozet', {'orta': _round(degerleme.mid), 'n': degerleme.usedCount})),
             pw.SizedBox(height: 6),
             for (final line in degerleme.explanation) pw.Bullet(text: line),
           ],

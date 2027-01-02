@@ -5,6 +5,7 @@ import 'adres.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'models.dart' show Mulk;
 import 'theme.dart';
 import 'tutar.dart';
 import 'ui.dart' show AltinCizgi;
@@ -191,6 +192,10 @@ class ChipSelect extends StatelessWidget {
     );
   }
 }
+
+/// Mülkün manzarası; boş = bilinmiyor.
+Map<String, String> get manzaraSecenekleri =>
+    {'': L.t('widgets.bilinmiyor'), for (final k in Mulk.manzaraIsareti.keys) k: L.t('manzara.$k')};
 
 /// "Bilinmiyor / Var / Yok" üçlü seçimi (null = bilinmiyor).
 Map<String, String> get triOptions => {'?': L.t('widgets.bilinmiyor'), '1': L.t('widgets.var'), '0': L.t('widgets.yok')};

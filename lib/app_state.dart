@@ -11,7 +11,6 @@ import 'kira.dart';
 import 'emsal_bank.dart';
 import 'matching.dart';
 import 'models.dart';
-import 'valuation.dart';
 
 /// Uygulamanın tek durum nesnesi: yerel veritabanı + bellek önbelleği.
 class AppState extends ChangeNotifier {
@@ -397,31 +396,11 @@ class AppState extends ChangeNotifier {
 
   static String _degerlemeSayaci(DateTime t) => 'degerleme_sayac_ay_${t.year}_${t.month}';
 
-  Future<void> kaydetDegerleme(DegerlemeKaydi k, {List<EmsalVeri>? emsaller}) async {
+  Future<void> kaydetDegerleme(DegerlemeKaydi k) async {
     await db.insert('degerleme', k.toMap());
     if (ayar['kesif_degerleme'] != '1') await setAyar('kesif_degerleme', '1'); // başlangıç görevi
     final anahtar = _degerlemeSayaci(DateTime.now());
     await setAyar(anahtar, '${(int.tryParse(ayar[anahtar] ?? '') ?? 0) + 1}');
-    if (k.mulkId != null && emsaller != null) {
-      await db.db.delete('emsal', where: 'mulk_id = ?', whereArgs: [k.mulkId]);
-      final now = DateTime.now();
-      for (final e in emsaller) {
-        await db.insert('emsal', {
-          'mulk_id': k.mulkId,
-          'mesafe_km': e.distanceKm,
-          'm2': e.areaM2,
-          'fiyat': e.price,
-          'bina_yasi': e.buildingAge,
-          'kat': e.floor,
-          'toplam_kat': e.totalFloors,
-          'asansor': e.hasElevator == null ? null : (e.hasElevator! ? 1 : 0),
-          'otopark': e.hasParking == null ? null : (e.hasParking! ? 1 : 0),
-          'gun_once': e.ageDays,
-          'tarih': now.toIso8601String(),
-          'kaynak': 'danisman',
-        });
-      }
-    }
     notifyListeners();
   }
 

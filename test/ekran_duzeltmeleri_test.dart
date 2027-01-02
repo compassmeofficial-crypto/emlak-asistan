@@ -118,8 +118,6 @@ void main() {
             greaterThan(r.size.width * 0.6), reason: '${d.kod} $k çok küçüldü');
       }
       expect(w.takeException(), isNull);
-      final baslik = find.textContaining(L.t('valuation.emsaller_baslik', {'n': 0, 'min': 3}));
-      expect(w.getSize(baslik).height, lessThan(60), reason: '${d.kod} başlık bölündü');
     }
   });
 

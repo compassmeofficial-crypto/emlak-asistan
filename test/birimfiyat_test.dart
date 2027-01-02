@@ -6,31 +6,31 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final v = BirimFiyatVeri.coz(File('assets/data/birimfiyat.json').readAsStringSync());
-  DevletTahmini t(String il, String tur, String islem, double m2) =>
-      devletTahmini(v, il: il, tur: tur, islem: islem, m2: m2);
+  DevletTahmini t(String il, String tur, String islem) =>
+      devletTahmini(v, il: il, tur: tur, islem: islem);
 
   group('Villa, otel, tarla en yakın veri grubuna bağlanır', () {
     test('villa satılık = daire verisi, kaynağı "yaklaşık" der', () {
-      final d = t('İstanbul', 'daire', 'satilik', 100);
-      final v1 = t('İstanbul', 'villa', 'satilik', 100);
+      final d = t('İstanbul', 'daire', 'satilik');
+      final v1 = t('İstanbul', 'villa', 'satilik');
       expect(v1.birim, d.birim);
       expect(v1.kaynak, contains('yaklaşık'));
       expect(d.kaynak, isNot(contains('yaklaşık')));
     });
 
     test('otel satılık = işyeri verisi; tarla = arsa gibi veri yok', () {
-      expect(t('İstanbul', 'otel', 'satilik', 100).birim,
-          t('İstanbul', 'isyeri', 'satilik', 100).birim);
-      expect(t('İstanbul', 'tarla', 'satilik', 100).birim, isNull);
+      expect(t('İstanbul', 'otel', 'satilik').birim,
+          t('İstanbul', 'isyeri', 'satilik').birim);
+      expect(t('İstanbul', 'tarla', 'satilik').birim, isNull);
     });
   });
 
   group('Gerçek TCMB verisi: iller farklı fiyatlıdır', () {
     test('Türkiye, İstanbul, Muğla ve Van aynı değildir', () {
-      final tr = t('Türkiye', 'daire', 'satilik', 100).birim!;
-      final ist = t('İstanbul', 'daire', 'satilik', 100).birim!;
-      final mu = t('Muğla', 'daire', 'satilik', 100).birim!;
-      final van = t('Van', 'daire', 'satilik', 100).birim!;
+      final tr = t('Türkiye', 'daire', 'satilik').birim!;
+      final ist = t('İstanbul', 'daire', 'satilik').birim!;
+      final mu = t('Muğla', 'daire', 'satilik').birim!;
+      final van = t('Van', 'daire', 'satilik').birim!;
       expect({tr, ist, mu, van}.length, 4);
       expect(ist, 90739.7);
       expect(tr, 53847.6);
@@ -38,45 +38,40 @@ void main() {
       expect(ist, greaterThan(mu));
     });
 
-    test('İstanbul daire satılık 100 m²: orta değer ve ±%20 aralık', () {
-      final r = t('İstanbul', 'daire', 'satilik', 100);
+    test('İstanbul daire satılık: dönem ve kaynak', () {
+      final r = t('İstanbul', 'daire', 'satilik');
       expect(r.donem, '2026-Q3');
-      expect(r.toplam!, closeTo(9073970, 1));
-      expect(r.toplamDusuk!, closeTo(9073970 * 0.8, 1));
-      expect(r.toplamYuksek!, closeTo(9073970 * 1.2, 1));
       expect(r.turkiyeOrtalamasi, isFalse);
     });
 
-    test('m² girilmezse yalnızca birim fiyat döner', () {
-      final r = t('Ankara', 'daire', 'satilik', 0);
+    test('yalnızca birim fiyat döner', () {
+      final r = t('Ankara', 'daire', 'satilik');
       expect(r.birim, 49194.6);
-      expect(r.toplam, isNull);
     });
 
     test('kiralık daire birim kirası kullanılır', () {
-      final r = t('Muğla', 'daire', 'kiralik', 80);
+      final r = t('Muğla', 'daire', 'kiralik');
       expect(r.birim, 383.36);
-      expect(r.toplam!, closeTo(383.36 * 80, 1e-6));
     });
 
     test('işyeri satılık dükkan serisini ve yıllık dönemi kullanır', () {
-      final r = t('İstanbul', 'isyeri', 'satilik', 100);
+      final r = t('İstanbul', 'isyeri', 'satilik');
       expect(r.birim, 67603.44);
       expect(r.donem, '2025');
     });
 
     test('arsa için tahmin üretilmez, neden yazılır', () {
-      final r = t('Muğla', 'arsa', 'satilik', 500);
+      final r = t('Muğla', 'arsa', 'satilik');
       expect(r.tamam, isFalse);
       expect(r.neden, contains('Arsa'));
     });
 
     test('kiralık işyeri için tahmin üretilmez', () {
-      expect(t('İstanbul', 'isyeri', 'kiralik', 100).tamam, isFalse);
+      expect(t('İstanbul', 'isyeri', 'kiralik').tamam, isFalse);
     });
 
     test('verisi olmayan ilde (Hakkari) Türkiye ortalamasına düşer ve bildirir', () {
-      final r = t('Hakkari', 'daire', 'satilik', 100);
+      final r = t('Hakkari', 'daire', 'satilik');
       expect(r.turkiyeOrtalamasi, isTrue);
       expect(r.ilAdi, 'Türkiye');
       expect(r.birim, 53847.6);

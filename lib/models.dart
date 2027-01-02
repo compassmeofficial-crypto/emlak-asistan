@@ -136,6 +136,28 @@ class Mulk {
 
   String get konum => [mahalle, ilce, il].where((e) => e.isNotEmpty).join(', ');
 
+  /// Manzara notların içinde işaretli bir satır olarak durur. Ayrı sütun açılsaydı eski sürümdeki cihazlar
+  /// eşitlemede mülkü yazamazdı; böyle yedekte ve eşitlemede kaybolmaz.
+  static const manzaraIsareti = {'deniz': '≋', 'doga': '♣', 'sehir': '▦', 'yok': '○'};
+  static final _manzaraSatiri = RegExp('^[${manzaraIsareti.values.join()}] .*\$\n?', multiLine: true);
+
+  /// 'deniz', 'doga', 'sehir', 'yok'; girilmediyse boş.
+  String get manzara {
+    final i = _manzaraSatiri.stringMatch(notlar)?.substring(0, 1);
+    for (final e in manzaraIsareti.entries) {
+      if (e.value == i) return e.key;
+    }
+    return '';
+  }
+
+  set manzara(String v) {
+    final i = manzaraIsareti[v], n = notMetni;
+    notlar = i == null ? n : ['$i ${L.t('manzara.satir', {'m': L.t('manzara.$v')})}', if (n.isNotEmpty) n].join('\n');
+  }
+
+  /// Manzara satırı olmadan notlar.
+  String get notMetni => notlar.replaceAll(_manzaraSatiri, '').trim();
+
   Map<String, Object?> toMap() => {
         'id': id,
         'baslik': baslik,
