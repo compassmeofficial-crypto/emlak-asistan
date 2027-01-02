@@ -30,6 +30,7 @@ class FlutterWindow : public Win32Window {
   void TepsiKur();
   void TepsiKaldir();
   void Goster(HWND hwnd);
+  void KlavyeyiAl();
   void TepsiMenusu(HWND hwnd);
 
   flutter::DartProject project_;

@@ -26,6 +26,22 @@ class AgPencere {
     } catch (_) {}
   }
 
+  /// Kurulum penceresi, açacağı programa öne geçme izni verir.
+  static Future<void> klavyeyiVer() async {
+    try {
+      await _kanal.invokeMethod<void>('klavyeyiVer');
+    } catch (_) {}
+  }
+
+  /// Açılan program önde mi, yazılanlar ona gidiyor mu?
+  static Future<bool> programOnde() async {
+    try {
+      return await _kanal.invokeMethod<bool>('programOnde') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<dynamic> _gelen(MethodCall c) async {
     final m = AgMotor.ornek;
     switch (c.method) {

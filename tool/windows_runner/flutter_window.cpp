@@ -69,6 +69,14 @@ bool FlutterWindow::OnCreate() {
         } else if (ad == "tepsiKaldir") {
           TepsiKaldir();
           result->Success();
+        } else if (ad == "klavyeyiVer") {
+          // Kurulum penceresi, actigi programa one gecme izni verir.
+          AllowSetForegroundWindow(ASFW_ANY);
+          result->Success();
+        } else if (ad == "programOnde") {
+          const HWND acilan = FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Compass Pro by Raina Kara");
+          result->Success(flutter::EncodableValue(
+              acilan != nullptr && IsWindowVisible(acilan) && GetForegroundWindow() == acilan));
         } else if (ad == "kapat") {
           TepsiKaldir();
           result->Success();
@@ -80,6 +88,7 @@ bool FlutterWindow::OnCreate() {
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
+    KlavyeyiAl();
   });
   flutter_controller_->ForceRedraw();
 
@@ -130,6 +139,23 @@ void FlutterWindow::Goster(HWND hwnd) {
   ShowWindow(hwnd, IsIconic(hwnd) ? SW_RESTORE : SW_SHOW);
   SetForegroundWindow(hwnd);
   Bildir("acildi");
+}
+
+// Acilan pencere klavyeyi de alir. Yoksa pencere gorunur ama yazilanlar arkadaki masaustune gider;
+// Enter orada secili dosyayi (kurulum dosyasini) yeniden acar.
+void FlutterWindow::KlavyeyiAl() {
+  HWND hwnd = GetHandle();
+  if (hwnd == nullptr || !IsWindowVisible(hwnd)) return;
+  if (GetForegroundWindow() != hwnd && !(SetForegroundWindow(hwnd) && GetForegroundWindow() == hwnd)) {
+    // Windows one gecmeye izin vermediyse: bos fare olayi son girdiyi bu programa sayar.
+    INPUT bos = {};
+    bos.type = INPUT_MOUSE;
+    SendInput(1, &bos, sizeof(INPUT));
+    SetForegroundWindow(hwnd);
+  }
+  if (flutter_controller_ && flutter_controller_->view()) {
+    SetFocus(flutter_controller_->view()->GetNativeWindow());
+  }
 }
 
 void FlutterWindow::TepsiMenusu(HWND hwnd) {

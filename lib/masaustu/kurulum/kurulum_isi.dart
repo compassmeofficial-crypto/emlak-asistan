@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../gunluk.dart';
+import '../ag/ag_pencere.dart';
 
 /// Kurulum dosyası (CompassPro-Kurulum.exe) programı geçici klasöre açar ve "--kurulum=<kendi yolu>" ile çalıştırır:
 /// sihirbaz programın kendisidir. "Kur"a basılınca aynı dosya sessizce, seçilen yere kurar.
@@ -115,10 +116,19 @@ class KurulumIsi {
   }
 
   /// Kurulan programı açar, sihirbazı kapatır.
+  static bool _aciliyor = false;
+
+  /// Kurulan programı açar, öne geçip klavyeyi almasını bekler, sonra bu pencereyi kapatır. Hemen kapanırsa klavye
+  /// masaüstüne düşer: yazılan şifre programa gitmez, Enter kurulum dosyasını yeniden açar.
   static Future<void> programiAc(String yer) async {
-    if (sinama != null) return;
+    if (sinama != null || _aciliyor) return;
+    _aciliyor = true;
     try {
+      await AgPencere.klavyeyiVer();
       await Process.start(p.join(yer, exeAdi), const [], workingDirectory: yer, mode: ProcessStartMode.detached);
+      for (var i = 0; i < 100 && !await AgPencere.programOnde(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+      }
     } catch (e) {
       Gunluk.yaz('KURULUM program açılamadı HATA $e');
     }
