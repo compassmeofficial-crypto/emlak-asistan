@@ -6,10 +6,14 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 B, K, R = 1024, 824, 186
+NOKTA = (528, 927, 542, 949)
 
 
 def ciz(kaynak, oran):
     s = Image.open(kaynak).convert('RGBA')
+    if 'kucuk' not in kaynak:  # kaynak çizimde alt ucun yanında kalmış beyaz nokta
+        kutu = NOKTA
+        s.paste(s.crop((kutu[2] + 4, kutu[1], 2 * kutu[2] + 4 - kutu[0], kutu[3])), kutu[:2])
     zemin = s.getpixel((B // 2, 70))[:3]  # amblemin arkasındaki lacivert
     kat = Image.new('RGBA', (K, K), zemin + (255,))
     n = round(K * oran)
