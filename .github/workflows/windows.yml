@@ -178,6 +178,8 @@ jobs:
           }
           $yer = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Compass Pro\Yedekler'
           Remove-Item "$yer\*.compassofis" -ErrorAction SilentlyContinue
+          # Program bu bilgisayara kurulum dosyasiyla kurulmus sayilir: sihirbaz "Guncelle" yolundan gider.
+          @{ yer = "$env:LOCALAPPDATA\Programs\Compass Pro"; herkes = $false; ag = $true; acilis = $false } | ConvertTo-Json -Compress | Set-Content "$env:KAYIT_YERI\kurulum.json" -NoNewline
           $s = Start-Process './Compass Pro by Raina Kara.exe' -PassThru
           Start-Sleep 28
           $w = Get-Process CompassPro -ErrorAction SilentlyContinue
@@ -186,8 +188,37 @@ jobs:
           Devam $w; Start-Sleep 12; Cek 2
           $y = @(Get-ChildItem $yer -Filter *.compassofis -ErrorAction SilentlyContinue)
           $y | Select-Object Name, Length
-          Stop-Process -Id $w.Id -Force -ErrorAction SilentlyContinue; $s.WaitForExit(20000) | Out-Null
           if ($y.Count -ne 1 -or $y[0].Length -lt 1000) { Write-Error 'Guncellemeden once yedek alinamadi'; exit 1 }
+          # 46'ya kadar: "Compass Pro'yu ac" denince klavye masaustunde kaliyordu; yazilan sifre programa gitmiyor,
+          # Enter masaustunde secili kurulum dosyasini yeniden aciyordu. Fareye dokunmadan yazilan sifre ise yaramali.
+          Add-Type 'using System; using System.Runtime.InteropServices; public class O { [StructLayout(LayoutKind.Sequential)] public struct P { public int X, Y; } [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Rr, B; } [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref P p); }'
+          function Ondeki { $i = [uint32]0; [O]::GetWindowThreadProcessId([O]::GetForegroundWindow(), [ref]$i) | Out-Null; $i }
+          function Bas($w, $dx, $dy) {
+            $r = New-Object O+R; $n = New-Object O+P
+            [O]::GetClientRect($w.MainWindowHandle, [ref]$r) | Out-Null
+            [O]::ClientToScreen($w.MainWindowHandle, [ref]$n) | Out-Null
+            [W]::SetCursorPos($n.X + [int]($r.Rr / 2) + $dx, $n.Y + [int]($r.B / 2) + $dy) | Out-Null; Start-Sleep -Milliseconds 300
+            [W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 100; [W]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
+          }
+          # Karsilayan Aura'nin dugmesi, sonra "Compass Pro'yu ac".
+          foreach ($i in 1..40) {
+            Start-Sleep 3
+            $w.Refresh()
+            if ($i % 5 -eq 1) { Cek "son_$i" }
+            # Yeni program acilmaya basladiysa tiklanmaz: klavyeyi kendisi almali.
+            if ($w.HasExited -or @(Get-Process CompassPro -ErrorAction SilentlyContinue).Count -gt 1) { break }
+            if ($i % 2) { Bas $w 415 232 } else { Bas $w 360 257 }
+          }
+          Start-Sleep 12; Cek 3
+          $yeni = @(Get-Process CompassPro -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq 'Compass Pro by Raina Kara')
+          if ($yeni.Count -ne 1) { Write-Error "Guncellenen program acilmadi: $($yeni.Count)"; exit 1 }
+          $on = Ondeki
+          Write-Host "Ondeki: $on $((Get-Process -Id $on -ErrorAction SilentlyContinue).ProcessName), program: $($yeni[0].Id)"
+          [System.Windows.Forms.SendKeys]::SendWait('sifre123{ENTER}')
+          Start-Sleep 10; Cek 4
+          if ($on -ne $yeni[0].Id) { Write-Error 'Klavye programda degil: yazilan sifre baska yere gider'; exit 1 }
+          Stop-Process -Id $yeni[0].Id -Force
+          if (-not $s.WaitForExit(20000)) { Write-Error 'Kurulum dosyasi kapanmadi'; exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
