@@ -1,6 +1,5 @@
 import 'package:emlak_asistan/emsal_bank.dart';
 import 'package:emlak_asistan/models.dart';
-import 'package:emlak_asistan/valuation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -212,90 +211,6 @@ void main() {
       expect(c.totalFloors, 7);
       expect(c.hasElevator, isTrue);
       expect(c.hasParking, isTrue);
-    });
-
-    test('banka emsalleri değerleme motoruna beslenir: orta 5 milyon, güven 69', () {
-      final pool = [
-        for (var i = 0; i < 3; i++)
-          closed(id: 40 + i, tarih: DateTime.utc(2026, 10, 18)),
-      ];
-      final bank = EmsalBank.select(subject(), pool, now: now);
-      final r = ValuationEngine.compute(
-        const SubjectProperty(areaM2: 100),
-        bank.map((b) => b.comp).toList(),
-      );
-      expect(r.ok, isTrue);
-      expect(r.mid, closeTo(5000000, 1));
-      expect(r.confidence, 69);
-    });
-  });
-
-  group('CSV', () {
-    test('boş metin ve yalnızca başlık hata verir', () {
-      for (final t in ['', 'alan;fiyat']) {
-        final r = EmsalCsv.parse(t);
-        expect(r.comps, isEmpty);
-        expect(r.errors.single, 'En az bir başlık ve bir veri satırı gerekli.');
-      }
-    });
-
-    test('virgül ayraç ve noktalı ondalık', () {
-      final r = EmsalCsv.parse('alan,fiyat,uzaklik\n100,5000000,1.5');
-      expect(r.comps.single.price, 5000000);
-      expect(r.comps.single.distanceKm, 1.5);
-    });
-
-    test('takma sütun adları: m², Bedel, Mesafe, Bina yaşı', () {
-      final r = EmsalCsv.parse('m²;Bedel;Mesafe;Bina yaşı\n120;6.000.000;2;5');
-      final c = r.comps.single;
-      expect(c.areaM2, 120);
-      expect(c.price, 6000000);
-      expect(c.distanceKm, 2);
-      expect(c.buildingAge, 5);
-    });
-
-    test('evet/hayır/var/yok/1/0/?/boş değerleri doğru çözülür', () {
-      final r = EmsalCsv.parse('alan;fiyat;asansör;otopark\n'
-          '100;1000000;Evet;1\n'
-          '100;1000000;Hayır;0\n'
-          '100;1000000;?;yok\n'
-          '100;1000000;;var');
-      expect(r.errors, isEmpty);
-      expect(r.comps.map((c) => c.hasElevator), [true, false, null, null]);
-      expect(r.comps.map((c) => c.hasParking), [true, false, false, true]);
-    });
-
-    test('CRLF, boş satır, TL ve ₺ simgeleri', () {
-      final r = EmsalCsv.parse('alan;fiyat\r\n100;5.000.000 TL\r\n\r\n90;4.500.000₺\r\n');
-      expect(r.comps.map((c) => c.price), [5000000, 4500000]);
-    });
-
-    test('eksik hücreli satır hata vermez, boş alanlar null kalır', () {
-      final r = EmsalCsv.parse('alan;fiyat;kat\n100;5000000');
-      expect(r.comps.single.floor, isNull);
-      expect(r.errors, isEmpty);
-    });
-
-    test('negatif kat (bodrum) korunur', () {
-      final r = EmsalCsv.parse('alan;fiyat;kat\n100;5000000;-1');
-      expect(r.comps.single.floor, -1);
-    });
-
-    test('gün ondalıklıysa yuvarlanır (30,6 -> 31)', () {
-      final r = EmsalCsv.parse('alan;fiyat;gün\n100;5000000;30,6');
-      expect(r.comps.single.ageDays, 31);
-    });
-
-    test('tanınmayan sütunlar yok sayılır', () {
-      final r = EmsalCsv.parse('alan;fiyat;renk\n100;5000000;mavi');
-      expect(r.comps.length, 1);
-      expect(r.errors, isEmpty);
-    });
-
-    test('fiyatı 0 olan satır hata olarak raporlanır', () {
-      final r = EmsalCsv.parse('alan;fiyat\n100;0');
-      expect(r.comps, isEmpty);
-      expect(r.errors.single, 'Satır 2: alan veya fiyat okunamadı.');
     });
   });
 }

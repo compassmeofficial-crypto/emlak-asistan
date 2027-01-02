@@ -282,9 +282,9 @@ class YatirimPdf {
               ],
             ),
           ),
-          if (mulk.notlar.trim().isNotEmpty) ...[
+          if (mulk.notMetni.isNotEmpty) ...[
             _baslik(L.p('yatirim_pdf.danisman_notu')),
-            pw.Text(mulk.notlar.trim(), style: _s(10.5)),
+            pw.Text(mulk.notMetni, style: _s(10.5)),
           ],
           pw.Spacer(),
           _alt(danisman, telefon, yetkiNo),

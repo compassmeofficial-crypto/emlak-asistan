@@ -284,7 +284,6 @@ class _MapScreenState extends State<MapScreen> {
                     otomatikIl: _ilSecim == null,
                     tur: _tur,
                     islem: _islem,
-                    m2: _alan,
                     onIl: (i) => setState(() => _ilSecim = i),
                   ),
                   ..._ozet(context, nokta, ozet!),

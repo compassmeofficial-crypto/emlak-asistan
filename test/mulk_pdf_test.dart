@@ -32,11 +32,9 @@ void main() {
           const ValuationResult(ok: true, low: 11160000, mid: 11640000, high: 12230000,
               confidence: 72, usedCount: 5, explanation: ['5 emsal kullanıldı.'])),
     ]) {
-      final d = devletTahmini(bf, il: m.il, tur: m.tur, islem: 'satilik', m2: m.m2);
+      final d = devletTahmini(bf, il: m.il, tur: m.tur, islem: 'satilik');
       final resmi = <String>[
         if (d.tamam) '${d.kaynak}: ${d.ilAdi}, ${d.donem}: ${PdfService.tl(d.birim!)}/m²',
-        if (d.tamam && d.toplam != null)
-          'Yaklaşık ${PdfService.tl(d.toplamDusuk!)} - ${PdfService.tl(d.toplamYuksek!)}',
         if (!d.tamam && d.neden != null) d.neden!,
       ];
       expect(resmi, isNotEmpty);

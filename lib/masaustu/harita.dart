@@ -931,7 +931,6 @@ class _NoktaPaneliState extends State<_NoktaPaneli> {
           otomatikIl: _ilSecim == null,
           tur: _tur,
           islem: _islem,
-          m2: 0,
           onIl: (i) => setState(() => _ilSecim = i),
         ),
         const SizedBox(height: 12),

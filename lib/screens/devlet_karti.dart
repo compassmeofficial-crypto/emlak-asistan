@@ -12,7 +12,7 @@ String donemMetni(String d) {
   return m != null ? L.t('devlet.ceyrek', {'yil': m.group(1), 'n': m.group(2)}) : L.t('devlet.yillik', {'d': d});
 }
 
-/// Haritada dokunulan nokta için TCMB verisine dayalı yaklaşık değer.
+/// Haritada dokunulan noktanın ilindeki ortalama m² fiyatı (TCMB).
 class DevletKarti extends StatelessWidget {
   const DevletKarti({
     super.key,
@@ -20,14 +20,12 @@ class DevletKarti extends StatelessWidget {
     required this.otomatikIl,
     required this.tur,
     required this.islem,
-    required this.m2,
     required this.onIl,
   });
   final String il;
   final bool otomatikIl;
   final String tur;
   final String islem;
-  final double m2;
   final ValueChanged<String> onIl;
 
   @override
@@ -37,13 +35,13 @@ class DevletKarti extends StatelessWidget {
       builder: (context, snap) {
         if (!snap.hasData) return const SizedBox.shrink();
         final v = snap.data!;
-        final t = devletTahmini(v, il: il, tur: tur, islem: islem, m2: m2);
+        final t = devletTahmini(v, il: il, tur: tur, islem: islem);
         final kira = islem == 'kiralik';
         final birimEk = kira ? L.t('devlet.m2_ay') : L.t('devlet.m2');
         return Kart(
           margin: const EdgeInsets.only(bottom: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(L.t('devlet.devlet_verisine_gore_tahmini_deger'),
+            Text(L.t('devlet.il_ortalamasi'),
                 style: TextStyle(
                     fontFamily: Yazi.serif,
                     fontWeight: FontWeight.w700,
@@ -72,19 +70,10 @@ class DevletKarti extends StatelessWidget {
             if (!t.tamam)
               Text(t.neden ?? '', style: const TextStyle(height: 1.4))
             else ...[
-              if (t.toplam != null) ...[
-                Text('${tl(t.toplamDusuk!)} – ${tl(t.toplamYuksek!)}',
-                    style: Yazi.fiyat.copyWith(fontSize: 24)),
-                const SizedBox(height: 2),
-                Text(L.t('devlet.orta_deger', {'tutar': tl(t.toplam!), 'ay': kira ? L.t('ortak.her_ay') : '', 'm2': m2.toStringAsFixed(0)}),
-                    style: const TextStyle(fontSize: 13)),
-              ] else
-                Text('${tl(t.birim!)}$birimEk',
-                    style: Yazi.fiyat.copyWith(fontSize: 24)),
+              Text('${tl(t.birim!)}$birimEk', style: Yazi.fiyat.copyWith(fontSize: 24)),
               const SizedBox(height: 6),
               Text(
-                  L.t('devlet.ortalamasi', {'il': t.ilAdi, 'tutar': tl(t.birim!), 'birim': birimEk, 'donem': donemMetni(t.donem)}) +
-                  (t.toplam == null ? '\n${L.t('devlet.toplam_icin_m2_gir')}' : ''),
+                  L.t('devlet.ortalamasi', {'il': t.ilAdi, 'tutar': tl(t.birim!), 'birim': birimEk, 'donem': donemMetni(t.donem)}),
                   style: const TextStyle(fontSize: 13, height: 1.4)),
               if (t.turkiyeOrtalamasi)
                 Padding(

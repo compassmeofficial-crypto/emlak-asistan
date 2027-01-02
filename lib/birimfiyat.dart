@@ -60,23 +60,17 @@ class BirimFiyatVeri {
       ]..sort((a, b) => trNorm(a).compareTo(trNorm(b)));
 }
 
-/// Devlet verisine dayalı yaklaşık değer. Ekspertiz değildir.
+/// Devlet verisindeki il ortalaması (m² başına). Tek bir evin değeri buradan hesaplanmaz.
 class DevletTahmini {
   const DevletTahmini({
     this.birim,
-    this.birimDusuk,
-    this.birimYuksek,
-    this.toplam,
-    this.toplamDusuk,
-    this.toplamYuksek,
     this.donem = '',
     this.kaynak = '',
     this.ilAdi = '',
     this.turkiyeOrtalamasi = false,
     this.neden,
   });
-  final double? birim, birimDusuk, birimYuksek;
-  final double? toplam, toplamDusuk, toplamYuksek;
+  final double? birim;
   final String donem;
   final String kaynak;
   final String ilAdi;
@@ -87,11 +81,7 @@ class DevletTahmini {
   bool get tamam => birim != null;
 }
 
-/// İl ortalaması tek bir ilçeyi/mahalleyi bilmez; bu yüzden aralık geniş tutulur.
-/// Oran bir varsayımdır, ölçülmüş bir hata payı değildir.
-const double belirsizlik = 0.20;
-
-DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required String tur, required String islem, required double m2}) {
+DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required String tur, required String islem}) {
   final asilTur = tur;
   tur = anaTur(tur); // Villa, otel gibi türler en yakın veri grubuna bağlanır.
   if (tur == 'arsa') {
@@ -122,14 +112,8 @@ DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required Stri
     return DevletTahmini(neden: L.t('birimfiyat.bu_tur_icin_veri_bulunamadi'));
   }
   final b = s.son!.$2;
-  final alan = m2 > 0 ? m2 : null;
   return DevletTahmini(
     birim: b,
-    birimDusuk: b * (1 - belirsizlik),
-    birimYuksek: b * (1 + belirsizlik),
-    toplam: alan == null ? null : b * alan,
-    toplamDusuk: alan == null ? null : b * (1 - belirsizlik) * alan,
-    toplamYuksek: alan == null ? null : b * (1 + belirsizlik) * alan,
     donem: s.son!.$1,
     kaynak: asilTur == tur
         ? etiket

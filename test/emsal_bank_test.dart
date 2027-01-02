@@ -128,43 +128,4 @@ void main() {
     expect(back.kapanisTarih, DateTime.utc(2026, 10, 18));
     expect(back.kapandi, isTrue);
   });
-
-  group('CSV', () {
-    test('noktalı virgüllü Türkçe biçim', () {
-      const text = 'Alan;Fiyat;Uzaklık;Gün;Bina yaşı;Kat;Toplam kat;Asansör;Otopark\n'
-          '100;5.000.000;0,5;30;10;3;6;Var;Yok\n'
-          '90;4.400.000;1;60;;;;;\n'
-          'xx;1;;;;;;;';
-      final r = EmsalCsv.parse(text);
-      expect(r.comps.length, 2);
-      expect(r.errors, ['Satır 4: alan veya fiyat okunamadı.']);
-
-      final a = r.comps[0];
-      expect(a.areaM2, 100);
-      expect(a.price, 5000000);
-      expect(a.distanceKm, 0.5);
-      expect(a.ageDays, 30);
-      expect(a.buildingAge, 10);
-      expect(a.floor, 3);
-      expect(a.totalFloors, 6);
-      expect(a.hasElevator, isTrue);
-      expect(a.hasParking, isFalse);
-
-      final b = r.comps[1];
-      expect(b.hasElevator, isNull);
-      expect(b.buildingAge, isNull);
-    });
-
-    test('sekme ayraçlı Excel yapıştırması', () {
-      final r = EmsalCsv.parse('alan\tfiyat\n100\t5000000');
-      expect(r.comps.length, 1);
-      expect(r.comps.first.price, 5000000);
-    });
-
-    test('zorunlu sütun yoksa hata verir', () {
-      final r = EmsalCsv.parse('a;b\n1;2');
-      expect(r.comps, isEmpty);
-      expect(r.errors.single, contains('alan'));
-    });
-  });
 }

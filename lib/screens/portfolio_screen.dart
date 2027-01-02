@@ -613,7 +613,8 @@ class MulkDetailScreen extends StatelessWidget {
           if (m.yetkiBitis != null) KeyValue(L.t('portfolio.yetki_bitisi'), fmtDate(m.yetkiBitis!)),
           if (owner != null)
             KeyValue(L.t('portfolio.mulk_sahibi'), '${owner.ad} ${owner.telefon}'),
-          if (m.notlar.trim().isNotEmpty) KeyValue(L.t('portfolio.notlar'), m.notlar),
+          if (m.manzara.isNotEmpty) KeyValue(L.t('manzara.baslik'), L.t('manzara.${m.manzara}')),
+          if (m.notMetni.isNotEmpty) KeyValue(L.t('portfolio.notlar'), m.notMetni),
               ],
             ),
           ),
@@ -659,7 +660,7 @@ class MulkDetailScreen extends StatelessWidget {
                       contentPadding: EdgeInsets.zero,
                       title: Text('${tlRound(d.alt)} - ${tlRound(d.ust)}'),
                       subtitle: Text(
-                          L.t('portfolio.tarih_guven', {'tarih': fmtDate(d.tarih), 'n': d.guven})),
+                          fmtDate(d.tarih)),
                     ),
                 ],
               );
@@ -879,6 +880,7 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
   final _kapanis = TextEditingController();
   final _koord = TextEditingController();
   final _notlar = TextEditingController();
+  String _manzara = '';
   late final List<String> _ilkVideolar;
   final _yeniVideolar = <String>[]; // bu oturumda eklenenler (kaydedilmezse silinir)
   late final List<String> _ilkFotolar; // düzenleme açıldığındaki fotoğraflar
@@ -915,7 +917,8 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
     _kapanis.text = _m.kapanisFiyat == null ? '' : _numText(_m.kapanisFiyat!);
     _koord.text =
         (_m.enlem == null || _m.boylam == null) ? '' : '${_m.enlem}, ${_m.boylam}';
-    _notlar.text = _m.notlar;
+    _notlar.text = _m.notMetni;
+    _manzara = _m.manzara;
   }
 
   @override
@@ -990,7 +993,8 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
       ..fiyat = parseNum(_fiyat.text) ?? 0
       ..enlem = koord?.lat
       ..boylam = koord?.lon
-      ..notlar = _notlar.text.trim();
+      ..notlar = _notlar.text.trim()
+      ..manzara = _manzara;
     if (_m.kapandi) {
       _m.kapanisFiyat = parseNum(_kapanis.text);
       _m.kapanisTarih ??= DateTime.now();
@@ -1215,6 +1219,11 @@ class _MulkFormScreenState extends State<MulkFormScreen> {
               value: _m.otopark,
               onChanged: (v) => setState(() => _m.otopark = v),
             ),
+            ChipSelect(
+                label: L.t('manzara.baslik'),
+                options: manzaraSecenekleri,
+                value: _manzara,
+                onChanged: (v) => setState(() => _manzara = v)),
             const SizedBox(height: 8),
             OneriAlani(
                 controller: _il,
