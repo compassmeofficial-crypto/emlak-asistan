@@ -435,6 +435,7 @@ class MasaustuKabukState extends State<MasaustuKabuk> {
     final acik = _akisAcik(context);
     final Widget p = YayinAkisiPaneli(
       acik: panel && acik,
+      ustteAcik: !panel && acik,
       onAcKapa: () => s.setAyar('akis_acik', acik ? '0' : '1'),
       onHaber: (u) {
         Tarayici.ornek.ac(u);

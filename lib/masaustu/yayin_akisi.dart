@@ -372,8 +372,17 @@ const _turler = ['mevzuat', 'bakanlik', 'haber', 'piyasa'];
 
 /// Bugün ekranının sağındaki yayın akışı. Dar ekranda ince şerit olarak başlar.
 class YayinAkisiPaneli extends StatefulWidget {
-  const YayinAkisiPaneli({super.key, required this.acik, required this.onAcKapa, required this.onHaber});
+  const YayinAkisiPaneli({
+    super.key,
+    required this.acik,
+    required this.onAcKapa,
+    required this.onHaber,
+    this.ustteAcik = false,
+  });
   final bool acik;
+
+  /// Dar ekranda panel yanda, kutucukların üstünde açık: not onun üstüne taşmasın.
+  final bool ustteAcik;
   final VoidCallback onAcKapa;
   final ValueChanged<Uri> onHaber;
 
@@ -431,42 +440,14 @@ class _YayinAkisiPaneliState extends State<YayinAkisiPaneli> {
     );
   }
 
+  /// Kapalıyken: sayfanın kenarına iğnelenmiş sarı gündem notu. Kutucukların yalnızca boş kenarına taşar.
   Widget _serit() {
-    final n = YayinAkisi.ornek.haberler.length;
-    return Tooltip(
-      message: L.t('akis.goster'),
-      child: InkWell(
-        onTap: widget.onAcKapa,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: 44,
-          decoration: BoxDecoration(color: const Color(0xFF0A1A33), borderRadius: BorderRadius.circular(14)),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Column(
-            children: [
-              const Icon(Icons.chevron_left_rounded, color: MR.ikincil),
-              const SizedBox(height: 8),
-              const Icon(Icons.dynamic_feed_rounded, color: MR.altinAcik, size: 20),
-              if (n > 0) ...[
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: MR.altin, borderRadius: BorderRadius.circular(9)),
-                  child: Text('$n', style: const TextStyle(color: MR.lacivert, fontSize: 11, fontWeight: FontWeight.w800)),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Expanded(
-                child: RotatedBox(
-                  quarterTurns: 3,
-                  child: Text(L.t('akis.baslik'),
-                      style: const TextStyle(color: MR.ikincil, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final l = YayinAkisi.ornek.haberler;
+    return GundemNotu(
+      sayi: l.length,
+      kritik: sabitHaberler(l, DateTime.now()).length,
+      dar: widget.ustteAcik,
+      onTap: widget.onAcKapa,
     );
   }
 
@@ -644,4 +625,154 @@ class _YayinAkisiPaneliState extends State<YayinAkisiPaneli> {
       ),
     );
   }
+}
+
+/// Yayın akışı kapalıyken görünen küçük yapışkan not: "Gündem", haber sayısı ve varsa önemli haber sayısı.
+class GundemNotu extends StatefulWidget {
+  const GundemNotu({super.key, required this.sayi, required this.kritik, required this.onTap, this.dar = false});
+  final int sayi, kritik;
+  final bool dar;
+  final VoidCallback onTap;
+
+  static const yer = 44.0;
+
+  @override
+  State<GundemNotu> createState() => _GundemNotuState();
+}
+
+class _GundemNotuState extends State<GundemNotu> {
+  bool _uzerinde = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final en = widget.dar ? 54.0 : 76.0;
+    return SizedBox(
+      width: GundemNotu.yer,
+      child: OverflowBox(
+        // Kutucukların köşe simgelerini kapatmayan yükseklik.
+        alignment: AlignmentDirectional.centerEnd,
+        minWidth: en,
+        maxWidth: en,
+        minHeight: 0,
+        child: Center(
+          heightFactor: 1,
+          child: Tooltip(
+            message: L.t('akis.goster'),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => setState(() => _uzerinde = true),
+              onExit: (_) => setState(() => _uzerinde = false),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                child: Semantics(
+                  button: true,
+                  child: AnimatedRotation(
+                    turns: _uzerinde ? 0 : -0.011,
+                    duration: const Duration(milliseconds: 160),
+                    child: AnimatedScale(
+                      scale: _uzerinde ? 1.05 : 1,
+                      duration: const Duration(milliseconds: 160),
+                      child: CustomPaint(
+                        painter: const _NotKagidi(),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(7, 17, 7, 14),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  L.t('akis.gundem'),
+                                  maxLines: 1,
+                                  style: const TextStyle(color: _murekkep, fontSize: 15, fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Container(height: 1.2, color: const Color(0x550B1F3A)),
+                              const SizedBox(height: 5),
+                              if (widget.sayi > 0)
+                                Text(
+                                  '${widget.sayi}',
+                                  style: const TextStyle(color: _murekkep, fontSize: 23, height: 1.1, fontWeight: FontWeight.w800),
+                                )
+                              else
+                                const Icon(Icons.dynamic_feed_rounded, color: _murekkep, size: 24),
+                              if (widget.kritik > 0) ...[
+                                const SizedBox(height: 3),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.error_rounded, color: Color(0xFFD21F3C), size: 17),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      '${widget.kritik}',
+                                      style: const TextStyle(
+                                        color: Color(0xFFD21F3C),
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _murekkep = Color(0xFF0B1F3A);
+
+/// Sarı kâğıt, kıvrık alt köşe ve kırmızı iğne.
+class _NotKagidi extends CustomPainter {
+  const _NotKagidi();
+
+  @override
+  void paint(Canvas c, Size b) {
+    const k = 15.0;
+    final kagit =
+        Path()
+          ..moveTo(0, 0)
+          ..lineTo(b.width, 0)
+          ..lineTo(b.width, b.height)
+          ..lineTo(k, b.height)
+          ..lineTo(0, b.height - k)
+          ..close();
+    c.drawShadow(kagit.shift(const Offset(0, 2)), const Color(0xFF000000), 6, false);
+    c.drawPath(
+      kagit,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFEE9C), Color(0xFFFFD75A)],
+        ).createShader(Offset.zero & b),
+    );
+    final kivrik =
+        Path()
+          ..moveTo(0, b.height - k)
+          ..lineTo(k, b.height)
+          ..quadraticBezierTo(k * .72, b.height - k * .55, k * 1.02, b.height - k * 1.02)
+          ..quadraticBezierTo(k * .5, b.height - k * .78, 0, b.height - k)
+          ..close();
+    c.drawPath(kivrik, Paint()..color = const Color(0xFFE0AE2E));
+    final igne = Offset(b.width / 2, 7);
+    c.drawCircle(igne + const Offset(1.5, 2.5), 5.5, Paint()..color = const Color(0x55000000));
+    c.drawCircle(igne, 5.5, Paint()..color = const Color(0xFFD21F3C));
+    c.drawCircle(igne - const Offset(1.7, 1.7), 1.7, Paint()..color = const Color(0xCCFFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(_NotKagidi old) => false;
 }

@@ -156,4 +156,32 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 30));
   });
+
+  testWidgets('akış kapalıyken sarı gündem notu durur, sayıları gösterir, tıklanınca açar', (t) async {
+    t.view.physicalSize = const Size(300, 600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final s = DateTime.now(), bugun = DateTime(s.year, s.month, s.day);
+    YayinAkisi.ornek.haberler = [
+      kh('Tapuda Güvenli Ödeme Sistemi zorunlu oldu', tur: 'bakanlik', t: bugun),
+      for (var i = 0; i < 11; i++) kh('Konut satışları arttı $i', t: bugun),
+    ];
+    var acildi = 0;
+    await t.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Row(children: [
+          const Spacer(),
+          YayinAkisiPaneli(acik: false, onAcKapa: () => acildi++, onHaber: (_) {}),
+        ]),
+      ),
+    ));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    await t.tap(find.text('12'));
+    expect(acildi, 1);
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 30));
+  });
 }
