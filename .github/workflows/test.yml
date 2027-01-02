@@ -2,7 +2,7 @@ name: Testler
 
 on:
   push:
-    branches-ignore: [web-build, pdf-onizleme]
+    branches-ignore: [web-build, pdf-onizleme, gama-mac]
   pull_request:
 
 permissions:
