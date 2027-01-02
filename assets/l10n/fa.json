@@ -612,6 +612,8 @@
  "valuation.emsal_ekle": "افزودن معامله مشابه",
  "valuation.emsal_sayisi_az_8_ve": "معاملات مشابه کم است؛ از ۸ به بالا اطمینان بیشتر می‌شود.",
  "valuation.emsaller_baslik": "۲. معاملات مشابه ({n}، دست‌کم {min})",
+ "valuation.emsal_elendi": "{n} مورد مقایسه به‌دلیل فاصلهٔ بیش از {km} کیلومتر یا قدمت بیش از ۲ سال حساب نشد.",
+ "valuation.fiyat_bugune_tasindi": "قیمت {n} مورد مقایسه با دادهٔ استانی بانک مرکزی (TCMB) به امروز رسانده شد.",
  "valuation.emsaller_eski": "معاملات مشابه قدیمی‌اند (میانه {gun} روز).",
  "valuation.emsaller_km_uzakta": "معاملات مشابه به‌طور میانگین {km} km فاصله دارند.",
  "valuation.emsalleri_yapistir": "چسباندن معاملات مشابه",

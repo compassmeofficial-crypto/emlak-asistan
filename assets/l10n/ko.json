@@ -612,6 +612,8 @@
  "valuation.emsal_ekle": "비교 사례 추가",
  "valuation.emsal_sayisi_az_8_ve": "비교 사례가 적습니다. 8건이 되면 신뢰도가 높아집니다.",
  "valuation.emsaller_baslik": "2. 비교 사례({n}건, 최소 {min}건)",
+ "valuation.emsal_elendi": "비교 매물 {n}건은 {km}km보다 멀거나 2년보다 오래되어 제외했습니다.",
+ "valuation.fiyat_bugune_tasindi": "비교 매물 {n}건의 가격을 중앙은행(TCMB) 지역 자료로 현재 수준에 맞췄습니다.",
  "valuation.emsaller_eski": "비교 사례가 오래되었습니다(중앙값 {gun}일).",
  "valuation.emsaller_km_uzakta": "비교 사례의 평균 거리는 {km} km입니다.",
  "valuation.emsalleri_yapistir": "비교 사례 붙여넣기",

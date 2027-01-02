@@ -612,6 +612,8 @@
  "valuation.emsal_ekle": "Add comparable",
  "valuation.emsal_sayisi_az_8_ve": "Few comparables; 8 or more raise the confidence.",
  "valuation.emsaller_baslik": "2. Comparables ({n}, at least {min})",
+ "valuation.emsal_elendi": "{n} comparable(s) not counted: farther than {km} km or older than 2 years.",
+ "valuation.fiyat_bugune_tasindi": "Prices of {n} comparable(s) brought to today using the central bank's (TCMB) provincial data.",
  "valuation.emsaller_eski": "The comparables are old (median {gun} days).",
  "valuation.emsaller_km_uzakta": "The comparables are on average {km} km away.",
  "valuation.emsalleri_yapistir": "Paste comparables",

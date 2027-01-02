@@ -612,6 +612,8 @@
  "valuation.emsal_ekle": "Tambah pembanding",
  "valuation.emsal_sayisi_az_8_ve": "Pembanding sedikit; mulai 8 keyakinan meningkat.",
  "valuation.emsaller_baslik": "2. Pembanding ({n}, minimal {min})",
+ "valuation.emsal_elendi": "{n} pembanding tidak dihitung: lebih dari {km} km atau lebih lama dari 2 tahun.",
+ "valuation.fiyat_bugune_tasindi": "Harga {n} pembanding disesuaikan ke hari ini dengan data provinsi bank sentral (TCMB).",
  "valuation.emsaller_eski": "Pembanding sudah lama (median {gun} hari).",
  "valuation.emsaller_km_uzakta": "Pembanding rata-rata berjarak {km} km.",
  "valuation.emsalleri_yapistir": "Tempel pembanding",

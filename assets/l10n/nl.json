@@ -612,6 +612,8 @@
  "valuation.emsal_ekle": "Vergelijkingsobject toevoegen",
  "valuation.emsal_sayisi_az_8_ve": "Weinig vergelijkingsobjecten; vanaf 8 neemt de betrouwbaarheid toe.",
  "valuation.emsaller_baslik": "2. Vergelijkingsobjecten ({n}, minimaal {min})",
+ "valuation.emsal_elendi": "{n} vergelijkingsobject(en) niet meegeteld: verder dan {km} km of ouder dan 2 jaar.",
+ "valuation.fiyat_bugune_tasindi": "Prijzen van {n} vergelijkingsobject(en) naar vandaag omgerekend met provinciedata van de centrale bank (TCMB).",
  "valuation.emsaller_eski": "De vergelijkingsobjecten zijn oud (mediaan {gun} dagen).",
  "valuation.emsaller_km_uzakta": "De vergelijkingsobjecten liggen gemiddeld {km} km ver.",
  "valuation.emsalleri_yapistir": "Vergelijkingsobjecten plakken",

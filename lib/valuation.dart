@@ -90,6 +90,17 @@ class ValuationEngine {
   static const double parkingEffect = 0.03;
   static const double freshnessDays = 180;
 
+  /// Bundan uzak ya da eski emsal hesaba girmez: başka bir piyasayı anlatır.
+  static const double enUzakKm = 10;
+  static const int enEskiGun = 730;
+
+  /// Emsaller uzaksa güven puanı ne olursa olsun bunu geçemez: 1 km'ye kadar 100, 3 km'de 60, 10 km'de 30.
+  static double mesafeTavani(double km) {
+    if (km <= 1) return 100;
+    if (km <= 3) return 100 - (km - 1) * 20;
+    return _clamp(60 - (km - 3) * 30 / 7, 30, 60);
+  }
+
   static double _clamp(double v, double lo, double hi) =>
       v < lo ? lo : (v > hi ? hi : v);
 
@@ -150,23 +161,31 @@ class ValuationEngine {
     return (s[n ~/ 2 - 1] + s[n ~/ 2]) / 2;
   }
 
-  static ValuationResult compute(SubjectProperty s, List<EmsalVeri> comps) {
+  /// [bugune]: emsalin kaç gün önceki fiyatını bugüne taşıyan çarpan (resmî bölge verisinden); yoksa fiyat olduğu gibi kalır.
+  static ValuationResult compute(SubjectProperty s, List<EmsalVeri> comps, {double Function(int gun)? bugune}) {
     if (s.areaM2 <= 0) {
       return ValuationResult.fail(L.t('valuation.mulkun_m2_degeri_girilmeli'));
     }
-    final valid = comps.where((c) => c.areaM2 > 0 && c.price > 0).toList();
+    final dolu = comps.where((c) => c.areaM2 > 0 && c.price > 0).toList();
+    final valid = dolu.where((c) => c.distanceKm <= enUzakKm && c.ageDays <= enEskiGun).toList();
+    final elenen = dolu.length - valid.length;
+    final elenenNotu = L.t('valuation.emsal_elendi', {'n': elenen, 'km': enUzakKm.round()});
     if (valid.length < minComps) {
-      return ValuationResult.fail(
-          L.t('valuation.en_az_n_emsal_gerekli', {'min': minComps, 'n': valid.length}));
+      return ValuationResult.fail([
+        L.t('valuation.en_az_n_emsal_gerekli', {'min': minComps, 'n': valid.length}),
+        if (elenen > 0) elenenNotu,
+      ].join('\n'));
     }
 
     final adjusted = <double>[];
     final weights = <double>[];
-    var adjustedCount = 0;
+    var adjustedCount = 0, tasinan = 0;
     for (final c in valid) {
       final k = factor(s, c);
       if ((k - 1).abs() > 1e-9) adjustedCount++;
-      adjusted.add(c.unitPrice * k);
+      final g = bugune?.call(c.ageDays) ?? 1.0;
+      if ((g - 1).abs() > .005) tasinan++;
+      adjusted.add(c.unitPrice * k * g);
       weights.add((1 / (1 + c.distanceKm)) * math.exp(-c.ageDays / freshnessDays));
     }
 
@@ -192,12 +211,14 @@ class ValuationEngine {
     final dScore = 30.0 * _clamp(1 - cv / 0.25, 0, 1);
     final pScore = 15.0 * _clamp(1 - medDist / 2, 0, 1);
     final fScore = 15.0 * _clamp(1 - medAge / 365, 0, 1);
-    final confidence = (nScore + dScore + pScore + fScore).round();
+    final confidence = math.min(nScore + dScore + pScore + fScore, mesafeTavani(medDist)).round();
 
     final notes = <String>[
       L.t('valuation.n_emsal_kullanildi', {'n': n, 'birim': unitMid.round(), 'm2': s.areaM2.toStringAsFixed(0)}),
       L.t('valuation.duzeltme_uygulanan', {'a': adjustedCount, 'n': n}),
     ];
+    if (tasinan > 0) notes.add(L.t('valuation.fiyat_bugune_tasindi', {'n': tasinan}));
+    if (elenen > 0) notes.add(elenenNotu);
     if (n < 5) {
       notes.add(L.t('valuation.emsal_sayisi_az_8_ve'));
     }

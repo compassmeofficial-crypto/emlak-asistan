@@ -612,6 +612,8 @@
  "valuation.emsal_ekle": "Müqayisə əlavə et",
  "valuation.emsal_sayisi_az_8_ve": "Az müqayisə; 8-dən etibarən etibarlılıq artır.",
  "valuation.emsaller_baslik": "2. Müqayisələr ({n}, ən azı {min})",
+ "valuation.emsal_elendi": "{n} müqayisə obyekti {km} km-dən uzaq və ya 2 ildən köhnə olduğu üçün sayılmadı.",
+ "valuation.fiyat_bugune_tasindi": "{n} müqayisə obyektinin qiyməti mərkəzi bankın (TCMB) il üzrə məlumatı ilə bu günə gətirildi.",
  "valuation.emsaller_eski": "Müqayisələr köhnədir (median {gun} gün).",
  "valuation.emsaller_km_uzakta": "Müqayisələr orta hesabla {km} km məsafədədir.",
  "valuation.emsalleri_yapistir": "Müqayisələri yapışdır",

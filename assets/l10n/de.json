@@ -612,6 +612,8 @@
  "valuation.emsal_ekle": "Vergleichsobjekt hinzufügen",
  "valuation.emsal_sayisi_az_8_ve": "Wenige Vergleichsobjekte; ab 8 steigt das Vertrauen.",
  "valuation.emsaller_baslik": "2. Vergleichsobjekte ({n}, mindestens {min})",
+ "valuation.emsal_elendi": "{n} Vergleichsobjekt(e) nicht berücksichtigt: weiter als {km} km entfernt oder älter als 2 Jahre.",
+ "valuation.fiyat_bugune_tasindi": "Preise von {n} Vergleichsobjekt(en) mit den Provinzdaten der Zentralbank (TCMB) auf heute umgerechnet.",
  "valuation.emsaller_eski": "Die Vergleichsobjekte sind alt (Median {gun} Tage).",
  "valuation.emsaller_km_uzakta": "Die Vergleichsobjekte liegen im Schnitt {km} km entfernt.",
  "valuation.emsalleri_yapistir": "Vergleichsobjekte einfügen",
