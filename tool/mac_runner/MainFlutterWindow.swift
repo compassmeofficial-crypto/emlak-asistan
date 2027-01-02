@@ -15,6 +15,10 @@ class MainFlutterWindow: NSWindow {
     let denetci = FlutterViewController()
     self.contentViewController = denetci
     self.title = "Compass Pro by Raina Kara"
+    // Başlık çubuğu programla aynı lacivert.
+    self.appearance = NSAppearance(named: .darkAqua)
+    self.titlebarAppearsTransparent = true
+    self.backgroundColor = NSColor(srgbRed: 0.043, green: 0.122, blue: 0.227, alpha: 1)
     self.minSize = NSSize(width: 1024, height: 680)
     self.isReleasedWhenClosed = false
     let alan = (self.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1600, height: 900)

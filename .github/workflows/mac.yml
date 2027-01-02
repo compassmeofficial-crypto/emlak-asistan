@@ -55,7 +55,7 @@ jobs:
           codesign -d --entitlements - "$A" 2>&1 | head -20
           plutil -p "$A/Contents/Info.plist" | grep -E "Bundle|LSMin"
           echo "ANA:"; lipo -archs "$A/Contents/MacOS/Compass Pro by Raina Kara"
-          find "$A/Contents/Frameworks" -type f -perm +111 | while read -r f; do echo "$(lipo -archs "$f" 2>/dev/null) $(basename "$f")"; done | sort | uniq
+          find "$A/Contents/Frameworks" -type f -size +30k | while read -r f; do echo "$(lipo -archs "$f" 2>/dev/null) $(basename "$f")"; done | sort | uniq
           du -sh "$A"
       - name: Kurulum dosyasi (dmg)
         run: |
@@ -83,3 +83,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'ekran-${{ matrix.os }}', path: ekran, retention-days: 5, if-no-files-found: ignore }
+
+  # Programin icindeki tarayici gercek Mac'te: sayfa acilir, ilan betigi okunur, belge iner.
+  tarayici:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.3, cache: true }
+      - run: |
+          flutter create --org com.compasspro --platforms macos --project-name emlak_asistan .
+          rm -f test/widget_test.dart
+          python3 tool/mac_runner/hazirla.py
+          flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
+          flutter test --reporter expanded integration_test/mac_tarayici_test.dart -d macos
