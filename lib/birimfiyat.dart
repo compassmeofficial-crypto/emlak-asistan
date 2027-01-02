@@ -138,3 +138,23 @@ DevletTahmini devletTahmini(BirimFiyatVeri v, {required String il, required Stri
     turkiyeOrtalamasi: turkiye,
   );
 }
+
+/// Emsalin eski fiyatını bugüne taşıyan çarpan: ilin TCMB serisinde son dönem / emsalin dönemi. Son yayımlanan
+/// dönemden sonrası tahmin edilmez. Uygun seri yoksa (arsa, işyeri) null.
+double Function(int gun)? bugunePayi(BirimFiyatVeri v, {required String il, required String tur, required String islem, DateTime? simdi}) {
+  if (anaTur(tur) != 'daire') return null;
+  final grup = islem == 'satilik' ? 'bie_birimfiyat' : 'bie_bk';
+  var s = v.seri(grup, il);
+  if (s == null || s.veri.length < 9) s = v.seri(grup, 'Türkiye');
+  final son = s?.son;
+  if (s == null || son == null || son.$2 <= 0) return null;
+  final veri = {for (final x in s.veri) x.$1: x.$2};
+  final bugun = simdi ?? DateTime.now();
+  return (gun) {
+    final t = bugun.subtract(Duration(days: gun));
+    final d = '${t.year}-Q${(t.month + 2) ~/ 3}';
+    final o = veri[d];
+    if (o == null || o <= 0 || d.compareTo(son.$1) >= 0) return 1;
+    return son.$2 / o;
+  };
+}

@@ -618,6 +618,8 @@
  "valuation.emsal_ekle": "添加可比案例",
  "valuation.emsal_sayisi_az_8_ve": "可比案例较少；达到 8 个后可信度会提高。",
  "valuation.emsaller_baslik": "2. 可比案例（{n}，至少 {min}）",
+ "valuation.emsal_elendi": "{n} 个可比案例未计入：距离超过 {km} 公里或早于 2 年。",
+ "valuation.fiyat_bugune_tasindi": "已用央行（TCMB）省级数据将 {n} 个可比案例的价格调整到今天。",
  "valuation.emsaller_eski": "可比案例较旧（中位数 {gun} 天）。",
  "valuation.emsaller_km_uzakta": "可比案例平均距离 {km} 公里。",
  "valuation.emsalleri_yapistir": "粘贴可比案例",

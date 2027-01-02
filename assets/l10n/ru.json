@@ -618,6 +618,8 @@
  "valuation.emsal_ekle": "Добавить аналог",
  "valuation.emsal_sayisi_az_8_ve": "Мало аналогов; начиная с 8 надёжность растёт.",
  "valuation.emsaller_baslik": "2. Аналоги ({n}, минимум {min})",
+ "valuation.emsal_elendi": "Не учтено аналогов: {n} (дальше {km} км или старше 2 лет).",
+ "valuation.fiyat_bugune_tasindi": "Цены аналогов приведены к сегодняшнему дню по данным центробанка (TCMB) для провинции: {n}.",
  "valuation.emsaller_eski": "Аналоги устарели (медиана {gun} дн.).",
  "valuation.emsaller_km_uzakta": "Аналоги в среднем находятся в {km} км.",
  "valuation.emsalleri_yapistir": "Вставить аналоги",

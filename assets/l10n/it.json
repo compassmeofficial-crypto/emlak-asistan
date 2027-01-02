@@ -618,6 +618,8 @@
  "valuation.emsal_ekle": "Aggiungi comparabile",
  "valuation.emsal_sayisi_az_8_ve": "Pochi comparabili; da 8 in su l'affidabilità aumenta.",
  "valuation.emsaller_baslik": "2. Comparabili ({n}, minimo {min})",
+ "valuation.emsal_elendi": "{n} comparabili non considerati: oltre {km} km o più vecchi di 2 anni.",
+ "valuation.fiyat_bugune_tasindi": "Prezzi di {n} comparabili aggiornati a oggi con i dati provinciali della banca centrale (TCMB).",
  "valuation.emsaller_eski": "I comparabili sono datati (mediana {gun} giorni).",
  "valuation.emsaller_km_uzakta": "I comparabili distano in media {km} km.",
  "valuation.emsalleri_yapistir": "Incolla comparabili",

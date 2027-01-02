@@ -261,7 +261,16 @@ class _ValuationScreenState extends State<ValuationScreen> {
       await showPaywall(context, reason: limit);
       return;
     }
-    final r = ValuationEngine.compute(_subject(), _comps);
+    // Hızlı değerlemede mülkün ili ve türü bilinmez; orada emsal fiyatı olduğu gibi kalır.
+    double Function(int)? bugune;
+    final mulk = widget.mulk;
+    if (mulk != null) {
+      try {
+        bugune = bugunePayi(await birimFiyatYukle(), il: mulk.il, tur: mulk.tur, islem: mulk.islem);
+      } catch (_) {}
+      if (!mounted) return;
+    }
+    final r = ValuationEngine.compute(_subject(), _comps, bugune: bugune);
     if (r.ok) {
       await s.kaydetDegerleme(
         DegerlemeKaydi(

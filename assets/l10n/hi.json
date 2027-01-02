@@ -618,6 +618,8 @@
  "valuation.emsal_ekle": "तुलनीय बिक्री जोड़ें",
  "valuation.emsal_sayisi_az_8_ve": "तुलनीय बिक्रियाँ कम हैं; 8 होने पर विश्वसनीयता बढ़ती है।",
  "valuation.emsaller_baslik": "2. तुलनीय बिक्रियाँ ({n}, कम से कम {min})",
+ "valuation.emsal_elendi": "{n} तुलनीय संपत्तियाँ नहीं गिनी गईं: {km} किमी से दूर या 2 साल से पुरानी।",
+ "valuation.fiyat_bugune_tasindi": "{n} तुलनीय संपत्तियों की कीमतें केंद्रीय बैंक (TCMB) के प्रांतीय आँकड़ों से आज तक लाई गईं।",
  "valuation.emsaller_eski": "तुलनीय बिक्रियाँ पुरानी हैं (माध्य {gun} दिन)।",
  "valuation.emsaller_km_uzakta": "तुलनीय बिक्रियाँ औसतन {km} किमी दूर हैं।",
  "valuation.emsalleri_yapistir": "तुलनीय बिक्रियाँ चिपकाएँ",

@@ -618,6 +618,8 @@
  "valuation.emsal_ekle": "Dodaj transakcję porównawczą",
  "valuation.emsal_sayisi_az_8_ve": "Mało transakcji porównawczych; od 8 pewność rośnie.",
  "valuation.emsaller_baslik": "2. Transakcje porównawcze ({n}, co najmniej {min})",
+ "valuation.emsal_elendi": "Nie uwzględniono porównań: {n} (dalej niż {km} km lub starsze niż 2 lata).",
+ "valuation.fiyat_bugune_tasindi": "Ceny porównań przeliczone na dziś według danych banku centralnego (TCMB) dla prowincji: {n}.",
  "valuation.emsaller_eski": "Transakcje porównawcze są stare (mediana {gun} dni).",
  "valuation.emsaller_km_uzakta": "Transakcje porównawcze są średnio oddalone o {km} km.",
  "valuation.emsalleri_yapistir": "Wklej transakcje porównawcze",

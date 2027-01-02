@@ -618,6 +618,8 @@
  "valuation.emsal_ekle": "Emsal ekle",
  "valuation.emsal_sayisi_az_8_ve": "Emsal sayısı az; 8 ve üzeri emsal güveni artırır.",
  "valuation.emsaller_baslik": "2. Emsaller ({n}, en az {min})",
+ "valuation.emsal_elendi": "{n} emsal {km} km'den uzak ya da 2 yıldan eski olduğu için sayılmadı.",
+ "valuation.fiyat_bugune_tasindi": "{n} emsalin fiyatı TCMB'nin il verisiyle bugüne taşındı.",
  "valuation.emsaller_eski": "Emsaller eski (medyan {gun} gün).",
  "valuation.emsaller_km_uzakta": "Emsaller ortalama {km} km uzakta.",
  "valuation.emsalleri_yapistir": "Emsalleri yapıştır",

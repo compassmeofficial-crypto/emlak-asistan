@@ -618,6 +618,8 @@
  "valuation.emsal_ekle": "إضافة صفقة مقارِنة",
  "valuation.emsal_sayisi_az_8_ve": "الصفقات المقارِنة قليلة؛ تزداد الثقة ابتداءً من 8.",
  "valuation.emsaller_baslik": "2. الصفقات المقارِنة ({n}، الحد الأدنى {min})",
+ "valuation.emsal_elendi": "لم تُحتسب {n} من العقارات المقارنة: أبعد من {km} كم أو أقدم من سنتين.",
+ "valuation.fiyat_bugune_tasindi": "حُدِّثت أسعار {n} من العقارات المقارنة إلى اليوم ببيانات البنك المركزي (TCMB) للولاية.",
  "valuation.emsaller_eski": "الصفقات المقارِنة قديمة (الوسيط {gun} يومًا).",
  "valuation.emsaller_km_uzakta": "تبعد الصفقات المقارِنة في المتوسط {km} كم.",
  "valuation.emsalleri_yapistir": "لصق الصفقات المقارِنة",

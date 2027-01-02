@@ -618,6 +618,8 @@
  "valuation.emsal_ekle": "比較事例を追加",
  "valuation.emsal_sayisi_az_8_ve": "比較事例が少ないです。8件以上で信頼度が上がります。",
  "valuation.emsaller_baslik": "2. 比較事例（{n}件、最低{min}件）",
+ "valuation.emsal_elendi": "{n}件の比較物件は、{km}kmより遠いか2年より古いため除外しました。",
+ "valuation.fiyat_bugune_tasindi": "{n}件の比較物件の価格を、中央銀行（TCMB）の県別データで現在の水準に換算しました。",
  "valuation.emsaller_eski": "比較事例が古いです（中央値 {gun}日）。",
  "valuation.emsaller_km_uzakta": "比較事例は平均 {km} km 離れています。",
  "valuation.emsalleri_yapistir": "比較事例を貼り付け",
