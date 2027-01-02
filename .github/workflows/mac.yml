@@ -62,21 +62,24 @@ jobs:
           mkdir d; cp -R "build/macos/Build/Products/Release/Compass Pro by Raina Kara.app" d/; ln -s /Applications d/Applications
           for i in 1 2 3; do hdiutil create -volname "Compass Pro by Raina Kara" -srcfolder d -ov -format UDZO "Compass Pro by Raina Kara.dmg" && break; sleep 5; done
           ls -la *.dmg
-      - name: Dmg'den kur, ac, ekran goruntusu al
-        run: |
-          mkdir ekran
-          hdiutil attach "Compass Pro by Raina Kara.dmg" -nobrowse
-          cp -R "/Volumes/Compass Pro by Raina Kara/Compass Pro by Raina Kara.app" /Applications/
-          hdiutil detach "/Volumes/Compass Pro by Raina Kara"
-          defaults write -g AppleLanguages -array tr-TR; defaults write -g AppleLocale -string tr_TR
-          open -a "/Applications/Compass Pro by Raina Kara.app"
-          for i in 1 2 3 4; do sleep 11; screencapture -x ekran/$i.png || true; done
-          pgrep -fl "Compass Pro by Raina Kara" || { echo "::error::Program kapandi"; ls ~/Library/Logs/DiagnosticReports; cat ~/Library/Logs/DiagnosticReports/*Compass* | head -80; exit 1; }
-          find "$HOME/Library/Application Support/com.rainakara.compasspro" -type f | head -20
-          test -f "$HOME/Library/Application Support/com.rainakara.compasspro/veritabani/emlak.db"
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-dmg, path: '*.dmg', retention-days: 5 }
+
+  # Kurulum dosyasi temiz bir Mac'te denenir: kurulur, acilir, kayit klasoru olusur, ekran goruntusu alinir.
+  dene:
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26-intel, macos-15] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: mac-dmg }
+      - name: Kur, ac, ekran goruntusu al
+        timeout-minutes: 7
+        run: bash tool/mac_runner/dene.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: mac-ekran, path: ekran, retention-days: 5, if-no-files-found: ignore }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: mac-dmg, path: '*.dmg', retention-days: 5, if-no-files-found: ignore }
+        with: { name: 'ekran-${{ matrix.os }}', path: ekran, retention-days: 5, if-no-files-found: ignore }
