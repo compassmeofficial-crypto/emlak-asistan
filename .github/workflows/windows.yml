@@ -178,6 +178,8 @@ jobs:
           }
           $yer = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Compass Pro\Yedekler'
           Remove-Item "$yer\*.compassofis" -ErrorAction SilentlyContinue
+          # Program bu bilgisayara kurulum dosyasiyla kurulmus sayilir: sihirbaz "Guncelle" yolundan gider.
+          @{ yer = "$env:LOCALAPPDATA\Programs\Compass Pro"; herkes = $false; ag = $true; acilis = $false } | ConvertTo-Json -Compress | Set-Content "$env:KAYIT_YERI\kurulum.json" -NoNewline
           $s = Start-Process './Compass Pro by Raina Kara.exe' -PassThru
           Start-Sleep 28
           $w = Get-Process CompassPro -ErrorAction SilentlyContinue
@@ -203,7 +205,8 @@ jobs:
             Start-Sleep 3
             $w.Refresh()
             if ($i % 5 -eq 1) { Cek "son_$i" }
-            if ($w.HasExited) { break }
+            # Yeni program acilmaya basladiysa tiklanmaz: klavyeyi kendisi almali.
+            if ($w.HasExited -or @(Get-Process CompassPro -ErrorAction SilentlyContinue).Count -gt 1) { break }
             if ($i % 2) { Bas $w 415 232 } else { Bas $w 360 257 }
           }
           Start-Sleep 12; Cek 3
