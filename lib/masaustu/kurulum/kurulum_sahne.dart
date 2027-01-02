@@ -71,7 +71,8 @@ class KurulumSahnesi extends StatefulWidget {
 
   /// Kurulum daha hızlı bitse de gün en az bu sürede doğar.
   static const enAz = Duration(milliseconds: 8000);
-  static const gunKare = 121, imzaKare = 160;
+  /// İmza [auraKare]'de biter ve Aura yürümeye başlar; kalan karelerde pırıltılar dökülüp söner.
+  static const gunKare = 121, imzaKare = 188, auraKare = 160;
 
   @override
   State<KurulumSahnesi> createState() => _KurulumSahnesiState();
@@ -175,7 +176,7 @@ class _KurulumSahnesiState extends State<KurulumSahnesi> with TickerProviderStat
       final k = (_imzaSn * 25).floor();
       unawaited(_imza.git(k));
       if (_imzaSn < 2) setState(() {}); // yazının sönüşü
-      if (!_auraGeldi && k >= KurulumSahnesi.imzaKare) unawaited(_auraGelsin());
+      if (!_auraGeldi && k >= KurulumSahnesi.auraKare) unawaited(_auraGelsin());
     }
   }
 
