@@ -1,4 +1,4 @@
-param($Kilit)
+param($Kilit, $El)
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @'
 using System; using System.Text; using System.Runtime.InteropServices;
@@ -58,6 +58,8 @@ foreach ($n in 1..50) {
   Start-Sleep 2; $w.Refresh()
   if ($w.HasExited -or @(Get-Process CompassPro -ErrorAction SilentlyContinue).Count -gt 1) { break }
   if ($n % 2) { Bas $w 415 232 } else { Cek "ara$n"; Bas $w 360 257
+    if ($El -eq 'cift') { Start-Sleep -Milliseconds 150; [O]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 80; [O]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
+    if ($El -eq 'tus') { Start-Sleep -Milliseconds 500; [System.Windows.Forms.SendKeys]::SendWait('1') }
     # Kisi dugmeye basinca fareyi oynatir.
     foreach ($z in 1..25) { [O]::mouse_event(1, 3, 2, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 40 } }
 }
@@ -67,7 +69,7 @@ $yeni = @(Get-Process CompassPro -ErrorAction SilentlyContinue | Where-Object Ma
 Write-Host "program: $($yeni.Id)"
 [System.Windows.Forms.SendKeys]::SendWait('sifre123{ENTER}'); Start-Sleep 12; Cek 4
 $iki = @(Get-Process | Where-Object { $_.Path -eq $exe })
-Write-Host "sonunda onde: $([O]::On()); acik kurulum dosyasi: $($iki.Count)"
+Write-Host "sonunda onde: $([O]::On()); sifre oncesi: $onceki; acik kurulum dosyasi: $($iki.Count)"
 if ($yeni.Count -ne 1) { Write-Host 'SONUC: program acilmadi'; exit 1 }
 if (-not $onceki.StartsWith("$($yeni[0].Id) ")) { Write-Host 'SONUC: KLAVYE PROGRAMDA DEGIL'; exit 1 }
 Write-Host 'SONUC: klavye programda'

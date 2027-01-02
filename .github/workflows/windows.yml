@@ -1,9 +1,6 @@
 name: Windows
 on:
   workflow_dispatch:
-    inputs:
-      kosu46: { required: false, default: '53275077652' }
-      kosu47: { required: false, default: '53275075716' }
 permissions:
   contents: read
   actions: read
@@ -12,8 +9,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        surum: ['46', '47']
-        kilit: [acik, kapali]
+        surum: ['52941143784', '53275077652', '53275075716']
+        el: [tek, cift, tus]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,13 +18,13 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download ${{ matrix.surum == '46' && inputs.kosu46 || inputs.kosu47 }} -n compasspro-kurulum -D indir
+        run: gh run download ${{ matrix.surum }} -n compasspro-kurulum -D indir
       - name: Dene
         shell: pwsh
-        run: ./deneme/klavye.ps1 -Kilit ${{ matrix.kilit }}
+        run: ./deneme/klavye.ps1 -Kilit acik -El ${{ matrix.el }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ekran-${{ matrix.surum }}-${{ matrix.kilit }}
+          name: ekran-${{ matrix.surum }}-${{ matrix.el }}
           path: ekran
           retention-days: 5
