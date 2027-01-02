@@ -189,17 +189,16 @@ jobs:
           if ($y.Count -ne 1 -or $y[0].Length -lt 1000) { Write-Error 'Guncellemeden once yedek alinamadi'; exit 1 }
           # 46'ya kadar: "Compass Pro'yu ac" denince klavye masaustunde kaliyordu; yazilan sifre programa gitmiyor,
           # Enter masaustunde secili kurulum dosyasini yeniden aciyordu. Fareye dokunmadan yazilan sifre ise yaramali.
-          Add-Type 'using System; using System.Runtime.InteropServices; public class O { [StructLayout(LayoutKind.Sequential)] public struct P { public int X, Y; } [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out W.R r); [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref P p); }' -ReferencedAssemblies ([W].Assembly.Location)
+          Add-Type 'using System; using System.Runtime.InteropServices; public class O { [StructLayout(LayoutKind.Sequential)] public struct P { public int X, Y; } [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Rr, B; } [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref P p); }'
           function Ondeki { $i = [uint32]0; [O]::GetWindowThreadProcessId([O]::GetForegroundWindow(), [ref]$i) | Out-Null; $i }
           function Bas($w, $dx, $dy) {
-            $r = New-Object W+R; $n = New-Object O+P
+            $r = New-Object O+R; $n = New-Object O+P
             [O]::GetClientRect($w.MainWindowHandle, [ref]$r) | Out-Null
             [O]::ClientToScreen($w.MainWindowHandle, [ref]$n) | Out-Null
             [W]::SetCursorPos($n.X + [int]($r.Rr / 2) + $dx, $n.Y + [int]($r.B / 2) + $dy) | Out-Null; Start-Sleep -Milliseconds 300
             [W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 100; [W]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
           }
           # Karsilayan Aura'nin dugmesi, sonra "Compass Pro'yu ac".
-          $yeni = $null
           foreach ($i in 1..40) {
             Start-Sleep 3
             $w.Refresh()
